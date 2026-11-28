@@ -1,0 +1,118 @@
+// Rules the app repeats from the database (N.141): each is read from
+// supabase/schema.sql (and the photo examiner's codes from
+// tool/photo_examine.py), so a migration that changes one side fails here
+// until the other follows. As districts_test.dart does for the districts.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motorcycle_deal_tracker/features/collector_status/presentation/collection_text.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/colour_text.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_hints_text.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/score_explanation.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/import_cost.dart';
+
+final _schema = File('../supabase/schema.sql').readAsStringSync();
+
+/// The body of the database function [name], between its `$$`.
+String _body(String name) {
+  final match = RegExp(
+    'CREATE FUNCTION public\\.${RegExp.escape(name)}\\('
+    r'[\s\S]*?AS \$\$([\s\S]*?)\$\$;',
+  ).firstMatch(_schema);
+  expect(match, isNotNull, reason: 'public.$name is in schema.sql');
+  return match!.group(1)!;
+}
+
+void main() {
+  test("the next run's hours are collection_due's", () {
+    final array = RegExp(r'array\[([^\]]*)\]')
+        .firstMatch(_body('collection_due'));
+    expect(array, isNotNull);
+    final hours = {
+      for (final hour in array!.group(1)!.split(',')) int.parse(hour.trim()),
+    };
+    expect(collectionHours, hours);
+  });
+
+  test("the equipment labels are listing_extras' codes", () {
+    final rules = RegExp(
+      r'rules\(code, pattern\) as \(\s*values([\s\S]*)\n  \)\n  select',
+    ).firstMatch(_body('listing_extras'));
+    expect(rules, isNotNull);
+    final codes = {
+      for (final m in RegExp(
+        r"^\s+\('([a-z_0-9]+)',",
+        multiLine: true,
+      ).allMatches(rules!.group(1)!))
+        m.group(1)!,
+    };
+    expect(codes, hasLength(greaterThan(10)));
+    expect(extraLabels().keys.toSet(), codes);
+  });
+
+  test("the colour labels are colour_code's codes", () {
+    final codes = {
+      for (final m in RegExp(
+        r"\('[a-z]+', '([a-z]+)'\)",
+      ).allMatches(_body('colour_code')))
+        m.group(1)!,
+    };
+    expect(codes, hasLength(greaterThan(5)));
+    expect(colourLabels().keys.toSet(), codes);
+  });
+
+  test("the ISV bands are motorcycle_isv's", () {
+    final isv = _body('motorcycle_isv');
+    final bands = <({int? maxCc, double euros})>[
+      for (final m in RegExp(
+        r'when p_engine_cc <= (\d+) then ([\d.]+)',
+      ).allMatches(isv))
+        (maxCc: int.parse(m.group(1)!), euros: double.parse(m.group(2)!)),
+      (
+        maxCc: null,
+        euros: double.parse(RegExp(r'else ([\d.]+)').firstMatch(isv)![1]!),
+      ),
+    ];
+    expect(bands, hasLength(greaterThan(3)));
+    expect(isvBands, bands);
+  });
+
+  test("a placeholder price is the database's asking_price", () {
+    final limit = RegExp(r'l\.price >= ([\d.]+)')
+        .firstMatch(_body('asking_price'));
+    expect(limit, isNotNull);
+    expect(minRealPrice, double.parse(limit!.group(1)!));
+  });
+
+  test("the normal yearly mileage is expected_mileage's", () {
+    final rule = RegExp(
+      r'FUNCTION public\.expected_mileage\([^)]*p_km_per_year integer DEFAULT (\d+)',
+    ).firstMatch(_schema);
+    expect(rule, isNotNull);
+    expect(normalKmPerYear, int.parse(rule!.group(1)!));
+  });
+
+  test('every photo hint the examiner or the classifier gives has words', () {
+    final examiner = File('../tool/photo_examine.py').readAsStringSync();
+    final codes = {
+      for (final m in RegExp(
+        r"^    \('([a-z_]+)', \(",
+        multiLine: true,
+      ).allMatches(examiner))
+        m.group(1)!,
+    };
+    expect(codes, containsAll(['ok', 'other', 'crashed']));
+    // ok and other are the alternatives, never shown (photo_hint_codes).
+    expect(_body('photo_hint_codes'), contains("not in ('ok', 'other')"));
+    expect(_schema, contains("'learned'"));
+    for (final code in {
+      ...codes.difference({'ok', 'other'}),
+      'learned',
+    }) {
+      expect(photoHintLabel(code), isNotNull, reason: code);
+    }
+    expect(photoHintLabel('ok'), isNull);
+    expect(photoHintLabel('other'), isNull);
+  });
+}

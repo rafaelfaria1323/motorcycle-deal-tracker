@@ -772,6 +772,18 @@ invites; written by the collector on each run).
 - Functions: `security definer`, `set search_path = ''`, fully qualified
   names, and `revoke all ... from public, anon, authenticated` unless the app
   must call them. Views: `with (security_invoker = true)`.
+  A function that reads many ads is never granted to `anon` (the
+  publishable key alone; N.140: `bike_value`, `typed_ad_score`,
+  `price_drop_outlook`, `listing_time_to_sale`, `dealer_listings`,
+  `exit_price`, `gone_deals`...): the app always has a session first (an
+  anonymous one is `authenticated`). `anon` keeps only what the page's
+  first request reads, the invite page and `receive_shared_ad`
+  (`session_only_functions_test.sql`).
+- Rules written in both SQL and the app (collection hours, equipment and
+  colour codes, ISV bands, the placeholder price, the normal yearly
+  mileage, photo hint codes, districts) are compared with `schema.sql` by
+  `app/test/database_mirror_test.dart` and `districts_test.dart`: a
+  migration that changes one fails the app's tests until the app follows.
 - Table privileges: anon and authenticated have only `select` on public's
   tables (also tables made later: default privileges); authenticated writes
   only saved_searches, listing_favourites, user_home, ownership_settings,
@@ -950,7 +962,8 @@ invites; written by the collector on each run).
   `prune_shared_ads()`: deletes the iPhone shortcut's ads dismissed a day
   ago and every one 7+ days old (dismissing already wiped the content).
 - The app's next-run time (`collection_text.dart`, `collectionHours` and
-  the EU summer-time rule) mirrors `collection_due`: change both together.
+  the EU summer-time rule) mirrors `collection_due`: change both together
+  (`database_mirror_test.dart` compares the hours).
 - Watch out: `greatest`/`least` ignore nulls.
 
 ## Collection pipeline
