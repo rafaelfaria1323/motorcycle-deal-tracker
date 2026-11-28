@@ -903,8 +903,9 @@ CREATE FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  with generations as (
-    select m.generation_years as years
+  with model as (
+    select m.generation_years as years,
+           public.model_generation(m.generation_years, p_year) as generation
     from public.motorcycles m where m.id = p_motorcycle_id
   ),
   premiums as (
@@ -914,25 +915,20 @@ CREATE FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_
     where p.motorcycle_id = p_motorcycle_id
   ),
   comparables as (
-    select c.year, c.mileage, c.price,
+    select c.year::integer as year, c.mileage, c.price,
            c.status in ('removed', 'sold') as sold,
-           p_year is not null and abs(p_year - c.year) <= 3 as near,
-           p_year is not null and abs(p_year - c.year) <= 3
-             and public.model_generation(g.years, c.year)
-                 = public.model_generation(g.years, p_year) as same_generation,
+           public.model_generation(g.years, c.year::integer) as generation,
            public.listing_is_e_clutch(
-             coalesce(c.text_extras, public.listing_extras(c.variant, c.description)))
+             coalesce(c.text_extras, public.listing_extras(c.variant, c.description)))::integer
              as e_clutch,
            public.listing_is_a2_limited(
-             coalesce(c.text_signals, public.description_signals(c.variant, c.description)))
+             coalesce(c.text_signals, public.description_signals(c.variant, c.description)))::integer
              as a2_limited
     from public.listings c
-    cross join generations g
+    cross join model g
     where c.motorcycle_id = p_motorcycle_id
       and c.duplicate_of is null
       and c.price >= 300
-      and (p_year is null or c.year is not null)
-      and (p_mileage is null or c.mileage is not null)
       and (p_from_year is null or c.year >= p_from_year)
       and (p_to_year is null or c.year <= p_to_year)
       and (c.status in ('active', 'price_changed')
@@ -940,66 +936,51 @@ CREATE FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_
                and c.last_seen_at >= now() - interval '90 days'
                and public.exit_kind(c) in ('sold_in_text', 'likely_sold')))
   ),
-  -- The tiers apart for the live ads and the likely sales.
-  tiers as (
-    select s.sold,
-           count(*) filter (where s.same_generation) >= 5 as use_generation,
-           count(*) filter (where s.near) >= 5 as use_near
-    from comparables s
-    group by s.sold
-  ),
-  chosen as (
-    select c.*
+  packed as (
+    select array_agg(c.year) filter (where not c.sold) as years,
+           array_agg(c.mileage) filter (where not c.sold) as kms,
+           array_agg(c.price) filter (where not c.sold) as prices,
+           array_agg(c.generation) filter (where not c.sold) as generations,
+           array_agg(c.e_clutch) filter (where not c.sold) as e_clutches,
+           array_agg(c.a2_limited) filter (where not c.sold) as a2_limiteds,
+           array_agg(c.year) filter (where c.sold) as sold_years,
+           array_agg(c.mileage) filter (where c.sold) as sold_kms,
+           array_agg(c.price) filter (where c.sold) as sold_prices,
+           array_agg(c.generation) filter (where c.sold) as sold_generations,
+           array_agg(c.e_clutch) filter (where c.sold) as sold_e_clutches,
+           array_agg(c.a2_limited) filter (where c.sold) as sold_a2_limiteds
     from comparables c
-    left join tiers t on t.sold = c.sold
-    where case
-      when p_from_year is not null or p_to_year is not null then true
-      when t.use_generation then c.same_generation
-      when t.use_near then c.near
-      else true
-    end
-  ),
-  adjusted as (
-    select ch.sold,
-           ch.price * public.age_mileage_factor(
-             p_year - ch.year,
-             p_mileage - ch.mileage,
-             coalesce(d.per_year, 0.04),
-             coalesce(d.per_1000km, 0.002)
-           )
-           / exp(pr.e_clutch * ch.e_clutch::integer
-                 + pr.a2_limited * ch.a2_limited::integer) as price
-    from chosen ch
-    cross join premiums pr
-    left join public.model_depreciation d on d.motorcycle_id = p_motorcycle_id
-  ),
-  parts as (
-    select
-      count(*) filter (where not a.sold)::integer as comparable_count,
-      round((percentile_cont(0.5)  within group (order by a.price)
-               filter (where not a.sold))::numeric, 2) as asking_price,
-      round((percentile_cont(0.25) within group (order by a.price)
-               filter (where not a.sold))::numeric, 2) as low_price,
-      round((percentile_cont(0.75) within group (order by a.price)
-               filter (where not a.sold))::numeric, 2) as high_price,
-      count(*) filter (where a.sold)::integer as sold_count,
-      round((percentile_cont(0.5)  within group (order by a.price)
-               filter (where a.sold))::numeric, 2) as sold_price
-    from adjusted a
   )
   select
-    p.comparable_count,
+    a.comparable_count,
     v.fair_price,
     -- The range moves with the value.
-    round(p.low_price * v.fair_price / nullif(p.asking_price, 0), 2),
-    round(p.high_price * v.fair_price / nullif(p.asking_price, 0), 2),
-    p.asking_price,
-    p.sold_count,
-    p.sold_price,
-    public.sold_price_weight(p.sold_count)
-  from parts p
+    round(a.low_price * v.fair_price / nullif(a.median_price, 0), 2),
+    round(a.high_price * v.fair_price / nullif(a.median_price, 0), 2),
+    a.median_price,
+    s.comparable_count,
+    s.median_price,
+    public.sold_price_weight(s.comparable_count)
+  from packed k
+  cross join model g
+  cross join premiums pr
+  left join public.model_depreciation d on d.motorcycle_id = p_motorcycle_id
+  -- The plain version (0, 0); the tiers only without chosen years.
+  cross join lateral public.comparable_prices(
+    p_year, p_mileage, g.generation, 0, 0,
+    null, k.years, k.kms, k.prices, k.generations, k.e_clutches, k.a2_limiteds,
+    null, p_from_year is null and p_to_year is null,
+    coalesce(d.per_year, 0.04), coalesce(d.per_1000km, 0.002),
+    pr.e_clutch, pr.a2_limited) a
+  cross join lateral public.comparable_prices(
+    p_year, p_mileage, g.generation, 0, 0,
+    null, k.sold_years, k.sold_kms, k.sold_prices, k.sold_generations,
+    k.sold_e_clutches, k.sold_a2_limiteds,
+    null, p_from_year is null and p_to_year is null,
+    coalesce(d.per_year, 0.04), coalesce(d.per_1000km, 0.002),
+    pr.e_clutch, pr.a2_limited) s
   cross join lateral (
-    select public.blend_fair_price(p.asking_price, p.sold_price, p.sold_count)
+    select public.blend_fair_price(a.median_price, s.median_price, s.comparable_count)
              as fair_price
   ) v;
 $$;
@@ -1407,6 +1388,60 @@ CREATE FUNCTION public.combine_deal_score(p_price_score integer, p_mileage_score
     ))
   from base b, bonus x
 $$;
+
+--
+-- Name: comparable_prices(integer, integer, integer, integer, integer, uuid[], integer[], integer[], numeric[], integer[], integer[], integer[], uuid, boolean, numeric, numeric, numeric, numeric); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.comparable_prices(p_year integer, p_mileage integer, p_generation integer, p_e_clutch integer, p_a2_limited integer, p_ids uuid[], p_years integer[], p_kms integer[], p_prices numeric[], p_generations integer[], p_e_clutches integer[], p_a2_limiteds integer[], p_except uuid, p_tiers boolean, p_per_year numeric, p_per_1000km numeric, p_e_clutch_premium numeric, p_a2_limited_premium numeric) RETURNS TABLE(comparable_count integer, median_price numeric, low_price numeric, high_price numeric)
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    AS $$
+  -- The tiers are counted on the plain columns first; the prices are
+  -- worked out only for the ads chosen.
+  select f.n,
+         round(f.q[2]::numeric, 2),
+         round(f.q[1]::numeric, 2),
+         round(f.q[3]::numeric, 2)
+  from (
+    select p_tiers and count(*) filter (
+             where abs(p_year - c.year) <= 3 and c.generation = p_generation) >= 5
+             as use_generation,
+           p_tiers and count(*) filter (where abs(p_year - c.year) <= 3) >= 5
+             as use_near
+    from unnest(p_ids, p_years, p_kms, p_generations)
+           as c(id, year, mileage, generation)
+    where (p_except is null or c.id is distinct from p_except)
+      and (p_year is null or c.year is not null)
+      and (p_mileage is null or c.mileage is not null)
+  ) t
+  cross join lateral (
+    select count(*)::integer as n,
+           percentile_cont(array[0.25, 0.5, 0.75]::float8[]) within group (order by
+             c.price::float8
+             * greatest(0.35::float8, least(2.5::float8, exp((
+                 p_per_year * coalesce(p_year - c.year, 0)
+                 - p_per_1000km * coalesce(p_mileage - c.mileage, 0) / 1000.0)::float8)))
+             * exp((coalesce(p_e_clutch_premium, 0) * (p_e_clutch - c.e_clutch)
+                    + coalesce(p_a2_limited_premium, 0) * (p_a2_limited - c.a2_limited))::float8))
+             as q
+    from unnest(p_ids, p_years, p_kms, p_prices, p_generations, p_e_clutches, p_a2_limiteds)
+           as c(id, year, mileage, price, generation, e_clutch, a2_limited)
+    where (p_except is null or c.id is distinct from p_except)
+      and (p_year is null or c.year is not null)
+      and (p_mileage is null or c.mileage is not null)
+      and case when t.use_generation
+                 then abs(p_year - c.year) <= 3 and c.generation = p_generation
+               when t.use_near then abs(p_year - c.year) <= 3
+               else true
+          end
+  ) f;
+$$;
+
+--
+-- Name: FUNCTION comparable_prices(p_year integer, p_mileage integer, p_generation integer, p_e_clutch integer, p_a2_limited integer, p_ids uuid[], p_years integer[], p_kms integer[], p_prices numeric[], p_generations integer[], p_e_clutches integer[], p_a2_limiteds integer[], p_except uuid, p_tiers boolean, p_per_year numeric, p_per_1000km numeric, p_e_clutch_premium numeric, p_a2_limited_premium numeric); Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON FUNCTION public.comparable_prices(p_year integer, p_mileage integer, p_generation integer, p_e_clutch integer, p_a2_limited integer, p_ids uuid[], p_years integer[], p_kms integer[], p_prices numeric[], p_generations integer[], p_e_clutches integer[], p_a2_limiteds integer[], p_except uuid, p_tiers boolean, p_per_year numeric, p_per_1000km numeric, p_e_clutch_premium numeric, p_a2_limited_premium numeric) IS 'The comparables of a bike (packed in arrays) brought to its year, mileage and version: how many, the median and the quartiles (N.142). Pure; no search_path so that it is inlined.';
 
 --
 -- Name: cosmetic_damage(text); Type: FUNCTION; Schema: public; Owner: -
@@ -1940,55 +1975,40 @@ CREATE FUNCTION public.exit_price(p_motorcycle_id uuid, p_year integer, p_mileag
     from public.listings e
     where e.id = p_except
   ),
-  generations as (
-    select m.generation_years as years
+  model as (
+    select m.generation_years as years,
+           public.model_generation(m.generation_years, p_year) as generation
     from public.motorcycles m where m.id = p_motorcycle_id
   ),
-  gone as (
-    select c.year, c.mileage, c.price,
-           p_year is not null and abs(p_year - c.year) <= 3 as near,
-           p_year is not null and abs(p_year - c.year) <= 3
-             and public.model_generation(g.years, c.year)
-                 = public.model_generation(g.years, p_year) as same_generation
+  packed as (
+    select array_agg(c.year::integer) as years,
+           array_agg(c.mileage) as kms,
+           array_agg(c.price) as prices,
+           array_agg(public.model_generation(g.years, c.year::integer)) as generations,
+           array_agg(0) as zeros
     from public.listings c
-    cross join generations g
+    cross join model g
     where c.motorcycle_id = p_motorcycle_id
       and c.status in ('removed', 'sold')
       and c.last_seen_at >= now() - interval '90 days'
       and c.duplicate_of is null
       and c.price >= 300
-      and (p_year is null or c.year is not null)
-      and (p_mileage is null or c.mileage is not null)
       and public.exit_kind(c) in ('sold_in_text', 'likely_sold')
       and not exists (
         select 1 from excepted x
         where c.id = x.id or c.id = x.duplicate_of
       )
-  ),
-  chosen as (
-    select g.*
-    from gone g
-    where case
-      when (select count(*) from gone n where n.same_generation) >= 5
-        then g.same_generation
-      when (select count(*) from gone n where n.near) >= 5 then g.near
-      else true
-    end
-  ),
-  adjusted as (
-    select ch.price * public.age_mileage_factor(
-             p_year - ch.year,
-             p_mileage - ch.mileage,
-             coalesce(d.per_year, 0.04),
-             coalesce(d.per_1000km, 0.002)
-           ) as price
-    from chosen ch
-    left join public.model_depreciation d on d.motorcycle_id = p_motorcycle_id
   )
-  select
-    count(*)::integer,
-    round((percentile_cont(0.5) within group (order by price))::numeric, 2)
-  from adjusted;
+  select f.comparable_count, f.median_price
+  from packed k
+  cross join model g
+  left join public.model_depreciation d on d.motorcycle_id = p_motorcycle_id
+  cross join lateral public.comparable_prices(
+    p_year, p_mileage, g.generation, 0, 0,
+    null, k.years, k.kms, k.prices, k.generations, k.zeros, k.zeros,
+    null, true,
+    coalesce(d.per_year, 0.04), coalesce(d.per_1000km, 0.002),
+    0, 0) f;
 $$;
 
 --
@@ -8383,7 +8403,7 @@ CREATE VIEW public.listing_fair_prices WITH (security_invoker='true') AS
         ), models AS (
          SELECT c.motorcycle_id,
             array_agg(c.id ORDER BY c.id) AS ids,
-            array_agg(c.year ORDER BY c.id) AS years,
+            array_agg((c.year)::integer ORDER BY c.id) AS years,
             array_agg(c.mileage ORDER BY c.id) AS kms,
             array_agg(c.price ORDER BY c.id) AS prices,
             array_agg(c.generation ORDER BY c.id) AS generations,
@@ -8405,7 +8425,7 @@ CREATE VIEW public.listing_fair_prices WITH (security_invoker='true') AS
           WHERE ((g.status = ANY (ARRAY['removed'::public.listing_status, 'sold'::public.listing_status])) AND (g.last_seen_at >= (now() - '90 days'::interval)) AND (g.duplicate_of IS NULL) AND (g.price >= (300)::numeric) AND (public.exit_kind(g.*) = ANY (ARRAY['sold_in_text'::text, 'likely_sold'::text])))
         ), sold_models AS (
          SELECT c.motorcycle_id,
-            array_agg(c.year ORDER BY c.id) AS years,
+            array_agg((c.year)::integer ORDER BY c.id) AS years,
             array_agg(c.mileage ORDER BY c.id) AS kms,
             array_agg(c.price ORDER BY c.id) AS prices,
             array_agg(c.generation ORDER BY c.id) AS generations,
@@ -8423,47 +8443,23 @@ CREATE VIEW public.listing_fair_prices WITH (security_invoker='true') AS
           GROUP BY p.motorcycle_id
         )
  SELECT l.id AS listing_id,
-    f.comparable_count,
-    public.blend_fair_price(f.fair_price, s.sold_price, (s.sold_count)::integer) AS fair_price,
+    (f.comparable_count)::bigint AS comparable_count,
+    public.blend_fair_price(f.median_price, s.median_price, s.comparable_count) AS fair_price,
         CASE
             WHEN (((l.e_clutch + l.a2_limited) > 0) AND (pr.motorcycle_id IS NOT NULL)) THEN public.version_premium_notes((l.e_clutch = 1), pr.e_clutch, pr.e_clutch_ads, (l.a2_limited = 1), pr.a2_limited, pr.a2_limited_ads)
             ELSE NULL::jsonb
         END AS version_premiums,
-    f.fair_price AS asking_price,
-    (s.sold_count)::integer AS sold_count,
-    s.sold_price,
-    public.sold_price_weight((s.sold_count)::integer) AS sold_weight
-   FROM ((((((((live l
+    f.median_price AS asking_price,
+    s.comparable_count AS sold_count,
+    s.median_price AS sold_price,
+    public.sold_price_weight(s.comparable_count) AS sold_weight
+   FROM ((((((live l
      JOIN models a ON ((a.motorcycle_id = l.motorcycle_id)))
      JOIN public.model_depreciation d ON ((d.motorcycle_id = l.motorcycle_id)))
      LEFT JOIN premiums pr ON ((pr.motorcycle_id = l.motorcycle_id)))
      LEFT JOIN sold_models so ON ((so.motorcycle_id = l.motorcycle_id)))
-     CROSS JOIN LATERAL ( SELECT (count(*) FILTER (WHERE ((abs((l.year - c.year)) <= 3) AND (l.generation = c.generation))) >= 5) AS use_generation,
-            (count(*) FILTER (WHERE (abs((l.year - c.year)) <= 3)) >= 5) AS use_near
-           FROM UNNEST(a.ids, a.years, a.kms, a.generations) c(id, year, mileage, generation)
-          WHERE ((c.id <> l.id) AND ((l.year IS NULL) OR (c.year IS NOT NULL)) AND ((l.mileage IS NULL) OR (c.mileage IS NOT NULL)))) ch)
-     CROSS JOIN LATERAL ( SELECT count(*) AS comparable_count,
-            round((percentile_cont((0.5)::double precision) WITHIN GROUP (ORDER BY (((c.price)::double precision * GREATEST((0.35)::double precision, LEAST((2.5)::double precision, exp((((d.per_year * (COALESCE(((l.year - c.year))::integer, 0))::numeric) - ((d.per_1000km * (COALESCE((l.mileage - c.mileage), 0))::numeric) / 1000.0)))::double precision)))) * exp((((COALESCE(pr.e_clutch, (0)::numeric) * ((l.e_clutch - c.e_clutch))::numeric) + (COALESCE(pr.a2_limited, (0)::numeric) * ((l.a2_limited - c.a2_limited))::numeric)))::double precision))))::numeric, 2) AS fair_price
-           FROM UNNEST(a.ids, a.years, a.kms, a.prices, a.generations, a.e_clutches, a.a2_limiteds) c(id, year, mileage, price, generation, e_clutch, a2_limited)
-          WHERE ((c.id <> l.id) AND ((l.year IS NULL) OR (c.year IS NOT NULL)) AND ((l.mileage IS NULL) OR (c.mileage IS NOT NULL)) AND
-                CASE
-                    WHEN ch.use_generation THEN ((abs((l.year - c.year)) <= 3) AND (l.generation = c.generation))
-                    WHEN ch.use_near THEN (abs((l.year - c.year)) <= 3)
-                    ELSE true
-                END)) f)
-     CROSS JOIN LATERAL ( SELECT (count(*) FILTER (WHERE ((abs((l.year - c.year)) <= 3) AND (l.generation = c.generation))) >= 5) AS use_generation,
-            (count(*) FILTER (WHERE (abs((l.year - c.year)) <= 3)) >= 5) AS use_near
-           FROM UNNEST(so.years, so.kms, so.generations) c(year, mileage, generation)
-          WHERE (((l.year IS NULL) OR (c.year IS NOT NULL)) AND ((l.mileage IS NULL) OR (c.mileage IS NOT NULL)))) sch)
-     CROSS JOIN LATERAL ( SELECT count(*) AS sold_count,
-            round((percentile_cont((0.5)::double precision) WITHIN GROUP (ORDER BY (((c.price)::double precision * GREATEST((0.35)::double precision, LEAST((2.5)::double precision, exp((((d.per_year * (COALESCE(((l.year - c.year))::integer, 0))::numeric) - ((d.per_1000km * (COALESCE((l.mileage - c.mileage), 0))::numeric) / 1000.0)))::double precision)))) * exp((((COALESCE(pr.e_clutch, (0)::numeric) * ((l.e_clutch - c.e_clutch))::numeric) + (COALESCE(pr.a2_limited, (0)::numeric) * ((l.a2_limited - c.a2_limited))::numeric)))::double precision))))::numeric, 2) AS sold_price
-           FROM UNNEST(so.years, so.kms, so.prices, so.generations, so.e_clutches, so.a2_limiteds) c(year, mileage, price, generation, e_clutch, a2_limited)
-          WHERE (((l.year IS NULL) OR (c.year IS NOT NULL)) AND ((l.mileage IS NULL) OR (c.mileage IS NOT NULL)) AND
-                CASE
-                    WHEN sch.use_generation THEN ((abs((l.year - c.year)) <= 3) AND (l.generation = c.generation))
-                    WHEN sch.use_near THEN (abs((l.year - c.year)) <= 3)
-                    ELSE true
-                END)) s)
+     CROSS JOIN LATERAL public.comparable_prices((l.year)::integer, l.mileage, l.generation, l.e_clutch, l.a2_limited, a.ids, a.years, a.kms, a.prices, a.generations, a.e_clutches, a.a2_limiteds, l.id, true, d.per_year, d.per_1000km, pr.e_clutch, pr.a2_limited) f(comparable_count, median_price, low_price, high_price))
+     CROSS JOIN LATERAL public.comparable_prices((l.year)::integer, l.mileage, l.generation, l.e_clutch, l.a2_limited, NULL::uuid[], so.years, so.kms, so.prices, so.generations, so.e_clutches, so.a2_limiteds, NULL::uuid, true, d.per_year, d.per_1000km, pr.e_clutch, pr.a2_limited) s(comparable_count, median_price, low_price, high_price))
   WHERE (f.comparable_count > 0);
 
 --
@@ -10895,6 +10891,15 @@ GRANT ALL ON FUNCTION public.colour_in_text(p_variant text, p_description text) 
 GRANT ALL ON FUNCTION public.combine_deal_score(p_price_score integer, p_mileage_score integer, p_year_score integer, p_risk_score integer, p_extras integer, p_seller_score integer, p_w_price numeric, p_w_year_mileage numeric, p_w_risk numeric, p_w_seller numeric, p_mileage_share numeric, p_points_per_extra integer, p_max_extras integer, p_without_price integer) TO anon;
 GRANT ALL ON FUNCTION public.combine_deal_score(p_price_score integer, p_mileage_score integer, p_year_score integer, p_risk_score integer, p_extras integer, p_seller_score integer, p_w_price numeric, p_w_year_mileage numeric, p_w_risk numeric, p_w_seller numeric, p_mileage_share numeric, p_points_per_extra integer, p_max_extras integer, p_without_price integer) TO authenticated;
 GRANT ALL ON FUNCTION public.combine_deal_score(p_price_score integer, p_mileage_score integer, p_year_score integer, p_risk_score integer, p_extras integer, p_seller_score integer, p_w_price numeric, p_w_year_mileage numeric, p_w_risk numeric, p_w_seller numeric, p_mileage_share numeric, p_points_per_extra integer, p_max_extras integer, p_without_price integer) TO service_role;
+
+--
+-- Name: FUNCTION comparable_prices(p_year integer, p_mileage integer, p_generation integer, p_e_clutch integer, p_a2_limited integer, p_ids uuid[], p_years integer[], p_kms integer[], p_prices numeric[], p_generations integer[], p_e_clutches integer[], p_a2_limiteds integer[], p_except uuid, p_tiers boolean, p_per_year numeric, p_per_1000km numeric, p_e_clutch_premium numeric, p_a2_limited_premium numeric); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.comparable_prices(p_year integer, p_mileage integer, p_generation integer, p_e_clutch integer, p_a2_limited integer, p_ids uuid[], p_years integer[], p_kms integer[], p_prices numeric[], p_generations integer[], p_e_clutches integer[], p_a2_limiteds integer[], p_except uuid, p_tiers boolean, p_per_year numeric, p_per_1000km numeric, p_e_clutch_premium numeric, p_a2_limited_premium numeric) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.comparable_prices(p_year integer, p_mileage integer, p_generation integer, p_e_clutch integer, p_a2_limited integer, p_ids uuid[], p_years integer[], p_kms integer[], p_prices numeric[], p_generations integer[], p_e_clutches integer[], p_a2_limiteds integer[], p_except uuid, p_tiers boolean, p_per_year numeric, p_per_1000km numeric, p_e_clutch_premium numeric, p_a2_limited_premium numeric) TO service_role;
+GRANT ALL ON FUNCTION public.comparable_prices(p_year integer, p_mileage integer, p_generation integer, p_e_clutch integer, p_a2_limited integer, p_ids uuid[], p_years integer[], p_kms integer[], p_prices numeric[], p_generations integer[], p_e_clutches integer[], p_a2_limiteds integer[], p_except uuid, p_tiers boolean, p_per_year numeric, p_per_1000km numeric, p_e_clutch_premium numeric, p_a2_limited_premium numeric) TO anon;
+GRANT ALL ON FUNCTION public.comparable_prices(p_year integer, p_mileage integer, p_generation integer, p_e_clutch integer, p_a2_limited integer, p_ids uuid[], p_years integer[], p_kms integer[], p_prices numeric[], p_generations integer[], p_e_clutches integer[], p_a2_limiteds integer[], p_except uuid, p_tiers boolean, p_per_year numeric, p_per_1000km numeric, p_e_clutch_premium numeric, p_a2_limited_premium numeric) TO authenticated;
 
 --
 -- Name: FUNCTION cosmetic_damage(p_description text); Type: ACL; Schema: public; Owner: -

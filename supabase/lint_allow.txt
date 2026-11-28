@@ -166,3 +166,9 @@ authenticated_security_definer_function_executable_public_create_ad_import_key_
 authenticated_security_definer_function_executable_public_remove_ad_import_key_
 authenticated_security_definer_function_executable_public_my_shared_ads_
 authenticated_security_definer_function_executable_public_dismiss_shared_ad_p_id uuid
+# comparable_prices (N.142) has no search_path on purpose: a SQL function
+# with one is never inlined, and the fair-value view was 55 % slower
+# through it. It is security invoker and pure (plain values in, prices
+# out), names only pg_catalog's functions and operators, and its callers
+# that score run with search_path ''.
+function_search_path_mutable_public_comparable_prices_991aabad32373df2e82eaf92ed404732

@@ -1226,7 +1226,9 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   years when there are at least 5 of them, else those within 3 years when
   at least 5, else all; `motorcycles.generation_years`, the first model
   year of each, `model_generation()`, N.106; empty: no generations; the
-  same tiers in `bike_value` and `exit_price`; ads under 300 € never count), each
+  same tiers in `bike_value` and `exit_price`: one pure function,
+  `comparable_prices`, N.142, with no search_path so it is inlined; ads
+  under 300 € never count), each
   adjusted with `age_mileage_factor` (x0.35-2.5) using
   the model's own rates (`model_depreciation`): least-squares fit of
   ln(price) on year and mileage over its live listings (ads under 300 € left out), from 30 listings,
