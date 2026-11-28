@@ -126,7 +126,7 @@ the migration (`deploy-web.yml`) and deploys the app.
 5. **Light runs.** `collect.yml`'s Refresh step reads in full at 00, 08,
    14 and 20 h (R.2): keep those among the run hours, and the longest gap
    between them under `lightRunWindow` (12 h, `fetch_searches.dart`).
-6. **Docs.** This file, `CLAUDE.md` (Database conventions, Layout),
+6. **Docs.** This file, `docs/architecture/database.md` and `workflows.md`,
    `collect.yml`'s comment and `docs/roadmap.status.md`.
 
 The weekly summary works the same way (job `weekly-summary`, `52 * * * 1`,

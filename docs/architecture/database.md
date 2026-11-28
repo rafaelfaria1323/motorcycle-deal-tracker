@@ -1,0 +1,209 @@
+# Database conventions (Supabase / Postgres)
+
+The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
+
+- Functions: `security definer`, `set search_path = ''`, fully qualified
+  names, and `revoke all ... from public, anon, authenticated` unless the app
+  must call them. Views: `with (security_invoker = true)`.
+  A function that reads many ads is never granted to `anon` (the
+  publishable key alone; N.140: `bike_value`, `typed_ad_score`,
+  `price_drop_outlook`, `listing_time_to_sale`, `dealer_listings`,
+  `exit_price`, `gone_deals`...): the app always has a session first (an
+  anonymous one is `authenticated`). `anon` keeps only what the page's
+  first request reads, the invite page and `receive_shared_ad`
+  (`session_only_functions_test.sql`).
+- Rules written in both SQL and the app (collection hours, equipment and
+  colour codes, ISV bands, the placeholder price, the normal yearly
+  mileage, photo hint codes, districts) are compared with `schema.sql` by
+  `app/test/database_mirror_test.dart` and `districts_test.dart`: a
+  migration that changes one fails the app's tests until the app follows.
+- Table privileges: anon and authenticated have only `select` on public's
+  tables (also tables made later: default privileges); authenticated writes
+  only saved_searches, listing_favourites, user_home, ownership_settings,
+  owned_bikes,
+  inserts/updates its own listing_card_preferences, account_languages and quiet_hours,
+  deletes invites and push_subscriptions, and updates `alerts.read_at`;
+  `favourite_shares` has no API access (its RPCs)
+  (`20261024170000_tighten_api_grants.sql`, `api_grants_test.sql`). A new
+  table the app writes needs its own `grant` (RLS still limits the rows);
+  everything else goes through security definer functions.
+- Every UPDATE and DELETE in a function has a WHERE (`where id` on the
+  one-row tables, `where true` for all rows): Supabase's API loads
+  pg-safeupdate, which refuses them otherwise, also inside functions the
+  app or the collector calls (`make sql-lint`'s safeupdate check).
+- Pure scoring functions take plain values (testable with literals).
+- Scoring speed: the description's signals are stored per listing
+  (`text_signals` = `description_signals()`: accident, repair, scratches,
+  A2 version, single owner, not legalised; `text_extras` = `listing_extras()`), filled by
+  the trigger `listings_text_signals` only when the variant or description
+  changes; the risk view reads them through `risk_from_signals`
+  (`risk_assessment` = the same rules on raw text, for tests). A migration
+  that changes one of those text functions must refresh them: `update
+  public.listings set text_signals = null where ...` (the trigger fills
+  them again; null is worked out on the fly meanwhile).
+  `recalculate_deal_scores()` runs with `jit = off` (compiling cost more
+  than it saved), reads `listing_fair_prices` once (each model's live ads
+  packed into arrays, N.113) and shares the risk rules with
+  `listing_risk_scores` through `listing_risk(listing, fair_price)`; it
+  writes only listings whose score, risk or breakdown changed, so
+  `scored_at` is when the score last changed. `mark_duplicates` skips the
+  description's trigrams for pairs whose other facts can't reach the
+  threshold. Computed fields the lists read per row (`in_my_models`,
+  `distance_km`, `my_colour`) are written out in one function each: a
+  chain of SQL functions with `set search_path` is never inlined, and
+  each call costs per row. The collector's role (`service_role`) has a 60 s
+  statement timeout (Supabase's default is about 8 s). Each run stores how
+  long the scores took (`collector_runs.scoring_ms`, from finishRun's
+  "Scored N listing(s) in X ms." line, `scoringMs`); "Estado da recolha"
+  warns above 30 s.
+- The service-role key is only ever used by the collector, never the app.
+  Its client asks once more, 5 s later, after a lost connection or a
+  gateway's 502/503/504 (`retryingClient`, N.56): keep the collector's
+  writes safe to repeat (upserts, functions that give the same result
+  twice). In a refresh, what still fails is one site's failure.
+- `source_data_quality` (view, readable by everyone) feeds "Qualidade dos
+  dados" in "Estado da recolha" (admins; F.5), including `last_seen_at` (stale after 24 h: "verifique a
+  recolha") and `sharp_price_changes` (live listings whose price moved by
+  50 % or more in one step in the last 30 days, between real prices
+  only: a placeholder under 300 € is skipped, N.134).
+- `collector_runs` is readable only by non-anonymous users. What a run
+  did comes from the report refresh.dart writes (`--report`, `RunReport`,
+  `pipeline/run_report.dart`, N.57: each site's outcome, error line,
+  requests, read issues with their `IssueKind` and searches; the counts,
+  scoring time and whether it finished), read by report_run.dart
+  (`reportStatus`, `reportProblems`). Only a run that left no report, or
+  one without a site, is read from its log as before (`runStatus`,
+  `runProblems`, `runCounts`...: keep those log lines' wording for that
+  case). `steps_ms` each step's
+  milliseconds per site and `all` (N.118, `RunReport.steps`, `timeStep`;
+  "Onde vai o tempo", `stepTimesText`). `requests` holds
+  the requests each site used, `counts` what the run did over both sites
+  (`new`, `price_changes`, `removed`, `alerts`). report_run.dart also sends a notification to the
+  admins' devices (Web Push, `pushToUsers`; a tap opens "Estado da
+  recolha") when a run's status differs from the previous run's (`run_health.dart`:
+  the error lines of each site, or "voltou a funcionar"), never twice for
+  the same problem. Status `partial` (`runStatus`): the only problems were
+  `Failed:` lines (a timeout or server error after the retry), the pages
+  they left unread, or a page the site served without its results (and
+  the search whose missing pages are those, N.116) while
+  another search of that site was read in full, and the run still
+  finished; it counts as ok unless the run before also failed on the
+  same site ("falhou duas vezes seguidas"), its GitHub job stays green with
+  a warning, and the app shows it as "Incompleta". A refresh that got to
+  "== all sites ==" without any site section failed, whatever its exit
+  code (`readNoSite`, N.47). It also stores `problems` (`runProblems`, runs not
+  ok), `sites` (each fetch state file's `report()`: requests today,
+  paused until), `searches` (`searchesRead`: per search the pages it
+  spans and the pages read, from `searches.json`'s `pages`, the ads found,
+  how many are followed models, and whether it was read in full; from
+  importBatch's "Search (<site>): ..." lines, keep their wording) and
+  `run_url` (`githubRunUrl`), shown to admins in
+  Mais › "Estado da recolha" (`collection_status_page.dart`, route
+  `/collection-status`, pushed; also the last 30 days' failures by site
+  and cause, `failureHistoryText`, this month's runs and GitHub minutes,
+  and the data quality), with the database's size against the
+  free plan's 500 MB and its 5 biggest tables (`database_usage`, admins;
+  red from 80 %), and "Serviços externos": the requests the weekly steps
+  sent to API Ninjas and Gemini this month and last (N.101: each client's
+  `requests`, stored by `record_api_usage` per Lisbon day in `api_usage`,
+  RLS, no API access; read by `api_usage()`, admins; `apiUsageText`).
+- Schedules live in Supabase, not in the workflows (GitHub's scheduler never
+  started `collect.yml`): pg_cron jobs `collect-listings` (`0 * * * *`,
+  `dispatch_collection()`: only at the Lisbon hours 0, 8, 10, 12, 14, 16,
+  18, 20 and 22, `collection_due`, so summer time needs no change)
+  and `weekly-summary` (`52 * * * 1`, `dispatch_weekly_summary()`: only at
+  08:52 Lisbon time, `weekly_summary_due`) call `dispatch_workflow()`, which
+  starts the workflow through GitHub's workflow_dispatch API with pg_net and
+  the Vault secret `github_dispatch_token` (fine-grained, this repo only,
+  Actions read/write; created by Rafael, see `docs/hosting.md`; admins can
+  also start them from the app, `start_workflow`). Change a
+  schedule with a migration calling `cron.schedule` with the same job name;
+  the collection's hours: `docs/hosting.md`, "Changing the schedule"
+  (database, app and tests together).
+- GitHub token: pg_cron job `github-token-check` (`7 8 * * *`) runs
+  `check_github_token()` (GET collect.yml with the Vault token through
+  `http`; state in `github_token_check`, one row, no API access; the
+  expiry from GitHub's `github-authentication-token-expiration` header);
+  refused or ending within 14 days keeps an admin notice once a day. Admins see
+  it in "Estado da recolha" (`github_token_status`, checks again).
+- Fuel prices (N.74): pg_cron job `refresh-fuel-prices` (`41 9 * * *`)
+  runs `refresh_fuel_prices()`: one GET through `http` to DGEG's public
+  API (precoscombustiveis.dgeg.gov.pt, no key, `docs/sources.md`) for the
+  last week's national daily average of "Gasolina simples 95" (id 3201),
+  upserted into `fuel_prices` (readable by everyone; over 400 days old
+  deleted); a failure only warns, the app keeps the last price.
+- Recalls (N.86): the collector reads the EU Safety Gate's weekly XML
+  reports at the start of `finishRun`'s recalls step (N.143,
+  `readSafetyGate`, `recalls/safety_gate.dart`; ec.europa.eu, no key,
+  `docs/sources.md`; the list at most every 20 h, unread reports newest
+  first, 3 s apart, 2 minutes a run, read once each; a failure is only
+  logged) and hands each text to the database, which only parses it
+  (`safety_gate_reading`, `store_safety_gate_list` / `_report` /
+  `_translation`, `RecallStore`; service role; `safety_gate_reports`,
+  `safety_gate_state`, no API access; before N.143 a pg_cron job made
+  the requests itself, each holding a connection) ->
+  `vehicle_recalls` (motorcycles, mopeds and scooters only, en and pt
+  text; readable by everyone). `recall_is_of_model`: brand named, model
+  or alias among the alert's words or joined neighbours (+ "a"). The
+  computed field `listings.recalls` (`model_recalls`: all of the model's,
+  `applies` = the bike's year within the production years + 1, or none
+  given; select it explicitly). App: `RecallsCard` (Avaliação: those that
+  apply; Mercado: the others), `recall_text.dart`, and the checklist item
+  `recall:<case number>` (a visit blocker, `isVisitBlocker`). Never a score.
+  N.87: computed fields `recalls(owned_bikes)` (those that apply, "A minha
+  mota") and `recalls(motorcycles)` (all, "Mercado por modelo"'s cards,
+  `RecallTile`); `finishRun`'s last step (`noticeRecalls`,
+  `notify/recall_push.dart`) pushes each account once per recall of an
+  owned bike or a live favourite (`pending_recall_notices(p_at)`: stored
+  after the bike was bought or made a favourite, `vehicle_recalls.stored_at`,
+  published within `recall_notice_days()` = 60, outside quiet hours;
+  `mark_recall_noticed`, `recall_notices`, RLS, no API access; marked when
+  a device took it or there is none). Push-test kind `recall`.
+- Watchdog: pg_cron job `collection-watchdog` (`20 * * * *`) runs
+  `check_collection_runs()`: no run recorded for 9 h keeps an admin
+  notice (`collection_stopped`), repeated once a day; the next run keeps
+  the recovery (`collection_resumed`). State in `collection_watchdog`
+  (one row, no API access).
+- Admin notices (N.114, in place of Telegram): `add_admin_notice(kind,
+  details, quiet_for)` (service role; kinds `collection_stopped`,
+  `collection_resumed`, `github_token_refused`, `github_token_expiring`,
+  `listings_pruned`, `database_growing`, `tax_tables`; nothing when the same was kept within
+  `quiet_for`) stores it in `admin_notices` (RLS, no API access) and
+  starts `notices.yml` (`dispatch_workflow`); `bin/admin_notices.dart`
+  and `report_run.dart` take the waiting ones (`take_admin_notices`, a
+  10-minute lease) and push them to the admins' devices in each one's
+  language (`adminNoticePush`, a tap opens "Estado da recolha";
+  `mark_admin_notice_sent` when a device took it, none exists, or 24 h
+  on). pg_cron `prune-admin-notices` (`47 3 * * *`) deletes those sent 90
+  days ago. A dead GitHub token can't start notices.yml: its warning
+  comes 14 days before, and the app's Recolha line tints after 12 h.
+- Space: pg_cron job `prune-unfollowed-listings` (`37 3 * * *`) runs
+  `prune_unfollowed_listings()`: only once the database reaches 400 MB
+  (80 % of the free 500 MB), it deletes listings of models nobody follows
+  that are gone (removed/sold) for 30+ days, from the sites, and not a
+  favourite, alerted, or the earlier ad of a relist or duplicate; a
+  deletion keeps an admin notice. The file doesn't shrink (the space is
+  reused), so it keeps pruning daily while above. Before that, pg_cron
+  `check-database-growth` (`57 3 * * *`, N.144) keeps the day's size
+  (`database_sizes`, 90 days, no API access) and `check_database_growth()`
+  keeps the notice `database_growing` (weekly at most) when the growth of
+  the last four weeks reaches 400 MB, or 500 MB above it, within 60 days.
+- Anonymous users: pg_cron job `prune-anonymous-users` (`43 3 * * *`)
+  runs `prune_anonymous_users()`: deletes anonymous users made 30+ days
+  ago with no session used in 30 days (`auth.sessions`; they own nothing,
+  foreign keys cascade). Accounts are never touched; a pruned visitor
+  just signs in anonymously again.
+- Gone favourites (N.124): pg_cron job `prune-gone-favourites`
+  (`29 * * * *`) runs `prune_gone_favourites()`: deletes the favourites
+  whose ad is removed or sold and was last seen a day ago or more (a run
+  that missed an ad brings it back on the next full read; the note,
+  checklist and visit go with it). The removal alert comes first, in the
+  run that removes the ad; a relist then alerts only through alerts still
+  shown (`back_on_market`).
+- Shared ads (N.110c): pg_cron job `prune-shared-ads` (`51 3 * * *`) runs
+  `prune_shared_ads()`: deletes the iPhone shortcut's ads dismissed a day
+  ago and every one 7+ days old (dismissing already wiped the content).
+- The app's next-run time (`collection_text.dart`, `collectionHours` and
+  the EU summer-time rule) mirrors `collection_due`: change both together
+  (`database_mirror_test.dart` compares the hours).
+- Watch out: `greatest`/`least` ignore nulls.
