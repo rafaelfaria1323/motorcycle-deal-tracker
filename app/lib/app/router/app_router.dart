@@ -173,12 +173,13 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.importBike,
-      builder: (context, state) => const BikeValuePage(importing: true),
+      builder: (context, state) =>
+          const BikeValuePage(mode: ValuationMode.importing),
     ),
     GoRoute(
       path: AppRoutes.checkAd,
       builder: (context, state) => BikeValuePage(
-        checkingAd: true,
+        mode: ValuationMode.checkingAd,
         initialLink: state.uri.queryParameters['link'],
       ),
     ),

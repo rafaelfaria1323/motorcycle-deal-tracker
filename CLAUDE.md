@@ -445,7 +445,12 @@ invites; written by the collector on each run).
   `model_comparison_text.dart`, `ModelComparisonCard`, rows shown with the
   listings comparison's `CompareRowView`), `valuation` (a bike's value, the import
   calculator, the cost of ownership, "A minha mota": `owned_bikes`,
-  `OwnedBikesCubit`, "Comprei esta" on the ad's Negociar, N.67; any
+  `OwnedBikesCubit`, "Comprei esta" on the ad's Negociar, N.67; the
+  valuation page (`BikeValuePage`, one form for its three
+  `ValuationMode`s, N.145) keeps only the form and its state: its queries
+  in `bike_value_queries.dart`, the result under it in `BikeValueResult`,
+  the form's parts in `TypedAdFields`, `ComparableYearsFields` and
+  `CheckAdSourceFields`; any
   model through "Outra marca ou modelo…", N.120, without collecting it
   (N.121: only following or asking its value does); its value
   month by month, `owned_bike_values`, kept and pushed by the Monday
@@ -1287,7 +1292,7 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   (`bike_value_push.dart`, opens `/worth?request=<id>`). pg_cron
   `expire-bike-value-models` (`29 3 * * *`) stops collecting such models
   30 days after the last request. Mais › "Avaliar um anúncio" (N.102,
-  `/check-ad`, the same page with `checkingAd`): an OLX or Standvirtual
+  `/check-ad`, the same page, `ValuationMode.checkingAd`): an OLX or Standvirtual
   ad's link (`adLinkOf`, `ad_link.dart` = `ad_link_source` /
   `ad_link_code`) with model, year and km (the model chosen from the
   link's title words when they name one, `ad_link_model.dart`, N.104:
@@ -1349,7 +1354,7 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   `prune-shared-ads` deletes the rows). Android: a shared non-OLX/Standvirtual
   link switches to the typed form.
   No ad page is ever read. Mais › "Comprar no estrangeiro"
-  (`/import`, the same page with `importing`): the same value, then the
+  (`/import`, the same page, `ValuationMode.importing`): the same value, then the
   import calculator above it; also on every listing with a price, in
   Mercado, against its asking price, the engine size filled in
   (`ImportComparison.listing`) (16.10, `import_cost.dart`, `import_cost_text.dart`, `ImportCostCard`;
