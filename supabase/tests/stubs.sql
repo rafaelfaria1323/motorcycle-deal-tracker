@@ -46,6 +46,9 @@ create function cron.schedule(n text, s text, c text) returns bigint language sq
   on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command;
   select 1::bigint
 $$;
+create function cron.unschedule(n text) returns boolean language sql as $$
+  delete from cron.job where jobname = n returning true
+$$;
 
 create schema net;
 create table net.calls (url text, body jsonb, headers jsonb);

@@ -564,5 +564,51 @@ void main() {
         expect(none.toString(), isNot(contains('Bike values answered')));
       },
     );
+
+    test(
+      'logs what Safety Gate gave; its failures never stop the run',
+      () async {
+        final read = StringBuffer();
+        await finishRun(
+          _Store(),
+          _Pushes(),
+          out: read,
+          readRecalls: () async => const SafetyGateRead(
+            requests: 3,
+            reports: 2,
+            recalls: 1,
+            problem: 'HTTP 503 for x',
+          ),
+        );
+        final failed = StringBuffer();
+        await finishRun(
+          _Store(),
+          _Pushes(),
+          out: failed,
+          readRecalls: () async => throw Exception('database gone'),
+        );
+        final nothing = StringBuffer();
+        await finishRun(
+          _Store(),
+          _Pushes(),
+          out: nothing,
+          readRecalls: () async =>
+              const SafetyGateRead(requests: 0, reports: 0, recalls: 0),
+        );
+
+        expect(
+          read.toString(),
+          contains(
+            'Safety Gate: 2 report(s) read, 1 recall(s), 3 request(s)\n'
+            'Safety Gate: HTTP 503 for x\n',
+          ),
+        );
+        expect(
+          failed.toString(),
+          contains('Safety Gate not read: Exception: database gone\n'),
+        );
+        expect(nothing.toString(), isNot(contains('Safety Gate')));
+      },
+    );
   });
 }

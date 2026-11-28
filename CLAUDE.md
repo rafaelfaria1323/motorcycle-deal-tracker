@@ -899,11 +899,16 @@ invites; written by the collector on each run).
   last week's national daily average of "Gasolina simples 95" (id 3201),
   upserted into `fuel_prices` (readable by everyone; over 400 days old
   deleted); a failure only warns, the app keeps the last price.
-- Recalls (N.86): pg_cron job `refresh-vehicle-recalls` (`13 * * * *`)
-  runs `refresh_vehicle_recalls()`: the EU Safety Gate's weekly XML
-  reports (ec.europa.eu, no key, `docs/sources.md`; the list at most every
-  20 h, unread reports newest first, 3 s apart, 2 minutes a run, read once
-  each: `safety_gate_reports`, `safety_gate_state`, no API access) ->
+- Recalls (N.86): the collector reads the EU Safety Gate's weekly XML
+  reports at the start of `finishRun`'s recalls step (N.143,
+  `readSafetyGate`, `recalls/safety_gate.dart`; ec.europa.eu, no key,
+  `docs/sources.md`; the list at most every 20 h, unread reports newest
+  first, 3 s apart, 2 minutes a run, read once each; a failure is only
+  logged) and hands each text to the database, which only parses it
+  (`safety_gate_reading`, `store_safety_gate_list` / `_report` /
+  `_translation`, `RecallStore`; service role; `safety_gate_reports`,
+  `safety_gate_state`, no API access; before N.143 a pg_cron job made
+  the requests itself, each holding a connection) ->
   `vehicle_recalls` (motorcycles, mopeds and scooters only, en and pt
   text; readable by everyone). `recall_is_of_model`: brand named, model
   or alias among the alert's words or joined neighbours (+ "a"). The

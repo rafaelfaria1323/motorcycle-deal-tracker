@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:collector/collector.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase/supabase.dart';
 
 /// One whole collection in one process: for each site, the searches of the
@@ -107,7 +108,20 @@ Future<void> main(List<String> args) async {
       }
 
       stdout.writeln('== all sites ==');
-      await finishRun(store, pushes, startedAt: startedAt, report: report);
+      // EU recalls from Safety Gate's public API (not a listing site: its
+      // own client, pauses and time budget, N.143).
+      final recallHttp = http.Client();
+      try {
+        await finishRun(
+          store,
+          pushes,
+          startedAt: startedAt,
+          report: report,
+          readRecalls: () => readSafetyGate(RecallStore(client), recallHttp),
+        );
+      } finally {
+        recallHttp.close();
+      }
     });
   } finally {
     if (reportPath != null) await report.writeTo(reportPath);
