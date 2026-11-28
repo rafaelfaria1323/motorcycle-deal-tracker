@@ -124,8 +124,10 @@ begin
   assert r.gone_count = 2 and r.typical_days is null
     and r.remaining_days is null, 'estimate from 2 ads';
 
-  -- Readable by anonymous visitors (listings are public).
-  assert has_function_privilege('anon',
+  -- Readable with a session, anonymous ones too; not by the key alone (N.140).
+  assert has_function_privilege('authenticated',
+    'public.listing_time_to_sale(uuid)', 'execute');
+  assert not has_function_privilege('anon',
     'public.listing_time_to_sale(uuid)', 'execute');
   assert not has_function_privilege('anon',
     'public.keep_market_position()', 'execute');

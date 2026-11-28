@@ -21,8 +21,13 @@ import sys
 AREAS = ("app", "collector", "db")
 
 # Files read by tests of both packages (districts, the shortcut script,
-# push hosts, the text audit compare with the schema snapshot).
+# push hosts, the text audit, the app's copies of the database's rules in
+# database_mirror_test.dart compare with the schema snapshot).
 SHARED = {"supabase/schema.sql"}
+
+# Files outside app/ that the app's tests read: the photo examiner's hint
+# codes (database_mirror_test.dart).
+READ_BY_APP = {"tool/photo_examine.py"}
 
 # Files that drive the test jobs themselves: every job runs.
 EVERYTHING = {
@@ -48,6 +53,8 @@ def areas_of(path):
         return set(AREAS)
     if path in SHARED:
         return {"app", "collector", "db"}
+    if path in READ_BY_APP:
+        return {"app", "db"}
     if path.startswith("app/") or path == ".fvmrc":
         # collector-db's copy-paste and font checks read the app too.
         return {"app", "db"}

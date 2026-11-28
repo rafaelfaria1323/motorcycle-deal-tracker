@@ -10773,7 +10773,6 @@ GRANT ALL ON FUNCTION public.auth_admin_request(p_method text, p_path text, p_bo
 --
 
 REVOKE ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer) TO anon;
 GRANT ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer) TO authenticated;
 GRANT ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer) TO service_role;
 
@@ -10781,7 +10780,7 @@ GRANT ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_
 -- Name: FUNCTION bike_value_in_years(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer); Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON FUNCTION public.bike_value_in_years(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO anon;
+REVOKE ALL ON FUNCTION public.bike_value_in_years(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.bike_value_in_years(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO authenticated;
 GRANT ALL ON FUNCTION public.bike_value_in_years(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO service_role;
 
@@ -10799,7 +10798,6 @@ GRANT ALL ON FUNCTION public.bike_value_model(p_brand text, p_model text, p_olx_
 
 REVOKE ALL ON FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO service_role;
-GRANT ALL ON FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO anon;
 GRANT ALL ON FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO authenticated;
 
 --
@@ -10949,7 +10947,6 @@ GRANT ALL ON FUNCTION public.database_usage() TO service_role;
 
 REVOKE ALL ON FUNCTION public.dealer_listings(p_name text, p_limit integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.dealer_listings(p_name text, p_limit integer) TO service_role;
-GRANT ALL ON FUNCTION public.dealer_listings(p_name text, p_limit integer) TO anon;
 GRANT ALL ON FUNCTION public.dealer_listings(p_name text, p_limit integer) TO authenticated;
 
 --
@@ -11102,7 +11099,6 @@ GRANT ALL ON FUNCTION public.exit_kind(l public.listings) TO service_role;
 
 REVOKE ALL ON FUNCTION public.exit_price(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_except uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.exit_price(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_except uuid) TO service_role;
-GRANT ALL ON FUNCTION public.exit_price(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_except uuid) TO anon;
 GRANT ALL ON FUNCTION public.exit_price(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_except uuid) TO authenticated;
 
 --
@@ -11260,7 +11256,6 @@ GRANT ALL ON FUNCTION public.github_token_status() TO service_role;
 
 REVOKE ALL ON FUNCTION public.gone_deals(p_motorcycle_id uuid, p_days integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.gone_deals(p_motorcycle_id uuid, p_days integer) TO service_role;
-GRANT ALL ON FUNCTION public.gone_deals(p_motorcycle_id uuid, p_days integer) TO anon;
 GRANT ALL ON FUNCTION public.gone_deals(p_motorcycle_id uuid, p_days integer) TO authenticated;
 
 --
@@ -11409,7 +11404,6 @@ GRANT ALL ON FUNCTION public.listing_risk(p_listing public.listings, p_fair_pric
 --
 
 REVOKE ALL ON FUNCTION public.listing_time_to_sale(p_listing_id uuid) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.listing_time_to_sale(p_listing_id uuid) TO anon;
 GRANT ALL ON FUNCTION public.listing_time_to_sale(p_listing_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.listing_time_to_sale(p_listing_id uuid) TO service_role;
 
@@ -11796,7 +11790,6 @@ GRANT ALL ON FUNCTION public.power_version(p_variant text, p_description text) T
 --
 
 REVOKE ALL ON FUNCTION public.price_drop_outlook(p_listing_id uuid, p_days integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.price_drop_outlook(p_listing_id uuid, p_days integer) TO anon;
 GRANT ALL ON FUNCTION public.price_drop_outlook(p_listing_id uuid, p_days integer) TO authenticated;
 GRANT ALL ON FUNCTION public.price_drop_outlook(p_listing_id uuid, p_days integer) TO service_role;
 
@@ -11805,7 +11798,6 @@ GRANT ALL ON FUNCTION public.price_drop_outlook(p_listing_id uuid, p_days intege
 --
 
 REVOKE ALL ON FUNCTION public.price_drop_outlook_among(p_listing_id uuid, p_days integer, p_models uuid[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.price_drop_outlook_among(p_listing_id uuid, p_days integer, p_models uuid[]) TO anon;
 GRANT ALL ON FUNCTION public.price_drop_outlook_among(p_listing_id uuid, p_days integer, p_models uuid[]) TO authenticated;
 GRANT ALL ON FUNCTION public.price_drop_outlook_among(p_listing_id uuid, p_days integer, p_models uuid[]) TO service_role;
 
@@ -12475,7 +12467,6 @@ GRANT ALL ON FUNCTION public.tracked_by_me(m public.motorcycles) TO service_role
 
 REVOKE ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) TO service_role;
-GRANT ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) TO anon;
 GRANT ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) TO authenticated;
 
 --

@@ -71,8 +71,8 @@ end $$;
 
 do $$
 begin
-  assert has_function_privilege('anon', 'public.exit_price(uuid, integer, integer, uuid)', 'execute'),
-    'visitors can read it';
+  assert not has_function_privilege('anon', 'public.exit_price(uuid, integer, integer, uuid)', 'execute'),
+    'only with a session (N.140)';
   assert has_function_privilege('authenticated', 'public.exit_price(uuid, integer, integer, uuid)', 'execute'),
     'accounts can read it';
 end $$;

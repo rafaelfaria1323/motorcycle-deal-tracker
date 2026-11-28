@@ -105,8 +105,8 @@ begin
   select * into r from public.listing_time_to_sale(me);
   assert r.gone_count = 5 and r.similar_models = '{}', format('own five: %s', r);
 
-  assert has_function_privilege('anon', 'public.listing_time_to_sale(uuid)', 'execute')
-     and has_function_privilege('anon', 'public.price_drop_outlook(uuid, integer)', 'execute'),
-    'still readable by visitors';
+  assert has_function_privilege('authenticated', 'public.listing_time_to_sale(uuid)', 'execute')
+     and has_function_privilege('authenticated', 'public.price_drop_outlook(uuid, integer)', 'execute'),
+    'still readable with a session';
 end;
 $$;

@@ -102,19 +102,20 @@ begin
   assert not exists (select from public.typed_ad_score(gen_random_uuid(), 2021, 20000, 7000, true)),
     'an unknown model';
 
-  assert has_function_privilege('anon',
+  assert not has_function_privilege('anon',
            'public.typed_ad_score(uuid, integer, integer, numeric, boolean, integer, boolean, boolean, text, text, integer, integer, text, text)',
            'execute'),
-    'visitors can score a typed ad';
+    'not without a session (N.140)';
 end;
 $$;
 
--- As a visitor.
-set local role anon;
+-- In an anonymous session.
+set local role authenticated;
+set local test.jwt = '{"is_anonymous": true}';
 do $$
 begin
   assert exists (select from public.typed_ad_score(
     (select id from public.motorcycles where slug = 'yamaha-mt-07'), 2021, 20000, 7000, true)),
-    'scored for a visitor';
+    'scored in an anonymous session';
 end;
 $$;

@@ -42,6 +42,10 @@ class NeededTest(unittest.TestCase):
     def test_the_schema_snapshot_is_read_by_both_suites(self):
         self.assertEqual(needed(["supabase/schema.sql"]), ALL)
 
+    def test_the_photo_examiner_is_read_by_the_apps_tests(self):
+        self.assertEqual(needed(["tool/photo_examine.py"]),
+                         {"app": True, "collector": False, "db": True})
+
     def test_what_drives_the_check_needs_everything(self):
         for path in ("Makefile", ".github/workflows/check.yml",
                      "tool/test_shard.py", "tool/lcov_summary.py"):

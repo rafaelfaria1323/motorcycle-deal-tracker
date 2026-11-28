@@ -47,10 +47,11 @@ begin
     'as many ads as the dealer figures count';
 end $$;
 
--- Readable by visitors, like the listings and the dealer figures.
-set local role anon;
+-- Readable in any session, anonymous ones too (not by the key alone, N.140).
+set local role authenticated;
+set local test.jwt = '{"is_anonymous": true}';
 do $$
 begin
-  assert (select count(*) from public.dealer_listings('Motos Lda')) = 4, 'anon reads it';
+  assert (select count(*) from public.dealer_listings('Motos Lda')) = 4, 'an anonymous session reads it';
 end $$;
 reset role;

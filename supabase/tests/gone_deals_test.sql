@@ -68,8 +68,8 @@ end $$;
 
 do $$
 begin
-  assert has_function_privilege('anon', 'public.gone_deals(uuid, integer)', 'execute'),
-    'visitors can read it';
+  assert not has_function_privilege('anon', 'public.gone_deals(uuid, integer)', 'execute'),
+    'only with a session (N.140)';
   assert has_function_privilege('authenticated', 'public.gone_deals(uuid, integer)', 'execute'),
     'accounts can read it';
 end $$;
