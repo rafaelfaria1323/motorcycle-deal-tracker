@@ -153,6 +153,26 @@ extension NotificationText on NotificationLanguage {
           'models nobody follows.',
     ),
   );
+  (String, String) databaseGrowing(
+    String megabytes,
+    String perWeek,
+    String limit,
+    String days,
+  ) => (
+    _text(
+      '🗄️ A base de dados chega aos $limit MB em cerca de $days dias',
+      '🗄️ The database reaches $limit MB in about $days days',
+    ),
+    _text(
+      'Tem $megabytes MB e cresce $perWeek MB por semana. Aos 400 MB '
+          'apagam-se os anúncios antigos de modelos que ninguém acompanha; o '
+          'plano gratuito acaba nos 500 MB. Veja as maiores tabelas em '
+          'Estado da recolha.',
+      'It holds $megabytes MB and grows $perWeek MB a week. At 400 MB the '
+          "old listings of models nobody follows are deleted; the free plan "
+          'ends at 500 MB. See the biggest tables in Collection status.',
+    ),
+  );
   (String, String) taxTablesChanged(String year, List<String> differences) => (
     _text(
       '🧾 As tabelas do ISV e do IUC de $year não batem com a app',

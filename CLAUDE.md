@@ -5,7 +5,7 @@ and semi-new motorcycle market, tracks price and status history, and ranks
 listings with an explainable **Deal Score** plus a separate **Risk Score**.
 Alerts go to the app and to each account's devices as notifications (Web
 Push; Firebase Cloud Messaging in the Android app), and so does each account's weekly summary; the
-database's own warnings (watchdog, GitHub token, space, tax tables) reach
+database's own warnings (watchdog, GitHub token, space and its growth, tax tables) reach
 the admins' devices the same way (`admin_notices`, N.114). Others join through
 invite links made in the app.
 
@@ -934,7 +934,7 @@ invites; written by the collector on each run).
 - Admin notices (N.114, in place of Telegram): `add_admin_notice(kind,
   details, quiet_for)` (service role; kinds `collection_stopped`,
   `collection_resumed`, `github_token_refused`, `github_token_expiring`,
-  `listings_pruned`, `tax_tables`; nothing when the same was kept within
+  `listings_pruned`, `database_growing`, `tax_tables`; nothing when the same was kept within
   `quiet_for`) stores it in `admin_notices` (RLS, no API access) and
   starts `notices.yml` (`dispatch_workflow`); `bin/admin_notices.dart`
   and `report_run.dart` take the waiting ones (`take_admin_notices`, a
@@ -950,7 +950,11 @@ invites; written by the collector on each run).
   that are gone (removed/sold) for 30+ days, from the sites, and not a
   favourite, alerted, or the earlier ad of a relist or duplicate; a
   deletion keeps an admin notice. The file doesn't shrink (the space is
-  reused), so it keeps pruning daily while above.
+  reused), so it keeps pruning daily while above. Before that, pg_cron
+  `check-database-growth` (`57 3 * * *`, N.144) keeps the day's size
+  (`database_sizes`, 90 days, no API access) and `check_database_growth()`
+  keeps the notice `database_growing` (weekly at most) when the growth of
+  the last four weeks reaches 400 MB, or 500 MB above it, within 60 days.
 - Anonymous users: pg_cron job `prune-anonymous-users` (`43 3 * * *`)
   runs `prune_anonymous_users()`: deletes anonymous users made 30+ days
   ago with no session used in 30 days (`auth.sessions`; they own nothing,

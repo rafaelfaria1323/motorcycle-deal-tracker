@@ -163,6 +163,13 @@ relist), and tells the admins' devices (an admin notice). Postgres reuses the fr
 shrinking the file, so the size shown in "Estado da recolha" stops growing
 rather than falling.
 
+Before that, every night (03:57 UTC) the job `check-database-growth`
+keeps the day's size (`database_sizes`, 90 days) and works out how fast
+it grew over the last four weeks (from a week of sizes): when 400 MB, or
+500 MB once above it, is 60 days away or less, the admins get the notice
+`database_growing` (at most once a week, N.144). That is the time to look
+at the biggest tables in "Estado da recolha", or to plan the paid plan.
+
 ### Warnings to the admins (N.114)
 
 The database's own warnings reach the admins' devices as notifications

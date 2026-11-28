@@ -173,3 +173,7 @@ authenticated_security_definer_function_executable_public_dismiss_shared_ad_p_id
 # out), names only pg_catalog's functions and operators, and its callers
 # that score run with search_path ''.
 function_search_path_mutable_public_comparable_prices_991aabad32373df2e82eaf92ed404732
+
+# The database's size per day (N.144): no API access, only
+# check_database_growth (pg_cron) reads and writes it.
+rls_enabled_no_policy_public_database_sizes

@@ -4,8 +4,8 @@ import 'push_test.dart';
 import 'web_push.dart';
 
 /// A warning the database keeps for the admins (`admin_notices`, N.114:
-/// the collection watchdog, the GitHub token, the space pruning, the
-/// yearly tax tables), pushed to their devices in place of Telegram.
+/// the collection watchdog, the GitHub token, the database's growth and
+/// its pruning, the yearly tax tables), pushed to their devices in place of Telegram.
 class const AdminNotice({
   required final int id,
   required final String kind,
@@ -29,6 +29,7 @@ const adminNoticeKinds = [
   'github_token_expiring',
   'listings_pruned',
   'tax_tables',
+  'database_growing',
 ];
 
 /// How long a notice waits for a device to take it: after that it is
@@ -61,6 +62,12 @@ Map<String, Object?> adminNoticePush(
       for (final line in d['differences'] as List<dynamic>? ?? const [])
         '$line',
     ]),
+    'database_growing' => language.databaseGrowing(
+      '${d['database_mb'] ?? '?'}',
+      '${d['mb_per_week'] ?? '?'}',
+      '${d['limit_mb'] ?? '?'}',
+      '${d['days'] ?? '?'}',
+    ),
     final kind => (kind, ''),
   };
   return {
