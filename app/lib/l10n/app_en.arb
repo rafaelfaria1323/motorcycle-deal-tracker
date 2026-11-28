@@ -1508,6 +1508,7 @@
   "scorePriceAbove": "Price {pct} above the {reference} ({price})",
   "scoreVersionAbove": "{version} version: worth {pct} more than the model's other versions (learnt from {ads} ads)",
   "scoreVersionBelow": "{version} version: worth {pct} less than the model's other versions (learnt from {ads} ads)",
+  "scoreEstimateBlend": "Estimated value: {askingShare} from the median of {ads} ads for sale ({asking}) and {soldShare} from the last asking price of {sold} bikes that left in the last 90 days and were likely sold ({soldPrice})",
   "scorePriceRule": "50 points at the reference value, 2.5 more for each 1% below and 2.5 less for each 1% above (100 at 20% below, 0 at 20% above)",
   "scorePartMileage": "Mileage ({mileage}): {score}{share}",
   "scorePartMileageHidden": "Mileage (not given): {score}{share}",

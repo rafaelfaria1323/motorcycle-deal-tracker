@@ -826,69 +826,9 @@ CREATE FUNCTION public.bike_value_in_years(p_motorcycle_id uuid, p_year integer,
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  with generations as (
-    select m.generation_years as years
-    from public.motorcycles m where m.id = p_motorcycle_id
-  ),
-  premiums as (
-    select coalesce(max(p.premium) filter (where p.version = 'e_clutch'), 0) as e_clutch,
-           coalesce(max(p.premium) filter (where p.version = 'a2_limited'), 0) as a2_limited
-    from public.model_version_premiums p
-    where p.motorcycle_id = p_motorcycle_id
-  ),
-  comparables as (
-    select c.year, c.mileage, c.price,
-           p_year is not null and abs(p_year - c.year) <= 3 as near,
-           p_year is not null and abs(p_year - c.year) <= 3
-             and public.model_generation(g.years, c.year)
-                 = public.model_generation(g.years, p_year) as same_generation,
-           public.listing_is_e_clutch(
-             coalesce(c.text_extras, public.listing_extras(c.variant, c.description)))
-             as e_clutch,
-           public.listing_is_a2_limited(
-             coalesce(c.text_signals, public.description_signals(c.variant, c.description)))
-             as a2_limited
-    from public.listings c
-    cross join generations g
-    where c.motorcycle_id = p_motorcycle_id
-      and c.status in ('active', 'price_changed')
-      and c.duplicate_of is null
-      and c.price >= 300
-      and (p_year is null or c.year is not null)
-      and (p_mileage is null or c.mileage is not null)
-      and (p_from_year is null or c.year >= p_from_year)
-      and (p_to_year is null or c.year <= p_to_year)
-  ),
-  chosen as (
-    select c.*
-    from comparables c
-    where case
-      when p_from_year is not null or p_to_year is not null then true
-      when (select count(*) from comparables n where n.same_generation) >= 5
-        then c.same_generation
-      when (select count(*) from comparables n where n.near) >= 5 then c.near
-      else true
-    end
-  ),
-  adjusted as (
-    select ch.price * public.age_mileage_factor(
-             p_year - ch.year,
-             p_mileage - ch.mileage,
-             coalesce(d.per_year, 0.04),
-             coalesce(d.per_1000km, 0.002)
-           )
-           / exp(pr.e_clutch * ch.e_clutch::integer
-                 + pr.a2_limited * ch.a2_limited::integer) as price
-    from chosen ch
-    cross join premiums pr
-    left join public.model_depreciation d on d.motorcycle_id = p_motorcycle_id
-  )
-  select
-    count(*)::integer,
-    round((percentile_cont(0.5)  within group (order by price))::numeric, 2),
-    round((percentile_cont(0.25) within group (order by price))::numeric, 2),
-    round((percentile_cont(0.75) within group (order by price))::numeric, 2)
-  from adjusted;
+  select v.comparable_count, v.fair_price, v.low_price, v.high_price
+  from public.bike_value_parts(p_motorcycle_id, p_year, p_mileage,
+                               p_from_year, p_to_year) v;
 $$;
 
 --
@@ -956,6 +896,115 @@ end;
 $$;
 
 --
+-- Name: bike_value_parts(uuid, integer, integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) RETURNS TABLE(comparable_count integer, fair_price numeric, low_price numeric, high_price numeric, asking_price numeric, sold_count integer, sold_price numeric, sold_weight numeric)
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  with generations as (
+    select m.generation_years as years
+    from public.motorcycles m where m.id = p_motorcycle_id
+  ),
+  premiums as (
+    select coalesce(max(p.premium) filter (where p.version = 'e_clutch'), 0) as e_clutch,
+           coalesce(max(p.premium) filter (where p.version = 'a2_limited'), 0) as a2_limited
+    from public.model_version_premiums p
+    where p.motorcycle_id = p_motorcycle_id
+  ),
+  comparables as (
+    select c.year, c.mileage, c.price,
+           c.status in ('removed', 'sold') as sold,
+           p_year is not null and abs(p_year - c.year) <= 3 as near,
+           p_year is not null and abs(p_year - c.year) <= 3
+             and public.model_generation(g.years, c.year)
+                 = public.model_generation(g.years, p_year) as same_generation,
+           public.listing_is_e_clutch(
+             coalesce(c.text_extras, public.listing_extras(c.variant, c.description)))
+             as e_clutch,
+           public.listing_is_a2_limited(
+             coalesce(c.text_signals, public.description_signals(c.variant, c.description)))
+             as a2_limited
+    from public.listings c
+    cross join generations g
+    where c.motorcycle_id = p_motorcycle_id
+      and c.duplicate_of is null
+      and c.price >= 300
+      and (p_year is null or c.year is not null)
+      and (p_mileage is null or c.mileage is not null)
+      and (p_from_year is null or c.year >= p_from_year)
+      and (p_to_year is null or c.year <= p_to_year)
+      and (c.status in ('active', 'price_changed')
+           or (c.status in ('removed', 'sold')
+               and c.last_seen_at >= now() - interval '90 days'
+               and public.exit_kind(c) in ('sold_in_text', 'likely_sold')))
+  ),
+  -- The tiers apart for the live ads and the likely sales.
+  tiers as (
+    select s.sold,
+           count(*) filter (where s.same_generation) >= 5 as use_generation,
+           count(*) filter (where s.near) >= 5 as use_near
+    from comparables s
+    group by s.sold
+  ),
+  chosen as (
+    select c.*
+    from comparables c
+    left join tiers t on t.sold = c.sold
+    where case
+      when p_from_year is not null or p_to_year is not null then true
+      when t.use_generation then c.same_generation
+      when t.use_near then c.near
+      else true
+    end
+  ),
+  adjusted as (
+    select ch.sold,
+           ch.price * public.age_mileage_factor(
+             p_year - ch.year,
+             p_mileage - ch.mileage,
+             coalesce(d.per_year, 0.04),
+             coalesce(d.per_1000km, 0.002)
+           )
+           / exp(pr.e_clutch * ch.e_clutch::integer
+                 + pr.a2_limited * ch.a2_limited::integer) as price
+    from chosen ch
+    cross join premiums pr
+    left join public.model_depreciation d on d.motorcycle_id = p_motorcycle_id
+  ),
+  parts as (
+    select
+      count(*) filter (where not a.sold)::integer as comparable_count,
+      round((percentile_cont(0.5)  within group (order by a.price)
+               filter (where not a.sold))::numeric, 2) as asking_price,
+      round((percentile_cont(0.25) within group (order by a.price)
+               filter (where not a.sold))::numeric, 2) as low_price,
+      round((percentile_cont(0.75) within group (order by a.price)
+               filter (where not a.sold))::numeric, 2) as high_price,
+      count(*) filter (where a.sold)::integer as sold_count,
+      round((percentile_cont(0.5)  within group (order by a.price)
+               filter (where a.sold))::numeric, 2) as sold_price
+    from adjusted a
+  )
+  select
+    p.comparable_count,
+    v.fair_price,
+    -- The range moves with the value.
+    round(p.low_price * v.fair_price / nullif(p.asking_price, 0), 2),
+    round(p.high_price * v.fair_price / nullif(p.asking_price, 0), 2),
+    p.asking_price,
+    p.sold_count,
+    p.sold_price,
+    public.sold_price_weight(p.sold_count)
+  from parts p
+  cross join lateral (
+    select public.blend_fair_price(p.asking_price, p.sold_price, p.sold_count)
+             as fair_price
+  ) v;
+$$;
+
+--
 -- Name: bike_value_ready(uuid, integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -984,6 +1033,22 @@ CREATE FUNCTION public.bike_value_request_days() RETURNS integer
     LANGUAGE sql IMMUTABLE
     SET search_path TO ''
     AS $$ select 30 $$;
+
+--
+-- Name: blend_fair_price(numeric, numeric, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.blend_fair_price(p_asking numeric, p_sold numeric, p_sold_count integer) RETURNS numeric
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  select case when p_asking is null then null
+              when p_sold is null or public.sold_price_weight(p_sold_count) = 0
+                then p_asking
+              else round(p_asking * (1 - public.sold_price_weight(p_sold_count))
+                         + p_sold * public.sold_price_weight(p_sold_count), 2)
+         end;
+$$;
 
 --
 -- Name: caller_tracks(uuid, integer); Type: FUNCTION; Schema: public; Owner: -
@@ -4782,7 +4847,8 @@ begin
     ) p
   ),
   fair as materialized (
-    select f.listing_id, f.comparable_count, f.fair_price, f.version_premiums
+    select f.listing_id, f.comparable_count, f.fair_price, f.version_premiums,
+           f.asking_price, f.sold_count, f.sold_price, f.sold_weight
     from public.listing_fair_prices f
   ),
   scored as materialized (
@@ -4791,6 +4857,10 @@ begin
       l.price,
       f.fair_price as market_price,
       f.version_premiums,
+      f.asking_price,
+      f.sold_count,
+      f.sold_price,
+      f.sold_weight,
       public.damage_allowance(rs.reasons) as allowance,
       -- Not yet legalised in Portugal (N.52): what that costs comes off.
       public.legalisation_cost(
@@ -4843,6 +4913,13 @@ begin
         'pct_below_market',     s.pct_below_market,
         'market_listing_count', s.listing_count,
         'version_premiums',     s.version_premiums,
+        'asking_median',
+          case when s.sold_weight > 0 then round(s.asking_price) end,
+        'sold_price',
+          case when s.sold_weight > 0 then round(s.sold_price) end,
+        'sold_count',
+          case when s.sold_weight > 0 then s.sold_count end,
+        'sold_weight',          nullif(s.sold_weight, 0),
         'risk_reasons',         to_jsonb(coalesce(s.reasons, '{}'::text[])),
         'extras',               to_jsonb(s.extras),
         'valued_extras',        to_jsonb(public.valued_extras(s.extras)),
@@ -6930,6 +7007,20 @@ CREATE FUNCTION public.sold_in_text(p_variant text, p_description text) RETURNS 
 $_$;
 
 --
+-- Name: sold_price_weight(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.sold_price_weight(p_sold_count integer) RETURNS numeric
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  select case when p_sold_count >= 5
+              then round(least(0.5, p_sold_count / (p_sold_count + 20.0)), 3)
+              else 0
+         end;
+$$;
+
+--
 -- Name: spelling_check_texts(integer, uuid, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -7649,6 +7740,15 @@ CREATE FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mi
     select
       t.*,
       v.comparable_count,
+      v.sold_count, v.sold_weight,
+      round(v.asking_price * exp(
+        pr.e_clutch * public.listing_is_e_clutch(t.extras)::integer
+        + pr.a2_limited * public.listing_is_a2_limited(t.signals)::integer), 2)
+        as asking_price,
+      round(v.sold_price * exp(
+        pr.e_clutch * public.listing_is_e_clutch(t.extras)::integer
+        + pr.a2_limited * public.listing_is_a2_limited(t.signals)::integer), 2)
+        as sold_price,
       round(v.fair_price * exp(
         pr.e_clutch * public.listing_is_e_clutch(t.extras)::integer
         + pr.a2_limited * public.listing_is_a2_limited(t.signals)::integer), 2)
@@ -7659,7 +7759,7 @@ CREATE FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mi
         as version_premiums
     from typed t
     cross join premiums pr
-    cross join lateral public.bike_value_in_years(t.id, p_year, p_mileage, p_from_year, p_to_year) v
+    cross join lateral public.bike_value_parts(t.id, p_year, p_mileage, p_from_year, p_to_year) v
   ),
   risk as (
     select i.*, r.risk_score, r.reasons
@@ -7735,6 +7835,13 @@ CREATE FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mi
         end,
       'market_listing_count', p.comparable_count,
       'version_premiums',     p.version_premiums,
+      'asking_median',
+        case when p.sold_weight > 0 then round(p.asking_price) end,
+      'sold_price',
+        case when p.sold_weight > 0 then round(p.sold_price) end,
+      'sold_count',
+        case when p.sold_weight > 0 then p.sold_count end,
+      'sold_weight',          nullif(p.sold_weight, 0),
       'risk_reasons',         to_jsonb(coalesce(p.reasons, '{}'::text[])),
       'extras',               to_jsonb(p.extras),
       'valued_extras',        to_jsonb(public.valued_extras(p.extras)),
@@ -8284,6 +8391,28 @@ CREATE VIEW public.listing_fair_prices WITH (security_invoker='true') AS
             array_agg(c.a2_limited ORDER BY c.id) AS a2_limiteds
            FROM live c
           GROUP BY c.motorcycle_id
+        ), sold AS (
+         SELECT g.id,
+            g.motorcycle_id,
+            g.year,
+            g.mileage,
+            g.price,
+            public.model_generation(m.generation_years, (g.year)::integer) AS generation,
+            (public.listing_is_e_clutch(COALESCE(g.text_extras, public.listing_extras(g.variant, g.description))))::integer AS e_clutch,
+            (public.listing_is_a2_limited(COALESCE(g.text_signals, public.description_signals(g.variant, g.description))))::integer AS a2_limited
+           FROM (public.listings g
+             JOIN public.motorcycles m ON ((m.id = g.motorcycle_id)))
+          WHERE ((g.status = ANY (ARRAY['removed'::public.listing_status, 'sold'::public.listing_status])) AND (g.last_seen_at >= (now() - '90 days'::interval)) AND (g.duplicate_of IS NULL) AND (g.price >= (300)::numeric) AND (public.exit_kind(g.*) = ANY (ARRAY['sold_in_text'::text, 'likely_sold'::text])))
+        ), sold_models AS (
+         SELECT c.motorcycle_id,
+            array_agg(c.year ORDER BY c.id) AS years,
+            array_agg(c.mileage ORDER BY c.id) AS kms,
+            array_agg(c.price ORDER BY c.id) AS prices,
+            array_agg(c.generation ORDER BY c.id) AS generations,
+            array_agg(c.e_clutch ORDER BY c.id) AS e_clutches,
+            array_agg(c.a2_limited ORDER BY c.id) AS a2_limiteds
+           FROM sold c
+          GROUP BY c.motorcycle_id
         ), premiums AS (
          SELECT p.motorcycle_id,
             COALESCE(max(p.premium) FILTER (WHERE (p.version = 'e_clutch'::text)), (0)::numeric) AS e_clutch,
@@ -8295,15 +8424,20 @@ CREATE VIEW public.listing_fair_prices WITH (security_invoker='true') AS
         )
  SELECT l.id AS listing_id,
     f.comparable_count,
-    f.fair_price,
+    public.blend_fair_price(f.fair_price, s.sold_price, (s.sold_count)::integer) AS fair_price,
         CASE
             WHEN (((l.e_clutch + l.a2_limited) > 0) AND (pr.motorcycle_id IS NOT NULL)) THEN public.version_premium_notes((l.e_clutch = 1), pr.e_clutch, pr.e_clutch_ads, (l.a2_limited = 1), pr.a2_limited, pr.a2_limited_ads)
             ELSE NULL::jsonb
-        END AS version_premiums
-   FROM (((((live l
+        END AS version_premiums,
+    f.fair_price AS asking_price,
+    (s.sold_count)::integer AS sold_count,
+    s.sold_price,
+    public.sold_price_weight((s.sold_count)::integer) AS sold_weight
+   FROM ((((((((live l
      JOIN models a ON ((a.motorcycle_id = l.motorcycle_id)))
      JOIN public.model_depreciation d ON ((d.motorcycle_id = l.motorcycle_id)))
      LEFT JOIN premiums pr ON ((pr.motorcycle_id = l.motorcycle_id)))
+     LEFT JOIN sold_models so ON ((so.motorcycle_id = l.motorcycle_id)))
      CROSS JOIN LATERAL ( SELECT (count(*) FILTER (WHERE ((abs((l.year - c.year)) <= 3) AND (l.generation = c.generation))) >= 5) AS use_generation,
             (count(*) FILTER (WHERE (abs((l.year - c.year)) <= 3)) >= 5) AS use_near
            FROM UNNEST(a.ids, a.years, a.kms, a.generations) c(id, year, mileage, generation)
@@ -8317,6 +8451,19 @@ CREATE VIEW public.listing_fair_prices WITH (security_invoker='true') AS
                     WHEN ch.use_near THEN (abs((l.year - c.year)) <= 3)
                     ELSE true
                 END)) f)
+     CROSS JOIN LATERAL ( SELECT (count(*) FILTER (WHERE ((abs((l.year - c.year)) <= 3) AND (l.generation = c.generation))) >= 5) AS use_generation,
+            (count(*) FILTER (WHERE (abs((l.year - c.year)) <= 3)) >= 5) AS use_near
+           FROM UNNEST(so.years, so.kms, so.generations) c(year, mileage, generation)
+          WHERE (((l.year IS NULL) OR (c.year IS NOT NULL)) AND ((l.mileage IS NULL) OR (c.mileage IS NOT NULL)))) sch)
+     CROSS JOIN LATERAL ( SELECT count(*) AS sold_count,
+            round((percentile_cont((0.5)::double precision) WITHIN GROUP (ORDER BY (((c.price)::double precision * GREATEST((0.35)::double precision, LEAST((2.5)::double precision, exp((((d.per_year * (COALESCE(((l.year - c.year))::integer, 0))::numeric) - ((d.per_1000km * (COALESCE((l.mileage - c.mileage), 0))::numeric) / 1000.0)))::double precision)))) * exp((((COALESCE(pr.e_clutch, (0)::numeric) * ((l.e_clutch - c.e_clutch))::numeric) + (COALESCE(pr.a2_limited, (0)::numeric) * ((l.a2_limited - c.a2_limited))::numeric)))::double precision))))::numeric, 2) AS sold_price
+           FROM UNNEST(so.years, so.kms, so.prices, so.generations, so.e_clutches, so.a2_limiteds) c(year, mileage, price, generation, e_clutch, a2_limited)
+          WHERE (((l.year IS NULL) OR (c.year IS NOT NULL)) AND ((l.mileage IS NULL) OR (c.mileage IS NOT NULL)) AND
+                CASE
+                    WHEN sch.use_generation THEN ((abs((l.year - c.year)) <= 3) AND (l.generation = c.generation))
+                    WHEN sch.use_near THEN (abs((l.year - c.year)) <= 3)
+                    ELSE true
+                END)) s)
   WHERE (f.comparable_count > 0);
 
 --
@@ -10647,6 +10794,15 @@ GRANT ALL ON FUNCTION public.bike_value_model(p_brand text, p_model text, p_olx_
 GRANT ALL ON FUNCTION public.bike_value_model(p_brand text, p_model text, p_olx_search text, p_standvirtual_search text, p_engine_cc_min integer, p_engine_cc_max integer) TO authenticated;
 
 --
+-- Name: FUNCTION bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO service_role;
+GRANT ALL ON FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO anon;
+GRANT ALL ON FUNCTION public.bike_value_parts(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer) TO authenticated;
+
+--
 -- Name: FUNCTION bike_value_ready(p_motorcycle_id uuid, p_year integer, p_mileage integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -10660,6 +10816,15 @@ GRANT ALL ON FUNCTION public.bike_value_ready(p_motorcycle_id uuid, p_year integ
 GRANT ALL ON FUNCTION public.bike_value_request_days() TO anon;
 GRANT ALL ON FUNCTION public.bike_value_request_days() TO authenticated;
 GRANT ALL ON FUNCTION public.bike_value_request_days() TO service_role;
+
+--
+-- Name: FUNCTION blend_fair_price(p_asking numeric, p_sold numeric, p_sold_count integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.blend_fair_price(p_asking numeric, p_sold numeric, p_sold_count integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.blend_fair_price(p_asking numeric, p_sold numeric, p_sold_count integer) TO service_role;
+GRANT ALL ON FUNCTION public.blend_fair_price(p_asking numeric, p_sold numeric, p_sold_count integer) TO anon;
+GRANT ALL ON FUNCTION public.blend_fair_price(p_asking numeric, p_sold numeric, p_sold_count integer) TO authenticated;
 
 --
 -- Name: FUNCTION caller_tracks(p_motorcycle_id uuid, p_year integer); Type: ACL; Schema: public; Owner: -
@@ -12136,6 +12301,15 @@ GRANT ALL ON FUNCTION public.single_owner_in_text(p_variant text, p_description 
 
 REVOKE ALL ON FUNCTION public.sold_in_text(p_variant text, p_description text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.sold_in_text(p_variant text, p_description text) TO service_role;
+
+--
+-- Name: FUNCTION sold_price_weight(p_sold_count integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.sold_price_weight(p_sold_count integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.sold_price_weight(p_sold_count integer) TO service_role;
+GRANT ALL ON FUNCTION public.sold_price_weight(p_sold_count integer) TO anon;
+GRANT ALL ON FUNCTION public.sold_price_weight(p_sold_count integer) TO authenticated;
 
 --
 -- Name: FUNCTION spelling_check_texts(p_days integer, p_after uuid, p_limit integer); Type: ACL; Schema: public; Owner: -

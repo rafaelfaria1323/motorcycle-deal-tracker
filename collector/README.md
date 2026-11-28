@@ -185,7 +185,8 @@ sold (`exit_kind`: gone without expiring, coming back or staying on the
 other site, or "vendida" in their text; not an ad only one run saw,
 `seen_once`, N.92). `score_check_models` gives, per
 model, how its ads of the last 28 days (`--days`) left and the median
-market position of the likely sales against the live ads', and how
+market position of the likely sales against the live ads' (both against
+the estimate, which blends the likely sales in since N.139), and how
 many of them dropped their price 1 % or more, by how much on the median
 (N.95);
 `score_check_bands` gives, per Deal Score band (the last score,

@@ -1224,7 +1224,16 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   mileage rate used (`(cov(year, ln p) + k cov(year, km)) / var(year)`), so
   age isn't counted twice. Comparables without year or mileage are left
   out when the listing has them. The app says the estimate comes from
-  asking prices.
+  asking prices. Likely sales (N.139): the model's ads gone in the last
+  90 days that likely sold (as `exit_price`), brought to the listing the
+  same way (tiers counted among them), blend in: fair value = (1 - w) x
+  the live median + w x theirs, w = n / (n + 20) from 5, at most 0.5
+  (`sold_price_weight`, `blend_fair_price`); the live ads still give the
+  3 comparables. `listing_fair_prices` keeps `asking_price`,
+  `sold_count`, `sold_price`, `sold_weight`; `bike_value_in_years`
+  (`bike_value_parts`) and `typed_ad_score` blend too; the breakdown's
+  `asking_median`, `sold_price`, `sold_count`, `sold_weight` ("Cálculo da
+  pontuação", `_blendDetails`).
   Versions (N.136): `model_version_premiums` learns per model the price
   difference of the E-Clutch (`listing_is_e_clutch`) and the A2-limited
   version (`listing_is_a2_limited`): log prices brought to one year and
@@ -1489,11 +1498,12 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   out an ad and the one it repeats. App (`exit_price_text.dart`, from 5):
   "Último preço pedido antes de sair" in "Mercado deste modelo" (with how
   the ad's price compares) and in "Quanto vale a minha mota" (adjusted to
-  the condition). Shown only: never a score slice or the fair value until
-  the weekly score check (`score-check.yml`, `score_check_models` /
-  `score_check_bands`, service role only; the bands only ads first seen
-  since `p_since`, when last Deal Scores began to be kept) has compared
-  it for some weeks.
+  the condition). Never a score slice; the same likely sales blend into
+  the fair value since N.139 (see Scoring model), and the weekly score
+  check (`score-check.yml`, `score_check_models` / `score_check_bands`,
+  service role only; the bands only ads first seen since `p_since`, when
+  last Deal Scores began to be kept) measures them against that blended
+  estimate.
 - Good deals that went fast (N.68): `gone_deals(model, days)` (readable
   by everyone): the model's gone ads that likely sold in the last 90 days
   (as `exit_price`, not adjusted), with `last_deal_score` and the days on

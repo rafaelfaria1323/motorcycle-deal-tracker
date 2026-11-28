@@ -194,8 +194,38 @@ List<String> _priceDetails(
             language: language,
           ),
         ),
+    if (data['price_from_new'] != true) ..._blendDetails(data, language),
     ..._versionDetails(data, language),
     messages.scorePriceRule,
+  ];
+}
+
+/// How the estimate was made once likely sales counted (N.139): the median
+/// of the ads for sale and the last asking price of the bikes that left and
+/// were likely sold, each with its share.
+List<String> _blendDetails(Map<String, dynamic> data, AppLanguage language) {
+  final weight = (data['sold_weight'] as num?)?.toDouble();
+  final asking = data['asking_median'] as num?;
+  final soldPrice = data['sold_price'] as num?;
+  final sold = (data['sold_count'] as num?)?.toInt();
+  if (weight == null ||
+      weight <= 0 ||
+      asking == null ||
+      soldPrice == null ||
+      sold == null) {
+    return const [];
+  }
+  String share(double value) =>
+      Formatters.percent(value * 100, language: language);
+  return [
+    language.messages.scoreEstimateBlend(
+      askingShare: share(1 - weight),
+      ads: '${(data['market_listing_count'] as num?)?.toInt() ?? 0}',
+      asking: Formatters.price(asking.toDouble(), language: language),
+      soldShare: share(weight),
+      sold: '$sold',
+      soldPrice: Formatters.price(soldPrice.toDouble(), language: language),
+    ),
   ];
 }
 
