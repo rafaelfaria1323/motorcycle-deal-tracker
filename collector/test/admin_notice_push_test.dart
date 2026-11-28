@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:collector/collector.dart';
 import 'package:test/test.dart';
 
@@ -160,6 +162,42 @@ void main() {
         'ISV 251-350 cc: 91.63 -> 93.00\n'
         'Update isvBands, iucBands and motorcycle_isv (tool/tax_tables.py).',
       );
+    });
+
+    test('says when the database reaches its next mark', () {
+      final message = adminNoticePush(
+        _notice(
+          'database_growing',
+          details: {
+            'database_mb': 370,
+            'mb_per_week': 35,
+            'limit_mb': 400,
+            'days': 6,
+          },
+        ),
+      );
+      expect(message['title'], contains('400 MB em cerca de 6 dias'));
+      expect(message['body'], startsWith('Tem 370 MB e cresce 35 MB'));
+      expect(message['tag'], 'admin-database_growing');
+      expect(
+        adminNoticePush(
+          _notice('database_growing', details: {'limit_mb': 500, 'days': 40}),
+          language: .english,
+        )['title'],
+        contains('500 MB in about 40 days'),
+      );
+    });
+
+    test("the kinds are the database's (admin_notices_kind_check)", () {
+      final schema = File('../supabase/schema.sql').readAsStringSync();
+      final line = RegExp(r'CONSTRAINT admin_notices_kind_check CHECK .*')
+          .firstMatch(schema)!
+          .group(0)!;
+      final kinds = [
+        for (final m in RegExp(r"'([a-z_]+)'::text").allMatches(line))
+          m.group(1)!,
+      ];
+      expect(kinds, adminNoticeKinds);
     });
 
     test('missing details read as "?"; an unknown kind is its name', () {

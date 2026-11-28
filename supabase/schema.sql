@@ -1151,6 +1151,61 @@ end;
 $$;
 
 --
+-- Name: check_database_growth(date, bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.check_database_growth(p_day date DEFAULT NULL::date, p_bytes bigint DEFAULT NULL::bigint) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_mb constant bigint := 1024 * 1024;
+  v_day date := coalesce(p_day, (now() at time zone 'Europe/Lisbon')::date);
+  v_bytes bigint := coalesce(p_bytes,
+    pg_catalog.pg_database_size(pg_catalog.current_database()));
+  v_first public.database_sizes;
+  v_per_day double precision;
+  v_limit bigint;
+  v_days integer;
+  v_notice bigint;
+begin
+  insert into public.database_sizes (day, bytes) values (v_day, v_bytes)
+  on conflict (day) do update set bytes = excluded.bytes, stored_at = now();
+  delete from public.database_sizes s where s.day < v_day - 90;
+
+  -- The oldest size of the last four weeks, at least a week back.
+  select s.* into v_first
+  from public.database_sizes s
+  where s.day between v_day - 28 and v_day - 7
+  order by s.day
+  limit 1;
+
+  if v_first.day is not null and v_bytes > v_first.bytes then
+    v_per_day := (v_bytes - v_first.bytes)::double precision / (v_day - v_first.day);
+    v_limit := case when v_bytes < 400 * v_mb then 400 * v_mb else 500 * v_mb end;
+    v_days := ceil((v_limit - v_bytes) / v_per_day)::integer;
+  end if;
+
+  if v_days is not null and v_days between 0 and 60 and not exists (
+    select 1 from public.admin_notices n
+    where n.kind = 'database_growing' and n.created_at > now() - interval '7 days') then
+    v_notice := public.add_admin_notice('database_growing', jsonb_build_object(
+      'database_mb', v_bytes / v_mb,
+      'mb_per_week', greatest(1, round(v_per_day * 7 / v_mb)),
+      'limit_mb', v_limit / v_mb,
+      'days', v_days));
+  end if;
+
+  return jsonb_build_object(
+    'database_mb', v_bytes / v_mb,
+    'mb_per_week', case when v_per_day is not null then round((v_per_day * 7 / v_mb)::numeric, 1) end,
+    'limit_mb', v_limit / v_mb,
+    'days', v_days,
+    'noticed', v_notice is not null);
+end;
+$$;
+
+--
 -- Name: github_token_check; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -7521,7 +7576,7 @@ CREATE TABLE public.admin_notices (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     taken_at timestamp with time zone,
     sent_at timestamp with time zone,
-    CONSTRAINT admin_notices_kind_check CHECK ((kind = ANY (ARRAY['collection_stopped'::text, 'collection_resumed'::text, 'github_token_refused'::text, 'github_token_expiring'::text, 'listings_pruned'::text, 'tax_tables'::text])))
+    CONSTRAINT admin_notices_kind_check CHECK ((kind = ANY (ARRAY['collection_stopped'::text, 'collection_resumed'::text, 'github_token_refused'::text, 'github_token_expiring'::text, 'listings_pruned'::text, 'tax_tables'::text, 'database_growing'::text])))
 );
 
 --
@@ -8134,6 +8189,16 @@ ALTER TABLE public.collector_runs ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTI
     NO MINVALUE
     NO MAXVALUE
     CACHE 1
+);
+
+--
+-- Name: database_sizes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.database_sizes (
+    day date NOT NULL,
+    bytes bigint NOT NULL,
+    stored_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 --
@@ -9142,6 +9207,13 @@ ALTER TABLE ONLY public.collection_watchdog
 
 ALTER TABLE ONLY public.collector_runs
     ADD CONSTRAINT collector_runs_pkey PRIMARY KEY (id);
+
+--
+-- Name: database_sizes database_sizes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.database_sizes
+    ADD CONSTRAINT database_sizes_pkey PRIMARY KEY (day);
 
 --
 -- Name: favourite_shares favourite_shares_code_key; Type: CONSTRAINT; Schema: public; Owner: -
@@ -10334,6 +10406,12 @@ ALTER TABLE public.collection_watchdog ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.collector_runs ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: database_sizes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.database_sizes ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: favourite_shares; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -10818,6 +10896,13 @@ GRANT ALL ON FUNCTION public.catalog_search_url(p_source text, p_brand text, p_m
 
 REVOKE ALL ON FUNCTION public.check_collection_runs(p_now timestamp with time zone) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.check_collection_runs(p_now timestamp with time zone) TO service_role;
+
+--
+-- Name: FUNCTION check_database_growth(p_day date, p_bytes bigint); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.check_database_growth(p_day date, p_bytes bigint) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.check_database_growth(p_day date, p_bytes bigint) TO service_role;
 
 --
 -- Name: TABLE github_token_check; Type: ACL; Schema: public; Owner: -
@@ -12590,6 +12675,12 @@ GRANT ALL ON TABLE public.collector_runs TO service_role;
 GRANT ALL ON SEQUENCE public.collector_runs_id_seq TO anon;
 GRANT ALL ON SEQUENCE public.collector_runs_id_seq TO authenticated;
 GRANT ALL ON SEQUENCE public.collector_runs_id_seq TO service_role;
+
+--
+-- Name: TABLE database_sizes; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.database_sizes TO service_role;
 
 --
 -- Name: TABLE listing_price_history; Type: ACL; Schema: public; Owner: -
