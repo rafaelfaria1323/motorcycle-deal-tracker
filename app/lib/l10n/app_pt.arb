@@ -8620,6 +8620,30 @@
       }
     }
   },
+  "scoreEstimateBlend": "Valor estimado: {askingShare} da mediana de {ads} anúncios à venda ({asking}) e {soldShare} do último preço pedido de {sold} motas que saíram nos últimos 90 dias e terão sido vendidas ({soldPrice})",
+  "@scoreEstimateBlend": {
+    "description": "Interface text for the Deal Score's calculation on the ad: how the estimate blends the ads for sale with the likely sales (N.139).",
+    "placeholders": {
+      "askingShare": {
+        "type": "String"
+      },
+      "ads": {
+        "type": "String"
+      },
+      "asking": {
+        "type": "String"
+      },
+      "soldShare": {
+        "type": "String"
+      },
+      "sold": {
+        "type": "String"
+      },
+      "soldPrice": {
+        "type": "String"
+      }
+    }
+  },
   "scorePriceRule": "50 pontos no valor de referência, mais 2,5 por cada 1 % abaixo e menos 2,5 por cada 1 % acima (100 a 20 % abaixo, 0 a 20 % acima)",
   "@scorePriceRule": {
     "description": "Interface text for the Deal Score's calculation on the ad (N.126)."

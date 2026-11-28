@@ -167,6 +167,56 @@ void main() {
     );
   });
 
+  test('likely sales in the estimate show with their share', () {
+    Listing blended({bool fromNew = false}) => _listing(
+      dealScore: 60,
+      riskScore: 10,
+      price: 6000,
+      mileage: 10000,
+      year: 2022,
+      breakdown: {
+        'scores': {'price': 70, 'risk': 90},
+        'weights': {'price': 35, 'risk': 10},
+        'market_price': 6190,
+        'pct_below_market': 3.1,
+        'market_listing_count': 7,
+        'asking_median': 6500,
+        'sold_price': 5500,
+        'sold_count': 9,
+        'sold_weight': 0.31,
+        'price_from_new': fromNew,
+        'new_price': 7000,
+        'pct_below_new': 14.3,
+      },
+    );
+
+    expect(scoreBreakdownOf(blended())!.rows[0].details, [
+      'Preço 3,1 % abaixo do valor estimado (${Formatters.price(6190)})',
+      'Valor estimado: 69 % da mediana de 7 anúncios à venda '
+          '(${Formatters.price(6500)}) e 31 % do último preço pedido de 9 '
+          'motas que saíram nos últimos 90 dias e terão sido vendidas '
+          '(${Formatters.price(5500)})',
+      startsWith('50 pontos no valor de referência'),
+    ]);
+    // Judged against a new bike's price: the estimate isn't the reference.
+    expect(
+      scoreBreakdownOf(blended(fromNew: true))!.rows[0].details,
+      hasLength(2),
+    );
+    // Scored before N.139, or below 5 likely sales: no line.
+    expect(scoreBreakdownOf(_fullListing())!.rows[0].details, hasLength(2));
+
+    final english = scoreBreakdownOf(blended(), language: AppLanguage.english)!;
+    String price(double value) =>
+        Formatters.price(value, language: AppLanguage.english);
+    expect(
+      english.rows[0].details[1],
+      'Estimated value: 69% from the median of 7 ads for sale '
+      '(${price(6500)}) and 31% from the last asking price of 9 bikes that '
+      'left in the last 90 days and were likely sold (${price(5500)})',
+    );
+  });
+
   test('the totals add the weighted average, the bonus and the score', () {
     final totals = scoreBreakdownOf(_fullListing())!.totals;
 
