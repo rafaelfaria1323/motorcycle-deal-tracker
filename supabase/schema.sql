@@ -5734,140 +5734,6 @@ end;
 $$;
 
 --
--- Name: refresh_vehicle_recalls(interval, double precision); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.refresh_vehicle_recalls(p_budget interval DEFAULT '00:02:00'::interval, p_pause double precision DEFAULT 3) RETURNS integer
-    LANGUAGE plpgsql SECURITY DEFINER
-    SET search_path TO ''
-    AS $_$
-declare
-  v_started  timestamptz := clock_timestamp();
-  v_doc      xml;
-  v_report   record;
-  v_read     integer := 0;
-  v_found    integer;
-  v_requests integer := 0;
-begin
-  if (select list_read_at is null or list_read_at < now() - interval '20 hours'
-      from public.safety_gate_state where id) then
-    v_doc := public.safety_gate_get(
-      'https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport/list/xml/en');
-    v_requests := 1;
-    if v_doc is not null then
-      begin
-        insert into public.safety_gate_reports (reference, url, published_on)
-        select r.reference, r.url, to_date(r.published, 'DD/MM/YYYY')
-        from xmltable('/Safety-Gate/weeklyReport' passing v_doc
-               columns reference text path 'reference',
-                       published text path 'publicationDate',
-                       url       text path 'URL') r
-        where r.reference is not null
-          and r.url like 'https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport/detail/xml/%'
-          and r.published ~ '^\d{2}/\d{2}/\d{4}$'
-          and to_date(r.published, 'DD/MM/YYYY') >= date '2010-01-01'
-        on conflict (reference) do nothing;
-        update public.safety_gate_state set list_read_at = now() where id;
-      exception when others then
-        raise warning 'Safety Gate list not understood: %', sqlerrm;
-      end;
-    end if;
-  end if;
-
-  for v_report in
-    select reference, url from public.safety_gate_reports
-    where read_at is null
-    order by published_on desc, reference desc
-  loop
-    exit when clock_timestamp() - v_started > p_budget;
-    if v_requests > 0 then perform pg_sleep(p_pause); end if;
-    v_requests := v_requests + 1;
-    v_doc := public.safety_gate_get(v_report.url);
-    exit when v_doc is null;
-
-    begin
-      insert into public.vehicle_recalls (
-        case_number, report, published_on, brand, product, name, model_type,
-        production_dates, from_year, to_year, recall_code, alert_url,
-        danger_en, country_en, match_keys)
-      select n.case_number, v_report.reference,
-             coalesce(to_date(n.published, 'DD-MM-YYYY'), current_date),
-             n.brand, n.product, n.name, n.model_type, n.production_dates,
-             y.from_year, y.to_year, n.recall_code,
-             case when n.alert_url like 'https://ec.europa.eu/%' then n.alert_url end,
-             n.danger, n.country,
-             public.recall_match_keys(concat_ws(' ', n.product, n.name))
-      from xmltable('/Safety-Gate/notifications' passing v_doc
-             columns case_number      text path 'caseNumber',
-                     published        text path 'publicationDate',
-                     category         text path 'category',
-                     product_raw      text path 'product',
-                     brand_raw        text path 'brand',
-                     name_raw         text path 'name',
-                     model_type_raw   text path 'type_numberOfModel',
-                     production_raw   text path 'productionDates',
-                     recall_code_raw  text path 'companyRecallCode',
-                     alert_url_raw    text path 'reference',
-                     danger_raw       text path 'danger',
-                     country_raw      text path 'notifyingCountry') x
-      cross join lateral (
-        select x.case_number, x.published,
-               public.safety_gate_text(x.product_raw) as product,
-               public.safety_gate_text(x.brand_raw) as brand,
-               public.safety_gate_text(x.name_raw) as name,
-               public.safety_gate_text(x.model_type_raw) as model_type,
-               public.safety_gate_text(x.production_raw) as production_dates,
-               public.safety_gate_text(x.recall_code_raw) as recall_code,
-               public.safety_gate_text(x.alert_url_raw) as alert_url,
-               public.safety_gate_text(x.danger_raw) as danger,
-               public.safety_gate_text(x.country_raw) as country
-      ) n
-      cross join lateral public.recall_years(n.production_dates) y
-      where x.case_number is not null
-        and x.category = 'Motor vehicles'
-        and x.product_raw ~* 'motor ?cycle|motorbike|moped|scooter'
-        and (x.published is null or x.published ~ '^\d{2}-\d{2}-\d{4}$')
-      on conflict (case_number) do nothing;
-      get diagnostics v_found = row_count;
-    exception when others then
-      raise warning 'Safety Gate report % not understood: %', v_report.reference, sqlerrm;
-      exit;
-    end;
-
-    -- The same report in Portuguese (Safety Gate's translation), only
-    -- for reports with motorcycle recalls; without it the English stays.
-    if v_found > 0 then
-      perform pg_sleep(p_pause);
-      v_requests := v_requests + 1;
-      v_doc := public.safety_gate_get(replace(v_report.url, 'language=en', 'language=pt'));
-      if v_doc is not null then
-        begin
-          update public.vehicle_recalls r
-          set danger_pt = public.safety_gate_text(x.danger),
-              country_pt = public.safety_gate_text(x.country)
-          from xmltable('/Safety-Gate/notifications' passing v_doc
-                 columns case_number text path 'caseNumber',
-                         danger      text path 'danger',
-                         country     text path 'notifyingCountry') x
-          where r.case_number = x.case_number
-            and r.report = v_report.reference;
-        exception when others then
-          raise warning 'Safety Gate report % (pt) not understood: %', v_report.reference, sqlerrm;
-        end;
-      end if;
-    end if;
-
-    update public.safety_gate_reports
-    set read_at = now(), recalls = v_found
-    where reference = v_report.reference;
-    v_read := v_read + 1;
-  end loop;
-
-  return v_read;
-end;
-$_$;
-
---
 -- Name: rematch_listings(text, jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -6309,35 +6175,21 @@ CREATE FUNCTION public.risk_from_signals(p_price numeric, p_market_price numeric
 $$;
 
 --
--- Name: safety_gate_get(text); Type: FUNCTION; Schema: public; Owner: -
+-- Name: safety_gate_reading(); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.safety_gate_get(p_url text) RETURNS xml
-    LANGUAGE plpgsql SECURITY DEFINER
+CREATE FUNCTION public.safety_gate_reading() RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
     SET search_path TO ''
     AS $$
-declare
-  v_response extensions.http_response;
-begin
-  perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '30000');
-  v_response := extensions.http((
-    'GET',
-    p_url,
-    array[extensions.http_header('Accept', 'application/xml'),
-          extensions.http_header('User-Agent',
-            'MotorcycleDealTracker/0.1 (personal project, low volume)')],
-    null,
-    null
-  )::extensions.http_request);
-  if v_response.status <> 200 then
-    raise warning 'Safety Gate not read (%): HTTP %', p_url, v_response.status;
-    return null;
-  end if;
-  return xmlparse(document v_response.content);
-exception when others then
-  raise warning 'Safety Gate not read (%): %', p_url, sqlerrm;
-  return null;
-end;
+  select jsonb_build_object(
+    'list_due', coalesce(
+      (select s.list_read_at is null or s.list_read_at < now() - interval '20 hours'
+       from public.safety_gate_state s where s.id), true),
+    'reports', coalesce(
+      (select jsonb_agg(jsonb_build_object('reference', r.reference, 'url', r.url)
+                        order by r.published_on desc, r.reference desc)
+       from public.safety_gate_reports r where r.read_at is null), '[]'::jsonb));
 $$;
 
 --
@@ -7448,6 +7300,131 @@ begin
   perform vault.create_secret(p_private_key, 'vapid_private_key',
                               'Web Push private key (collector)');
   return true;
+end;
+$$;
+
+--
+-- Name: store_safety_gate_list(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.store_safety_gate_list(p_xml text) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+declare
+  v_doc xml := xmlparse(document p_xml);
+  v_new integer;
+begin
+  insert into public.safety_gate_reports (reference, url, published_on)
+  select r.reference, r.url, to_date(r.published, 'DD/MM/YYYY')
+  from xmltable('/Safety-Gate/weeklyReport' passing v_doc
+         columns reference text path 'reference',
+                 published text path 'publicationDate',
+                 url       text path 'URL') r
+  where r.reference is not null
+    and r.url like 'https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport/detail/xml/%'
+    and r.published ~ '^\d{2}/\d{2}/\d{4}$'
+    and to_date(r.published, 'DD/MM/YYYY') >= date '2010-01-01'
+  on conflict (reference) do nothing;
+  get diagnostics v_new = row_count;
+
+  insert into public.safety_gate_state (id, list_read_at) values (true, now())
+  on conflict (id) do update set list_read_at = excluded.list_read_at;
+  return v_new;
+end;
+$_$;
+
+--
+-- Name: store_safety_gate_report(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.store_safety_gate_report(p_reference text, p_xml text) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+declare
+  v_doc xml := xmlparse(document p_xml);
+  v_found integer;
+begin
+  if not exists (select 1 from public.safety_gate_reports where reference = p_reference) then
+    raise exception 'unknown Safety Gate report %', p_reference;
+  end if;
+
+  insert into public.vehicle_recalls (
+    case_number, report, published_on, brand, product, name, model_type,
+    production_dates, from_year, to_year, recall_code, alert_url,
+    danger_en, country_en, match_keys)
+  select n.case_number, p_reference,
+         coalesce(to_date(n.published, 'DD-MM-YYYY'), current_date),
+         n.brand, n.product, n.name, n.model_type, n.production_dates,
+         y.from_year, y.to_year, n.recall_code,
+         case when n.alert_url like 'https://ec.europa.eu/%' then n.alert_url end,
+         n.danger, n.country,
+         public.recall_match_keys(concat_ws(' ', n.product, n.name))
+  from xmltable('/Safety-Gate/notifications' passing v_doc
+         columns case_number      text path 'caseNumber',
+                 published        text path 'publicationDate',
+                 category         text path 'category',
+                 product_raw      text path 'product',
+                 brand_raw        text path 'brand',
+                 name_raw         text path 'name',
+                 model_type_raw   text path 'type_numberOfModel',
+                 production_raw   text path 'productionDates',
+                 recall_code_raw  text path 'companyRecallCode',
+                 alert_url_raw    text path 'reference',
+                 danger_raw       text path 'danger',
+                 country_raw      text path 'notifyingCountry') x
+  cross join lateral (
+    select x.case_number, x.published,
+           public.safety_gate_text(x.product_raw) as product,
+           public.safety_gate_text(x.brand_raw) as brand,
+           public.safety_gate_text(x.name_raw) as name,
+           public.safety_gate_text(x.model_type_raw) as model_type,
+           public.safety_gate_text(x.production_raw) as production_dates,
+           public.safety_gate_text(x.recall_code_raw) as recall_code,
+           public.safety_gate_text(x.alert_url_raw) as alert_url,
+           public.safety_gate_text(x.danger_raw) as danger,
+           public.safety_gate_text(x.country_raw) as country
+  ) n
+  cross join lateral public.recall_years(n.production_dates) y
+  where x.case_number is not null
+    and x.category = 'Motor vehicles'
+    and x.product_raw ~* 'motor ?cycle|motorbike|moped|scooter'
+    and (x.published is null or x.published ~ '^\d{2}-\d{2}-\d{4}$')
+  on conflict (case_number) do nothing;
+
+  -- Counted from the table, not the insert, so a repeat gives the same.
+  select count(*) into v_found from public.vehicle_recalls where report = p_reference;
+  update public.safety_gate_reports
+  set read_at = now(), recalls = v_found
+  where reference = p_reference;
+  return v_found;
+end;
+$_$;
+
+--
+-- Name: store_safety_gate_translation(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.store_safety_gate_translation(p_reference text, p_xml text) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_doc xml := xmlparse(document p_xml);
+  v_done integer;
+begin
+  update public.vehicle_recalls r
+  set danger_pt = public.safety_gate_text(x.danger),
+      country_pt = public.safety_gate_text(x.country)
+  from xmltable('/Safety-Gate/notifications' passing v_doc
+         columns case_number text path 'caseNumber',
+                 danger      text path 'danger',
+                 country     text path 'notifyingCountry') x
+  where r.case_number = x.case_number
+    and r.report = p_reference;
+  get diagnostics v_done = row_count;
+  return v_done;
 end;
 $$;
 
@@ -12020,13 +11997,6 @@ REVOKE ALL ON FUNCTION public.refresh_stock_photos(p_ids uuid[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.refresh_stock_photos(p_ids uuid[]) TO service_role;
 
 --
--- Name: FUNCTION refresh_vehicle_recalls(p_budget interval, p_pause double precision); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.refresh_vehicle_recalls(p_budget interval, p_pause double precision) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.refresh_vehicle_recalls(p_budget interval, p_pause double precision) TO service_role;
-
---
 -- Name: FUNCTION rematch_listings(p_source text, p_matches jsonb); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12104,11 +12074,11 @@ REVOKE ALL ON FUNCTION public.risk_from_signals(p_price numeric, p_market_price 
 GRANT ALL ON FUNCTION public.risk_from_signals(p_price numeric, p_market_price numeric, p_year integer, p_mileage integer, p_description text, p_location text, p_details_known boolean, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_origin text, p_warranty_until date, p_relists integer, p_on_sale_since timestamp with time zone, p_text_signals text[]) TO service_role;
 
 --
--- Name: FUNCTION safety_gate_get(p_url text); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION safety_gate_reading(); Type: ACL; Schema: public; Owner: -
 --
 
-REVOKE ALL ON FUNCTION public.safety_gate_get(p_url text) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.safety_gate_get(p_url text) TO service_role;
+REVOKE ALL ON FUNCTION public.safety_gate_reading() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.safety_gate_reading() TO service_role;
 
 --
 -- Name: FUNCTION safety_gate_text(p_text text); Type: ACL; Schema: public; Owner: -
@@ -12386,6 +12356,27 @@ GRANT ALL ON FUNCTION public.store_photo_hashes(p_listings jsonb) TO service_rol
 
 REVOKE ALL ON FUNCTION public.store_push_keys(p_public_key text, p_private_key text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.store_push_keys(p_public_key text, p_private_key text) TO service_role;
+
+--
+-- Name: FUNCTION store_safety_gate_list(p_xml text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.store_safety_gate_list(p_xml text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.store_safety_gate_list(p_xml text) TO service_role;
+
+--
+-- Name: FUNCTION store_safety_gate_report(p_reference text, p_xml text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.store_safety_gate_report(p_reference text, p_xml text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.store_safety_gate_report(p_reference text, p_xml text) TO service_role;
+
+--
+-- Name: FUNCTION store_safety_gate_translation(p_reference text, p_xml text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.store_safety_gate_translation(p_reference text, p_xml text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.store_safety_gate_translation(p_reference text, p_xml text) TO service_role;
 
 --
 -- Name: FUNCTION store_service_access(p_url text, p_key text); Type: ACL; Schema: public; Owner: -

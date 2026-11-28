@@ -9,6 +9,7 @@ import '../notify/fcm.dart';
 import '../notify/recall_push.dart';
 import '../notify/visit_reminder_push.dart';
 import '../notify/web_push.dart';
+import '../recalls/safety_gate.dart';
 import '../store/listing_store.dart';
 import '../store/push_store.dart';
 import 'run_report.dart';
@@ -230,15 +231,18 @@ Future<bool> importBatch(
   return batch.issues.isEmpty;
 }
 
-/// Steps 5-8, once per run after every import: duplicates, scores, alerts,
-/// the phone notifications and (with the run's [startedAt]) the valuations
-/// waiting for the models it read.
+/// Steps 5-10, once per run after every import: duplicates, scores, alerts,
+/// the phone notifications, (with the run's [startedAt]) the valuations
+/// waiting for the models it read, visit reminders, and the EU recalls
+/// ([readRecalls] first reads Safety Gate's new reports, N.143; its
+/// failures are only logged).
 Future<void> finishRun(
   ListingStore store,
   PushStore pushes, {
   DateTime? startedAt,
   RunReport? report,
   StringSink? out,
+  Future<SafetyGateRead> Function()? readRecalls,
 }) async {
   final log = out ?? stdout;
   // Each step's time, in the report (N.118).
@@ -308,11 +312,28 @@ Future<void> finishRun(
     );
   }
 
-  // 10. EU recalls of the accounts' own bikes and favourites (N.87).
-  final recalls = await step(
-    'recalls',
-    () => noticeRecalls(pushes, push, DateTime.now()),
-  );
+  // 10. EU recalls: Safety Gate's new weekly reports first (N.143), so a
+  //     recall published since the last run is told in this one; then
+  //     those of the accounts' own bikes and favourites (N.87).
+  final recalls = await step('recalls', () async {
+    if (readRecalls != null) {
+      try {
+        final read = await readRecalls();
+        if (read.requests > 0) {
+          log.writeln(
+            'Safety Gate: ${read.reports} report(s) read, '
+            '${read.recalls} recall(s), ${read.requests} request(s)',
+          );
+        }
+        if (read.problem case final problem?) {
+          log.writeln('Safety Gate: $problem');
+        }
+      } on Object catch (e) {
+        log.writeln('Safety Gate not read: $e');
+      }
+    }
+    return await noticeRecalls(pushes, push, DateTime.now());
+  });
   if (recalls.noticed > 0) {
     log.writeln(
       'Recalls noticed: ${recalls.noticed} (${recalls.sent} to devices)',

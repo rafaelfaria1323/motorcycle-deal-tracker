@@ -24,7 +24,8 @@ rls_enabled_no_policy_public_listing_photo_matches
 rls_enabled_no_policy_public_listing_photo_features
 
 # Safety Gate's weekly reports and when the list was read (N.86): no API
-# access, only refresh_vehicle_recalls() (security definer).
+# access, only the collector's safety_gate_reading() and
+# store_safety_gate_*() (security definer, N.143).
 rls_enabled_no_policy_public_safety_gate_reports
 rls_enabled_no_policy_public_safety_gate_state
 

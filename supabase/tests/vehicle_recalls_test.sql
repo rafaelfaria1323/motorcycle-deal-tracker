@@ -1,10 +1,12 @@
 -- Recalls per model from Safety Gate (N.86): the list and the weekly
--- reports read through the http stub, the motorcycle recalls kept, matched
--- to the catalog by name and years, readable by everyone.
+-- reports the collector downloads (N.143) stored, the motorcycle recalls
+-- kept, matched to the catalog by name and years, readable by everyone.
 
 do $$
 begin
-  assert (select schedule from cron.job where jobname = 'refresh-vehicle-recalls') = '13 * * * *';
+  -- The database no longer reads Safety Gate itself (N.143).
+  assert not exists (select from cron.job where jobname = 'refresh-vehicle-recalls');
+  assert not exists (select from pg_proc where proname in ('refresh_vehicle_recalls', 'safety_gate_get'));
 
   -- Keys: words, and two or three neighbours joined.
   assert 'mt07' = any(public.recall_match_keys('Yamaha MT-07 (RM33)'));
@@ -28,7 +30,6 @@ begin
 end $$;
 
 create temp table sg as select
-  'https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport/list/xml/en'::text as list,
   'https://ec.europa.eu/safety-gate-alerts/api/download/weeklyReport/detail/xml/'::text as base;
 
 -- One notification of a weekly report.
@@ -56,19 +57,22 @@ $$;
 do $$
 declare
   v_sg   record;
-  v_read integer;
   v_mt07 uuid := (select id from public.motorcycles where slug = 'yamaha-mt-07');
   v_r7   uuid := (select id from public.motorcycles where slug = 'yamaha-r7');
   v_cb   uuid := (select id from public.motorcycles where slug = 'honda-cb650r');
   v_json jsonb;
+  v_list text;
+  v_45   text;
 begin
   select * into v_sg from sg;
 
+  -- Nothing read yet: the list is due, no report waits.
+  v_json := public.safety_gate_reading();
+  assert v_json = '{"list_due": true, "reports": []}'::jsonb, v_json::text;
+
   -- The list: three reports since 2010 (one with a damaged date), one
   -- from 2009 and one elsewhere.
-  insert into extensions.http_replies (method, uri, status, content) values
-  ('GET', v_sg.list, 200,
-   '<?xml version="1.0" encoding="UTF-8"?><!-- About --><Safety-Gate>'
+  v_list := '<?xml version="1.0" encoding="UTF-8"?><!-- About --><Safety-Gate>'
    || '<weeklyReport><reference>Report-2026-45</reference><publicationDate>13/11/2026</publicationDate>'
    || '<URL>' || v_sg.base || '45?language=en&amp;search=WEB_REPORT%7C:%7C45,</URL></weeklyReport>'
    || '<weeklyReport><reference>Report-2026-44</reference><publicationDate>06/11/2026</publicationDate>'
@@ -81,13 +85,32 @@ begin
    || '<URL>' || v_sg.base || '9?language=en</URL></weeklyReport>'
    || '<weeklyReport><reference>Report-X</reference><publicationDate>11/12/2020</publicationDate>'
    || '<URL>https://example.com/x</URL></weeklyReport>'
-   || '</Safety-Gate>');
+   || '</Safety-Gate>';
+
+  -- Not XML: refused, the list stays due.
+  begin
+    perform public.store_safety_gate_list('<html>busy');
+    assert false, 'stored a list that is not XML';
+  exception when invalid_xml_document or invalid_xml_content then null;
+  end;
+  assert (select list_read_at from public.safety_gate_state) is null;
+
+  assert public.store_safety_gate_list(v_list) = 3;
+  assert public.store_safety_gate_list(v_list) = 0, 'a repeat stores nothing new';
+  assert (select list_read_at from public.safety_gate_state) is not null;
+  -- Not due again within 20 h; the reports newest first, the address unescaped.
+  v_json := public.safety_gate_reading();
+  assert not (v_json ->> 'list_due')::boolean, v_json::text;
+  assert (select array_agg(r ->> 'reference') from jsonb_array_elements(v_json -> 'reports') r)
+    = array['Report-2026-45', 'Report-2026-44', 'Report-2015-02'], v_json::text;
+  assert v_json -> 'reports' -> 0 ->> 'url' = v_sg.base || '45?language=en&search=WEB_REPORT%7C:%7C45,',
+    v_json::text;
+  update public.safety_gate_state set list_read_at = now() - interval '21 hours' where id;
+  assert (public.safety_gate_reading() ->> 'list_due')::boolean, 'due after 20 h';
 
   -- Week 45: an MT-07 and R7 recall, a car and a children's scooter
   -- (not motor vehicles), a Honda CRF; and its Portuguese.
-  insert into extensions.http_replies (method, uri, status, content) values
-  ('GET', v_sg.base || '45?language=en&search=WEB_REPORT%7C:%7C45,', 200,
-   '<?xml version="1.0"?><Safety-Gate><report_week>45</report_week>'
+  v_45 := '<?xml version="1.0"?><Safety-Gate><report_week>45</report_week>'
    || pg_temp.notification('SR/1/26', 'Motor vehicles', 'Motorcycle', 'Yamaha',
         'MT-07, YZF-R7', '01.03.2024 - 30.06.2025', 'The rear brake may fail.', 'Germany')
    || pg_temp.notification('SR/2/26', 'Motor vehicles', 'Passenger car', 'Ford',
@@ -95,46 +118,39 @@ begin
    || pg_temp.notification('SR/3/26', 'Toys', 'Scooter', 'Yamaha', 'MT07 kids', '', 'Falls.', 'Spain')
    || pg_temp.notification('SR/4/26', 'Motor vehicles', 'Motorcycle', 'Honda',
         'CRF250R/RWE/RX, CRF450R/RWE/RX. ', '22.10.2025 - 22.10.2026', 'Handlebar.', 'Portugal')
-   || '</Safety-Gate>'),
-  ('GET', v_sg.base || '45?language=pt&search=WEB_REPORT%7C:%7C45,', 200,
+   || '</Safety-Gate>';
+
+  -- Not XML: refused, the report stays unread; an unknown report too.
+  begin
+    perform public.store_safety_gate_report('Report-2026-45', 'busy');
+    assert false, 'stored a report that is not XML';
+  exception when invalid_xml_document or invalid_xml_content then null;
+  end;
+  assert (select read_at from public.safety_gate_reports where reference = 'Report-2026-45') is null;
+  begin
+    perform public.store_safety_gate_report('Report-1999-01', v_45);
+    assert false, 'stored a report not in the list';
+  exception when raise_exception then null;
+  end;
+
+  assert public.store_safety_gate_report('Report-2026-45', v_45) = 2;
+  assert public.store_safety_gate_report('Report-2026-45', v_45) = 2, 'a repeat counts the same';
+  assert public.store_safety_gate_translation('Report-2026-45',
    '<?xml version="1.0"?><Safety-Gate>'
    || pg_temp.notification('SR/1/26', 'Veículos motorizados', 'Motociclos', 'Yamaha',
         'MT-07, YZF-R7', '01.03.2024 - 30.06.2025', 'O travão traseiro pode falhar.', 'Alemanha')
-   || '</Safety-Gate>'),
+   || '</Safety-Gate>') = 1;
   -- Week 44: nothing for motorcycles.
-  ('GET', v_sg.base || '44?language=en&search=WEB_REPORT%7C:%7C44,', 200,
+  assert public.store_safety_gate_report('Report-2026-44',
    '<?xml version="1.0"?><Safety-Gate>'
    || pg_temp.notification('SR/5/26', 'Cosmetics', 'Cream', 'X', 'Y', '', 'Z.', 'France')
-   || '</Safety-Gate>'),
+   || '</Safety-Gate>') = 0;
   -- 2015, old style: the model in the product, no years.
-  ('GET', v_sg.base || '15?language=en&search=x', 200,
+  assert public.store_safety_gate_report('Report-2015-02',
    '<?xml version="1.0"?><Safety-Gate>'
    || pg_temp.notification('0158/15', 'Motor vehicles', 'Motorcycle/moped Honda CB 650 R', 'HONDA',
         '', '-', 'null The chain may break.', 'Spain')
-   || '</Safety-Gate>');
-
-  -- A budget of nothing: the list, then one report (the newest).
-  v_read := public.refresh_vehicle_recalls(interval '0 seconds', 0);
-  assert v_read = 0, v_read::text;
-  assert (select count(*) from public.safety_gate_reports) = 3,
-    (select string_agg(reference, ',') from public.safety_gate_reports);
-  assert (select list_read_at from public.safety_gate_state) is not null;
-
-  -- Then all of them: the list isn't read again within 20 h, the 2015
-  -- report's Portuguese fails (no reply: '{}' isn't XML) and the English
-  -- stays.
-  delete from extensions.http_calls;
-  v_read := public.refresh_vehicle_recalls(interval '1 minute', 0);
-  assert v_read = 3, v_read::text;
-  assert not exists (select from extensions.http_calls where uri = v_sg.list);
-  -- Newest first; the Portuguese only for reports with recalls (the
-  -- 2015 one's failed: its call is rolled back with the error).
-  assert (select array_agg(uri order by ctid) from extensions.http_calls) = array[
-    v_sg.base || '45?language=en&search=WEB_REPORT%7C:%7C45,',
-    v_sg.base || '45?language=pt&search=WEB_REPORT%7C:%7C45,',
-    v_sg.base || '44?language=en&search=WEB_REPORT%7C:%7C44,',
-    v_sg.base || '15?language=en&search=x'],
-    (select string_agg(uri, E'\n' order by ctid) from extensions.http_calls);
+   || '</Safety-Gate>') = 1;
 
   assert (select array_agg(case_number order by case_number) from public.vehicle_recalls)
     = array['0158/15', 'SR/1/26', 'SR/4/26'];
@@ -147,11 +163,11 @@ begin
   assert (select danger_en from public.vehicle_recalls where case_number = '0158/15') = 'The chain may break.';
   assert (select from_year from public.vehicle_recalls where case_number = 'SR/1/26') = 2024;
   assert (select published_on from public.vehicle_recalls where case_number = 'SR/1/26') = date '2026-11-10';
+  assert (select alert_url from public.vehicle_recalls where case_number = 'SR/1/26')
+    = 'https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/1';
 
-  -- Nothing left: a run does nothing.
-  delete from extensions.http_calls;
-  assert public.refresh_vehicle_recalls(interval '1 minute', 0) = 0;
-  assert (select count(*) from extensions.http_calls) = 0;
+  -- Nothing left to read.
+  assert public.safety_gate_reading() -> 'reports' = '[]'::jsonb;
 
   -- Matching: MT-07 and R7 share the first; CB650R the old-style one.
   v_json := public.model_recalls(v_mt07);
@@ -176,41 +192,6 @@ begin
   assert not (public.model_recalls(v_mt07, 2027) -> 0 ->> 'applies')::boolean;
   -- No years named: every year.
   assert (public.model_recalls(v_cb, 2012) -> 0 ->> 'applies')::boolean;
-end $$;
-
--- A report that can't be read waits and stops the run.
-do $$
-declare
-  v_sg record;
-begin
-  select * into v_sg from sg;
-  update public.safety_gate_state set list_read_at = null where id;
-  insert into extensions.http_replies (method, uri, status, content) values
-  ('GET', v_sg.list, 200,
-   '<?xml version="1.0"?><Safety-Gate>'
-   || '<weeklyReport><reference>Report-2026-46</reference><publicationDate>20/11/2026</publicationDate>'
-   || '<URL>' || v_sg.base || '46?language=en</URL></weeklyReport>'
-   || '<weeklyReport><reference>Report-2010-01</reference><publicationDate>08/01/2010</publicationDate>'
-   || '<URL>' || v_sg.base || '10?language=en</URL></weeklyReport></Safety-Gate>');
-  delete from extensions.http_replies where uri = v_sg.list
-    and content not like '%Report-2026-46%';
-  insert into extensions.http_replies (method, uri, status, content)
-  values ('GET', v_sg.base || '46?language=en', 503, 'busy');
-
-  delete from extensions.http_calls;
-  assert public.refresh_vehicle_recalls(interval '1 minute', 0) = 0;
-  assert (select read_at from public.safety_gate_reports where reference = 'Report-2026-46') is null;
-  assert (select read_at from public.safety_gate_reports where reference = 'Report-2010-01') is null;
-  assert not exists (select from extensions.http_calls where uri like v_sg.base || '10%');
-
-  -- The list unreadable: the unread reports are still read.
-  update public.safety_gate_state set list_read_at = null where id;
-  update extensions.http_replies set status = 500 where uri = v_sg.list;
-  update extensions.http_replies set status = 200,
-    content = '<?xml version="1.0"?><Safety-Gate></Safety-Gate>'
-  where uri = v_sg.base || '46?language=en';
-  assert public.refresh_vehicle_recalls(interval '1 minute', 0) = 1;
-  assert (select list_read_at from public.safety_gate_state) is null;
 end $$;
 
 -- The computed field on a listing: its model's recalls, marked for its year.
@@ -249,9 +230,24 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.refresh_vehicle_recalls();
-    assert false, 'anon read Safety Gate';
+    perform public.safety_gate_reading();
+    assert false, 'anon read the reading';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.store_safety_gate_list('<Safety-Gate/>');
+    assert false, 'anon stored a list';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- Only the collector stores them: an account can't.
+set local role authenticated;
+do $$
+begin
+  perform public.store_safety_gate_report('Report-2026-45', '<Safety-Gate/>');
+  assert false, 'an account stored a report';
+exception when insufficient_privilege then null;
 end $$;
 reset role;

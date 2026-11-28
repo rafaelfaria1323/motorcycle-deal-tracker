@@ -116,6 +116,17 @@ those the Portuguese report is read too. Matched to the catalog by brand
 and model name (or alias), with the production years against the bike's.
 Nothing about the listing sites changes.
 
+**Update 2026-11-28 (N.143).** The collector makes the requests now, at
+the start of each run's recalls step (`readSafetyGate`), with the same
+limits (the list every 20 hours, 3 s apart, 2 minutes a run, 30 s
+timeout, the same user agent) and its own HTTP client, apart from the
+listing sites' fetcher; the database only parses the text it is handed
+(`store_safety_gate_list`, `store_safety_gate_report`,
+`store_safety_gate_translation`). The hourly pg_cron job is gone: each of
+its requests held one of the free plan's few database connections for up
+to two minutes. A failure is logged in the run's output and never fails
+the run; the reports wait for the next one (nine a day).
+
 ### 2026-11-13: model specifications from API Ninjas (N.76)
 
 **Why.** "Ficha técnica", "Cabe-me?", the cost of ownership and the A2
