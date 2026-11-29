@@ -1,7 +1,7 @@
 ---
 name: finish-step
 description: Finish a step of the roadmap the project's way. Run the checks the changed files need, update the status files, READMEs, CLAUDE.md and docs/architecture/ in the same PR, run project-rules-reviewer, then commit as feat(scope) (step id), push and open the PR. Use when a step's work is done and ready for a PR.
-argument-hint: "[step id, e.g. N.151] [scope]"
+argument-hint: "[step id, e.g. N.151]"
 ---
 
 # Finish a step
@@ -33,24 +33,35 @@ Use the roadmap's own id when the work is one of its numbered steps (`11.1`,
 Ask the same tool CI uses:
 
 ```
-git diff --name-only origin/main...HEAD | python3 tool/changed_areas.py
+{ git diff --name-only origin/main...HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard; } | python3 tool/changed_areas.py
 ```
+
+That covers committed, changed and new files alike.
 
 Run what each area needs, and fix every failure before going on:
 
 - **collector=true**: `make collector-check`, then `make collector-coverage`
   if `coverage` is installed (`dart pub global activate coverage`).
-- **db=true**: `make tool-check`, `make lint-scripts`, `make sql-lint`
-  (which runs `make db-test`), and `make duplication` (`npx`). After a
-  migration, `make schema` first, with `supabase/schema.sql` committed.
+- **db=true** (CI's collector-db job): run these:
+  - `tool/check_migrations.sh "$(git merge-base origin/main HEAD)" HEAD`
+    (after committing)
+  - `make lint-scripts`
+  - `make collector-exe`
+  - `make collector-lint`
+  - `make tool-check`
+  - `make duplication` (`npx`)
+  - `make sql-lint` (which runs `make db-test`)
+
+  After a migration, run `make schema` first and commit
+  `supabase/schema.sql`.
 - **app=true**: Flutter isn't in the sandbox and must not be downloaded.
   Test pure Dart logic with plain Dart on copies of the files (CLAUDE.md).
   The PR body says that `flutter analyze`, `flutter test`, `make dead-code`
   and the smoke run in CI only, and what Rafael should try in the app.
 - **None true** (docs only): nothing to run.
 
-Collector Dart files are formatted by the PostToolUse hook. Still run
-`make collector-lint` when collector code changed.
+Collector Dart files are formatted by the PostToolUse hook, and
+`make collector-lint` confirms it.
 
 ## 3. The docs, in the same PR
 
@@ -101,8 +112,9 @@ skills and agents").
 - Open the PR to `main`, with the title as the main commit and a body with:
   **What** (the change and why), **Tests** (each check run and its result, and
   what runs only in CI), and anything Rafael must do or decide.
-- Merge only when Rafael says so. Otherwise say the PR is ready and what CI
-  will run.
+- Rafael merges (CLAUDE.md, "Flow"). Merge yourself only when he asks for it
+  in the conversation, and only once CI is green. Otherwise say the PR is
+  ready and what CI will run.
 
 ## 6. Tell Rafael
 
