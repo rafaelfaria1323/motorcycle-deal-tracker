@@ -180,6 +180,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ Dart files formatted as Claude Code edits them, in the packages whose dependencies are resolved, so the format check no longer fails on its work (N.148).
 ➕ ✅ A reviewer that checks a change against the project's own rules the tests can't (fetching limits, privacy, migrations, conventions, the docs of the same PR) before a PR goes up (N.149).
 ➕ ✅ CLAUDE.md says when Claude uses each hook, skill and agent: the migration skill on every database change, the rules reviewer before every PR, the plugins' reviews where they fit (N.150).
+➕ ✅ The end of every step done the same way: the checks its files need, the docs of the same PR, the rules review, then the PR (N.151).
 ➕ ✅ The app's copies of the database's rules are checked against it (N.141): collection hours, equipment and colour codes, ISV bands, the placeholder price, the normal yearly mileage and the photo hints; a test fails as soon as one side changes alone.
 ➕ ✅ A fairer dealer score and cheaper reads (N.134): placeholder prices no longer count as sharp changes, relists count half, a small dealer is weighed against the others, a typo's mileage put right is no warning, and the dealer figures and the sites' model lists cost a fraction.
 ➕ ✅ A clearer price history (N.128): the first, lowest and change at a glance, placeholder prices left out of the chart, each change against the previous real price, and every query's order stated.

@@ -220,6 +220,10 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
 .claude/skills/new-migration/     /new-migration <name> (Rafael or Claude, on any
                                   database change, N.150): a migration with
                                   its test, schema.sql, the checks and the docs
+.claude/skills/finish-step/       /finish-step [id] (Rafael or Claude, N.151): the
+                                  checks changed_areas.py says the files need, the
+                                  status files and docs, project-rules-reviewer,
+                                  the commit, push and PR
 .claude/agents/project-rules-reviewer.md  Read-only subagent (N.149): the branch's
                                   diff against CLAUDE.md's rules the checks miss,
                                   before a PR
