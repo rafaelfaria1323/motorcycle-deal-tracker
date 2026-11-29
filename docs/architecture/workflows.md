@@ -208,7 +208,9 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
 .claude/hooks/session-start.sh  Cloud sessions only: Dart SDK on PATH, collector
                                   dependencies, local Postgres (PGHOST set), so
                                   make collector-check / tool-check / db-test run
-.claude/settings.json             The hooks: session-start.sh, and the PreToolUse
+.claude/settings.json             enableWorkflows (N.152: Claude Code's workflows,
+                                  which the Claude Security scan needs); the hooks:
+                                  session-start.sh, and the PreToolUse
                                   guard tool/claude_guard.py (N.147, N.150): refuses
                                   edits, moves, copies onto and removals of
                                   migrations on main, a new
