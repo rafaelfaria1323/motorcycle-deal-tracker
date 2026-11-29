@@ -129,6 +129,10 @@ tool/       Build, check and database scripts (make tool-check tests them)
             actions/collector (shared steps). Each: docs/architecture/workflows.md
 .claude/hooks/session-start.sh  Cloud sessions only: Dart SDK on PATH,
             collector dependencies, local Postgres (PGHOST set)
+.claude/settings.json  also the PreToolUse guard (tool/claude_guard.py,
+            N.147): no edits to migrations on main, no writes to secrets,
+            fetch state or saved pages
+.claude/skills/new-migration/  /new-migration: a migration the project's way
 Makefile    All commands (`make help`)
 ```
 
