@@ -115,9 +115,11 @@ class _TrackedModelsPageState extends State<TrackedModelsPage> {
         // Shared by every account (N.154): its own while nobody else
         // follows it.
         canChangeModel: admin || !model.followedByOthers,
+        // Never taken from the accounts that follow it, an admin's too.
+        canRemove: !model.followedByOthers,
       ),
     );
-    if (edited == null) return;
+    if (edited == null || !mounted) return;
     if (edited.remove) {
       await _remove(model);
       return;
@@ -208,7 +210,7 @@ class _TrackedModelsPageState extends State<TrackedModelsPage> {
     } finally {
       if (mounted) setState(() => _saving.remove(model.id));
     }
-    await _load();
+    if (mounted) await _load();
   }
 
   static bool _sameColours(List<String> a, List<String> b) =>
@@ -351,11 +353,13 @@ typedef _ModelEdit = ({
 
 /// Edits a model's first and last years, favourite colours and, for admins
 /// ([canSetPrice]), new-bike price; with [canChangeModel] also its engine
-/// size and other names, or removes it (N.154). Returns null if cancelled.
+/// size and other names, and with [canRemove] removes it (N.154). Returns
+/// null if cancelled.
 class const _ModelDialog({
   required final CatalogModel model,
   required final bool canSetPrice,
   required final bool canChangeModel,
+  required final bool canRemove,
 }) extends StatefulWidget {
   @override
   State<_ModelDialog> createState() => _ModelDialogState();
@@ -379,6 +383,7 @@ class _ModelDialogState extends State<_ModelDialog> {
   final _maxYear = DateTime.now().year + 1;
   String? _priceError;
   String? _ccError;
+  String? _aliasesError;
 
   @override
   void dispose() {
@@ -400,10 +405,13 @@ class _ModelDialogState extends State<_ModelDialog> {
             language: context.language,
           )
         : null;
-    if (parsed.error != null || details?.error != null) {
+    if (parsed.error != null ||
+        details?.error != null ||
+        details?.aliasesError != null) {
       setState(() {
         _priceError = parsed.error;
         _ccError = details?.error;
+        _aliasesError = details?.aliasesError;
       });
       return;
     }
@@ -442,7 +450,7 @@ class _ModelDialogState extends State<_ModelDialog> {
     return CollapsibleSection(
       title: context.strings.modelDetails,
       summary: summary.isEmpty ? context.strings.any : summary,
-      active: _ccError != null,
+      active: _ccError != null || _aliasesError != null,
       children: widget.canChangeModel
           ? [
               TextField(
@@ -464,20 +472,25 @@ class _ModelDialogState extends State<_ModelDialog> {
                   labelText: context.strings.otherNamesOptional,
                   helperText: context.strings.aliasesHelp,
                   helperMaxLines: 3,
+                  errorText: _aliasesError,
+                  errorMaxLines: 2,
                   border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
               Text(context.strings.modelDetailsHelp),
               const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: _askRemove,
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(context.strings.removeModel),
-                ),
-              ),
+              if (widget.canRemove)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _askRemove,
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(context.strings.removeModel),
+                  ),
+                )
+              else
+                Text(context.strings.modelFollowedByOthersAdmin),
             ]
           : [Text(context.strings.modelFollowedByOthers)],
     );

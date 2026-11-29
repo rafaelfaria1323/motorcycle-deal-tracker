@@ -65,6 +65,15 @@ end $$;
 set local test.uid = '00000000-0000-0000-0000-0000000000d3';
 select public.set_model_details(
   (select id from public.motorcycles where slug = 'honda-forza-300'), 315, 385, '{}');
+do $$
+begin
+  begin
+    perform public.remove_catalog_model(
+      (select id from public.motorcycles where slug = 'honda-forza-300'));
+    assert false, 'an admin took a model from the accounts that follow it';
+  exception when object_in_use then null;
+  end;
+end $$;
 
 -- D2 stops following: D1 may remove it, but not while its saved search
 -- or its bike uses it.
@@ -86,6 +95,26 @@ begin
   end;
 end $$;
 delete from public.saved_searches where name = 'Forza';
+
+-- D2's value request of it, this month, also keeps it.
+reset role;
+insert into public.bike_value_requests (user_id, motorcycle_id, year, waited)
+values ('00000000-0000-0000-0000-0000000000d2',
+        (select id from public.motorcycles where slug = 'honda-forza-300'), 2022, true);
+set local role authenticated;
+set local test.uid = '00000000-0000-0000-0000-0000000000d1';
+do $$
+begin
+  begin
+    perform public.remove_catalog_model(
+      (select id from public.motorcycles where slug = 'honda-forza-300'));
+    assert false, 'removed a model another account asked the value of';
+  exception when dependent_objects_still_exist then null;
+  end;
+end $$;
+reset role;
+delete from public.bike_value_requests
+where user_id = '00000000-0000-0000-0000-0000000000d2';
 
 reset role;
 insert into public.listings (source, source_listing_id, url, brand, model, motorcycle_id)

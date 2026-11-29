@@ -151,11 +151,17 @@ void main() {
       final wrong = modelDetailsEdit(forza, engineCc: '20', aliases: 'Forza');
       expect(wrong.error, isNotNull);
       expect(wrong.changed, isFalse);
+      final many = modelDetailsEdit(
+        forza,
+        engineCc: '300',
+        aliases: List.generate(21, (i) => 'Forza $i').join(','),
+      );
+      expect(many.aliasesError, contains('20'));
     });
 
     test('a refusal says why', () {
       expect(catalogSaveErrorText('55006'), contains('Outras contas'));
-      expect(catalogSaveErrorText('2BP01'), contains('pesquisa guardada'));
+      expect(catalogSaveErrorText('2BP01'), contains('não pode ser removido'));
     });
   });
 }

@@ -5945,6 +5945,14 @@ begin
   perform public.require_model_editable(p_motorcycle_id);
   perform 1 from public.motorcycles m where m.id = p_motorcycle_id for update;
 
+  -- Not even an admin takes a model from the accounts that follow it.
+  if exists (select 1 from public.user_models u
+             where u.motorcycle_id = p_motorcycle_id
+               and u.tracked
+               and u.user_id <> auth.uid()) then
+    raise exception 'Other accounts follow this model' using errcode = '55006';
+  end if;
+
   if exists (select 1 from public.saved_searches s
              where s.motorcycle_id = p_motorcycle_id
                 or p_motorcycle_id = any(s.motorcycle_ids)) then
@@ -5954,13 +5962,22 @@ begin
              where b.motorcycle_id = p_motorcycle_id) then
     raise exception 'An owned bike is this model' using errcode = '2BP01';
   end if;
+  -- Another account's value request also keeps the model collected.
+  if exists (select 1 from public.bike_value_requests r
+             where r.motorcycle_id = p_motorcycle_id
+               and r.user_id is distinct from auth.uid()
+               and r.requested_at > now()
+                   - pg_catalog.make_interval(days => public.bike_value_request_days())) then
+    raise exception 'Another account asked this model''s value' using errcode = '2BP01';
+  end if;
 
   -- The ads stay, unmatched (their brand and model names are kept); a
   -- model nobody followed has none matched already.
   update public.listings set motorcycle_id = null
   where motorcycle_id = p_motorcycle_id;
   get diagnostics v_unmatched = row_count;
-  -- user_models and bike_value_requests go with it (on delete cascade).
+  -- user_models and the caller's value requests go with it (on delete
+  -- cascade).
   delete from public.motorcycles where id = p_motorcycle_id;
 
   if v_unmatched > 0 then

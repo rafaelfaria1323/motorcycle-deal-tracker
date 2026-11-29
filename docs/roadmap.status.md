@@ -738,8 +738,9 @@ Then (Rafael, the same day: "generate the number of shards we think is worth, co
 *Rafael, 2026-11-29 ("We need to be able to remove bikes from the modelos a acompanhar or at least be able to change some information... you can't change for example the cylinder capacity"). A model added with the wrong engine size, or no longer wanted, stayed in every account's list for good: the switch only stopped following it. Models are shared by every account, so both changes are allowed only while no other account follows the model (an admin may still correct one). Migration `20261129230230_edit_and_remove_models.sql`:
 - `followed_by_others(motorcycles)`: a computed field the list reads.
 - `set_model_details`: the engine size range and other names. The next collection's `rematch_listings` re-checks the ads against them.
-- `remove_catalog_model`: the ads stay, unmatched; `user_models` and value requests go with the model. Refused (2BP01) while a saved search or an owned bike uses it.
-- Both refuse with 55006 while another account follows the model.
+- `remove_catalog_model`: the ads stay, unmatched; the caller's `user_models` row and value requests go with the model. Refused (2BP01) while a saved search, an owned bike or another account's recent value request uses it.
+- Both refuse with 55006 while another account follows the model. An admin may still correct such a model, but not remove it, so it is never taken from the accounts that follow it.
+- A collection run saving that model's ads at the very moment of a removal fails once; the next run reloads the catalog.
 
 App: the model's dialog gains "Dados do modelo" (engine size, as in the add form: a size becomes its ±10 % range, and an untouched field keeps the stored range; other names) and "Remover modelo", asked again before it removes (`CatalogRepository.setDetails` / `removeModel`, `modelDetailsEdit`, `engineCcFieldText`). Another account following the model shows why the two can't be changed. A wrong name is fixed by removing the model and adding it again (the ads match it again by name). Tests: `edit_and_remove_models_test.sql`, `model_picker_text_test.dart`. Done when: `make db-test`, `make sql-lint` and the app's tests pass in CI.*
 

@@ -45,7 +45,14 @@ String engineCcFieldText(CatalogModel m) =>
 /// A model's corrected details from its edit fields (N.154). The stored
 /// range stays as it is while the engine size field is untouched (a range
 /// typed by hand, as the catalog's own, isn't always +-10 % of a size).
-({int? min, int? max, List<String> aliases, String? error, bool changed})
+({
+  int? min,
+  int? max,
+  List<String> aliases,
+  String? error,
+  String? aliasesError,
+  bool changed,
+})
 modelDetailsEdit(
   CatalogModel m, {
   required String engineCc,
@@ -55,10 +62,28 @@ modelDetailsEdit(
   final names = parseAliases(aliases);
   var min = m.engineCcMin;
   var max = m.engineCcMax;
+  // The database's own limit.
+  if (names.length > 20 || names.any((n) => n.length > 60)) {
+    return (
+      min: min,
+      max: max,
+      aliases: names,
+      error: null,
+      aliasesError: language.messages.aliasesTooMany,
+      changed: false,
+    );
+  }
   if (engineCc.trim() != engineCcFieldText(m)) {
     final parsed = parseEngineCc(engineCc, language: language);
     if (parsed.error case final error?) {
-      return (min: min, max: max, aliases: names, error: error, changed: false);
+      return (
+        min: min,
+        max: max,
+        aliases: names,
+        error: error,
+        aliasesError: null,
+        changed: false,
+      );
     }
     final range = switch (parsed.cc) {
       final cc? => engineRange(cc),
@@ -71,7 +96,14 @@ modelDetailsEdit(
       min != m.engineCcMin ||
       max != m.engineCcMax ||
       names.join('\u0000') != m.aliases.join('\u0000');
-  return (min: min, max: max, aliases: names, error: null, changed: changed);
+  return (
+    min: min,
+    max: max,
+    aliases: names,
+    error: null,
+    aliasesError: null,
+    changed: changed,
+  );
 }
 
 /// The catalog name: the site's model, plus the engine size when one is

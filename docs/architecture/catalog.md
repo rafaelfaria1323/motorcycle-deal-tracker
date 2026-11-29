@@ -2,7 +2,7 @@
 
 How the models are chosen and searched (moved from CLAUDE.md, N.146).
 
-Catalog (table `motorcycles`): 13 models. Each account chooses its own
+Catalog (table `motorcycles`): 13 seeded models. Each account chooses its own
 models and first years in the app ("Modelos acompanhados", table
 `user_models`); the collector searches every model any account follows
 (`motorcycles.is_active` = someone follows it or asked
@@ -34,7 +34,9 @@ size (a size becomes its +-10 % range, as when added; an untouched field
 keeps the stored range) and its other names (`set_model_details`; the
 next run's `rematch_listings` applies them), and "Remover modelo"
 (`remove_catalog_model`, asked first) takes it out of the catalog: its
-ads stay unmatched, every account's choice of it and its value requests
-go with it; refused while a saved search or an owned bike uses it
-(2BP01). "Another account follows it" is errcode 55006 (42501 is "sign
+ads stay unmatched, the caller's choice of it goes with it; refused while
+another account follows it, admins included (55006), or a saved search,
+an owned bike or another account's recent value request uses it (2BP01).
+A collection run saving that model's ads at the moment of removal fails
+once (the next one reloads the catalog). "Another account follows it" is errcode 55006 (42501 is "sign
 in" to the app). A wrong name is fixed by removing and adding again.
