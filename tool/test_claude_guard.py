@@ -121,6 +121,36 @@ class Commands(unittest.TestCase):
                     command, cwd = "sed -i 's/x/y/' .env", f"{ROOT}/collector"
                 self.assertEqual(len(self.bash(command, cwd)), 1)
 
+    def test_copies_onto_protected_files_are_refused(self):
+        for command in (
+            f"cp /tmp/x.sql supabase/migrations/{OLD}",
+            "cp /tmp/env collector/.env",
+            "install -m 600 /tmp/env collector/.env",
+            f"dd if=/tmp/x of=supabase/migrations/{OLD}",
+            "cp /tmp/.fetch_state.json collector/",
+            f"rsync -a /tmp/{OLD} supabase/migrations/",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(len(self.bash(command)), 1)
+
+    def test_a_new_migration_from_the_shell_is_checked(self):
+        early = "supabase/migrations/20261128225959_too_early.sql"
+        for command in (f"cat > {early} <<'EOF'", f"cp /tmp/x.sql {early}",
+                        "echo x > supabase/migrations/badname.sql"):
+            with self.subTest(command=command):
+                found = self.bash(command)
+                self.assertEqual(len(found), 1)
+                self.assertRegex(found[0], "must sort after|name a migration")
+        self.assertEqual(
+            self.bash("cat > supabase/migrations/20261129000000_later.sql <<'EOF'"), [])
+
+    def test_copies_from_protected_files_pass(self):
+        for command in (f"cp supabase/migrations/{OLD} /tmp/", "cp collector/.env.example /tmp/x",
+                        f"git show HEAD:supabase/migrations/{OLD} > /tmp/old.sql",
+                        "make db-test 2>/dev/null"):
+            with self.subTest(command=command):
+                self.assertEqual(self.bash(command), [])
+
     def test_reading_secrets_passes(self):
         self.assertEqual(self.bash("test -f collector/.env"), [])
 

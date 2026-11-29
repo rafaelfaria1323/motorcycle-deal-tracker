@@ -112,11 +112,14 @@ to (below): this file holds the rules, those pages the details.
 Use these without being asked, at these moments (N.150):
 
 - **Hooks run by themselves** (`.claude/settings.json`). Don't work around them:
-  - **The guard** (`tool/claude_guard.py`) refuses edits, moves and removals
-    of a migration already on main, a new migration that sorts too early,
-    and writes to `.env`, the fetch state and saved pages. When it refuses,
-    follow its reason (add a new migration, leave the file to Rafael). Never
-    retry through another tool.
+  - **The guard** (`tool/claude_guard.py`) refuses edits, moves, copies onto
+    and removals of a migration already on main, a new migration that is
+    misnamed or sorts too early, and writes to `.env`, the fetch state and
+    saved pages. It catches the file tools and the usual shell writes
+    (`rm`, `mv`, `cp`, `dd`, `sed -i`, redirections...), not every program,
+    so the rules hold even where it can't see. When it refuses, follow its
+    reason (add a new migration, leave the file to Rafael). Never retry
+    through another tool.
   - **The formatter** (`tool/claude_format.py`) runs `dart format` on each
     edited Dart file whose package is resolved. A parse error it reports
     is yours to fix.
