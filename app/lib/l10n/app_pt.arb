@@ -8050,6 +8050,14 @@
   "@signInToSeeSharedList": {
     "description": "Interface text for shared favourites and their export (16.11)."
   },
+  "shareLinkConfirm": "Quer ver esta lista? Quem lhe enviou a ligação passa a ver o email da sua conta.",
+  "@shareLinkConfirm": {
+    "description": "Interface text for shared favourites: asked before a shared list's link is accepted (N.153)."
+  },
+  "showSharedList": "Ver a lista",
+  "@showSharedList": {
+    "description": "Interface text for shared favourites: the button that accepts a shared list's link (N.153)."
+  },
   "shareLinkUnavailable": "Esta ligação já foi usada, expirou ou não existe. Peça uma nova.",
   "@shareLinkUnavailable": {
     "description": "Interface text for shared favourites and their export (16.11)."

@@ -349,9 +349,10 @@ Database (details: `docs/architecture/database.md`):
 - Honest user agent. Saved pages, manifests, generated search lists and
   fetch state are never committed (they contain sellers' contact details).
 - Never store private sellers' names or anyone's phone numbers. A phone
-  number a seller writes in the description, version or dealer name is
-  removed by the database on the way in (trigger
-  `listings_a_strip_phone_numbers`, `without_phone_numbers()`, N.43).
+  number a seller writes in the description, version, dealer name, brand
+  or model (an unmatched OLX title) is removed by the database on the way
+  in (trigger `listings_a_strip_phone_numbers`, `without_phone_numbers()`,
+  N.43, N.153).
 
 ## Where the details live
 

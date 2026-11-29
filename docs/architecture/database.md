@@ -27,6 +27,15 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   (`20261024170000_tighten_api_grants.sql`, `api_grants_test.sql`). A new
   table the app writes needs its own `grant` (RLS still limits the rows);
   everything else goes through security definer functions.
+- Limits on what one account can write (N.153, from the Claude Security
+  scan): at most 50 saved searches and 300 favourites (triggers
+  `saved_searches_limit`, `listing_favourites_limit`, errcode 54000; a
+  saved search's name, location, models and extras have a size, checks
+  `not valid` so stored rows stay), 10 devices (`save_push_subscription`
+  keeps the newest), 50 ad checks a day. Anonymous sessions keep saved
+  searches and favourites within the same limits (Rafael, 2026-11-29). An
+  RPC with an outside effect (`start_workflow`) records it first and
+  refuses a read-only transaction (a GET through the API).
 - Every UPDATE and DELETE in a function has a WHERE (`where id` on the
   one-row tables, `where true` for all rows): Supabase's API loads
   pg-safeupdate, which refuses them otherwise, also inside functions the

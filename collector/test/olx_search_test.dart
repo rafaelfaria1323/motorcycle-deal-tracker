@@ -371,6 +371,17 @@ void main() {
     expect(listing.model, 'Tracer 7 2023');
   });
 
+  test('an unmatched title is the model without its phone numbers', () {
+    NormalizedListing map(String title, {String model = 'MT-07'}) =>
+        (mapper.map(one(ad(title: title, model: model))) as Mapped).listing;
+
+    expect(map('Yamaha Tracer 7 2023 912 345 678').model, 'Tracer 7 2023');
+    expect(map('Yamaha Tracer 7 +351912345678 troco').model, 'Tracer 7 troco');
+    final onlyNumber = map('Yamaha 912345678', model: 'Outros modelos');
+    expect(onlyNumber.motorcycleSlug, isNull);
+    expect(onlyNumber.model, '');
+  });
+
   test('an exact title cannot undo an ambiguous model resolution', () {
     final raw = one(ad(title: 'Yamaha R7'));
     final listing = (mapper.map(raw) as Mapped).listing;

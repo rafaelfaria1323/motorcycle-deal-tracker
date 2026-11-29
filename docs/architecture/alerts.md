@@ -76,7 +76,9 @@ for the Android app (`push_subscriptions`, only at the browsers' own
 push services: `push_endpoint_allowed` = the collector's
 `pushServiceHosts`, N.57; saved from Mais ›
 "Notificações neste aparelho", saved again on each visit, removed on
-sign-out; on the iPhone only in the home-screen app;
+sign-out; an account keeps its 10 newest devices, N.153, and the collector
+reads them page by page, so no account's devices fall past the API's row
+limit; on the iPhone only in the home-screen app;
 no longer to Telegram since 2026-10-21, nor anything since N.114). The collector sends them itself
 (`notify/web_push.dart`: RFC 8291 encryption and RFC 8292 VAPID with
 pointycastle, no third party; every push is Declarative Web Push,
@@ -142,7 +144,9 @@ first frame); `favouriteChangesText` (`FavouriteChangesLine`) under the card in
 Favoritos and once on the ad's page.
 Shared list (16.11): Favoritos' menu (`FavouritesMenu`,
 `favourite_sharing.dart`) "Partilhar a lista" makes a link
-(`share_favourites`, `/#/share?code=…`, `AcceptSharePage`; 14 days, once)
+(`share_favourites`, `/#/share?code=…`, `AcceptSharePage`, which asks
+before accepting, since the owner then sees the viewer's email, N.153;
+14 days, once)
 for one more account (`favourite_shares`, one row per owner, RLS without
 policies, no API access; `accept_favourite_share`, `my_favourite_share`,
 `stop_sharing_favourites`, `favourites_shared_with_me`,

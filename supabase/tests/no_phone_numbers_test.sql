@@ -51,5 +51,38 @@ begin
   where id = l.id
   returning * into l;
   assert l.description = 'Nova descrição,', format('updated %L', l.description);
+
+  -- The brand and model too (N.153): an unmatched OLX ad's model is its
+  -- title.
+  insert into public.listings (source, source_listing_id, url, brand, model,
+                               price, seller_type)
+  values ('olx', 'olx.pt/phone-title', 'https://www.olx.pt/d/phone-title',
+          'Yamaha 912345678', 'Tracer 7 2023 912 345 678', 6000, 'private')
+  returning * into l;
+  assert l.brand = 'Yamaha', format('brand %L', l.brand);
+  assert l.model = 'Tracer 7 2023', format('model %L', l.model);
+
+  -- The collector's model correction, written back.
+  perform public.rematch_listings('olx', jsonb_build_object('olx.pt/phone-title',
+    jsonb_build_object('motorcycle_id', m, 'brand', 'Yamaha',
+                       'model', 'Tracer 7 +351 936 123 456')));
+  select * into l from public.listings where id = l.id;
+  assert l.model = 'Tracer 7', format('rematched %L', l.model);
+
+  -- A model that was only a number is left empty: the column is required.
+  update public.listings set model = '936 123 456' where id = l.id
+  returning * into l;
+  assert l.model = '', format('only a number %L', l.model);
+
+  -- A missing model still fails.
+  begin
+    insert into public.listings (source, source_listing_id, url, brand, model,
+                                 price, seller_type)
+    values ('olx', 'olx.pt/no-model', 'https://www.olx.pt/d/no-model',
+            'Yamaha', null, 6000, 'private');
+    assert false, 'a listing without a model was stored';
+  exception when not_null_violation then
+    null;
+  end;
 end;
 $$;

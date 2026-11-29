@@ -34,6 +34,7 @@ on:
           - run_recovered
           - visit_reminder
           - bike_value_month
+          - recall
 
 permissions:
   contents: read

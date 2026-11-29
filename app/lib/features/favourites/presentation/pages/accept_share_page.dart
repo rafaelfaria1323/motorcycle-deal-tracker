@@ -14,9 +14,10 @@ import '../../../../core/widgets/state_message.dart';
 import '../../domain/repositories/favourite_shares_repository.dart';
 
 /// A shared list's link (16.11, `/#/share?code=…`, opened from a
-/// message): signed in, the list opens for this account and the link is
-/// used up; otherwise it asks to sign in first (Mais › Conta), the link
-/// still waiting.
+/// message): signed in, it asks first, because the list's owner then sees
+/// this account's email (N.153: a link opened by a redirect accepted it
+/// unseen); a yes opens the list and uses the link up. Signed out, it asks
+/// to sign in first (Mais › Conta), the link still waiting.
 class const AcceptSharePage({required final String code, super.key})
     extends StatefulWidget {
   @override
@@ -27,14 +28,21 @@ class _AcceptSharePageState extends State<AcceptSharePage> {
   String? _account;
   Future<String>? _accepted;
 
+  /// A new account (or none) forgets an answer given for another one.
   void _follow(SessionState session) {
     final account = session.signedIn ? session.userId : null;
-    if (account == null || account == _account) return;
+    if (account == _account) return;
     _account = account;
+    _accepted = null;
+  }
+
+  void _accept() {
+    final account = _account;
+    if (account == null) return;
     final accepted = getIt<FavouriteSharesRepository>().accept(
       widget.code.trim(),
     );
-    _accepted = accepted;
+    setState(() => _accepted = accepted);
     // A failure shows through the FutureBuilder below.
     unawaited(
       accepted.then((owner) {
@@ -56,12 +64,20 @@ class _AcceptSharePageState extends State<AcceptSharePage> {
       builder: (context, session) {
         _follow(session);
         final accepted = _accepted;
-        if (!session.signedIn || accepted == null) {
+        if (!session.signedIn) {
           return StateMessage(
             icon: Icons.account_circle_outlined,
             title: context.strings.signInToSeeSharedList,
             actionLabel: context.strings.signIn,
             onAction: () => context.go(AppRoutes.more),
+          );
+        }
+        if (accepted == null) {
+          return StateMessage(
+            icon: Icons.group_outlined,
+            title: context.strings.shareLinkConfirm,
+            actionLabel: context.strings.showSharedList,
+            onAction: _accept,
           );
         }
         return FutureBuilder<String>(

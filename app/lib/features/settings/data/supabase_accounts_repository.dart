@@ -60,10 +60,18 @@ class SupabaseAccountsRepository(final SupabaseClient _client)
 
   @override
   Future<void> redeemInvite(String code, String email, String password) async {
-    await _client.rpc<Object?>(
+    final account = await _client.rpc<Object?>(
       'redeem_invite',
       params: {'p_code': code, 'p_email': email, 'p_password': password},
     );
+    // No account: the email already had one, and the invite is used up
+    // (N.153), shown as before.
+    if (account == null) {
+      throw const PostgrestException(
+        message: 'This email already has an account',
+        code: '23505',
+      );
+    }
     await _client.auth.signInWithPassword(
       email: email.trim().toLowerCase(),
       password: password,
