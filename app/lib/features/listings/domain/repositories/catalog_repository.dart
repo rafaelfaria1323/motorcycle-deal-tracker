@@ -22,6 +22,21 @@ abstract interface class CatalogRepository {
   /// Sets the new-bike list price, checked today; null clears it.
   Future<void> setNewPrice(String motorcycleId, double? price);
 
+  /// Corrects the model's engine size range (both null: any) and its
+  /// other names, which decide the ads that match it (N.154). Only while
+  /// no other account follows it, or by an admin.
+  Future<void> setDetails(
+    String motorcycleId, {
+    required int? engineCcMin,
+    required int? engineCcMax,
+    required List<String> aliases,
+  });
+
+  /// Takes the model out of the catalog (N.154); its ads stay, unmatched.
+  /// Refused while another account follows it, or a saved search or an
+  /// owned bike uses it.
+  Future<void> removeModel(String motorcycleId);
+
   /// The brands the sites offer, for the model picker (filled by the
   /// collector; empty before its first run).
   Future<List<SiteMake>> getSiteMakes();

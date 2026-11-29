@@ -13,7 +13,8 @@ class SupabaseCatalogRepository(final SupabaseClient _client)
         .select(
           'id, brand, model, my_min_year, my_max_year, tracked_by_me, is_active, '
           'my_colours, olx_search, standvirtual_search, new_price_reference, '
-          'new_price_checked_at, new_price_from_ads, new_price_ad_count',
+          'new_price_checked_at, new_price_from_ads, new_price_ad_count, '
+          'engine_cc_min, engine_cc_max, aliases, followed_by_others',
         );
     return [
       for (final row in rows)
@@ -34,6 +35,10 @@ class SupabaseCatalogRepository(final SupabaseClient _client)
               : null,
           newPriceFromAds: (row['new_price_from_ads'] as num?)?.toDouble(),
           newPriceAdCount: row['new_price_ad_count'] as int?,
+          engineCcMin: row['engine_cc_min'] as int?,
+          engineCcMax: row['engine_cc_max'] as int?,
+          aliases: List<String>.from(row['aliases'] as List? ?? const []),
+          followedByOthers: row['followed_by_others'] as bool? ?? false,
         ),
     ];
   }
@@ -67,6 +72,32 @@ class SupabaseCatalogRepository(final SupabaseClient _client)
     await _client.rpc<Object?>(
       'set_model_colours',
       params: {'p_motorcycle_id': motorcycleId, 'p_colours': colours},
+    );
+  }
+
+  @override
+  Future<void> setDetails(
+    String motorcycleId, {
+    required int? engineCcMin,
+    required int? engineCcMax,
+    required List<String> aliases,
+  }) async {
+    await _client.rpc<Object?>(
+      'set_model_details',
+      params: {
+        'p_motorcycle_id': motorcycleId,
+        'p_engine_cc_min': engineCcMin,
+        'p_engine_cc_max': engineCcMax,
+        'p_aliases': aliases,
+      },
+    );
+  }
+
+  @override
+  Future<void> removeModel(String motorcycleId) async {
+    await _client.rpc<Object?>(
+      'remove_catalog_model',
+      params: {'p_motorcycle_id': motorcycleId},
     );
   }
 

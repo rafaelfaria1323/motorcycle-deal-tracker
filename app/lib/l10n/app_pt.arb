@@ -2811,6 +2811,62 @@
       }
     }
   },
+  "aliasesTooMany": "No máximo 20 nomes, de até 60 caracteres cada.",
+  "@aliasesTooMany": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "modelFollowedByOthersAdmin": "Outras contas acompanham este modelo, por isso não pode ser removido.",
+  "@modelFollowedByOthersAdmin": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "modelDetails": "Dados do modelo",
+  "@modelDetails": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "modelDetailsHelp": "Decidem os anúncios que contam para este modelo, em todas as contas. Para mudar o nome, remova o modelo e adicione-o de novo.",
+  "@modelDetailsHelp": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "modelFollowedByOthers": "Outras contas também acompanham este modelo: só um administrador pode mudar os seus dados, e não pode ser removido.",
+  "@modelFollowedByOthers": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "removeModel": "Remover modelo",
+  "@removeModel": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "removeModelQuestion": "Remover {brand} {model}?",
+  "@removeModelQuestion": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154).",
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "removeModelExplanation": "Sai da lista de todas as contas e deixa de ser recolhido. Os anúncios já guardados ficam, sem modelo. Pode adicioná-lo de novo quando quiser.",
+  "@removeModelExplanation": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "modelRemoved": "{brand} {model} removido",
+  "@modelRemoved": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154).",
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "modelInUse": "Uma pesquisa guardada, uma mota em «A minha mota» ou um pedido de valor recente usa este modelo, por isso não pode ser removido.",
+  "@modelInUse": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
   "followedModels": "Modelos acompanhados",
   "@followedModels": {
     "description": "Interface text in tracked_models_page, build."
@@ -2819,7 +2875,7 @@
   "@addModel": {
     "description": "Interface text in tracked_models_page, build."
   },
-  "chooseModelsYouWantToFollowAndEarliest": "Escolha os modelos que quer acompanhar e desde que ano: só esses aparecem em Ofertas, nos alertas e no mercado. A recolha pesquisa os modelos de todas as contas, por isso um modelo novo pode já ter anúncios. Os anúncios novos chegam na próxima recolha (até 8 horas, de noite). Toque num modelo para mudar o ano, as suas cores preferidas ou o preço de uma nova.",
+  "chooseModelsYouWantToFollowAndEarliest": "Escolha os modelos que quer acompanhar e desde que ano: só esses aparecem em Ofertas, nos alertas e no mercado. A recolha pesquisa os modelos de todas as contas, por isso um modelo novo pode já ter anúncios. Os anúncios novos chegam na próxima recolha (até 8 horas, de noite). Toque num modelo para mudar o ano, as suas cores preferidas, o preço de uma nova, a cilindrada ou os outros nomes, ou para o remover.",
   "@chooseModelsYouWantToFollowAndEarliest": {
     "description": "Interface text in tracked_models_page, _body."
   },

@@ -133,6 +133,9 @@ String catalogSaveErrorText(
 }) => switch (postgresCode) {
   '23505' => language.messages.thatModelIsAlreadyInList,
   '42501' => language.messages.couldNotSaveYouNeedToBeSigned,
+  // N.154: another account follows the model; a search or a bike uses it.
+  '55006' => language.messages.modelFollowedByOthers,
+  '2BP01' => language.messages.modelInUse,
   _ => language.messages.couldNotSaveTryAgain,
 };
 

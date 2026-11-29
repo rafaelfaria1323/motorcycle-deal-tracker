@@ -15,6 +15,7 @@ import '../colour_text.dart';
 import '../../../favourites/presentation/cubit/favourites_cubit.dart';
 import '../cubit/listings_cubit.dart';
 import '../filter_sections_text.dart';
+import '../model_picker_text.dart';
 import '../tracked_models_text.dart';
 import '../widgets/add_model_sheet.dart';
 import '../../../../core/localization/localizations.dart';
@@ -108,14 +109,29 @@ class _TrackedModelsPageState extends State<TrackedModelsPage> {
     if (!mounted) return;
     final edited = await showDialog<_ModelEdit>(
       context: context,
-      builder: (_) => _ModelDialog(model: model, canSetPrice: admin),
+      builder: (_) => _ModelDialog(
+        model: model,
+        canSetPrice: admin,
+        // Shared by every account (N.154): its own while nobody else
+        // follows it.
+        canChangeModel: admin || !model.followedByOthers,
+        // Never taken from the accounts that follow it, an admin's too.
+        canRemove: !model.followedByOthers,
+      ),
     );
-    if (edited == null) return;
+    if (edited == null || !mounted) return;
+    if (edited.remove) {
+      await _remove(model);
+      return;
+    }
     final yearChanged =
         edited.year != model.minYear || edited.lastYear != model.maxYear;
     final priceChanged = edited.price != model.newPrice;
     final coloursChanged = !_sameColours(edited.colours, model.colours);
-    if (!yearChanged && !priceChanged && !coloursChanged) return;
+    final details = edited.details;
+    if (!yearChanged && !priceChanged && !coloursChanged && details == null) {
+      return;
+    }
 
     await _save(
       model,
@@ -145,8 +161,56 @@ class _TrackedModelsPageState extends State<TrackedModelsPage> {
         if (coloursChanged) {
           await _repository.setColours(model.id, edited.colours);
         }
+        if (details != null) {
+          await _repository.setDetails(
+            model.id,
+            engineCcMin: details.min,
+            engineCcMax: details.max,
+            aliases: details.aliases,
+          );
+        }
       },
     );
+  }
+
+  /// Asks, then takes [model] out of the catalog (N.154).
+  Future<void> _remove(CatalogModel model) async {
+    final strings = context.strings;
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          strings.removeModelQuestion(brand: model.brand, model: model.model),
+        ),
+        content: Text(strings.removeModelExplanation),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(strings.removeModel),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _saving.add(model.id));
+    try {
+      await _repository.removeModel(model.id);
+      _changed = true;
+      showMessage(
+        messenger,
+        strings.modelRemoved(brand: model.brand, model: model.model),
+      );
+    } catch (e) {
+      if (mounted) showMessage(messenger, _errorText(e));
+    } finally {
+      if (mounted) setState(() => _saving.remove(model.id));
+    }
+    if (mounted) await _load();
   }
 
   static bool _sameColours(List<String> a, List<String> b) =>
@@ -279,13 +343,23 @@ typedef _ModelEdit = ({
   int? lastYear,
   double? price,
   List<String> colours,
+
+  /// The corrected engine size range and other names; null: unchanged.
+  ({int? min, int? max, List<String> aliases})? details,
+
+  /// Remove the model instead (asked again before it is).
+  bool remove,
 });
 
 /// Edits a model's first and last years, favourite colours and, for admins
-/// ([canSetPrice]), new-bike price; returns null if cancelled.
+/// ([canSetPrice]), new-bike price; with [canChangeModel] also its engine
+/// size and other names, and with [canRemove] removes it (N.154). Returns
+/// null if cancelled.
 class const _ModelDialog({
   required final CatalogModel model,
   required final bool canSetPrice,
+  required final bool canChangeModel,
+  required final bool canRemove,
 }) extends StatefulWidget {
   @override
   State<_ModelDialog> createState() => _ModelDialogState();
@@ -300,12 +374,22 @@ class _ModelDialogState extends State<_ModelDialog> {
   late final _price = TextEditingController(
     text: widget.model.newPrice?.toStringAsFixed(0) ?? '',
   );
+  late final _cc = TextEditingController(
+    text: engineCcFieldText(widget.model),
+  );
+  late final _aliases = TextEditingController(
+    text: widget.model.aliases.join(', '),
+  );
   final _maxYear = DateTime.now().year + 1;
   String? _priceError;
+  String? _ccError;
+  String? _aliasesError;
 
   @override
   void dispose() {
     _price.dispose();
+    _cc.dispose();
+    _aliases.dispose();
     super.dispose();
   }
 
@@ -313,8 +397,22 @@ class _ModelDialogState extends State<_ModelDialog> {
     final parsed = widget.canSetPrice
         ? parseNewPrice(_price.text, language: context.language)
         : (price: widget.model.newPrice, error: null);
-    if (parsed.error != null) {
-      setState(() => _priceError = parsed.error);
+    final details = widget.canChangeModel
+        ? modelDetailsEdit(
+            widget.model,
+            engineCc: _cc.text,
+            aliases: _aliases.text,
+            language: context.language,
+          )
+        : null;
+    if (parsed.error != null ||
+        details?.error != null ||
+        details?.aliasesError != null) {
+      setState(() {
+        _priceError = parsed.error;
+        _ccError = details?.error;
+        _aliasesError = details?.aliasesError;
+      });
       return;
     }
     Navigator.of(context).pop((
@@ -326,7 +424,76 @@ class _ModelDialogState extends State<_ModelDialog> {
         for (final code in colourLabels(language: context.language).keys)
           if (_colours.contains(code)) code,
       ],
+      details: details != null && details.changed
+          ? (min: details.min, max: details.max, aliases: details.aliases)
+          : null,
+      remove: false,
     ));
+  }
+
+  void _askRemove() => Navigator.of(context).pop((
+    year: widget.model.minYear,
+    lastYear: widget.model.maxYear,
+    price: widget.model.newPrice,
+    colours: widget.model.colours,
+    details: null,
+    remove: true,
+  ));
+
+  /// The model's own data, shared by every account (N.154).
+  Widget _detailsSection(BuildContext context) {
+    final cc = engineCcFieldText(widget.model);
+    final summary = [
+      if (cc.isNotEmpty) '$cc cc',
+      ...widget.model.aliases,
+    ].join(' · ');
+    return CollapsibleSection(
+      title: context.strings.modelDetails,
+      summary: summary.isEmpty ? context.strings.any : summary,
+      active: _ccError != null || _aliasesError != null,
+      children: widget.canChangeModel
+          ? [
+              TextField(
+                controller: _cc,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: context.strings.engineSizeOptional,
+                  helperText:
+                      context.strings.leaveBlankForAllEngineSizesForExample,
+                  helperMaxLines: 3,
+                  errorText: _ccError,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _aliases,
+                decoration: InputDecoration(
+                  labelText: context.strings.otherNamesOptional,
+                  helperText: context.strings.aliasesHelp,
+                  helperMaxLines: 3,
+                  errorText: _aliasesError,
+                  errorMaxLines: 2,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(context.strings.modelDetailsHelp),
+              const SizedBox(height: 8),
+              if (widget.canRemove)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _askRemove,
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(context.strings.removeModel),
+                  ),
+                )
+              else
+                Text(context.strings.modelFollowedByOthersAdmin),
+            ]
+          : [Text(context.strings.modelFollowedByOthers)],
+    );
   }
 
   @override
@@ -436,6 +603,8 @@ class _ModelDialogState extends State<_ModelDialog> {
                 Text(context.strings.listingsInTheseColoursAreMarkedAndYou),
               ],
             ),
+            const SizedBox(height: 16),
+            _detailsSection(context),
             if (widget.canSetPrice) ...[
               const SizedBox(height: 16),
               TextField(

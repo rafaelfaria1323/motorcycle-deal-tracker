@@ -242,7 +242,9 @@ Screen names below use the Portuguese labels; English provides the same screens.
   sale at dealers when there are, else the list price, typed by admins), add models: brand and model picked from the sites'
   lists (in name order, with a search box) or entered by name, with optional engine size; both OLX and
   Standvirtual are searched automatically, without copied URLs; alternative
-  model names are tucked under "Outros nomes do modelo"), "Mercado por modelo"
+  model names are tucked under "Outros nomes do modelo"; a model's "Dados do
+  modelo" correct its engine size and other names, and "Remover modelo"
+  takes it out of the list, while no other account follows it), "Mercado por modelo"
   (your models side by side: typical asking
   price and its spread, the typical bike, time until leaving the market,
   price drops, depreciation, the price trend of the last weeks adjusted for

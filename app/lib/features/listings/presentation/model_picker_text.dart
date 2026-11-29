@@ -1,3 +1,4 @@
+import '../domain/entities/catalog_model.dart';
 import '../domain/entities/site_model.dart';
 import 'tracked_models_text.dart';
 import '../../../core/formatting/name_search.dart';
@@ -32,6 +33,78 @@ List<SiteModel> pickerModels(List<SiteModel> models) => [
 /// Forza 350 has 330 cc), so 10 % either way.
 ({int min, int max}) engineRange(int cc) =>
     (min: (cc * 0.9).round(), max: (cc * 1.1).round());
+
+/// The engine size a model's edit field starts with: the middle of its
+/// range ("350" for 315-385), empty when every size matches (N.154).
+String engineCcFieldText(CatalogModel m) =>
+    switch ((m.engineCcMin, m.engineCcMax)) {
+      (final min?, final max?) => ((min + max) / 2).round().toString(),
+      _ => '',
+    };
+
+/// A model's corrected details from its edit fields (N.154). The stored
+/// range stays as it is while the engine size field is untouched (a range
+/// typed by hand, as the catalog's own, isn't always +-10 % of a size).
+({
+  int? min,
+  int? max,
+  List<String> aliases,
+  String? error,
+  String? aliasesError,
+  bool changed,
+})
+modelDetailsEdit(
+  CatalogModel m, {
+  required String engineCc,
+  required String aliases,
+  AppLanguage language = .portuguese,
+}) {
+  final names = parseAliases(aliases);
+  var min = m.engineCcMin;
+  var max = m.engineCcMax;
+  // The database's own limit.
+  if (names.length > 20 || names.any((n) => n.length > 60)) {
+    return (
+      min: min,
+      max: max,
+      aliases: names,
+      error: null,
+      aliasesError: language.messages.aliasesTooMany,
+      changed: false,
+    );
+  }
+  if (engineCc.trim() != engineCcFieldText(m)) {
+    final parsed = parseEngineCc(engineCc, language: language);
+    if (parsed.error case final error?) {
+      return (
+        min: min,
+        max: max,
+        aliases: names,
+        error: error,
+        aliasesError: null,
+        changed: false,
+      );
+    }
+    final range = switch (parsed.cc) {
+      final cc? => engineRange(cc),
+      null => null,
+    };
+    min = range?.min;
+    max = range?.max;
+  }
+  final changed =
+      min != m.engineCcMin ||
+      max != m.engineCcMax ||
+      names.join('\u0000') != m.aliases.join('\u0000');
+  return (
+    min: min,
+    max: max,
+    aliases: names,
+    error: null,
+    aliasesError: null,
+    changed: changed,
+  );
+}
 
 /// The catalog name: the site's model, plus the engine size when one is
 /// given and the name doesn't already say it ("Forza" + 350 -> "Forza 350").
