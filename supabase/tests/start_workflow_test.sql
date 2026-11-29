@@ -95,8 +95,26 @@ insert into extensions.http_replies values
   ('POST', 'https://api.github.com/repos/rafaelfaria1323/motorcycle-deal-tracker'
            || '/actions/workflows/push-test.yml/dispatches', 204, '');
 
+-- A GET or HEAD through the API runs in a read-only transaction, where the
+-- start couldn't be recorded: refused before GitHub is asked, so the wait
+-- below still holds (security scan, F2).
 set local role authenticated;
 set local test.uid = '00000000-0000-0000-0000-0000000000b1';
+do $$
+declare
+  v_message text;
+begin
+  begin
+    set local transaction_read_only = on;
+    perform public.start_workflow('push-test.yml');
+    assert false, 'started in a read-only transaction';
+  exception when sqlstate '25006' then
+    get stacked diagnostics v_message = message_text;
+  end;
+  assert v_message = 'start_workflow can''t run in a read-only transaction', v_message;
+  assert not current_setting('transaction_read_only')::boolean;
+end $$;
+
 do $$
 begin
   assert public.start_workflow('push-test.yml') = now();

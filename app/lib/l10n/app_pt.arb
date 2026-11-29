@@ -4686,6 +4686,10 @@
   "@thisEmailAlreadyHasAccountSignInThrough": {
     "description": "Interface text in accounts_text, redeemErrorText."
   },
+  "thisEmailAlreadyHasAccountInviteUsed": "Este email já tem conta. Inicie sessão em Mais › Conta; para outro email, peça um novo convite.",
+  "@thisEmailAlreadyHasAccountInviteUsed": {
+    "description": "Interface text in accounts_text, redeemErrorText: the email had an account and the invite is used up (N.153)."
+  },
   "checkYourEmailAndPasswordAtLeast8": "Verifique o email e a palavra-passe (pelo menos 8 caracteres).",
   "@checkYourEmailAndPasswordAtLeast8": {
     "description": "Interface text in accounts_text, redeemErrorText."
@@ -5782,6 +5786,10 @@
   "bikeValueRequestLimit": "Já tem 3 pedidos à espera hoje. Tente amanhã ou escolha um modelo já recolhido.",
   "@bikeValueRequestLimit": {
     "description": "Interface text in bike_value_text / bike_value_page."
+  },
+  "adCheckDailyLimit": "Já verificou 50 anúncios hoje. Tente amanhã.",
+  "@adCheckDailyLimit": {
+    "description": "Interface text in bike_value_result: the day's ad checks are used up (N.153)."
   },
   "yourValueRequests": "Os seus pedidos",
   "@yourValueRequests": {
@@ -8049,6 +8057,14 @@
   "signInToSeeSharedList": "Entre na sua conta para ver esta lista (Mais › Conta).",
   "@signInToSeeSharedList": {
     "description": "Interface text for shared favourites and their export (16.11)."
+  },
+  "shareLinkConfirm": "Quer ver esta lista? Quem lhe enviou a ligação passa a ver o email da sua conta.",
+  "@shareLinkConfirm": {
+    "description": "Interface text for shared favourites: asked before a shared list's link is accepted (N.153)."
+  },
+  "showSharedList": "Ver a lista",
+  "@showSharedList": {
+    "description": "Interface text for shared favourites: the button that accepts a shared list's link (N.153)."
   },
   "shareLinkUnavailable": "Esta ligação já foi usada, expirou ou não existe. Peça uma nova.",
   "@shareLinkUnavailable": {

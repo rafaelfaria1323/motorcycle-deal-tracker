@@ -98,12 +98,17 @@ insert into public.invites (code, created_by, expires_at) values
   ('old', '00000000-0000-0000-0000-0000000000a1', now() - interval '1 minute');
 do $$
 begin
+  -- An email with an account: no account made, and the invite is used up,
+  -- so it can't be used to try another address (N.153).
+  assert public.redeem_invite('fresh', 'friend@example.com', 'longenough') is null,
+    'existing email accepted';
+  assert public.invite_status('fresh') = 'used', 'the invite stays usable';
+  assert (select used_by from public.invites where code = 'fresh') is null;
   begin
-    perform public.redeem_invite('fresh', 'friend@example.com', 'longenough');
-    assert false, 'existing email accepted';
-  exception when sqlstate '23505' then null;
+    perform public.redeem_invite('fresh', 'other@example.com', 'longenough');
+    assert false, 'a used-up invite tried another email';
+  exception when sqlstate 'P0002' then null;
   end;
-  assert public.invite_status('fresh') = 'ok';
   assert public.invite_status('old') = 'expired';
   begin
     perform public.redeem_invite('old', 'x@example.com', 'longenough');

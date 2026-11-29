@@ -50,6 +50,8 @@ String redeemErrorText(String? code, {AppLanguage language = .portuguese}) =>
     switch (code) {
       'P0002' => inviteStatusText(InviteStatus.unknown, language: language)!,
       '23505' => language.messages.thisEmailAlreadyHasAccountSignInThrough,
+      inviteUsedByExistingEmail =>
+        language.messages.thisEmailAlreadyHasAccountInviteUsed,
       '22023' => language.messages.checkYourEmailAndPasswordAtLeast8,
       '55000' => language.messages.inviteServiceNotReady,
       _ => language.messages.couldNotCreateAccountTryAgain,

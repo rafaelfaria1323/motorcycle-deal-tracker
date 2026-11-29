@@ -151,7 +151,9 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   is stored as `published_at`, `lastRefreshTime` (the date OLX shows) as
   `site_refreshed_at`. A matched ad's title (after the brand, phone-shaped
   numbers removed) is stored as `variant`, as Standvirtual's version, for
-  the A2 and extras rules.
+  the A2 and extras rules; an unmatched ad's title is its `model`, also
+  without phone-shaped numbers (N.153; the database removes them from the
+  brand and model too).
 - **Model matching** (`ModelResolver`, shared by all sources) reads its rules
   from the catalog and prepares the normalized names, aliases, exclusions
   and families once per resolver, grouped by brand: model name and

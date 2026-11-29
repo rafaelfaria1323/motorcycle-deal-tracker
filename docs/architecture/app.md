@@ -122,7 +122,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   table `invites`: one account, 14 days) and shares the link
   (`/#/join?code=…`, `core/platform/share.dart`: the phone's share sheet,
   else the link is copied); the invite page calls `redeem_invite`, which
-  makes the account, already confirmed, through Supabase Auth's admin API
+  (N.153: an email that already has an account uses the invite up and
+  returns null, so one invite can't test address after address; the app
+  says to sign in, or ask for a new invite for another email,
+  `inviteUsedByExistingEmail`) makes the account, already confirmed, through Supabase Auth's admin API
   (`auth_admin_request`: the `http` extension with the URL and
   service-role key the collector stores in the Vault each run,
   `store_service_access`; never writes `auth.users`), then signs in.
@@ -130,8 +133,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   (`set_admin`, never themselves) and remove accounts (`remove_account`),
   and start `collect.yml` now from Mais › Administração
   (`start_workflow`: GitHub's dispatch API through `http` with the Vault
-  token, at most once per 15 minutes, `workflow_starts`; the collector's
-  caps still apply). Any signed-in account can also start `push-test.yml`
+  token, at most once per 15 minutes, `workflow_starts`, recorded before the
+  dispatch and refused in a read-only transaction, a GET through the API,
+  N.153; the collector's caps still apply). Any signed-in account can also start `push-test.yml`
   (once per 30 seconds per account; Mais › "Notificações neste aparelho" ›
   "Enviar notificação de teste", which asks which: `start_workflow`'s
   `p_kind`, the workflow's input `kind`; `bin/push_test.dart` sends that

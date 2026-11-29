@@ -49,8 +49,9 @@ class OlxMapper(final Catalog catalog, {int? currentYear}) {
         _fromDescription(raw.description, brand, family);
 
     // Unresolved: keep the title, without letting the base mapper's
-    // exact lookup undo the resolver's decision.
-    final model = entry?.model ?? title;
+    // exact lookup undo the resolver's decision, and without its phone
+    // numbers (empty when the title was only one): the model is stored.
+    final model = entry?.model ?? _titleText(title) ?? '';
 
     final outcome = _base.map(
       ManualRawListing(

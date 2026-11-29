@@ -2900,6 +2900,50 @@ CREATE FUNCTION public.likes_colour(p_user uuid, p_motorcycle_id uuid, p_colour 
 $$;
 
 --
+-- Name: limit_favourites(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.limit_favourites() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('listing_favourites:' || new.user_id::text, 0));
+  if (select count(*) from public.listing_favourites f
+      where f.user_id = new.user_id) >= 300
+     -- an upsert of a favourite already kept adds nothing
+     and not exists (select 1 from public.listing_favourites f
+                     where f.user_id = new.user_id
+                       and f.listing_id = new.listing_id) then
+    raise exception 'An account keeps at most 300 favourites'
+      using errcode = '54000';
+  end if;
+  return new;
+end;
+$$;
+
+--
+-- Name: limit_saved_searches(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.limit_saved_searches() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('saved_searches:' || new.user_id::text, 0));
+  if (select count(*) from public.saved_searches s
+      where s.user_id = new.user_id) >= 50 then
+    raise exception 'An account keeps at most 50 saved searches'
+      using errcode = '54000';
+  end if;
+  return new;
+end;
+$$;
+
+--
 -- Name: listing_extras(text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5532,7 +5576,11 @@ begin
 
   if v_status = 422
      and coalesce(v_body ->> 'error_code', v_body ->> 'code') = 'email_exists' then
-    raise exception 'This email already has an account' using errcode = '23505';
+    -- Used up, with no account of its own: null tells the app.
+    update public.invites
+    set used_at = now()
+    where code = p_code;
+    return null;
   elsif v_status = 422
      and coalesce(v_body ->> 'error_code', v_body ->> 'code') = 'weak_password' then
     raise exception 'The password is too weak' using errcode = '22023';
@@ -5883,6 +5931,9 @@ declare
 begin
   perform public.require_account();
 
+  if char_length(v_url) > 2000 then
+    raise exception 'The ad link is too long' using errcode = '22023';
+  end if;
   if public.ad_link_source(v_url) is null then
     raise exception 'Not an OLX or Standvirtual ad link' using errcode = '22023';
   end if;
@@ -5896,6 +5947,14 @@ begin
   end if;
   if p_mileage < 0 then
     raise exception 'Mileage % is invalid', p_mileage using errcode = '22023';
+  end if;
+
+  if (select count(*) from public.bike_value_requests r
+      where r.user_id = auth.uid() and r.ad_url is not null
+        and r.requested_at > now() - interval '1 day') >= 50 then
+    -- Its own code (configuration_limit_exceeded): 54000 is the waiting
+    -- requests' cap, which the app explains otherwise.
+    raise exception 'At most 50 ad checks a day' using errcode = '53400';
   end if;
 
   select l.id into v_listing
@@ -6287,6 +6346,15 @@ begin
       p256dh = excluded.p256dh,
       auth = excluded.auth,
       created_at = now();
+
+  -- This device and the account's 9 newest others stay.
+  delete from public.push_subscriptions p
+  where p.user_id = auth.uid()
+    and p.endpoint in (
+      select s.endpoint from public.push_subscriptions s
+      where s.user_id = auth.uid() and s.endpoint <> p_endpoint
+      order by s.created_at desc, s.endpoint
+      offset 9);
 end;
 $_$;
 
@@ -7028,6 +7096,11 @@ declare
   v_response extensions.http_response;
   v_at       timestamptz;
 begin
+  -- A GET or HEAD through the API: the start couldn't be recorded.
+  if current_setting('transaction_read_only')::boolean then
+    raise exception 'start_workflow can''t run in a read-only transaction'
+      using errcode = '25006';
+  end if;
   if p_workflow in ('push-test.yml', 'weekly-summary.yml') then
     perform public.require_account();
   else
@@ -7065,6 +7138,12 @@ begin
     raise exception 'github_dispatch_token is not in the Vault' using errcode = '55000';
   end if;
 
+  -- Recorded before the dispatch, which can't be taken back; a refused one
+  -- raises below and takes this row back with it.
+  insert into public.workflow_starts (workflow, started_by)
+  values (p_workflow, auth.uid())
+  returning started_at into v_at;
+
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '15000');
   v_response := extensions.http((
     'POST',
@@ -7093,10 +7172,6 @@ begin
     raise exception 'GitHub answered % to %', v_response.status, p_workflow
       using errcode = '58000';
   end if;
-
-  insert into public.workflow_starts (workflow, started_by)
-  values (p_workflow, auth.uid())
-  returning started_at into v_at;
   return v_at;
 end;
 $$;
@@ -7561,6 +7636,12 @@ begin
   new.description := public.without_phone_numbers(new.description);
   new.variant := public.without_phone_numbers(new.variant);
   new.seller_name := public.without_phone_numbers(new.seller_name);
+  if new.brand is not null then
+    new.brand := coalesce(public.without_phone_numbers(new.brand), '');
+  end if;
+  if new.model is not null then
+    new.model := coalesce(public.without_phone_numbers(new.model), '');
+  end if;
   return new;
 end;
 $$;
@@ -9426,6 +9507,34 @@ ALTER TABLE ONLY public.safety_gate_state
     ADD CONSTRAINT safety_gate_state_pkey PRIMARY KEY (id);
 
 --
+-- Name: saved_searches saved_searches_extras_count; Type: CHECK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE public.saved_searches
+    ADD CONSTRAINT saved_searches_extras_count CHECK ((cardinality(extras) <= 100)) NOT VALID;
+
+--
+-- Name: saved_searches saved_searches_location_length; Type: CHECK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE public.saved_searches
+    ADD CONSTRAINT saved_searches_location_length CHECK ((char_length(location) <= 200)) NOT VALID;
+
+--
+-- Name: saved_searches saved_searches_models_count; Type: CHECK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE public.saved_searches
+    ADD CONSTRAINT saved_searches_models_count CHECK ((cardinality(motorcycle_ids) <= 500)) NOT VALID;
+
+--
+-- Name: saved_searches saved_searches_name_length; Type: CHECK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE public.saved_searches
+    ADD CONSTRAINT saved_searches_name_length CHECK ((char_length(name) <= 2000)) NOT VALID;
+
+--
 -- Name: saved_searches saved_searches_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9764,6 +9873,12 @@ CREATE INDEX vehicle_recalls_report ON public.vehicle_recalls USING btree (repor
 CREATE INDEX workflow_starts_recent ON public.workflow_starts USING btree (workflow, started_at DESC);
 
 --
+-- Name: listing_favourites listing_favourites_limit; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER listing_favourites_limit BEFORE INSERT ON public.listing_favourites FOR EACH ROW EXECUTE FUNCTION public.limit_favourites();
+
+--
 -- Name: listing_favourites listing_favourites_seen_stamp; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -9785,7 +9900,7 @@ CREATE TRIGGER listing_favourites_visit_stamp BEFORE INSERT OR UPDATE OF visit_a
 -- Name: listings listings_a_strip_phone_numbers; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER listings_a_strip_phone_numbers BEFORE INSERT OR UPDATE OF description, variant, seller_name ON public.listings FOR EACH ROW EXECUTE FUNCTION public.strip_phone_numbers();
+CREATE TRIGGER listings_a_strip_phone_numbers BEFORE INSERT OR UPDATE OF description, variant, seller_name, brand, model ON public.listings FOR EACH ROW EXECUTE FUNCTION public.strip_phone_numbers();
 
 --
 -- Name: listings listings_colour; Type: TRIGGER; Schema: public; Owner: -
@@ -9858,6 +9973,12 @@ CREATE TRIGGER motorcycles_ensure_searches BEFORE INSERT OR UPDATE OF brand, mod
 --
 
 CREATE TRIGGER motorcycles_similar_group BEFORE INSERT ON public.motorcycles FOR EACH ROW EXECUTE FUNCTION public.fill_similar_group();
+
+--
+-- Name: saved_searches saved_searches_limit; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER saved_searches_limit BEFORE INSERT ON public.saved_searches FOR EACH ROW EXECUTE FUNCTION public.limit_saved_searches();
 
 --
 -- Name: saved_searches saved_searches_single_model; Type: TRIGGER; Schema: public; Owner: -
@@ -11415,6 +11536,20 @@ GRANT ALL ON FUNCTION public.legalisation_status(p_variant text, p_description t
 GRANT ALL ON FUNCTION public.likes_colour(p_user uuid, p_motorcycle_id uuid, p_colour text) TO anon;
 GRANT ALL ON FUNCTION public.likes_colour(p_user uuid, p_motorcycle_id uuid, p_colour text) TO authenticated;
 GRANT ALL ON FUNCTION public.likes_colour(p_user uuid, p_motorcycle_id uuid, p_colour text) TO service_role;
+
+--
+-- Name: FUNCTION limit_favourites(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.limit_favourites() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.limit_favourites() TO service_role;
+
+--
+-- Name: FUNCTION limit_saved_searches(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.limit_saved_searches() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.limit_saved_searches() TO service_role;
 
 --
 -- Name: FUNCTION listing_extras(p_variant text, p_description text); Type: ACL; Schema: public; Owner: -

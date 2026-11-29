@@ -100,11 +100,17 @@ class PushStore(final SupabaseClient _client) {
     return await read() ?? keys;
   }
 
-  /// Every account's devices, by account.
+  /// Every account's devices, by account. Read page by page: one read
+  /// stops at the API's row limit without saying so, and a device past it
+  /// would be taken for none (N.153).
   Future<Map<String, List<PushTarget>>> pushTargets() async {
-    final rows = await _client
-        .from('push_subscriptions')
-        .select('endpoint, user_id, p256dh, auth');
+    final rows = await readAllPages(
+      (start, end) => _client
+          .from('push_subscriptions')
+          .select('endpoint, user_id, p256dh, auth')
+          .order('endpoint', ascending: true)
+          .range(start, end),
+    );
     final byUser = <String, List<PushTarget>>{};
     for (final r in rows) {
       byUser

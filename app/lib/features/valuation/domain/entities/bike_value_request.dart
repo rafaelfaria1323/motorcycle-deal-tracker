@@ -47,3 +47,7 @@ class const BikeValueRequest({
 /// Thrown when the account already has as many requests waiting today as
 /// the database allows (3).
 class const BikeValueRequestLimit() implements Exception;
+
+/// Thrown when the account has checked as many ads today as the database
+/// allows (50, N.153).
+class const AdCheckDailyLimit() implements Exception;
