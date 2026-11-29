@@ -47,7 +47,8 @@ to (below): this file holds the rules, those pages the details.
   and commit messages are in English.
 - Commit style: `feat(scope): what (step id)`, e.g.
   `feat(alerts): push new alerts to the devices after each run (11.1)`.
-- Flow: push to the `claude/...` branch, open a PR, Rafael merges. Once a PR
+- Flow: push to the `claude/...` branch, run the `project-rules-reviewer`
+  subagent on the branch and fix what it finds, open a PR, Rafael merges. Once a PR
   is merged, start the next work from a fresh `origin/main`.
 - **Migrations** are applied on merge: `deploy-web.yml`'s `migrate` job
   asks the database which migrations it is missing (dry run; not the
@@ -134,6 +135,7 @@ tool/       Build, check and database scripts (make tool-check tests them)
             fetch state or saved pages; PostToolUse: dart format on edited
             Dart files of resolved packages (tool/claude_format.py, N.148)
 .claude/skills/new-migration/  /new-migration: a migration the project's way
+.claude/agents/project-rules-reviewer.md  the diff against these rules, before a PR
 Makefile    All commands (`make help`)
 ```
 
