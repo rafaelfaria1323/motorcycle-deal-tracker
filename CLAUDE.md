@@ -171,7 +171,7 @@ tool/       Build, check and database scripts (make tool-check tests them)
             actions/collector (shared steps). Each: docs/architecture/workflows.md
 .claude/hooks/session-start.sh  Cloud sessions only: Dart SDK on PATH,
             collector dependencies, local Postgres (PGHOST set)
-.claude/settings.json  also the PreToolUse guard (tool/claude_guard.py,
+.claude/settings.json  enableWorkflows (the Claude Security scan, N.152); also the PreToolUse guard (tool/claude_guard.py,
             N.147): no edits to migrations on main, no writes to secrets,
             fetch state or saved pages; PostToolUse: dart format on edited
             Dart files of resolved packages (tool/claude_format.py, N.148)
