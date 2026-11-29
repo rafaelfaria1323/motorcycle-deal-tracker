@@ -5952,7 +5952,9 @@ begin
   if (select count(*) from public.bike_value_requests r
       where r.user_id = auth.uid() and r.ad_url is not null
         and r.requested_at > now() - interval '1 day') >= 50 then
-    raise exception 'At most 50 ad checks a day' using errcode = '54000';
+    -- Its own code (configuration_limit_exceeded): 54000 is the waiting
+    -- requests' cap, which the app explains otherwise.
+    raise exception 'At most 50 ad checks a day' using errcode = '53400';
   end if;
 
   select l.id into v_listing

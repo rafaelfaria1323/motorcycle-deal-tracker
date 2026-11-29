@@ -69,7 +69,7 @@ begin
     perform public.request_ad_check(
       'https://www.olx.pt/d/anuncio/y-IDHk3aC.html', v_model, 2019);
     assert false, 'a 51st ad check in a day';
-  exception when sqlstate '54000' then
+  exception when sqlstate '53400' then
     assert sqlerrm = 'At most 50 ad checks a day', sqlerrm;
   end;
 end $$;

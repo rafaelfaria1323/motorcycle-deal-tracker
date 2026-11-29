@@ -1,4 +1,4 @@
--- What one account keeps (S.6, security review F4): at most 50 saved searches
+-- What one account keeps (N.153, security scan F4): at most 50 saved searches
 -- and 300 favourites, and a saved search's text and lists have a size.
 -- Anonymous sessions still save searches and favourites, within the limits.
 insert into auth.users (id, is_anonymous) values

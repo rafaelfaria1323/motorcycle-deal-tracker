@@ -65,11 +65,11 @@ class SupabaseAccountsRepository(final SupabaseClient _client)
       params: {'p_code': code, 'p_email': email, 'p_password': password},
     );
     // No account: the email already had one, and the invite is used up
-    // (N.153), shown as before.
+    // (N.153).
     if (account == null) {
       throw const PostgrestException(
-        message: 'This email already has an account',
-        code: '23505',
+        message: 'This email already has an account; the invite is used up',
+        code: inviteUsedByExistingEmail,
       );
     }
     await _client.auth.signInWithPassword(

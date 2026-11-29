@@ -64,6 +64,12 @@ class _BikeValueResultState extends State<BikeValueResult> {
             title: strings.bikeValueRequestLimit,
           );
         }
+        if (snapshot.error is AdCheckDailyLimit) {
+          return StateMessage(
+            icon: Icons.hourglass_top,
+            title: strings.adCheckDailyLimit,
+          );
+        }
         if (snapshot.hasError) {
           return StateMessage(
             icon: Icons.cloud_off_outlined,

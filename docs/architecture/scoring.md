@@ -67,8 +67,8 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   once (`listing_for_ad`: site + ad code, index `listings_ad_code`, also
   for anonymous sessions),
   else `request_ad_check` makes a bike value request with `ad_url` (a
-  link of at most 2000 characters, at most 50 ad checks a day, N.153; same
-  cap; the same ad again is the same request), answered by the run that
+  link of at most 2000 characters, at most 50 ad checks a day, N.153,
+  errcode 53400, `AdCheckDailyLimit`; same cap; the same ad again is the same request), answered by the run that
   saw the ad (`answer_bike_value_requests`' `is_ad`, `listing_id`,
   `deal_score`, `risk_score`; push opens `/deals/<id>`) or a day on as not
   found (the value, `/worth?request=<id>`); computed field `ad_listing`.

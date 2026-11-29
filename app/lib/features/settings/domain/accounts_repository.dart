@@ -81,6 +81,12 @@ abstract interface class AccountsRepository {
 
   Future<InviteStatus> inviteStatus(String code);
 
-  /// Makes the account and signs in with it.
+  /// Makes the account and signs in with it. An email that already has an
+  /// account uses the invite up: the error's code is
+  /// [inviteUsedByExistingEmail].
   Future<void> redeemInvite(String code, String email, String password);
 }
+
+/// The error code of a redeem whose email already had an account: the
+/// invite is used up (N.153).
+const inviteUsedByExistingEmail = 'invite_used_email_exists';

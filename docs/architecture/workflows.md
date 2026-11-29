@@ -108,7 +108,9 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
 .github/workflows/push-test.yml   A test notification (bin/push_test.dart) to the
                                   devices of whoever asked in the app; input
                                   `kind`: an example of one alert or
-                                  collection message (`pushTestKinds`)
+                                  collection message (`pushTestKinds`); its
+                                  options equal start_workflow's kinds
+                                  (tool/test_push_test_kinds.py, N.153)
 .github/workflows/check.yml       On every pull request to main, parallel
                                   jobs: app (`make app-analyze`, `dead-code`),
                                   app-test (0..n) and collector-test (0..n)

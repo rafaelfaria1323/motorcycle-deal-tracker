@@ -123,7 +123,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   (`/#/join?code=…`, `core/platform/share.dart`: the phone's share sheet,
   else the link is copied); the invite page calls `redeem_invite`, which
   (N.153: an email that already has an account uses the invite up and
-  returns null, so one invite can't test address after address) makes the account, already confirmed, through Supabase Auth's admin API
+  returns null, so one invite can't test address after address; the app
+  says to sign in, or ask for a new invite for another email,
+  `inviteUsedByExistingEmail`) makes the account, already confirmed, through Supabase Auth's admin API
   (`auth_admin_request`: the `http` extension with the URL and
   service-role key the collector stores in the Vault each run,
   `store_service_access`; never writes `auth.users`), then signs in.

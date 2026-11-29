@@ -42,6 +42,10 @@ void main() {
 
   test('database errors become messages', () {
     expect(redeemErrorText('23505'), contains('já tem conta'));
+    expect(
+      redeemErrorText(inviteUsedByExistingEmail),
+      allOf(contains('já tem conta'), contains('novo convite')),
+    );
     expect(redeemErrorText('55000'), contains('ainda não está disponível'));
     expect(redeemErrorText('P0002'), contains('não existe'));
     expect(redeemErrorText(null), contains('Tente novamente'));

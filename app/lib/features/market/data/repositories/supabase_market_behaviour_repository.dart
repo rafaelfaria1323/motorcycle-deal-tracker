@@ -269,6 +269,7 @@ class SupabaseMarketBehaviourRepository implements MarketBehaviourRepository {
     } on PostgrestException catch (e) {
       // The same cap as request_bike_value's.
       if (e.code == '54000') throw const BikeValueRequestLimit();
+      if (e.code == '53400') throw const AdCheckDailyLimit();
       rethrow;
     }
   }
