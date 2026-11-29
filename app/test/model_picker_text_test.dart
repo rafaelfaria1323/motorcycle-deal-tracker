@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/entities/catalog_model.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/site_model.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/model_picker_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/tracked_models_text.dart';
@@ -95,5 +96,66 @@ void main() {
       olxModelFor([sv('forza', 'Forza', 32)], sv('forza', 'Forza', 32)),
       isNull,
     );
+  });
+
+  group('correcting a model (N.154)', () {
+    const forza = CatalogModel(
+      id: 'f',
+      brand: 'Honda',
+      model: 'Forza 300',
+      minYear: 2021,
+      isTracked: true,
+      engineCcMin: 270,
+      engineCcMax: 330,
+      aliases: ['Forza'],
+    );
+
+    test('the field starts at the middle of the range, empty for any', () {
+      expect(engineCcFieldText(forza), '300');
+      expect(
+        engineCcFieldText(
+          const CatalogModel(
+            id: 'x',
+            brand: 'Yamaha',
+            model: 'MT-07',
+            minYear: 2018,
+            isTracked: true,
+          ),
+        ),
+        '',
+      );
+    });
+
+    test('an untouched field keeps the stored range', () {
+      final edit = modelDetailsEdit(forza, engineCc: '300', aliases: 'Forza');
+      expect(edit.changed, isFalse);
+      expect((edit.min, edit.max), (270, 330));
+    });
+
+    test('a new engine size becomes its range, blank any size', () {
+      final edit = modelDetailsEdit(forza, engineCc: '350 cc', aliases: 'Forza');
+      expect(edit.changed, isTrue);
+      expect((edit.min, edit.max), (315, 385));
+      final any = modelDetailsEdit(forza, engineCc: ' ', aliases: 'Forza');
+      expect((any.min, any.max, any.changed), (null, null, true));
+    });
+
+    test('other names are read like the add form, a wrong size refused', () {
+      final edit = modelDetailsEdit(
+        forza,
+        engineCc: '300',
+        aliases: 'Forza, NSS 300 ,',
+      );
+      expect(edit.aliases, ['Forza', 'NSS 300']);
+      expect(edit.changed, isTrue);
+      final wrong = modelDetailsEdit(forza, engineCc: '20', aliases: 'Forza');
+      expect(wrong.error, isNotNull);
+      expect(wrong.changed, isFalse);
+    });
+
+    test('a refusal says why', () {
+      expect(catalogSaveErrorText('55006'), contains('Outras contas'));
+      expect(catalogSaveErrorText('2BP01'), contains('pesquisa guardada'));
+    });
   });
 }

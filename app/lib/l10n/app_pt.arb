@@ -2811,6 +2811,54 @@
       }
     }
   },
+  "modelDetails": "Dados do modelo",
+  "@modelDetails": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "modelDetailsHelp": "Decidem os anúncios que contam para este modelo, em todas as contas. Para mudar o nome, remova o modelo e adicione-o de novo.",
+  "@modelDetailsHelp": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "modelFollowedByOthers": "Outras contas também acompanham este modelo: só um administrador pode mudar os seus dados ou removê-lo.",
+  "@modelFollowedByOthers": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "removeModel": "Remover modelo",
+  "@removeModel": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "removeModelQuestion": "Remover {brand} {model}?",
+  "@removeModelQuestion": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154).",
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "removeModelExplanation": "Sai da lista de todas as contas e deixa de ser recolhido. Os anúncios já guardados ficam, sem modelo. Pode adicioná-lo de novo quando quiser.",
+  "@removeModelExplanation": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
+  "modelRemoved": "{brand} {model} removido",
+  "@modelRemoved": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154).",
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "modelInUse": "Uma pesquisa guardada ou uma mota em «A minha mota» usa este modelo. Mude-a primeiro.",
+  "@modelInUse": {
+    "description": "Interface text in tracked_models_page: correcting or removing a model (N.154)."
+  },
   "followedModels": "Modelos acompanhados",
   "@followedModels": {
     "description": "Interface text in tracked_models_page, build."

@@ -27,3 +27,14 @@ keeps existing addresses and fills missing ones with `catalog_search_url()`
 (known site ids first; model words otherwise, plus the brand if its filter
 is unknown). Existing single-source models are backfilled too. The form
 never asks for search URLs; aliases sit under "Outros nomes do modelo".
+A model can be corrected or removed (N.154) while no other account
+follows it (`followed_by_others(motorcycles)`, a computed field; an admin
+may correct any): the model's dialog, "Dados do modelo", sets its engine
+size (a size becomes its +-10 % range, as when added; an untouched field
+keeps the stored range) and its other names (`set_model_details`; the
+next run's `rematch_listings` applies them), and "Remover modelo"
+(`remove_catalog_model`, asked first) takes it out of the catalog: its
+ads stay unmatched, every account's choice of it and its value requests
+go with it; refused while a saved search or an owned bike uses it
+(2BP01). "Another account follows it" is errcode 55006 (42501 is "sign
+in" to the app). A wrong name is fixed by removing and adding again.

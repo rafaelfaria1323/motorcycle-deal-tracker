@@ -2252,6 +2252,187 @@ end;
 $$;
 
 --
+-- Name: motorcycles; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.motorcycles (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    brand text NOT NULL,
+    model text NOT NULL,
+    slug text NOT NULL,
+    min_year smallint NOT NULL,
+    is_active boolean DEFAULT true NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    new_price_reference numeric(10,2),
+    new_price_checked_at date,
+    aliases text[] DEFAULT '{}'::text[] NOT NULL,
+    excluded_words text[] DEFAULT '{}'::text[] NOT NULL,
+    engine_cc_min smallint,
+    engine_cc_max smallint,
+    olx_search text,
+    standvirtual_search text,
+    collected_since timestamp with time zone DEFAULT now(),
+    new_price_from_ads numeric(10,2),
+    new_price_ad_count smallint,
+    front_tyre text,
+    rear_tyre text,
+    cylinders smallint,
+    service_interval_km integer,
+    valve_check_km integer,
+    power_kw numeric(5,1),
+    fuel_l_per_100km numeric(3,1),
+    torque_nm numeric(4,1),
+    weight_kg smallint,
+    seat_height_mm smallint,
+    tank_l numeric(3,1),
+    specs_checked_at timestamp with time zone,
+    generation_years smallint[] DEFAULT '{}'::smallint[] NOT NULL,
+    similar_group text,
+    CONSTRAINT motorcycles_both_source_searches CHECK (((olx_search IS NOT NULL) AND (standvirtual_search IS NOT NULL))),
+    CONSTRAINT motorcycles_cylinders CHECK (((cylinders >= 1) AND (cylinders <= 6))),
+    CONSTRAINT motorcycles_engine_cc_max_check CHECK ((engine_cc_max > 0)),
+    CONSTRAINT motorcycles_engine_cc_min_check CHECK ((engine_cc_min > 0)),
+    CONSTRAINT motorcycles_engine_cc_range CHECK (((engine_cc_min IS NULL) OR (engine_cc_max IS NULL) OR (engine_cc_min <= engine_cc_max))),
+    CONSTRAINT motorcycles_front_tyre_size CHECK ((front_tyre ~ '^[0-9]{2,3}/[0-9]{2}-[0-9]{2}$'::text)),
+    CONSTRAINT motorcycles_fuel_consumption CHECK (((fuel_l_per_100km >= (1)::numeric) AND (fuel_l_per_100km <= (15)::numeric))),
+    CONSTRAINT motorcycles_new_price_reference_check CHECK ((new_price_reference >= (0)::numeric)),
+    CONSTRAINT motorcycles_olx_search_check CHECK ((olx_search ~~ 'https://www.olx.pt/carros-motos-e-barcos/motociclos-scooters/%'::text)),
+    CONSTRAINT motorcycles_power_kw CHECK (((power_kw > (0)::numeric) AND (power_kw <= (250)::numeric))),
+    CONSTRAINT motorcycles_rear_tyre_size CHECK ((rear_tyre ~ '^[0-9]{2,3}/[0-9]{2}-[0-9]{2}$'::text)),
+    CONSTRAINT motorcycles_seat_height_mm CHECK (((seat_height_mm >= 500) AND (seat_height_mm <= 1100))),
+    CONSTRAINT motorcycles_service_interval CHECK (((service_interval_km >= 1000) AND (service_interval_km <= 50000))),
+    CONSTRAINT motorcycles_standvirtual_search_check CHECK ((standvirtual_search ~~ 'https://www.standvirtual.com/motos/%'::text)),
+    CONSTRAINT motorcycles_tank_l CHECK (((tank_l >= (3)::numeric) AND (tank_l <= (40)::numeric))),
+    CONSTRAINT motorcycles_torque_nm CHECK (((torque_nm > (0)::numeric) AND (torque_nm <= (300)::numeric))),
+    CONSTRAINT motorcycles_valve_check CHECK (((valve_check_km >= 5000) AND (valve_check_km <= 100000))),
+    CONSTRAINT motorcycles_weight_kg CHECK (((weight_kg >= 60) AND (weight_kg <= 450)))
+);
+
+--
+-- Name: COLUMN motorcycles.is_active; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.is_active IS 'Tracked: the collector matches, scores and alerts on this model.';
+
+--
+-- Name: COLUMN motorcycles.aliases; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.aliases IS 'Other names sellers use for the model, e.g. "Hornet 750".';
+
+--
+-- Name: COLUMN motorcycles.excluded_words; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.excluded_words IS 'Text that makes a listing another bike even though it names this model.';
+
+--
+-- Name: COLUMN motorcycles.olx_search; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.olx_search IS 'OLX search address that lists this model, without year filter.';
+
+--
+-- Name: COLUMN motorcycles.standvirtual_search; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.standvirtual_search IS 'Standvirtual search address that lists this model.';
+
+--
+-- Name: COLUMN motorcycles.new_price_from_ads; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.new_price_from_ads IS 'Median price of the live dealer ads of a new bike of this model (new_bike_ad), from 3 ads; refresh_new_prices_from_ads.';
+
+--
+-- Name: COLUMN motorcycles.new_price_ad_count; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.new_price_ad_count IS 'How many ads new_price_from_ads is the median of.';
+
+--
+-- Name: COLUMN motorcycles.front_tyre; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.front_tyre IS 'Front tyre size, e.g. 120/70-17; with rear_tyre prices the tyre set.';
+
+--
+-- Name: COLUMN motorcycles.cylinders; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.cylinders IS 'Cylinders: the labour of a service and of a valve clearance check.';
+
+--
+-- Name: COLUMN motorcycles.service_interval_km; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.service_interval_km IS 'The maker''s oil service interval in Europe, km.';
+
+--
+-- Name: COLUMN motorcycles.valve_check_km; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.valve_check_km IS 'The maker''s valve clearance check interval in Europe, km; null unknown.';
+
+--
+-- Name: COLUMN motorcycles.power_kw; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.power_kw IS 'The model''s maximum power in kW (its current generation); the A2 licence (N.63).';
+
+--
+-- Name: COLUMN motorcycles.fuel_l_per_100km; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.fuel_l_per_100km IS 'The maker''s WMTC consumption, litres per 100 km; null unknown.';
+
+--
+-- Name: COLUMN motorcycles.torque_nm; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.torque_nm IS 'The maker''s maximum torque in Nm (current generation); null unknown.';
+
+--
+-- Name: COLUMN motorcycles.weight_kg; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.weight_kg IS 'The maker''s wet weight in kg (ready to ride, full tank); null unknown.';
+
+--
+-- Name: COLUMN motorcycles.seat_height_mm; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.seat_height_mm IS 'The maker''s standard seat height in mm; null unknown.';
+
+--
+-- Name: COLUMN motorcycles.tank_l; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.tank_l IS 'The fuel tank in litres; null unknown.';
+
+--
+-- Name: COLUMN motorcycles.specs_checked_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.specs_checked_at IS 'When API Ninjas was last asked for the model''s figures (N.76); null never.';
+
+--
+-- Name: followed_by_others(public.motorcycles); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.followed_by_others(m public.motorcycles) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  select exists (
+    select 1 from public.user_models u
+    where u.motorcycle_id = m.id
+      and u.tracked
+      and u.user_id is distinct from auth.uid())
+$$;
+
+--
 -- Name: fuel_price_from_text(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4005,172 +4186,6 @@ CREATE FUNCTION public.my_colour(l public.listings) RETURNS boolean
 $$;
 
 --
--- Name: motorcycles; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.motorcycles (
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    brand text NOT NULL,
-    model text NOT NULL,
-    slug text NOT NULL,
-    min_year smallint NOT NULL,
-    is_active boolean DEFAULT true NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    new_price_reference numeric(10,2),
-    new_price_checked_at date,
-    aliases text[] DEFAULT '{}'::text[] NOT NULL,
-    excluded_words text[] DEFAULT '{}'::text[] NOT NULL,
-    engine_cc_min smallint,
-    engine_cc_max smallint,
-    olx_search text,
-    standvirtual_search text,
-    collected_since timestamp with time zone DEFAULT now(),
-    new_price_from_ads numeric(10,2),
-    new_price_ad_count smallint,
-    front_tyre text,
-    rear_tyre text,
-    cylinders smallint,
-    service_interval_km integer,
-    valve_check_km integer,
-    power_kw numeric(5,1),
-    fuel_l_per_100km numeric(3,1),
-    torque_nm numeric(4,1),
-    weight_kg smallint,
-    seat_height_mm smallint,
-    tank_l numeric(3,1),
-    specs_checked_at timestamp with time zone,
-    generation_years smallint[] DEFAULT '{}'::smallint[] NOT NULL,
-    similar_group text,
-    CONSTRAINT motorcycles_both_source_searches CHECK (((olx_search IS NOT NULL) AND (standvirtual_search IS NOT NULL))),
-    CONSTRAINT motorcycles_cylinders CHECK (((cylinders >= 1) AND (cylinders <= 6))),
-    CONSTRAINT motorcycles_engine_cc_max_check CHECK ((engine_cc_max > 0)),
-    CONSTRAINT motorcycles_engine_cc_min_check CHECK ((engine_cc_min > 0)),
-    CONSTRAINT motorcycles_engine_cc_range CHECK (((engine_cc_min IS NULL) OR (engine_cc_max IS NULL) OR (engine_cc_min <= engine_cc_max))),
-    CONSTRAINT motorcycles_front_tyre_size CHECK ((front_tyre ~ '^[0-9]{2,3}/[0-9]{2}-[0-9]{2}$'::text)),
-    CONSTRAINT motorcycles_fuel_consumption CHECK (((fuel_l_per_100km >= (1)::numeric) AND (fuel_l_per_100km <= (15)::numeric))),
-    CONSTRAINT motorcycles_new_price_reference_check CHECK ((new_price_reference >= (0)::numeric)),
-    CONSTRAINT motorcycles_olx_search_check CHECK ((olx_search ~~ 'https://www.olx.pt/carros-motos-e-barcos/motociclos-scooters/%'::text)),
-    CONSTRAINT motorcycles_power_kw CHECK (((power_kw > (0)::numeric) AND (power_kw <= (250)::numeric))),
-    CONSTRAINT motorcycles_rear_tyre_size CHECK ((rear_tyre ~ '^[0-9]{2,3}/[0-9]{2}-[0-9]{2}$'::text)),
-    CONSTRAINT motorcycles_seat_height_mm CHECK (((seat_height_mm >= 500) AND (seat_height_mm <= 1100))),
-    CONSTRAINT motorcycles_service_interval CHECK (((service_interval_km >= 1000) AND (service_interval_km <= 50000))),
-    CONSTRAINT motorcycles_standvirtual_search_check CHECK ((standvirtual_search ~~ 'https://www.standvirtual.com/motos/%'::text)),
-    CONSTRAINT motorcycles_tank_l CHECK (((tank_l >= (3)::numeric) AND (tank_l <= (40)::numeric))),
-    CONSTRAINT motorcycles_torque_nm CHECK (((torque_nm > (0)::numeric) AND (torque_nm <= (300)::numeric))),
-    CONSTRAINT motorcycles_valve_check CHECK (((valve_check_km >= 5000) AND (valve_check_km <= 100000))),
-    CONSTRAINT motorcycles_weight_kg CHECK (((weight_kg >= 60) AND (weight_kg <= 450)))
-);
-
---
--- Name: COLUMN motorcycles.is_active; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.is_active IS 'Tracked: the collector matches, scores and alerts on this model.';
-
---
--- Name: COLUMN motorcycles.aliases; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.aliases IS 'Other names sellers use for the model, e.g. "Hornet 750".';
-
---
--- Name: COLUMN motorcycles.excluded_words; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.excluded_words IS 'Text that makes a listing another bike even though it names this model.';
-
---
--- Name: COLUMN motorcycles.olx_search; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.olx_search IS 'OLX search address that lists this model, without year filter.';
-
---
--- Name: COLUMN motorcycles.standvirtual_search; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.standvirtual_search IS 'Standvirtual search address that lists this model.';
-
---
--- Name: COLUMN motorcycles.new_price_from_ads; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.new_price_from_ads IS 'Median price of the live dealer ads of a new bike of this model (new_bike_ad), from 3 ads; refresh_new_prices_from_ads.';
-
---
--- Name: COLUMN motorcycles.new_price_ad_count; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.new_price_ad_count IS 'How many ads new_price_from_ads is the median of.';
-
---
--- Name: COLUMN motorcycles.front_tyre; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.front_tyre IS 'Front tyre size, e.g. 120/70-17; with rear_tyre prices the tyre set.';
-
---
--- Name: COLUMN motorcycles.cylinders; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.cylinders IS 'Cylinders: the labour of a service and of a valve clearance check.';
-
---
--- Name: COLUMN motorcycles.service_interval_km; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.service_interval_km IS 'The maker''s oil service interval in Europe, km.';
-
---
--- Name: COLUMN motorcycles.valve_check_km; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.valve_check_km IS 'The maker''s valve clearance check interval in Europe, km; null unknown.';
-
---
--- Name: COLUMN motorcycles.power_kw; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.power_kw IS 'The model''s maximum power in kW (its current generation); the A2 licence (N.63).';
-
---
--- Name: COLUMN motorcycles.fuel_l_per_100km; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.fuel_l_per_100km IS 'The maker''s WMTC consumption, litres per 100 km; null unknown.';
-
---
--- Name: COLUMN motorcycles.torque_nm; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.torque_nm IS 'The maker''s maximum torque in Nm (current generation); null unknown.';
-
---
--- Name: COLUMN motorcycles.weight_kg; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.weight_kg IS 'The maker''s wet weight in kg (ready to ride, full tank); null unknown.';
-
---
--- Name: COLUMN motorcycles.seat_height_mm; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.seat_height_mm IS 'The maker''s standard seat height in mm; null unknown.';
-
---
--- Name: COLUMN motorcycles.tank_l; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.tank_l IS 'The fuel tank in litres; null unknown.';
-
---
--- Name: COLUMN motorcycles.specs_checked_at; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.motorcycles.specs_checked_at IS 'When API Ninjas was last asked for the model''s figures (N.76); null never.';
-
---
 -- Name: my_colours(public.motorcycles); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5917,6 +5932,44 @@ end;
 $$;
 
 --
+-- Name: remove_catalog_model(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.remove_catalog_model(p_motorcycle_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_unmatched integer;
+begin
+  perform public.require_model_editable(p_motorcycle_id);
+  perform 1 from public.motorcycles m where m.id = p_motorcycle_id for update;
+
+  if exists (select 1 from public.saved_searches s
+             where s.motorcycle_id = p_motorcycle_id
+                or p_motorcycle_id = any(s.motorcycle_ids)) then
+    raise exception 'A saved search uses this model' using errcode = '2BP01';
+  end if;
+  if exists (select 1 from public.owned_bikes b
+             where b.motorcycle_id = p_motorcycle_id) then
+    raise exception 'An owned bike is this model' using errcode = '2BP01';
+  end if;
+
+  -- The ads stay, unmatched (their brand and model names are kept); a
+  -- model nobody followed has none matched already.
+  update public.listings set motorcycle_id = null
+  where motorcycle_id = p_motorcycle_id;
+  get diagnostics v_unmatched = row_count;
+  -- user_models and bike_value_requests go with it (on delete cascade).
+  delete from public.motorcycles where id = p_motorcycle_id;
+
+  if v_unmatched > 0 then
+    perform public.recalculate_deal_scores();
+  end if;
+end;
+$$;
+
+--
 -- Name: request_ad_check(text, uuid, integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -6146,6 +6199,30 @@ CREATE FUNCTION public.require_admin() RETURNS void
 begin
   if not public.is_admin() then
     raise exception 'Only an admin can do this' using errcode = '42501';
+  end if;
+end;
+$$;
+
+--
+-- Name: require_model_editable(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.require_model_editable(p_motorcycle_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  perform public.require_account();
+  if not exists (select 1 from public.motorcycles m where m.id = p_motorcycle_id) then
+    raise exception 'Unknown model %', p_motorcycle_id using errcode = 'P0002';
+  end if;
+  if not public.is_admin() and exists (
+       select 1 from public.user_models u
+       where u.motorcycle_id = p_motorcycle_id
+         and u.tracked
+         and u.user_id <> auth.uid()) then
+    -- object_in_use: 42501 already means "signed in" to the app.
+    raise exception 'Other accounts follow this model' using errcode = '55006';
   end if;
 end;
 $$;
@@ -6618,6 +6695,47 @@ begin
   from public.motorcycles m where m.id = p_motorcycle_id
   on conflict (user_id, motorcycle_id)
   do update set colours = excluded.colours, updated_at = now();
+end;
+$$;
+
+--
+-- Name: set_model_details(uuid, integer, integer, text[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_model_details(p_motorcycle_id uuid, p_engine_cc_min integer, p_engine_cc_max integer, p_aliases text[]) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_aliases text[];
+begin
+  perform public.require_model_editable(p_motorcycle_id);
+
+  if (p_engine_cc_min is null) <> (p_engine_cc_max is null)
+     or p_engine_cc_min not between 1 and 3000
+     or p_engine_cc_max not between 1 and 3000
+     or p_engine_cc_min > p_engine_cc_max then
+    raise exception 'Engine size range %-% is invalid',
+      p_engine_cc_min, p_engine_cc_max using errcode = '22023';
+  end if;
+
+  -- Trimmed, without blanks or repeats, in the order given.
+  select coalesce(array_agg(a.name order by a.first), '{}') into v_aliases
+  from (select btrim(x) as name, min(n) as first
+        from unnest(coalesce(p_aliases, '{}')) with ordinality as t(x, n)
+        where btrim(x) <> ''
+        group by btrim(x)) a;
+  if cardinality(v_aliases) > 20
+     or exists (select 1 from unnest(v_aliases) x where char_length(x) > 60) then
+    raise exception 'At most 20 other names of 60 characters' using errcode = '22023';
+  end if;
+
+  update public.motorcycles
+  set engine_cc_min = p_engine_cc_min,
+      engine_cc_max = p_engine_cc_max,
+      aliases = v_aliases,
+      updated_at = now()
+  where id = p_motorcycle_id;
 end;
 $$;
 
@@ -11361,6 +11479,23 @@ REVOKE ALL ON FUNCTION public.finish_photo_exams(p_listings uuid[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.finish_photo_exams(p_listings uuid[]) TO service_role;
 
 --
+-- Name: TABLE motorcycles; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.motorcycles TO anon;
+GRANT SELECT ON TABLE public.motorcycles TO authenticated;
+GRANT ALL ON TABLE public.motorcycles TO service_role;
+
+--
+-- Name: FUNCTION followed_by_others(m public.motorcycles); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.followed_by_others(m public.motorcycles) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.followed_by_others(m public.motorcycles) TO anon;
+GRANT ALL ON FUNCTION public.followed_by_others(m public.motorcycles) TO authenticated;
+GRANT ALL ON FUNCTION public.followed_by_others(m public.motorcycles) TO service_role;
+
+--
 -- Name: FUNCTION fuel_price_from_text(p_text text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -11801,14 +11936,6 @@ GRANT ALL ON FUNCTION public.my_colour(l public.listings) TO authenticated;
 GRANT ALL ON FUNCTION public.my_colour(l public.listings) TO service_role;
 
 --
--- Name: TABLE motorcycles; Type: ACL; Schema: public; Owner: -
---
-
-GRANT SELECT ON TABLE public.motorcycles TO anon;
-GRANT SELECT ON TABLE public.motorcycles TO authenticated;
-GRANT ALL ON TABLE public.motorcycles TO service_role;
-
---
 -- Name: FUNCTION my_colours(m public.motorcycles); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12240,6 +12367,14 @@ GRANT ALL ON FUNCTION public.remove_ad_import_key() TO service_role;
 GRANT ALL ON FUNCTION public.remove_ad_import_key() TO authenticated;
 
 --
+-- Name: FUNCTION remove_catalog_model(p_motorcycle_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.remove_catalog_model(p_motorcycle_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.remove_catalog_model(p_motorcycle_id uuid) TO authenticated;
+GRANT ALL ON FUNCTION public.remove_catalog_model(p_motorcycle_id uuid) TO service_role;
+
+--
 -- Name: FUNCTION request_ad_check(p_url text, p_motorcycle_id uuid, p_year integer, p_mileage integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12277,6 +12412,13 @@ GRANT ALL ON FUNCTION public.require_account() TO service_role;
 
 REVOKE ALL ON FUNCTION public.require_admin() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.require_admin() TO service_role;
+
+--
+-- Name: FUNCTION require_model_editable(p_motorcycle_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.require_model_editable(p_motorcycle_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.require_model_editable(p_motorcycle_id uuid) TO service_role;
 
 --
 -- Name: FUNCTION risk_assessment(p_price numeric, p_market_price numeric, p_year integer, p_mileage integer, p_description text, p_location text, p_details_known boolean, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_origin text, p_warranty_until date, p_relists integer, p_on_sale_since timestamp with time zone, p_variant text); Type: ACL; Schema: public; Owner: -
@@ -12366,6 +12508,14 @@ GRANT ALL ON FUNCTION public.set_initial_price() TO service_role;
 REVOKE ALL ON FUNCTION public.set_model_colours(p_motorcycle_id uuid, p_colours text[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_model_colours(p_motorcycle_id uuid, p_colours text[]) TO authenticated;
 GRANT ALL ON FUNCTION public.set_model_colours(p_motorcycle_id uuid, p_colours text[]) TO service_role;
+
+--
+-- Name: FUNCTION set_model_details(p_motorcycle_id uuid, p_engine_cc_min integer, p_engine_cc_max integer, p_aliases text[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_model_details(p_motorcycle_id uuid, p_engine_cc_min integer, p_engine_cc_max integer, p_aliases text[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_model_details(p_motorcycle_id uuid, p_engine_cc_min integer, p_engine_cc_max integer, p_aliases text[]) TO authenticated;
+GRANT ALL ON FUNCTION public.set_model_details(p_motorcycle_id uuid, p_engine_cc_min integer, p_engine_cc_max integer, p_aliases text[]) TO service_role;
 
 --
 -- Name: FUNCTION set_model_min_year(p_motorcycle_id uuid, p_min_year integer); Type: ACL; Schema: public; Owner: -

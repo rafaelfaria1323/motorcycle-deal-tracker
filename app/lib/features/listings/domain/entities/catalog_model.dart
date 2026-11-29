@@ -37,6 +37,17 @@ class const CatalogModel({
   /// sale (N.58), and how many; null below 3 such ads.
   final double? newPriceFromAds,
   final int? newPriceAdCount,
+
+  /// The engine sizes that match the model (cc, inclusive); null: any.
+  final int? engineCcMin,
+  final int? engineCcMax,
+
+  /// Other names sellers give the model ("Outros nomes do modelo").
+  final List<String> aliases = const [],
+
+  /// Another account follows the model too: only an admin may change its
+  /// details or remove it (N.154).
+  final bool followedByOthers = false,
 }) extends Equatable {
   CatalogModel copyWith({
     bool? isTracked,
@@ -58,6 +69,10 @@ class const CatalogModel({
     newPriceCheckedAt: newPriceCheckedAt,
     newPriceFromAds: newPriceFromAds,
     newPriceAdCount: newPriceAdCount,
+    engineCcMin: engineCcMin,
+    engineCcMax: engineCcMax,
+    aliases: aliases,
+    followedByOthers: followedByOthers,
   );
 
   /// The same model with another new-bike price (null clears it).
@@ -76,6 +91,10 @@ class const CatalogModel({
     newPriceCheckedAt: price == null ? null : checkedAt,
     newPriceFromAds: newPriceFromAds,
     newPriceAdCount: newPriceAdCount,
+    engineCcMin: engineCcMin,
+    engineCcMax: engineCcMax,
+    aliases: aliases,
+    followedByOthers: followedByOthers,
   );
 
   @override
@@ -94,6 +113,10 @@ class const CatalogModel({
     newPriceCheckedAt,
     newPriceFromAds,
     newPriceAdCount,
+    engineCcMin,
+    engineCcMax,
+    aliases,
+    followedByOthers,
   ];
 }
 
