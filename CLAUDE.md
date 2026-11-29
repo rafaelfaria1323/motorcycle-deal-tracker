@@ -131,7 +131,8 @@ tool/       Build, check and database scripts (make tool-check tests them)
             collector dependencies, local Postgres (PGHOST set)
 .claude/settings.json  also the PreToolUse guard (tool/claude_guard.py,
             N.147): no edits to migrations on main, no writes to secrets,
-            fetch state or saved pages
+            fetch state or saved pages; PostToolUse: dart format on edited
+            Dart files of resolved packages (tool/claude_format.py, N.148)
 .claude/skills/new-migration/  /new-migration: a migration the project's way
 Makefile    All commands (`make help`)
 ```
