@@ -208,5 +208,12 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
 .claude/hooks/session-start.sh  Cloud sessions only: Dart SDK on PATH, collector
                                   dependencies, local Postgres (PGHOST set), so
                                   make collector-check / tool-check / db-test run
+.claude/settings.json             The hooks: session-start.sh, and the PreToolUse
+                                  guard tool/claude_guard.py (N.147): refuses edits,
+                                  moves and removals of migrations on main, a new
+                                  migration that doesn't sort after main's latest,
+                                  and writes to .env, the fetch state and saved pages
+.claude/skills/new-migration/     /new-migration <name> (by hand): a migration with
+                                  its test, schema.sql, the checks and the docs
 Makefile    All commands (`make help`)
 ```
