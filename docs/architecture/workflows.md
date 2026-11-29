@@ -216,7 +216,8 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   the PostToolUse hook tool/claude_format.py (N.148):
                                   dart format on each Dart file Claude edits, when
                                   its package's dependencies are resolved
-.claude/skills/new-migration/     /new-migration <name> (by hand): a migration with
+.claude/skills/new-migration/     /new-migration <name> (Rafael or Claude, on any
+                                  database change, N.150): a migration with
                                   its test, schema.sql, the checks and the docs
 .claude/agents/project-rules-reviewer.md  Read-only subagent (N.149): the branch's
                                   diff against CLAUDE.md's rules the checks miss,

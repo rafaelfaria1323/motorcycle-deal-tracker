@@ -2,7 +2,6 @@
 name: new-migration
 description: Add a Supabase migration the project's way, with its SQL test, schema.sql and the checks. Use when asked for a database change (a table, function, view, grant, pg_cron job or rule).
 argument-hint: "<snake_case_name> [what it does]"
-disable-model-invocation: true
 ---
 
 # New migration
