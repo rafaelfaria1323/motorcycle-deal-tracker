@@ -175,6 +175,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ The EU recalls downloaded by the collector at the end of each run, no longer by the database itself, whose few connections are kept for the app and the collection (N.143).
 ➕ ✅ The admins told when the database's growth will reach 400 MB (the pruning) or 500 MB (the free plan's end) within 60 days, from its size kept every day (N.144).
 ➕ ✅ The valuation page (a bike's value, buying abroad, checking an ad) split into its form, its result and the form's parts, so each use can change without the others (N.145).
+➕ ✅ A reviewer that checks a change against the project's own rules the tests can't (fetching limits, privacy, migrations, conventions, the docs of the same PR) before a PR goes up (N.149).
 ➕ ✅ Dart files formatted as Claude Code edits them, in the packages whose dependencies are resolved, so the format check no longer fails on its work (N.148).
 ➕ ✅ Claude Code refuses to change a migration already on main, or to write secrets, the fetch state or saved pages, at the edit rather than in CI; `/new-migration` walks a database change through the project's rules and checks (N.147).
 ➕ ✅ The working notes for Claude cut to the rules (325 lines from 1 859), with what each part does in `docs/architecture/`, one page per part (N.146).
