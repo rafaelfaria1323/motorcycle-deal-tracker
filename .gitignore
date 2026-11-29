@@ -14,3 +14,6 @@ __pycache__/
 
 # Flutter generates these from the checked-in ARB catalogs.
 /app/lib/l10n/generated/
+
+# Claude Security scan reports (they may quote credentials; keep them local)
+/CLAUDE-SECURITY-*/
