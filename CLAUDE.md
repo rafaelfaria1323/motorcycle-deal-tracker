@@ -48,7 +48,8 @@ to (below): this file holds the rules, those pages the details.
 - Commit style: `feat(scope): what (step id)`, e.g.
   `feat(alerts): push new alerts to the devices after each run (11.1)`.
 - Flow: push to the `claude/...` branch, run the `project-rules-reviewer`
-  subagent on the branch and fix what it finds, open a PR, Rafael merges. Once a PR
+  subagent on the branch and fix what it finds (see "Claude Code: hooks,
+  skills and agents"), open a PR, Rafael merges. Once a PR
   is merged, start the next work from a fresh `origin/main`.
 - **Migrations** are applied on merge: `deploy-web.yml`'s `migrate` job
   asks the database which migrations it is missing (dry run; not the
@@ -106,6 +107,42 @@ to (below): this file holds the rules, those pages the details.
   thread; `require-corp` would block the listing photos, whose CDN sends no
   CORP header; `tool/test_web_headers.py`).
 
+## Claude Code: hooks, skills and agents
+
+Use these without being asked, at these moments (N.150):
+
+- **Hooks run by themselves** (`.claude/settings.json`). Don't work around them:
+  - **The guard** (`tool/claude_guard.py`) refuses edits, moves, copies onto
+    and removals of a migration already on main, a new migration that is
+    misnamed or sorts too early, and writes to `.env`, the fetch state and
+    saved pages. It catches the file tools and the usual shell writes
+    (`rm`, `mv`, `cp`, `dd`, `sed -i`, redirections...), not every program,
+    so the rules hold even where it can't see. When it refuses, follow its
+    reason (add a new migration, leave the file to Rafael). Never retry
+    through another tool.
+  - **The formatter** (`tool/claude_format.py`) runs `dart format` on each
+    edited Dart file whose package is resolved. A parse error it reports
+    is yours to fix.
+  - **The session start** (`.claude/hooks/session-start.sh`) sets up cloud
+    sessions only.
+- **`/new-migration <name>`** (skill): whenever the work changes the
+  database (a table, column, function, view, grant, RLS policy, pg_cron
+  job or a rule in SQL). Use it before writing the file and follow it to
+  the end: the test, `make schema`, `make sql-lint`, the docs.
+- **`project-rules-reviewer`** (subagent): once the branch's work is
+  committed, before opening a PR and before pushing more to an open one.
+  Fix what it reports under "Breaks a rule" and "Docs to update". Bring
+  "Needs Rafael" to Rafael before the PR. Skip it only for a push that
+  only answers CI or a review.
+- Where the session has them (plugins, not this repository):
+  - **`/code-review`**: also before a PR that changes collector or app
+    logic or SQL functions, for correctness bugs (the reviewer covers the
+    rules, not bugs).
+  - **`/security-review`**: for a change to auth, invites, RLS, grants,
+    secrets, workflows or what the collector fetches.
+  - **The Claude Security scan** (`claude-security`): only when Rafael
+    asks, since it is long and costly.
+
 ## Layout
 
 ```
@@ -134,7 +171,7 @@ tool/       Build, check and database scripts (make tool-check tests them)
             N.147): no edits to migrations on main, no writes to secrets,
             fetch state or saved pages; PostToolUse: dart format on edited
             Dart files of resolved packages (tool/claude_format.py, N.148)
-.claude/skills/new-migration/  /new-migration: a migration the project's way
+.claude/skills/new-migration/  /new-migration: a migration the project's way (Claude uses it too)
 .claude/agents/project-rules-reviewer.md  the diff against these rules, before a PR
 Makefile    All commands (`make help`)
 ```

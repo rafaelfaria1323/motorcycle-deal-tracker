@@ -209,14 +209,16 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   dependencies, local Postgres (PGHOST set), so
                                   make collector-check / tool-check / db-test run
 .claude/settings.json             The hooks: session-start.sh, and the PreToolUse
-                                  guard tool/claude_guard.py (N.147): refuses edits,
-                                  moves and removals of migrations on main, a new
+                                  guard tool/claude_guard.py (N.147, N.150): refuses
+                                  edits, moves, copies onto and removals of
+                                  migrations on main, a new
                                   migration that doesn't sort after main's latest,
                                   and writes to .env, the fetch state and saved pages;
                                   the PostToolUse hook tool/claude_format.py (N.148):
                                   dart format on each Dart file Claude edits, when
                                   its package's dependencies are resolved
-.claude/skills/new-migration/     /new-migration <name> (by hand): a migration with
+.claude/skills/new-migration/     /new-migration <name> (Rafael or Claude, on any
+                                  database change, N.150): a migration with
                                   its test, schema.sql, the checks and the docs
 .claude/agents/project-rules-reviewer.md  Read-only subagent (N.149): the branch's
                                   diff against CLAUDE.md's rules the checks miss,

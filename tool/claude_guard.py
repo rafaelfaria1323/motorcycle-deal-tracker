@@ -36,6 +36,8 @@ _MIGRATION_IN_COMMAND = re.compile(r"(?:supabase/migrations/)?(\d{14}_[A-Za-z0-9
 # Commands that change or remove the files they name.
 _WRITING_PROGRAMS = {"rm", "mv", "truncate", "tee", "shred", "unlink"}
 _PREFIXES = {"sudo", "env", "command", "xargs", "nohup", "time"}
+# Commands that write to their last argument (the sources are only read).
+_COPYING_PROGRAMS = {"cp", "install", "ln", "rsync"}
 _FILE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 
 
@@ -82,8 +84,15 @@ def latest_version(names: Iterable[str]) -> Optional[str]:
 
 def bash_reasons(command: str, on_main: set[str], root: str, cwd: str) -> list[str]:
     """Why this shell command breaks the rules: a writing command, or a
-    redirection, that names a protected file."""
+    redirection, that names a protected file; a copy, `dd` or redirection
+    onto one; a new migration created by the shell, named or ordered wrong."""
     reasons = []
+    for target in write_targets(command):
+        rel = _relative(target, root, cwd)
+        if rel is None:
+            continue
+        creating = not os.path.exists(os.path.join(root, rel))
+        reasons += [secret_reason(rel), migration_reason(rel, on_main, creating)]
     writes = writes_files(command)
     for name in sorted({m.group(1) for m in _MIGRATION_IN_COMMAND.finditer(command)}):
         if name in on_main and (writes or _redirects_to(command, name)):
@@ -124,6 +133,33 @@ def writes_files(command: str) -> bool:
         if program == "find" and ("-delete" in args or "-exec" in args):
             return True
     return False
+
+
+def write_targets(command: str) -> list[str]:
+    """The paths this line writes to: redirections, the destination of a
+    copy (a folder ending in / takes each source's name), `dd of=`."""
+    targets = [m.group(1) for m in re.finditer(r"(?<![0-9&])>>?\|?\s*['\"]?([^\s'\";&|)]+)", command)]
+    for segment in re.split(r"[;&|()\n`]+", command):
+        try:
+            words = shlex.split(segment)
+        except ValueError:
+            words = segment.split()
+        while words and (words[0] in _PREFIXES or re.match(r"^[A-Za-z_]\w*=", words[0])):
+            words = words[1:]
+        if not words:
+            continue
+        program, args = os.path.basename(words[0]), words[1:]
+        if program == "dd":
+            targets += [a[3:] for a in args if a.startswith("of=")]
+        elif program in _COPYING_PROGRAMS:
+            paths = [a for a in args if not a.startswith("-") and ">" not in a]
+            if len(paths) >= 2:
+                destination = paths[-1]
+                if destination.endswith("/"):
+                    targets += [destination + os.path.basename(src) for src in paths[:-1]]
+                else:
+                    targets.append(destination)
+    return targets
 
 
 def _git_subcommand(args: list[str]) -> Optional[str]:
