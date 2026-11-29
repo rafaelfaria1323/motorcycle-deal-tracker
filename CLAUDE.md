@@ -129,6 +129,10 @@ Use these without being asked, at these moments (N.150):
   database (a table, column, function, view, grant, RLS policy, pg_cron
   job or a rule in SQL). Use it before writing the file and follow it to
   the end: the test, `make schema`, `make sql-lint`, the docs.
+- **`/finish-step [id]`** (skill): when a step's work is done. It runs the
+  checks the changed files need (`tool/changed_areas.py`), the status
+  files and docs, the reviewer below, the commit, the push and the PR, in
+  that order.
 - **`project-rules-reviewer`** (subagent): once the branch's work is
   committed, before opening a PR and before pushing more to an open one.
   Fix what it reports under "Breaks a rule" and "Docs to update". Bring
@@ -172,6 +176,7 @@ tool/       Build, check and database scripts (make tool-check tests them)
             fetch state or saved pages; PostToolUse: dart format on edited
             Dart files of resolved packages (tool/claude_format.py, N.148)
 .claude/skills/new-migration/  /new-migration: a migration the project's way (Claude uses it too)
+.claude/skills/finish-step/  /finish-step: checks, docs, review, commit and PR at a step's end
 .claude/agents/project-rules-reviewer.md  the diff against these rules, before a PR
 Makefile    All commands (`make help`)
 ```
