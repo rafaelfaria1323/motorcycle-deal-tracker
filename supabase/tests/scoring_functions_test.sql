@@ -303,6 +303,28 @@ begin
       '-Protetor de radiador -Manetes pretas -Cogumelos de proteção'])[i])
       is null, format('case %s names no A2 version', i);
   end loop;
+  -- N.157: limited stock, units, editions or time are not a power limit
+  -- (2026-11-30, a new Honda ADV 350: "Limitado ao stock existente").
+  for i in 1..8 loop
+    assert public.power_version('ADV350 Campanha', (array[
+      'Várias cores em stock. Limitado ao stock existente. Valor não inclui documentação.',
+      'Campanha limitada às unidades em stock.', 'Edição limitada, numerada.',
+      'Série limitada de 500 unidades.', 'Promoção por tempo limitado.',
+      'Stock limitado, aproveite.', 'Oferta limitada ao período da campanha.',
+      'Quantidades limitadas.'])[i])
+      is null, format('case %s limits stock, not power', i);
+  end loop;
+  assert public.power_version(null, 'Edição limitada. Limitada a 35 kW para A2.')
+         = 'a2_limited', 'a limited edition can still be an A2 version';
+  assert public.power_version(null, 'Mota limitada, stock limitado.') = 'a2_limited',
+    'the bike''s own limit still counts';
+  for i in 1..5 loop
+    assert public.power_version(null, (array[
+      'Vem de série limitada para A2.', 'Unidade em stock limitada para carta A2.',
+      'Mota de stock limitada à carta A2.', 'Limitado a 48cv ate data de inspeção.',
+      'Limitada a a2 temporariamente.'])[i])
+      = 'a2_limited', format('case %s is still an A2 version', i);
+  end loop;
   assert public.power_version('35kW', 'Mota impecável.') = 'a2_limited', 'read from the variant';
   assert public.power_version(null, null) is null, 'nothing to read';
 

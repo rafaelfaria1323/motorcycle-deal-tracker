@@ -105,6 +105,50 @@ void main() {
       expect(m.specs.weightKg, 182, reason: 'the newest year that has it');
     });
 
+    test('a figure the exact entries lack comes from the model and its engine '
+        'size alone (N.156)', () {
+      // API Ninjas, 2026-11-30: "GSX-8R" without power or torque,
+      // "GSX-8R 800" with both, "GSX-8R Legend Edition" another variant.
+      const gsx = SpecsModel(
+        id: 'g',
+        brand: 'Suzuki',
+        model: 'GSX-8R',
+        engineCcMin: 700,
+        engineCcMax: 850,
+      );
+      Map<String, Object?> e(String model, String year, {String? power}) =>
+          Map.of(
+              _entry(
+                model: model,
+                year: year,
+                displacement: '776.0 ccm (47.35 cubic inches)',
+                weight: '205.0 kg',
+              ),
+            )
+            ..['power'] = power
+            ..['torque'] = power == null ? null : '78.0 Nm (8.0 kgf-m) @ 6800';
+      final m = matchSpecs(gsx, [
+        e('GSX-8R', '2025'),
+        e('GSX-8R', '2024'),
+        e('GSX-8R 800', '2025', power: '83.0 HP (61.0 kW)) @ 8500 RPM'),
+        e('GSX-8R Legend Edition', '2024', power: '99.0 HP (72.8 kW))'),
+      ])!;
+      expect(m.name, 'GSX-8R');
+      expect(m.entries, 2, reason: 'the exact entries are still the match');
+      expect(m.specs.weightKg, 205);
+      expect(m.specs.powerKw, 61.0, reason: 'from "GSX-8R 800", not Legend');
+      expect(m.specs.torqueNm, 78.0);
+
+      // Another variant, or a number that isn't the engine size, never
+      // fills one.
+      final legend = matchSpecs(gsx, [
+        e('GSX-8R', '2025'),
+        e('GSX-8R Legend Edition', '2024', power: '99.0 HP (72.8 kW))'),
+        e('GSX-8R 2025', '2025', power: '99.0 HP (72.8 kW))'),
+      ])!;
+      expect(legend.specs.powerKw, isNull);
+    });
+
     test('another number of cylinders is another bike', () {
       const cbr = SpecsModel(
         id: 'c',

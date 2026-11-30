@@ -79,7 +79,10 @@ int? cylindersOf(String? engine) {
 /// size within its range (+-10 %) when both are known, and the number of
 /// cylinders when both are known ("CBR 500 R Four" isn't the twin
 /// CBR500R). Entries named just the model ("CB650R", not "CB 650 R
-/// E-Clutch") are used alone when there are any. Each figure comes from
+/// E-Clutch") are used alone when there are any, except for a figure none
+/// of them has: that one may come from an entry named the model and only
+/// its engine size (N.156: "GSX-8R" has no power or torque,
+/// "GSX-8R 800" has both), never another variant. Each figure comes from
 /// the newest year that has it, within 6 years of the newest found.
 SpecsMatch? matchSpecs(SpecsModel model, List<Map<String, Object?>> entries) {
   final names = {for (final n in model.names) _compact(n)}..remove('');
@@ -87,7 +90,8 @@ SpecsMatch? matchSpecs(SpecsModel model, List<Map<String, Object?>> entries) {
     ..remove('');
   final low = model.engineCcMin == null ? null : model.engineCcMin! * 0.9;
   final high = model.engineCcMax == null ? null : model.engineCcMax! * 1.1;
-  final found = <({int year, String name, bool exact, ModelSpecs specs})>[];
+  final found =
+      <({int year, String name, bool exact, bool sized, ModelSpecs specs})>[];
   for (final entry in entries) {
     final name = '${entry['model'] ?? ''}';
     final words = _words(name);
@@ -110,24 +114,45 @@ SpecsMatch? matchSpecs(SpecsModel model, List<Map<String, Object?>> entries) {
       year: year,
       name: name,
       exact: names.contains(_compact(name)),
+      sized: names.any((n) => _sizeBesides(words, n, cc)),
       specs: specs,
     ));
   }
-  if (found.any((f) => f.exact)) found.retainWhere((f) => f.exact);
   if (found.isEmpty) return null;
   found.sort((a, b) => b.year.compareTo(a.year));
-  final newest = found.first.year;
-  var specs = const ModelSpecs();
-  for (final f in found) {
-    if (newest - f.year > 6) break;
-    specs = specs.orElse(f.specs);
+  final exact = [
+    for (final f in found)
+      if (f.exact) f,
+  ];
+  final used = exact.isEmpty ? found : exact;
+  var specs = _newestOf([for (final f in used) (f.year, f.specs)]);
+  if (exact.isNotEmpty) {
+    specs = specs.orElse(
+      _newestOf([
+        for (final f in found)
+          if (!f.exact && f.sized) (f.year, f.specs),
+      ]),
+    );
   }
   return SpecsMatch(
-    name: found.first.name,
-    year: newest,
-    entries: found.length,
+    name: used.first.name,
+    year: used.first.year,
+    entries: used.length,
     specs: specs,
   );
+}
+
+/// Each figure from the newest of [entries] (newest first) that has it,
+/// within 6 years of the newest.
+ModelSpecs _newestOf(List<(int, ModelSpecs)> entries) {
+  var specs = const ModelSpecs();
+  if (entries.isEmpty) return specs;
+  final newest = entries.first.$1;
+  for (final (year, s) in entries) {
+    if (newest - year > 6) break;
+    specs = specs.orElse(s);
+  }
+  return specs;
 }
 
 /// What [matchSpecs] found: the newest entry's name and year, how many
@@ -188,6 +213,25 @@ List<String> _words(String name) => [
 ];
 
 String _compact(String name) => _words(name).join();
+
+/// Whether [words] are [compact] spelt by a run of them and, besides it,
+/// exactly one number that is the entry's engine size: within 20 % of its
+/// displacement [cc] ("GSX-8R 800" of 776 cc; not "GSX-8R 2025", nor
+/// "GSX-8R Legend Edition").
+bool _sizeBesides(List<String> words, String compact, double? cc) {
+  if (cc == null) return false;
+  for (var i = 0; i < words.length; i++) {
+    var joined = '';
+    for (var j = i; j < words.length && joined.length < compact.length; j++) {
+      joined += words[j];
+      if (joined != compact) continue;
+      final rest = [...words.sublist(0, i), ...words.sublist(j + 1)];
+      final size = rest.length == 1 ? int.tryParse(rest.single) : null;
+      return size != null && (size - cc).abs() <= cc * 0.2;
+    }
+  }
+  return false;
+}
 
 /// Whether some run of consecutive [words] spells [compact].
 bool _holds(List<String> words, String compact) {
