@@ -145,7 +145,11 @@ The first run used 19 calls (every model once); after it, a model is
 asked again only while it still misses a figure, once every 30 days (about
 2-3 calls a month today), plus one or two per model added from the app.
 Only empty catalog figures are filled; typed ones stay and differences are
-reported. Nothing about the listing sites changes.
+reported. Nothing about the listing sites changes. Since N.156
+(2026-11-30) a figure the entries named just the model lack ("GSX-8R"
+has no power or torque) may come from one named the model and its engine
+size ("GSX-8R 800"), never another variant; the models then missing power
+or torque were asked once more (a few calls).
 
 ### 2026-11-12: fuel prices from DGEG's public API (N.74)
 

@@ -429,7 +429,9 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
 - Specifications (N.75): `motorcycles.torque_nm`, `weight_kg` (wet),
   `seat_height_mm`, `tank_l` (the makers' figures, with `power_kw` and
   `fuel_l_per_100km`; empty ones filled weekly from API Ninjas, N.76,
-  `model-specs.yml`), read by the
+  `model-specs.yml`; `matchSpecs` prefers entries named just the model,
+  and takes a figure they lack from one named the model and its engine
+  size, "GSX-8R 800", N.156), read by the
   ad's query (`ListingModel.specColumns`, `Listing.specs`): "Ficha
   técnica" in Detalhes (`specFacts`, `bike_specs_text.dart`; range = tank
   at the maker's consumption, `rangeKm`), the comparison's rows (each
