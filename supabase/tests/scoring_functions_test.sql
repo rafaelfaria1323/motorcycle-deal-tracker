@@ -318,6 +318,13 @@ begin
          = 'a2_limited', 'a limited edition can still be an A2 version';
   assert public.power_version(null, 'Mota limitada, stock limitado.') = 'a2_limited',
     'the bike''s own limit still counts';
+  for i in 1..5 loop
+    assert public.power_version(null, (array[
+      'Vem de série limitada para A2.', 'Unidade em stock limitada para carta A2.',
+      'Mota de stock limitada à carta A2.', 'Limitado a 48cv ate data de inspeção.',
+      'Limitada a a2 temporariamente.'])[i])
+      = 'a2_limited', format('case %s is still an A2 version', i);
+  end loop;
   assert public.power_version('35kW', 'Mota impecável.') = 'a2_limited', 'read from the variant';
   assert public.power_version(null, null) is null, 'nothing to read';
 
