@@ -41,15 +41,20 @@ void main() {
     );
 
     expect(plan.problems, isEmpty);
+    // Each filter search, then each of its models' word search (N.155).
     expect(plan.searches.map((s) => s.models), [
       ['Yamaha MT-07'],
+      ['Yamaha MT-07'],
       ['Yamaha R7', 'Yamaha R1'],
+      ['Yamaha R7'],
+      ['Yamaha R1'],
     ]);
-    expect(plan.searches.last.url.queryParameters, {
+    final family = plan.searches[2].url;
+    expect(family.queryParameters, {
       'search[filter_enum_modelo][0]': 'r',
       olxYearFrom: '2021',
     });
-    expect(urlProblem(plan.searches.last.url, site: FetchSite.olx), isNull);
+    expect(urlProblem(family, site: FetchSite.olx), isNull);
   });
 
   test('a stored year filter or page number is replaced', () {
@@ -71,8 +76,8 @@ void main() {
       FetchSite.olx,
     );
 
-    expect(plan.searches.single.models, ['Yamaha MT-07', 'Yamaha Tracer 7']);
-    expect(plan.searches.single.url.queryParameters, {
+    expect(plan.searches.first.models, ['Yamaha MT-07', 'Yamaha Tracer 7']);
+    expect(plan.searches.first.url.queryParameters, {
       'search[filter_enum_modelo][0]': 'mt-07',
       olxYearFrom: '2023',
     });
@@ -235,14 +240,30 @@ void main() {
       }
     });
 
-    test('no word search without a band, for a word search, or with '
-        'no brand in the path', () {
+    test('a model filter without a band is followed by the word search too, '
+        'none for a word search or with no brand in the path (N.155)', () {
       List<Uri> urls(List<CatalogEntry> models) => [
         for (final s in planSearches(Catalog(models), FetchSite.olx).searches)
           s.url,
       ];
 
-      expect(urls([model('R7', 2024, olx: rSearch)]), hasLength(1));
+      // 2026-11-30: a GSX-8R filed under OLX's "GSX-R" was missed by the
+      // GSX-8R filter of a model added without an engine size.
+      const suzuki =
+          'https://www.olx.pt/carros-motos-e-barcos/motociclos-scooters/suzuki/';
+      final gsx = urls([
+        model(
+          'GSX-8R',
+          2024,
+          olx: '$suzuki?search%5Bfilter_enum_modelo%5D%5B0%5D=gsx-8r',
+        ),
+      ]);
+      expect(gsx, hasLength(2));
+      expect(
+        gsx.last.toString(),
+        '${suzuki}q-gsx-8r/?$olxEncodedYearFrom=2024',
+      );
+      expect(urls([model('R7', 2024, olx: rSearch)]), hasLength(2));
       expect(
         urls([model('X', 2024, olx: '${olxYamaha}q-xmax-300/', cc: 300)]),
         hasLength(1),
@@ -282,7 +303,7 @@ void main() {
         String? bandOf(List<CatalogEntry> models) => planSearches(
           Catalog(models),
           FetchSite.olx,
-        ).searches.single.url.queryParameters[olxEngineSize];
+        ).searches.first.url.queryParameters[olxEngineSize];
 
         expect(bandOf([model('R7', 2024, olx: rSearch)]), isNull);
         expect(
