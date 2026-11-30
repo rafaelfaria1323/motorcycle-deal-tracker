@@ -54,8 +54,13 @@ HEADER
                    header = line[i] == "--" && line[i + 1] ~ /^-- Name:/
                    if (line[i] == "" && line[i + 1] == "--" &&
                        line[i + 2] ~ /^-- Name:/) continue
+                   # And one after it: the ubuntu-latest pg_dump left it
+                   # out before one function on some runs (N.158).
+                   if (line[i] == "" && line[i - 1] == "--" &&
+                       line[i - 2] ~ /^-- Name:/) continue
                    if (header && i > 1) print ""
                    print line[i]
+                   if (line[i] == "--" && line[i - 1] ~ /^-- Name:/) print ""
                  } }'
 }
 
