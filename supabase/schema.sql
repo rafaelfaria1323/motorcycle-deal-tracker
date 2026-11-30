@@ -4109,7 +4109,8 @@ CREATE FUNCTION public.model_below_a2(p_motorcycle_id uuid) RETURNS boolean
     SET search_path TO ''
     AS $$
   select coalesce(
-    (select coalesce(m.power_kw <= 35, m.engine_cc_max <= 350, false)
+    (select coalesce(m.power_kw <= 35,
+                     (m.engine_cc_min + m.engine_cc_max) / 2.0 <= 350, false)
      from public.motorcycles m where m.id = p_motorcycle_id),
     false)
 $$;
@@ -7875,7 +7876,10 @@ CREATE FUNCTION public.text_audit_sample(p_since timestamp with time zone, p_lim
     SET search_path TO ''
     AS $$
   select l.id, l.url, l.variant, left(l.description, 2000),
-         coalesce(l.text_signals, public.description_signals(l.variant, l.description)),
+         array(select s from unnest(coalesce(l.text_signals,
+                 public.description_signals(l.variant, l.description))) s
+               where s not in ('a2_limited', 'a2_unlocked'))
+           || array_remove(array[public.power_version(l.variant, l.description)], null),
          coalesce(l.text_extras, public.listing_extras(l.variant, l.description)),
          public.mileage_in_text(l.description)
   from public.listings l

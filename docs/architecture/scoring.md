@@ -446,13 +446,17 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   A2"..., not what could be done, nor a limit on stock, units, an edition
   or time, "limitado ao stock existente", "edição limitada", N.157;
   never kept, nor `a2_unlocked`, for a model of 35 kW or less or, power
-  unknown, 350 cc or less, `model_below_a2`, N.158: `fill_text_signals`
+  unknown, whose engine range's middle is 350 cc or less (a few 2-stroke
+  or sport 250-300s pass 35 kW until their power is known),
+  `model_below_a2`, N.158: `fill_text_signals`
   drops them, and an ad is read again when its model changes or the
   model's power or engine size changes, `motorcycles_refresh_a2_signals`;
   `restrictable` up to 70 kW,
   which the law lets be limited to 35 kW; else null). Ofertas' filter
   (`ListingFilters.a2`, `A2Fit`) and saved searches' `a2` ('restrictable'
-  also takes ready bikes); never part of any score.
+  also takes ready bikes); never part of any score, but the model's power
+  or engine size decides whether the A2 version's risk points (15, 10
+  unlocked) and price premium apply (N.158).
 - New-bike price (N.58): `motorcycles.new_price_from_ads` and
   `new_price_ad_count`, the median of the model's live dealer ads for a
   new bike (`new_bike_ad`: this year or last, <= 100 km, 300 € or more,

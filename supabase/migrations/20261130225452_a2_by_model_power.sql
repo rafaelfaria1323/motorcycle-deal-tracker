@@ -5,9 +5,13 @@
 -- tirar a limitação" on its page, though it has no more power to free.
 -- Now neither signal is kept for a model whose own power (the maker's
 -- figure, motorcycles.power_kw) is 35 kW or less or, while that is
--- unknown, whose engine is 350 cc or less (some 400s pass 35 kW: the
--- ZX-4R has about 57). A2 filters are unchanged (a2_fit: 35 kW or less is
--- 'ready' already).
+-- unknown, whose engine is 350 cc or less: the middle of its matching
+-- range, which is a size's +-10 % (some 400s pass 35 kW: the ZX-4R has
+-- about 57; a few 2-stroke or sport 250-300s pass it too, until the
+-- weekly specifications bring their power). A2 filters are unchanged
+-- (a2_fit: 35 kW or less is 'ready' already). The weekly description
+-- check compares the rules with the text itself, so it still sees the
+-- text's A2 reading.
 
 -- The model can't have an A2 (35 kW) version of its own.
 create function public.model_below_a2(p_motorcycle_id uuid)
@@ -18,7 +22,8 @@ security definer
 set search_path = ''
 as $$
   select coalesce(
-    (select coalesce(m.power_kw <= 35, m.engine_cc_max <= 350, false)
+    (select coalesce(m.power_kw <= 35,
+                     (m.engine_cc_min + m.engine_cc_max) / 2.0 <= 350, false)
      from public.motorcycles m where m.id = p_motorcycle_id),
     false)
 $$;
@@ -87,6 +92,32 @@ create trigger motorcycles_refresh_a2_signals
   when (old.power_kw is distinct from new.power_kw
         or old.engine_cc_max is distinct from new.engine_cc_max)
   execute function public.refresh_a2_signals();
+
+-- The description check (N.55) audits the text rules: the power version
+-- read from the text, not the one the model's power dropped.
+create or replace function public.text_audit_sample(p_since timestamptz, p_limit integer)
+returns table(id uuid, url text, variant text, description text, signals text[],
+              extras text[], mileage_in_text integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select l.id, l.url, l.variant, left(l.description, 2000),
+         array(select s from unnest(coalesce(l.text_signals,
+                 public.description_signals(l.variant, l.description))) s
+               where s not in ('a2_limited', 'a2_unlocked'))
+           || array_remove(array[public.power_version(l.variant, l.description)], null),
+         coalesce(l.text_extras, public.listing_extras(l.variant, l.description)),
+         public.mileage_in_text(l.description)
+  from public.listings l
+  where l.motorcycle_id is not null
+    and l.duplicate_of is null
+    and l.first_seen_at >= p_since
+    and length(l.description) >= 80
+  order by md5(l.id::text)
+  limit greatest(p_limit, 0)
+$$;
 
 -- The ads already marked, read again (the trigger above keeps or drops it).
 update public.listings
