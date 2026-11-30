@@ -4652,7 +4652,16 @@ CREATE FUNCTION public.power_version(p_variant text, p_description text) RETURNS
     select regexp_replace(
              regexp_replace(
                regexp_replace(
-                 lower(concat_ws(' ', p_variant, p_description)),
+                 regexp_replace(
+                   lower(concat_ws(' ', p_variant, p_description)),
+                   -- Limited stock, units, editions or time, not power.
+                   'limitad[ao]s?\s+(a|ao|aos|à|às|as|o|os)\s+(\w+\s+){0,2}?'
+                   '(stock|exist[êe]ncias?|unidades|quantidades?|tempo|per[íi]odo'
+                   '|campanha|promo[çc][ãa]o|oferta|disponibilidade|vagas|data)\w*'
+                   '|(edi[çc][ãa]o|edi[çc][õo]es|s[ée]ries?|quantidades?|unidades'
+                   '|ofertas?|campanhas?|promo[çc][ãa]o|promo[çc][õo]es|garantia'
+                   '|tempo|stock|produ[çc][ãa]o)\s+limitad[ao]s?\M',
+                   ' ', 'g'),
                  -- Something that could be done, not what was done:
                  -- "pode ser limitada a 35 kW", "fácil de deslimitar",
                  -- "ideal para limitar", "kit A2 incluído".

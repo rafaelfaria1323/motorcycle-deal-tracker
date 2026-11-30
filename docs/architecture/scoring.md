@@ -442,7 +442,10 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
 - A2 licence (N.63): `motorcycles.power_kw` (the maker's figure; models
   added from the app have none) and the computed field `listings.a2`
   (`a2_fit`: `ready` at 35 kW or less or when the ad says it is the A2
-  version, `power_version` = `a2_limited`; `restrictable` up to 70 kW,
+  version, `power_version` = `a2_limited`: "limitada", "35 kW", "versão
+  A2"..., not what could be done, nor a limit on stock, units, an edition
+  or time, "limitado ao stock existente", "edição limitada", N.157;
+  `restrictable` up to 70 kW,
   which the law lets be limited to 35 kW; else null). Ofertas' filter
   (`ListingFilters.a2`, `A2Fit`) and saved searches' `a2` ('restrictable'
   also takes ready bikes); never part of any score.
