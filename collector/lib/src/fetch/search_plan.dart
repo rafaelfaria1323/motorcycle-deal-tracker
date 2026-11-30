@@ -60,13 +60,14 @@ Uri? standvirtualEngineSearch(Uri base, List<CatalogEntry> entries) {
   );
 }
 
-/// The word search beside an OLX family search narrowed to an engine-size
-/// band (N.123): the band leaves out an ad whose seller chose the wrong
-/// one (2026-11-27: an R7 limited to 35 kW for the A2 licence filed as
-/// "126 - 500 cc"), so each model is also read by its name in the title or
-/// text, within the brand (`<make>/q-r7/`), without the band or the model
-/// filter (the seller may have chosen "Outro"). Null when [base] is no such
-/// family search (already a word search, or without the brand in its path).
+/// The word search beside an OLX model-filter search: each model is also
+/// read by its name in the title or text, within the brand (`<make>/q-r7/`),
+/// without the filter or a band. A band leaves out an ad whose seller chose
+/// the wrong one (N.123, 2026-11-27: an R7 limited to 35 kW for the A2
+/// licence filed as "126 - 500 cc"), and the filter one filed under another
+/// model or the family (N.155, 2026-11-30: a GSX-8R filed as "GSX-R") or
+/// "Outro". Null when [base] is no such search (already a word search, or
+/// without the brand in its path).
 Uri? olxWordSearch(Uri base, CatalogEntry entry) {
   final segments = base.pathSegments.where((s) => s.isNotEmpty).toList();
   if (segments.length != 3 || segments.last.startsWith('q-')) return null;
@@ -152,7 +153,7 @@ String? olxEngineBand(Iterable<CatalogEntry> entries) {
       ),
       entries,
     );
-    if (band != null) {
+    if (site == .olx) {
       for (final entry in entries) {
         final words = olxWordSearch(base, entry);
         if (words == null) continue;

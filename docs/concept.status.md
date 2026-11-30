@@ -184,6 +184,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ Claude Code's workflows on for this repository, so the Claude Security scan can run when Rafael asks (N.152).
 ➕ ✅ The security scan's 8 findings fixed: no phone numbers in unmatched ads' names, workflow starts always counted, limits on what one account writes (saved searches, favourites, devices, ad checks), invites that can't test emails, and a shared list that asks before showing your email (N.153).
 ➕ ✅ A followed model can be corrected (engine size, other names) or removed from the list while no other account follows it (N.154).
+➕ ✅ OLX ads filed by the seller under the wrong model or the family are found by the model's name, for every followed model (N.155).
 ➕ ✅ The app's copies of the database's rules are checked against it (N.141): collection hours, equipment and colour codes, ISV bands, the placeholder price, the normal yearly mileage and the photo hints; a test fails as soon as one side changes alone.
 ➕ ✅ A fairer dealer score and cheaper reads (N.134): placeholder prices no longer count as sharp changes, relists count half, a small dealer is weighed against the others, a typo's mileage put right is no warning, and the dealer figures and the sites' model lists cost a fraction.
 ➕ ✅ A clearer price history (N.128): the first, lowest and change at a glance, placeholder prices left out of the chart, each change against the previous real price, and every query's order stated.
