@@ -81,7 +81,7 @@ int? cylindersOf(String? engine) {
 /// CBR500R). Entries named just the model ("CB650R", not "CB 650 R
 /// E-Clutch") are used alone when there are any, except for a figure none
 /// of them has: that one may come from an entry named the model and only
-/// a number, its engine size (N.156: "GSX-8R" has no power or torque,
+/// its engine size (N.156: "GSX-8R" has no power or torque,
 /// "GSX-8R 800" has both), never another variant. Each figure comes from
 /// the newest year that has it, within 6 years of the newest found.
 SpecsMatch? matchSpecs(SpecsModel model, List<Map<String, Object?>> entries) {
@@ -114,7 +114,7 @@ SpecsMatch? matchSpecs(SpecsModel model, List<Map<String, Object?>> entries) {
       year: year,
       name: name,
       exact: names.contains(_compact(name)),
-      sized: names.any((n) => _onlyNumberBesides(words, n)),
+      sized: names.any((n) => _sizeBesides(words, n, cc)),
       specs: specs,
     ));
   }
@@ -215,15 +215,19 @@ List<String> _words(String name) => [
 String _compact(String name) => _words(name).join();
 
 /// Whether [words] are [compact] spelt by a run of them and, besides it,
-/// exactly one number ("GSX-8R 800", not "GSX-8R Legend Edition").
-bool _onlyNumberBesides(List<String> words, String compact) {
+/// exactly one number that is the entry's engine size: within 20 % of its
+/// displacement [cc] ("GSX-8R 800" of 776 cc; not "GSX-8R 2025", nor
+/// "GSX-8R Legend Edition").
+bool _sizeBesides(List<String> words, String compact, double? cc) {
+  if (cc == null) return false;
   for (var i = 0; i < words.length; i++) {
     var joined = '';
     for (var j = i; j < words.length && joined.length < compact.length; j++) {
       joined += words[j];
       if (joined != compact) continue;
       final rest = [...words.sublist(0, i), ...words.sublist(j + 1)];
-      return rest.length == 1 && RegExp(r'^[0-9]+$').hasMatch(rest.single);
+      final size = rest.length == 1 ? int.tryParse(rest.single) : null;
+      return size != null && (size - cc).abs() <= cc * 0.2;
     }
   }
   return false;

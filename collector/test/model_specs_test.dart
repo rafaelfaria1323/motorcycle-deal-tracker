@@ -139,10 +139,12 @@ void main() {
       expect(m.specs.powerKw, 61.0, reason: 'from "GSX-8R 800", not Legend');
       expect(m.specs.torqueNm, 78.0);
 
-      // Another variant alone never fills one.
+      // Another variant, or a number that isn't the engine size, never
+      // fills one.
       final legend = matchSpecs(gsx, [
         e('GSX-8R', '2025'),
         e('GSX-8R Legend Edition', '2024', power: '99.0 HP (72.8 kW))'),
+        e('GSX-8R 2025', '2025', power: '99.0 HP (72.8 kW))'),
       ])!;
       expect(legend.specs.powerKw, isNull);
     });
