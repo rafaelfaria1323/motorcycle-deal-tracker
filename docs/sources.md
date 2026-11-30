@@ -418,7 +418,11 @@ OLX by that search (Standvirtual still lists dealer ads). Since N.123
 500 cc", never appeared) each model of a banded search is also read by
 its name within the brand (`yamaha/q-r7/`, the year filter only, no band
 or model filter): about one more request per followed model a run, the
-same pace and rules.
+same pace and rules. Since N.155 (2026-11-30: a GSX-8R filed under OLX's
+"GSX-R" family never appeared) every OLX model-filter search gets that
+word search, not only a banded one: also about one more request a run per
+followed model added without an engine size, within the same 30-minute
+run time.
 
 **Cleanup.** The unmatched ads already stored were set to removed once
 (migration `20261023160000`, not those with an alert or a favourite); the
