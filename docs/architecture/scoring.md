@@ -445,6 +445,10 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   version, `power_version` = `a2_limited`: "limitada", "35 kW", "versão
   A2"..., not what could be done, nor a limit on stock, units, an edition
   or time, "limitado ao stock existente", "edição limitada", N.157;
+  never kept, nor `a2_unlocked`, for a model of 35 kW or less or, power
+  unknown, 350 cc or less, `model_below_a2`, N.158: `fill_text_signals`
+  drops them, and an ad is read again when its model changes or the
+  model's power or engine size changes, `motorcycles_refresh_a2_signals`;
   `restrictable` up to 70 kW,
   which the law lets be limited to 35 kW; else null). Ofertas' filter
   (`ListingFilters.a2`, `A2Fit`) and saved searches' `a2` ('restrictable'
