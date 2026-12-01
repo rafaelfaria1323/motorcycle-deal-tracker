@@ -45,7 +45,10 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   (`text_signals` = `description_signals()`: accident, repair, scratches,
   A2 version, single owner, not legalised; `text_extras` = `listing_extras()`), filled by
   the trigger `listings_text_signals` only when the variant or description
-  changes; the risk view reads them through `risk_from_signals`
+  changes, or the model of an ad whose text speaks of a limit (N.158: the
+  A2 signals are dropped for a model of 35 kW or less, `model_below_a2`,
+  and `motorcycles_refresh_a2_signals` reads a model's such ads again when
+  its power or engine size changes); the risk view reads them through `risk_from_signals`
   (`risk_assessment` = the same rules on raw text, for tests). A migration
   that changes one of those text functions must refresh them: `update
   public.listings set text_signals = null where ...` (the trigger fills

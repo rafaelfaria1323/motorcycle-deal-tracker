@@ -2222,9 +2222,19 @@ begin
   if tg_op = 'INSERT'
      or new.text_signals is null or new.text_extras is null
      or new.variant is distinct from old.variant
-     or new.description is distinct from old.description then
+     or new.description is distinct from old.description
+     -- Another model: only an ad that speaks of a limit can read
+     -- otherwise (unmatching a model's ads stays cheap).
+     or (new.motorcycle_id is distinct from old.motorcycle_id
+         and concat_ws(' ', new.variant, new.description)
+             ~* '(limit|35\s*kw|a2|bloque|restring)') then
     new.text_signals := public.description_signals(new.variant, new.description);
     new.text_extras := public.listing_extras(new.variant, new.description);
+    if new.text_signals && array['a2_limited', 'a2_unlocked']
+       and public.model_below_a2(new.motorcycle_id) then
+      new.text_signals := array_remove(array_remove(
+        new.text_signals, 'a2_limited'), 'a2_unlocked');
+    end if;
   end if;
   return new;
 end;
@@ -4091,6 +4101,21 @@ CREATE FUNCTION public.mileage_use_score(p_mileage integer, p_year integer, p_km
 $$;
 
 --
+-- Name: model_below_a2(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.model_below_a2(p_motorcycle_id uuid) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  select coalesce(
+    (select coalesce(m.power_kw <= 35,
+                     (m.engine_cc_min + m.engine_cc_max) / 2.0 <= 350, false)
+     from public.motorcycles m where m.id = p_motorcycle_id),
+    false)
+$$;
+
+--
 -- Name: model_generation(smallint[], integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5627,6 +5652,23 @@ begin
   return v_user;
 end;
 $_$;
+
+--
+-- Name: refresh_a2_signals(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.refresh_a2_signals() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  update public.listings l
+  set text_signals = null
+  where l.motorcycle_id = new.id
+    and concat_ws(' ', l.variant, l.description) ~* '(limit|35\s*kw|a2|bloque|restring)';
+  return null;
+end;
+$$;
 
 --
 -- Name: refresh_collected_model(uuid); Type: FUNCTION; Schema: public; Owner: -
@@ -7834,7 +7876,10 @@ CREATE FUNCTION public.text_audit_sample(p_since timestamp with time zone, p_lim
     SET search_path TO ''
     AS $$
   select l.id, l.url, l.variant, left(l.description, 2000),
-         coalesce(l.text_signals, public.description_signals(l.variant, l.description)),
+         array(select s from unnest(coalesce(l.text_signals,
+                 public.description_signals(l.variant, l.description))) s
+               where s not in ('a2_limited', 'a2_unlocked'))
+           || array_remove(array[public.power_version(l.variant, l.description)], null),
          coalesce(l.text_extras, public.listing_extras(l.variant, l.description)),
          public.mileage_in_text(l.description)
   from public.listings l
@@ -10098,7 +10143,7 @@ CREATE TRIGGER listings_sold_marked BEFORE INSERT OR UPDATE OF variant, descript
 -- Name: listings listings_text_signals; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER listings_text_signals BEFORE INSERT OR UPDATE OF variant, description, text_signals, text_extras ON public.listings FOR EACH ROW EXECUTE FUNCTION public.fill_text_signals();
+CREATE TRIGGER listings_text_signals BEFORE INSERT OR UPDATE OF variant, description, text_signals, text_extras, motorcycle_id ON public.listings FOR EACH ROW EXECUTE FUNCTION public.fill_text_signals();
 
 --
 -- Name: listings listings_track_facts; Type: TRIGGER; Schema: public; Owner: -
@@ -10117,6 +10162,12 @@ CREATE TRIGGER listings_track_price_change BEFORE UPDATE OF price ON public.list
 --
 
 CREATE TRIGGER motorcycles_ensure_searches BEFORE INSERT OR UPDATE OF brand, model, olx_search, standvirtual_search ON public.motorcycles FOR EACH ROW EXECUTE FUNCTION public.ensure_model_searches();
+
+--
+-- Name: motorcycles motorcycles_refresh_a2_signals; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER motorcycles_refresh_a2_signals AFTER UPDATE OF power_kw, engine_cc_min, engine_cc_max ON public.motorcycles FOR EACH ROW WHEN (((old.power_kw IS DISTINCT FROM new.power_kw) OR (old.engine_cc_max IS DISTINCT FROM new.engine_cc_max))) EXECUTE FUNCTION public.refresh_a2_signals();
 
 --
 -- Name: motorcycles motorcycles_similar_group; Type: TRIGGER; Schema: public; Owner: -
@@ -11928,6 +11979,13 @@ REVOKE ALL ON FUNCTION public.mileage_use_score(p_mileage integer, p_year intege
 GRANT ALL ON FUNCTION public.mileage_use_score(p_mileage integer, p_year integer, p_km_per_year integer, p_reference numeric) TO service_role;
 
 --
+-- Name: FUNCTION model_below_a2(p_motorcycle_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.model_below_a2(p_motorcycle_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.model_below_a2(p_motorcycle_id uuid) TO service_role;
+
+--
 -- Name: FUNCTION model_generation(p_generation_years smallint[], p_year integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12339,6 +12397,13 @@ REVOKE ALL ON FUNCTION public.redeem_invite(p_code text, p_email text, p_passwor
 GRANT ALL ON FUNCTION public.redeem_invite(p_code text, p_email text, p_password text) TO anon;
 GRANT ALL ON FUNCTION public.redeem_invite(p_code text, p_email text, p_password text) TO authenticated;
 GRANT ALL ON FUNCTION public.redeem_invite(p_code text, p_email text, p_password text) TO service_role;
+
+--
+-- Name: FUNCTION refresh_a2_signals(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.refresh_a2_signals() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.refresh_a2_signals() TO service_role;
 
 --
 -- Name: FUNCTION refresh_collected_model(p_motorcycle_id uuid); Type: ACL; Schema: public; Owner: -
