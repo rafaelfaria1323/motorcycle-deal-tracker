@@ -109,6 +109,9 @@ text-audit: require-collector-env ## The description check (N.55): the rules aga
 model-specs: require-collector-env ## The catalog's missing figures from API Ninjas (N.76, API_NINJAS_KEY): make model-specs
 	cd collector && dart run bin/model_specs.dart $(ARGS)
 
+videos: require-collector-env ## The guides' YouTube videos for the owned models (N.164, YOUTUBE_API_KEY): make videos [ARGS=--max=10]
+	cd collector && dart run bin/videos.dart $(ARGS)
+
 score-check: require-collector-env ## The estimates and Deal Score against likely sales (N.61): make score-check [ARGS=--days=14]
 	cd collector && dart run bin/score_check.dart $(ARGS)
 

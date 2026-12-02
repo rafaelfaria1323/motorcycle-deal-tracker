@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../listings/data/models/listing_model.dart';
+import '../../domain/entities/guide_video.dart';
 import '../../domain/entities/owned_bike.dart';
 import '../../domain/repositories/owned_bikes_repository.dart';
 
@@ -11,11 +12,15 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
 
   static const _table = 'owned_bikes';
 
+  /// The columns of `model_videos` [guideVideosFrom] reads (N.164).
+  static const videoColumns =
+      'guide, language, video_id, title, channel, duration_seconds';
+
   static const columns =
       'id, motorcycle_id, listing_id, year, price_paid, '
       'mileage_at_purchase, bought_on, motorcycles(brand, model, '
       'engine_cc_min, engine_cc_max, ${ListingModel.maintenanceColumns}, '
-      '${ListingModel.careSheetColumns}), '
+      '${ListingModel.careSheetColumns}, model_videos($videoColumns)), '
       'owned_bike_values(month, value), recalls';
 
   @override
@@ -84,10 +89,31 @@ OwnedBike ownedBikeFrom(Map<String, dynamic> row) {
     engineCc: ListingModel.engineCcOf(model),
     maintenance: ListingModel.maintenanceOf(model),
     careSheet: ListingModel.careSheetOf(model),
+    videos: guideVideosFrom(model['model_videos'] as List<dynamic>?),
     values: monthlyValuesFrom(row['owned_bike_values'] as List<dynamic>?),
     recalls: ListingModel.recallsOf(row['recalls']),
   );
 }
+
+/// The embedded `model_videos` rows that hold a video (N.164); the
+/// searches that found none are left out.
+List<GuideVideo> guideVideosFrom(List<dynamic>? rows) => [
+  for (final row in (rows ?? const []).cast<Map<String, dynamic>>())
+    if (row case {
+      'guide': final String guide,
+      'language': final String language,
+      'video_id': final String videoId,
+      'title': final String title,
+    })
+      GuideVideo(
+        guide: guide,
+        language: language,
+        videoId: videoId,
+        title: title,
+        channel: row['channel'] as String?,
+        durationSeconds: (row['duration_seconds'] as num?)?.toInt(),
+      ),
+];
 
 /// The embedded `owned_bike_values` rows, the latest month first.
 List<MonthlyValue> monthlyValuesFrom(List<dynamic>? rows) => [

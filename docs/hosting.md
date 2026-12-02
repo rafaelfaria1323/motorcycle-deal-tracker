@@ -204,6 +204,23 @@ a few calls a week; how many, this month and last, is in the app's
 3. Actions › "Model specifications" › Run workflow: the run's summary
    lists what was filled and what differs from the typed figures.
 
+### The guides' videos (YouTube, N.164)
+
+`videos.yml` runs with Monday's summary and keeps each maintenance
+guide's best YouTube video for the models an account owns (at most 60
+searches a week, well inside the free 10,000 units a day; this month's
+requests are in "Estado da recolha" › "Serviços externos").
+
+1. console.cloud.google.com › create a project (or pick one) › "APIs &
+   Services" › Library › "YouTube Data API v3" › Enable.
+2. "APIs & Services" › Credentials › "Create credentials" › API key; then
+   edit it › "API restrictions" › "Restrict key" › only "YouTube Data API
+   v3" › Save.
+3. GitHub › Settings › Secrets and variables › Actions → new secret
+   `YOUTUBE_API_KEY`.
+4. Actions › "Guide videos" › Run workflow: the run's summary lists each
+   guide's video (or none).
+
 ### The weekly backup (N.79)
 
 Supabase's free plan keeps no backups. `backup.yml` runs with Monday's
@@ -392,6 +409,7 @@ update `collector/.env` if you run the collector there.
 | Firebase service account | Repository secret `FIREBASE_SERVICE_ACCOUNT` | Firebase › Project settings › Service accounts › "Generate new private key", paste it as the secret, delete the file; check with "Enviar notificação de teste" in the Android app; then delete the old key in Google Cloud › IAM › Service accounts › the account › Keys. `FIREBASE_ANDROID_CONFIG` is not a secret worth replacing (it is inside every APK). |
 | Gemini API key | Repository secret `GEMINI_API_KEY` (the description check) | Google AI Studio › API keys › create a new key, put it in the secret, delete the old one there; check with "Description check" › Run workflow. |
 | API Ninjas key | Repository secret `API_NINJAS_KEY` (the model specifications) | api-ninjas.com › My Account › reset the API key, put the new one in the secret; check with "Model specifications" › Run workflow. |
+| YouTube API key | Repository secret `YOUTUBE_API_KEY` (the guides' videos) | Google Cloud › APIs & Services › Credentials › the key › "Regenerate key" (or create a new one restricted to YouTube Data API v3 and delete the old), put it in the secret; check with "Guide videos" › Run workflow. |
 | Backup passphrase | Repository secret `BACKUP_PASSPHRASE` (the weekly backup) | Never needed: a new one only applies to the next backups. Keep the old one as long as a backup made with it is kept (90 days), or those can no longer be read. |
 
 Not replaced:

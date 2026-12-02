@@ -58,7 +58,16 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   (`careFacts`, `guideCareItems`, `manualLink`: https on the makers'
   sites only), `CareSheetSection` on each bike's card, and in a guide
   "Valores da sua mota" for the bike `owned` names, found in
-  `OwnedBikesCubit` by the router),
+  `OwnedBikesCubit` by the router); the guides' videos, N.164:
+  `GuideVideo` (`model_videos`, embedded in the owned bikes' query,
+  `guideVideosFrom`), `guideVideo` (the app's language first, else the
+  other), `GuideVideoCard` (YouTube's still; a tap plays it in the app
+  through `core/platform/video_embed.dart`: on Android the in-repo plugin
+  `app/packages/video_view`, a WebView loading youtube-nocookie's player
+  with `webOrigin` as its base, any page it opens leaving the app; in the
+  browser a `credentialless` iframe, since the page is cross-origin
+  isolated; a browser without one, Firefox, opens YouTube instead), with
+  "Abrir no YouTube" and the search kept as "Procurar mais vídeos"),
   `collector_status`, `settings`
   (the "Mais" tab).
 - Text built from data lives in pure functions (`*_text.dart`) with tests.

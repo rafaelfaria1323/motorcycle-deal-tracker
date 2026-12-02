@@ -267,6 +267,16 @@ void main() {
     });
   });
 
+  test("writeReport appends to the run's summary", () {
+    final dir = Directory.systemTemp.createTempSync('report');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final summary = File('${dir.path}/summary.md')..writeAsStringSync('# A\n');
+    writeReport('## B\n', environment: {'GITHUB_STEP_SUMMARY': summary.path});
+    expect(summary.readAsStringSync(), '# A\n## B\n');
+    writeReport('## C\n', environment: const {});
+    expect(summary.readAsStringSync(), '# A\n## B\n');
+  });
+
   group('sitesToRead', () {
     test('every site when none is named, as the scheduled run asks', () {
       expect(sitesToRead([]), [FetchSite.standvirtual, FetchSite.olx]);

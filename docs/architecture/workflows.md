@@ -49,8 +49,8 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   of each owned bike and pushes it (N.80,
                                   `record_owned_bike_values`), and calls text-audit.yml,
                                   score-check.yml, spelling-check.yml,
-                                  model-specs.yml, tax-tables.yml and
-                                  backup.yml
+                                  model-specs.yml, videos.yml,
+                                  tax-tables.yml and backup.yml
 .github/workflows/text-audit.yml  The description check (N.55,
                                   bin/text_audit.dart): up to 60 of the
                                   week's ads (`text_audit_sample`) and 40
@@ -94,6 +94,19 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   `store_model_specs` fills only empty
                                   ones; differences from the typed figures
                                   in the run's summary
+.github/workflows/videos.yml      The guides' YouTube videos (N.164,
+                                  bin/videos.dart, `YOUTUBE_API_KEY`; no
+                                  key: skipped): for each model an
+                                  account owns, each guide in pt and en
+                                  never searched or searched 30 days ago
+                                  (`model_videos_to_check`, at most 60
+                                  searches, 6,000 of the 10,000 free daily
+                                  units); videos/video_picker.dart keeps
+                                  public, embeddable, 1-45 min videos
+                                  naming the model and the job (in the
+                                  language's words) and picks by views and
+                                  likes; `store_model_video` keeps it (or
+                                  none); the picks in the run's summary
 .github/workflows/backup.yml      The weekly database backup (N.79):
                                   tool/backup.sh (pg_dump of public and
                                   the accounts, the database's own

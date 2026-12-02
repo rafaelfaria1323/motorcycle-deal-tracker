@@ -14,7 +14,7 @@ name: Weekly summary
 # description check (text-audit.yml, N.55), the score check
 # (score-check.yml, N.61), the spelling check (spelling-check.yml, N.137),
 # the model specifications (model-specs.yml,
-# N.76), the tax tables (tax-tables.yml, N.114) and the database backup
+# N.76), the guides' videos (videos.yml, N.164), the tax tables (tax-tables.yml, N.114) and the database backup
 # (backup.yml, N.79) beside it.
 on:
   workflow_dispatch:
@@ -68,6 +68,12 @@ jobs:
     # Weekly with everyone's summary: the catalog's missing figures.
     if: inputs.account == ''
     uses: ./.github/workflows/model-specs.yml
+    secrets: inherit
+
+  videos:
+    # Weekly with everyone's summary: the guides' YouTube videos.
+    if: inputs.account == ''
+    uses: ./.github/workflows/videos.yml
     secrets: inherit
 
   tax-tables:

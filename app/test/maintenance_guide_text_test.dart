@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motorcycle_deal_tracker/app/router/app_routes.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/owned_bike_text.dart';
 
@@ -124,5 +125,74 @@ void main() {
       {'guide': 'chain', 'bike': 'Yamaha R7', 'owned': 'b1'},
     );
     expect(AppRoutes.maintenanceGuides(owned: 'b1'), '/maintenance?owned=b1');
+  });
+
+  group('guide videos (N.164)', () {
+    const oilPt = GuideVideo(
+      guide: 'oil',
+      language: 'pt',
+      videoId: 'aaaaaaaaaaa',
+      title: 'Mudar o óleo da MT-07',
+      channel: 'Garagem',
+      durationSeconds: 725,
+    );
+    const oilEn = GuideVideo(
+      guide: 'oil',
+      language: 'en',
+      videoId: 'bbbbbbbbbbb',
+      title: 'MT-07 oil change',
+    );
+    const chainEn = GuideVideo(
+      guide: 'chain',
+      language: 'en',
+      videoId: 'ccccccccccc',
+      title: 'MT-07 chain',
+    );
+
+    test("the guide's video in the app's language, else the other", () {
+      const all = [oilEn, oilPt, chainEn];
+      expect(guideVideo(all, .oil), oilPt);
+      expect(guideVideo(all, .oil, language: .english), oilEn);
+      expect(guideVideo(all, .chain), chainEn);
+      expect(guideVideo(all, .brakes), isNull);
+      expect(guideVideo(const [], .oil), isNull);
+    });
+
+    test("YouTube's addresses for the video", () {
+      expect(
+        videoWatchUrl('aaaaaaaaaaa').toString(),
+        'https://www.youtube.com/watch?v=aaaaaaaaaaa',
+      );
+      expect(
+        videoThumbnailUrl('aaaaaaaaaaa').toString(),
+        'https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg',
+      );
+      final embed = videoEmbedUrl('aaaaaaaaaaa');
+      expect(embed.host, 'www.youtube-nocookie.com');
+      expect(embed.path, '/embed/aaaaaaaaaaa');
+      expect(embed.queryParameters, {
+        'rel': '0',
+        'playsinline': '1',
+        'autoplay': '1',
+      });
+    });
+
+    test('the channel and the length', () {
+      expect(videoFacts(oilPt), 'Garagem · 12:05');
+      expect(videoFacts(oilEn), '');
+      expect(
+        videoFacts(
+          const GuideVideo(
+            guide: 'service',
+            language: 'en',
+            videoId: 'ddddddddddd',
+            title: 'Service',
+            channel: ' ',
+            durationSeconds: 3725,
+          ),
+        ),
+        '1:02:05',
+      );
+    });
   });
 }

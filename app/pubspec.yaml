@@ -66,6 +66,9 @@ dependencies:
   # The ad's report PDF to Android's share sheet (no Dart code, N.127).
   file_share:
     path: packages/file_share
+  # A guide's YouTube video inside the Android app (no Dart code, N.164).
+  video_view:
+    path: packages/video_view
 
 dev_dependencies:
   flutter_test:

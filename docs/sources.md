@@ -5,6 +5,28 @@ here. Robots.txt is not permission; the source's terms of use decide.
 
 ## Decision log
 
+### 2026-12-02: the guides' videos from the YouTube Data API (N.164)
+
+**Why.** The maintenance guides (N.162) only opened a YouTube search
+outside the app: the owner had to choose a video, often for another
+model, and leave the app to watch it.
+
+**Source.** The YouTube Data API v3 (`https://www.googleapis.com/youtube/v3/`,
+`search.list` and `videos.list`), Google's official API for this: a free
+quota of 10,000 units a day (a search costs 100, a videos lookup 1), an
+API key, no account data. YouTube's terms allow showing videos through
+its embedded player; no video or still is stored, only its id, title,
+channel and length.
+
+**Decision.** Rafael, 2026-12-02 ("use the API"). `videos.yml` runs with
+Monday's summary and searches only the models an account owns, each guide
+in Portuguese and English, again after 30 days, at most 60 searches a run,
+one request a second, the key in a header from the secret
+`YOUTUBE_API_KEY`. The pick is rules, no AI (`video_picker.dart`). The app
+plays the video in YouTube's own embedded player (youtube-nocookie) and
+links to it on YouTube. The sites' fetching rules don't apply: it is an
+API with a key and a quota, not a page read.
+
 ### 2026-12-02: owners' manuals from Honda and Yamaha, read by hand (N.163)
 
 **Why.** "A minha mota" and its guides (N.162) left every figure that

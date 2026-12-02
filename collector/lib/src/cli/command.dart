@@ -160,3 +160,13 @@ List<FetchSite> sitesToRead(List<String> names) => [
   else
     for (final name in names) FetchSite.byName[name]!,
 ];
+
+/// Prints [report] (Markdown) and appends it to the GitHub Actions run's
+/// summary when there is one ([environment]'s `GITHUB_STEP_SUMMARY`).
+void writeReport(String report, {Map<String, String>? environment}) {
+  stdout.write(report);
+  final path = (environment ?? Platform.environment)['GITHUB_STEP_SUMMARY'];
+  if (path != null && path.isNotEmpty) {
+    File(path).writeAsStringSync(report, mode: FileMode.append);
+  }
+}

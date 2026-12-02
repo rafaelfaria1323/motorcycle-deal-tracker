@@ -234,7 +234,20 @@ from the entries that are the model (whole-word name, no excluded word,
 engine within range), `store_model_specs` fills only the empty ones, and
 `specs/specs_step.dart` reports what was filled and the typed figures the
 API puts more than 10 % away (stdout and the run's summary). A refused key
-or an exhausted month fails the run. Both it and `bin/text_audit.dart`
+or an exhausted month fails the run.
+
+And `bin/videos.dart` (workflow `videos.yml`, N.164, no AI) keeps each
+maintenance guide's YouTube video for the models an account owns (env
+`YOUTUBE_API_KEY`; skipped without it): `model_videos_to_check` gives each
+owned model's guides in pt and en never searched or searched `--days` (30)
+ago, at most `--max` (60); `videos/youtube_client.dart` searches YouTube's
+Data API (embeddable, safe search, the language; the key in a header, one
+request a second) and reads the videos' facts; `videos/video_picker.dart`
+keeps the public, embeddable, 1-45 minute ones whose title names the model
+and the job in the language's words, and picks by views and likes;
+`store_model_video` keeps it, or none (`videos/video_step.dart`, report in
+the run's summary). A refused key or the day's units used up stops the
+run. It, `bin/model_specs.dart` and `bin/text_audit.dart`
 store the requests they sent (`record_api_usage`, table `api_usage`, per
 Lisbon day; N.101), which admins see in "Estado da recolha".
 
@@ -273,6 +286,7 @@ diagnostics stay unchanged; the database's warnings to the admins
 | `make score-check [ARGS=--days=14]` | The estimates and Deal Score against likely sales (N.61) |
 | `make spelling-check [ARGS=--days=14]` | Misspelt rule words in the recent ads (N.137, no AI) |
 | `make model-specs` | The catalog's missing figures from API Ninjas (needs `API_NINJAS_KEY`, N.76) |
+| `make videos` | The guides' YouTube videos for the owned models (needs `YOUTUBE_API_KEY`, N.164; `ARGS=--max=10`) |
 | `make collector-check` | Format check, analyze and test |
 
 Secrets go in `collector/.env` (gitignored): `SUPABASE_URL`,
@@ -281,7 +295,7 @@ Secrets go in `collector/.env` (gitignored): `SUPABASE_URL`,
 ## Code layout
 
 ```text
-bin/        entry points (refresh, fetch, collector, enrich, photos, searches, report_run, push_test, admin_notices, weekly_summary, text_audit, score_check, spelling_check, model_specs;
+bin/        entry points (refresh, fetch, collector, enrich, photos, searches, report_run, push_test, admin_notices, weekly_summary, text_audit, score_check, spelling_check, model_specs, videos;
             `--help` lists each one's options, package args)
 lib/        fetcher, site adapters and mappers, model matching, store, run steps
 test/       unit tests

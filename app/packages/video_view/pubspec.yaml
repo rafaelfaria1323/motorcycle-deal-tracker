@@ -1,0 +1,21 @@
+name: video_view
+description: Plays a maintenance guide's YouTube video inside the Android app (Deal Tracker only).
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.9.2
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+# Android only, no Dart code: the app shows the platform view itself
+# (lib/core/platform/video_embed_stub.dart).
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.github.rafaelfaria1323.video_view
+        pluginClass: VideoViewPlugin

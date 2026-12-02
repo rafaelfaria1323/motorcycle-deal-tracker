@@ -4,7 +4,8 @@ import 'package:supabase/supabase.dart';
 /// database's (`api_usage.service`).
 enum ApiService {
   apiNinjas('api_ninjas'),
-  gemini('gemini');
+  gemini('gemini'),
+  youtube('youtube');
 
   const ApiService(this.code);
 

@@ -545,7 +545,7 @@ begin
          coalesce(sum(u.requests) filter (
            where u.day >= v_month - interval '1 month' and u.day < v_month), 0)::integer,
          max(u.day)
-  from unnest(array['api_ninjas', 'gemini']) s(service)
+  from unnest(array['api_ninjas', 'gemini', 'youtube']) s(service)
   left join public.api_usage u on u.service = s.service
   group by s.service
   order by s.service;
@@ -4269,6 +4269,29 @@ CREATE FUNCTION public.model_specs_to_check(p_days integer DEFAULT 30) RETURNS T
 $$;
 
 --
+-- Name: model_videos_to_check(integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.model_videos_to_check(p_days integer DEFAULT 30, p_limit integer DEFAULT 60) RETURNS TABLE(motorcycle_id uuid, brand text, model text, aliases text[], guide text, language text)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  select m.id, m.brand, m.model, m.aliases, g.guide, l.language
+  from public.motorcycles m
+  cross join unnest(array[
+    'chain', 'oil', 'tyres', 'brakes', 'coolant', 'battery', 'airFilter',
+    'service', 'valves']) with ordinality g(guide, n)
+  cross join unnest(array['pt', 'en']) with ordinality l(language, n)
+  left join public.model_videos v
+    on v.motorcycle_id = m.id and v.guide = g.guide and v.language = l.language
+  where exists (select 1 from public.owned_bikes o where o.motorcycle_id = m.id)
+    and (v.checked_at is null
+         or v.checked_at < pg_catalog.now() - pg_catalog.make_interval(days => p_days))
+  order by v.checked_at nulls first, m.brand, m.model, g.n, l.n
+  limit greatest(p_limit, 0);
+$$;
+
+--
 -- Name: motorcycle_isv(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -7539,6 +7562,35 @@ end;
 $_$;
 
 --
+-- Name: store_model_video(uuid, text, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.store_model_video(p_motorcycle_id uuid, p_guide text, p_language text, p_video jsonb) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_id text := p_video ->> 'video_id';
+begin
+  insert into public.model_videos as v
+    (motorcycle_id, guide, language, video_id, title, channel,
+     duration_seconds, checked_at)
+  values (
+    p_motorcycle_id, p_guide, p_language, v_id,
+    case when v_id is not null then left(p_video ->> 'title', 200) end,
+    case when v_id is not null then nullif(left(p_video ->> 'channel', 100), '') end,
+    case when v_id is not null then (p_video ->> 'duration_seconds')::integer end,
+    pg_catalog.now())
+  on conflict (motorcycle_id, guide, language) do update
+    set video_id = excluded.video_id,
+        title = excluded.title,
+        channel = excluded.channel,
+        duration_seconds = excluded.duration_seconds,
+        checked_at = excluded.checked_at;
+end;
+$$;
+
+--
 -- Name: store_photo_classifier(text, double precision[], double precision, integer, integer, double precision, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8494,7 +8546,7 @@ CREATE TABLE public.api_usage (
     day date NOT NULL,
     requests integer NOT NULL,
     CONSTRAINT api_usage_requests_check CHECK ((requests >= 0)),
-    CONSTRAINT api_usage_service_check CHECK ((service = ANY (ARRAY['api_ninjas'::text, 'gemini'::text])))
+    CONSTRAINT api_usage_service_check CHECK ((service = ANY (ARRAY['api_ninjas'::text, 'gemini'::text, 'youtube'::text])))
 );
 
 --
@@ -9112,6 +9164,28 @@ CREATE VIEW public.model_price_trend WITH (security_invoker='true') AS
   GROUP BY motorcycle_id, week_start;
 
 --
+-- Name: model_videos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.model_videos (
+    motorcycle_id uuid NOT NULL,
+    guide text NOT NULL,
+    language text NOT NULL,
+    video_id text,
+    title text,
+    channel text,
+    duration_seconds integer,
+    checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT model_videos_channel_check CHECK (((char_length(channel) >= 1) AND (char_length(channel) <= 100))),
+    CONSTRAINT model_videos_duration_seconds_check CHECK (((duration_seconds >= 1) AND (duration_seconds <= 7200))),
+    CONSTRAINT model_videos_found CHECK ((((video_id IS NULL) = (title IS NULL)) AND ((video_id IS NOT NULL) OR ((channel IS NULL) AND (duration_seconds IS NULL))))),
+    CONSTRAINT model_videos_guide_check CHECK ((guide = ANY (ARRAY['chain'::text, 'oil'::text, 'tyres'::text, 'brakes'::text, 'coolant'::text, 'battery'::text, 'airFilter'::text, 'service'::text, 'valves'::text]))),
+    CONSTRAINT model_videos_language_check CHECK ((language = ANY (ARRAY['pt'::text, 'en'::text]))),
+    CONSTRAINT model_videos_title_check CHECK (((char_length(title) >= 1) AND (char_length(title) <= 200))),
+    CONSTRAINT model_videos_video_id_check CHECK ((video_id ~ '^[A-Za-z0-9_-]{11}$'::text))
+);
+
+--
 -- Name: owned_bike_values; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -9672,6 +9746,13 @@ ALTER TABLE ONLY public.listings
 
 ALTER TABLE ONLY public.listings
     ADD CONSTRAINT listings_source_source_listing_id_key UNIQUE (source, source_listing_id);
+
+--
+-- Name: model_videos model_videos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.model_videos
+    ADD CONSTRAINT model_videos_pkey PRIMARY KEY (motorcycle_id, guide, language);
 
 --
 -- Name: motorcycles motorcycles_brand_model_key; Type: CONSTRAINT; Schema: public; Owner: -
@@ -10447,6 +10528,13 @@ ALTER TABLE ONLY public.listings
     ADD CONSTRAINT listings_relisted_from_fkey FOREIGN KEY (relisted_from) REFERENCES public.listings(id) ON DELETE SET NULL;
 
 --
+-- Name: model_videos model_videos_motorcycle_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.model_videos
+    ADD CONSTRAINT model_videos_motorcycle_id_fkey FOREIGN KEY (motorcycle_id) REFERENCES public.motorcycles(id) ON DELETE CASCADE;
+
+--
 -- Name: owned_bike_values owned_bike_values_bike_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10661,6 +10749,12 @@ CREATE POLICY "Everyone reads the push key" ON public.push_config FOR SELECT TO 
 --
 
 CREATE POLICY "Fuel prices are readable by everyone" ON public.fuel_prices FOR SELECT TO anon, authenticated USING (true);
+
+--
+-- Name: model_videos Guide videos are readable by accounts; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Guide videos are readable by accounts" ON public.model_videos FOR SELECT TO authenticated USING (true);
 
 --
 -- Name: listings Listings are readable by everyone; Type: POLICY; Schema: public; Owner: -
@@ -10889,6 +10983,12 @@ ALTER TABLE public.listing_price_history ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.listings ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: model_videos; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.model_videos ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: motorcycles; Type: ROW SECURITY; Schema: public; Owner: -
@@ -12110,6 +12210,13 @@ REVOKE ALL ON FUNCTION public.model_specs_to_check(p_days integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.model_specs_to_check(p_days integer) TO service_role;
 
 --
+-- Name: FUNCTION model_videos_to_check(p_days integer, p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.model_videos_to_check(p_days integer, p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.model_videos_to_check(p_days integer, p_limit integer) TO service_role;
+
+--
 -- Name: FUNCTION motorcycle_isv(p_engine_cc integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12896,6 +13003,13 @@ REVOKE ALL ON FUNCTION public.store_model_specs(p_id uuid, p_specs jsonb) FROM P
 GRANT ALL ON FUNCTION public.store_model_specs(p_id uuid, p_specs jsonb) TO service_role;
 
 --
+-- Name: FUNCTION store_model_video(p_motorcycle_id uuid, p_guide text, p_language text, p_video jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.store_model_video(p_motorcycle_id uuid, p_guide text, p_language text, p_video jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.store_model_video(p_motorcycle_id uuid, p_guide text, p_language text, p_video jsonb) TO service_role;
+
+--
 -- Name: FUNCTION store_photo_classifier(p_model text, p_weights double precision[], p_bias double precision, p_samples integer, p_problems integer, p_accuracy double precision, p_marks_key text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -13305,6 +13419,14 @@ GRANT ALL ON TABLE public.model_price_summary TO service_role;
 GRANT SELECT ON TABLE public.model_price_trend TO anon;
 GRANT SELECT ON TABLE public.model_price_trend TO authenticated;
 GRANT ALL ON TABLE public.model_price_trend TO service_role;
+
+--
+-- Name: TABLE model_videos; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.model_videos TO anon;
+GRANT SELECT ON TABLE public.model_videos TO authenticated;
+GRANT ALL ON TABLE public.model_videos TO service_role;
 
 --
 -- Name: TABLE owned_bike_values; Type: ACL; Schema: public; Owner: -

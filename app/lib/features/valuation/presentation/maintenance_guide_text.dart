@@ -1,4 +1,5 @@
 import '../../../core/localization/localizations.dart';
+import '../domain/entities/guide_video.dart';
 import 'owned_bike_text.dart';
 
 /// The maintenance guides of "A minha mota" (N.162): written steps in the
@@ -147,3 +148,56 @@ Uri videoSearchUrl(
     'search_query': '$subject $words',
   });
 }
+
+/// The video of [guide] among a bike's [videos] (N.164): the one in
+/// [language] when there is one, else the other language's; null when
+/// the weekly step found none.
+GuideVideo? guideVideo(
+  List<GuideVideo> videos,
+  MaintenanceGuide guide, {
+  AppLanguage language = .portuguese,
+}) {
+  final forGuide = [
+    for (final v in videos)
+      if (v.guide == guide.name) v,
+  ];
+  return forGuide.where((v) => v.language == language.code).firstOrNull ??
+      forGuide.firstOrNull;
+}
+
+/// The video's page on YouTube.
+Uri videoWatchUrl(String videoId) =>
+    Uri.https('www.youtube.com', '/watch', {'v': videoId});
+
+/// The video's still, from YouTube's image server.
+Uri videoThumbnailUrl(String videoId) =>
+    Uri.https('i.ytimg.com', '/vi/$videoId/hqdefault.jpg');
+
+/// YouTube's embedded player for the video, without its cookies until it
+/// plays (youtube-nocookie), starting at once (the tap chose it), with
+/// only the same channel's videos at the end.
+Uri videoEmbedUrl(String videoId) =>
+    Uri.https('www.youtube-nocookie.com', '/embed/$videoId', {
+      'rel': '0',
+      'playsinline': '1',
+      'autoplay': '1',
+    });
+
+/// The line under a video's title: its channel and length ("Garagem ·
+/// 12:05"); empty when both are unknown. The channel is the author's own
+/// name, never translated.
+String videoFacts(GuideVideo video) {
+  final seconds = video.durationSeconds;
+  final length = seconds == null || seconds <= 0
+      ? null
+      : seconds >= 3600
+      ? '${seconds ~/ 3600}:${_two(seconds % 3600 ~/ 60)}:${_two(seconds % 60)}'
+      : '${seconds ~/ 60}:${_two(seconds % 60)}';
+  final channel = video.channel?.trim();
+  return [
+    if (channel != null && channel.isNotEmpty) channel,
+    ?length,
+  ].join(' · ');
+}
+
+String _two(int n) => n.toString().padLeft(2, '0');
