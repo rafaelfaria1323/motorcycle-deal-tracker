@@ -4,6 +4,10 @@ abstract interface class OwnedBikesRepository {
   /// The current account's bikes, the latest bought first.
   Future<List<OwnedBike>> list();
 
+  /// The catalog's models with Honda's E-Clutch, each with the first model
+  /// year that offers it (N.168): the purchase form's switch.
+  Future<Map<String, int>> eClutchModels();
+
   /// Adds a bike; one bought from an ad already kept is updated instead.
   Future<void> add(OwnedBikeDraft bike);
 

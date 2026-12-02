@@ -38,13 +38,16 @@ abstract interface class MarketBehaviourRepository {
 
   /// What a bike of [motorcycleId] from [year] with [mileage] km (unknown:
   /// any) is worth, from the model's live asking prices; with [fromYear]
-  /// or [toYear] (N.108), only from the ads of those years.
+  /// or [toYear] (N.108), only from the ads of those years. With
+  /// [eClutch] (N.168), the value of the version with Honda's E-Clutch:
+  /// the model's premium for it added.
   Future<BikeValue> getBikeValue(
     String motorcycleId, {
     required int year,
     int? mileage,
     int? fromYear,
     int? toYear,
+    bool eClutch = false,
   });
 
   /// What [motorcycleId]'s ads gone in the last 90 days left the market

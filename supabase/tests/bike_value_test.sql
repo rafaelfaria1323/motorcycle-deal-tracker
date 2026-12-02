@@ -61,8 +61,8 @@ end $$;
 
 do $$
 begin
-  assert not has_function_privilege('anon', 'public.bike_value(uuid, integer, integer)', 'execute'),
+  assert not has_function_privilege('anon', 'public.bike_value(uuid, integer, integer, boolean)', 'execute'),
     'not without a session (N.140)';
-  assert has_function_privilege('authenticated', 'public.bike_value(uuid, integer, integer)', 'execute'),
+  assert has_function_privilege('authenticated', 'public.bike_value(uuid, integer, integer, boolean)', 'execute'),
     'accounts can value a bike';
 end $$;

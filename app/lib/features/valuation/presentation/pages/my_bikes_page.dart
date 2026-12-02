@@ -62,9 +62,12 @@ class _MyBikesPageState extends State<MyBikesPage> {
     final messenger = ScaffoldMessenger.of(context);
     // The followed models first; any other through "Outra marca ou
     // modelo…" (N.120), so a list that can't be read still leaves that.
-    final models = await getIt<MarketBehaviourRepository>()
-        .getTrackedModels()
-        .catchError((Object _) => const <Never>[]);
+    final (models, eClutchFrom) = await (
+      getIt<MarketBehaviourRepository>().getTrackedModels().catchError(
+        (Object _) => const <Never>[],
+      ),
+      eClutchModels(),
+    ).wait;
     if (!mounted) return;
     final bike = await showOwnedBikeForm(
       context,
@@ -74,6 +77,7 @@ class _MyBikesPageState extends State<MyBikesPage> {
           (id: m.motorcycleId, name: m.name),
       ],
       pickOther: _pickOtherModel,
+      eClutchFrom: eClutchFrom,
     );
     if (bike == null) return;
     if (!await _cubit.add(bike)) {
@@ -215,7 +219,12 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
       today: DateTime.now(),
     );
     final value = await getIt<MarketBehaviourRepository>()
-        .getBikeValue(purchase.motorcycleId, year: purchase.year, mileage: km)
+        .getBikeValue(
+          purchase.motorcycleId,
+          year: purchase.year,
+          mileage: km,
+          eClutch: purchase.eClutch,
+        )
         .then<BikeValue?>((v) => v, onError: (Object _) => null);
     return (km, value);
   }
@@ -229,6 +238,9 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
       initial: bike.purchase,
       model: (id: bike.purchase.motorcycleId, name: bike.name),
       listingId: bike.purchase.listingId,
+      eClutchFrom: {
+        if (bike.eClutchFrom case final from?) bike.purchase.motorcycleId: from,
+      },
     );
     if (edited == null) return;
     if (!await getIt<OwnedBikesCubit>().edit(bike.id, edited)) {
@@ -267,7 +279,7 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: SectionCard(
-        title: '${bike.name} ${bike.purchase.year}',
+        title: ownedBikeTitle(bike),
         action: PopupMenuButton<bool>(
           tooltip: context.strings.options,
           onSelected: (edit) => unawaited(edit ? _edit() : _delete()),

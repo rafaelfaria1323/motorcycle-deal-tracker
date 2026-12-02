@@ -15,6 +15,9 @@ class const OwnedBikeDraft({
   final String? listingId,
   final int? pricePaid,
   final int? mileageAtPurchase,
+
+  /// It has Honda's E-Clutch (N.168): only a model and year that offer it.
+  final bool eClutch = false,
 }) extends Equatable {
   @override
   List<Object?> get props => [
@@ -24,6 +27,7 @@ class const OwnedBikeDraft({
     listingId,
     pricePaid,
     mileageAtPurchase,
+    eClutch,
   ];
 }
 
@@ -40,6 +44,10 @@ class const OwnedBike({
   required final String model,
   final int? engineCc,
   final BikeMaintenance? maintenance,
+
+  /// The first model year its model offers Honda's E-Clutch in (N.168);
+  /// null for a model without it.
+  final int? eClutchFrom,
 
   /// Its model's figures from the owner's manual (N.163).
   final BikeCareSheet? careSheet,
@@ -64,6 +72,7 @@ class const OwnedBike({
     model,
     engineCc,
     maintenance,
+    eClutchFrom,
     careSheet,
     videos,
     values,

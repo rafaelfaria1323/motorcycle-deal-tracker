@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../app/di/injection.dart';
 import '../../domain/entities/owned_bike.dart';
+import '../../domain/repositories/owned_bikes_repository.dart';
 import '../owned_bike_text.dart';
 
 /// A model the purchase form can name: an ad's, a kept bike's, or one to
@@ -15,6 +17,9 @@ typedef OwnedBikeModel = ({String id, String name});
 /// The purchase form (N.67): the price paid, the km and the date, and the
 /// year; the model is fixed ([model]) or chosen ([models], and with
 /// [pickOther] "Outra marca ou modelo…": any brand and model, N.120).
+/// With [eClutchFrom] (the catalog's models with Honda's E-Clutch and
+/// their first model year, N.168), a switch for it on those models, for
+/// that year and every later one.
 /// Gives the bike as typed, or null when cancelled.
 Future<OwnedBikeDraft?> showOwnedBikeForm(
   BuildContext context, {
@@ -23,6 +28,7 @@ Future<OwnedBikeDraft?> showOwnedBikeForm(
   List<OwnedBikeModel> models = const [],
   Future<OwnedBikeModel?> Function()? pickOther,
   String? listingId,
+  Map<String, int> eClutchFrom = const {},
 }) => showDialog<OwnedBikeDraft>(
   context: context,
   builder: (_) => _OwnedBikeForm(
@@ -31,8 +37,16 @@ Future<OwnedBikeDraft?> showOwnedBikeForm(
     models: models,
     pickOther: pickOther,
     listingId: listingId,
+    eClutchFrom: eClutchFrom,
   ),
 );
+
+/// The catalog's models with Honda's E-Clutch for [showOwnedBikeForm]'s
+/// `eClutchFrom` (N.168); none when they can't be read (the switch stays
+/// hidden).
+Future<Map<String, int>> eClutchModels() => getIt<OwnedBikesRepository>()
+    .eClutchModels()
+    .catchError((Object _) => const <String, int>{});
 
 /// The dropdown's "Outra marca ou modelo…" item.
 const _otherModel = '';
@@ -43,6 +57,7 @@ class const _OwnedBikeForm({
   required final List<OwnedBikeModel> models,
   required final Future<OwnedBikeModel?> Function()? pickOther,
   required final String? listingId,
+  required final Map<String, int> eClutchFrom,
 }) extends StatefulWidget {
   @override
   State<_OwnedBikeForm> createState() => _OwnedBikeFormState();
@@ -60,6 +75,7 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
     text: widget.initial?.mileageAtPurchase?.toString() ?? '',
   );
   late DateTime _boughtOn = widget.initial?.boughtOn ?? _today;
+  late bool _eClutch = widget.initial?.eClutch ?? false;
   bool _invalid = false;
 
   /// Models picked with "Outra marca ou modelo…", added to the dropdown.
@@ -69,6 +85,19 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
   /// before) or made outside it.
   int _resets = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    // The E-Clutch switch follows the year typed.
+    _year.addListener(_yearChanged);
+  }
+
+  void _yearChanged() => setState(() {});
+
+  /// The model and year chosen can have the E-Clutch.
+  bool get _eClutchOffered =>
+      eClutchOffered(widget.eClutchFrom[_motorcycleId], _year.text);
+
   static DateTime get _today {
     final now = DateTime.now();
     return DateTime(now.year, now.month, now.day);
@@ -76,7 +105,9 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
 
   @override
   void dispose() {
-    _year.dispose();
+    _year
+      ..removeListener(_yearChanged)
+      ..dispose();
     _price.dispose();
     _mileage.dispose();
     super.dispose();
@@ -119,6 +150,7 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
             price: _price.text,
             mileage: _mileage.text,
             boughtOn: _boughtOn,
+            eClutch: _eClutch && _eClutchOffered,
           );
     if (bike == null) {
       setState(() => _invalid = true);
@@ -188,6 +220,14 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
                   ),
                 ),
               _number(_year, strings.myBikeYearLabel),
+              if (_eClutchOffered)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(strings.myBikeEClutch),
+                  subtitle: Text(strings.myBikeEClutchHint),
+                  value: _eClutch,
+                  onChanged: (on) => setState(() => _eClutch = on),
+                ),
               _number(_price, strings.myBikePricePaidLabel, suffix: '€'),
               _number(_mileage, strings.myBikeMileageLabel, suffix: 'km'),
               ListTile(

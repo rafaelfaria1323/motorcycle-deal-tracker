@@ -106,6 +106,7 @@ class const MaintenanceGuidePage({
       language: context.language,
     );
     final manual = manualLink(sheet);
+    final eClutch = eClutchNotes(guide, sheet, language: context.language);
     final video = guideVideo(videos, guide, language: context.language);
     return Scaffold(
       appBar: AppBar(leading: const PageBackButton(), title: Text(text.title)),
@@ -181,6 +182,17 @@ class const MaintenanceGuidePage({
               BulletLine(text.caution, icon: Icons.warning_amber_rounded),
             ],
           ),
+          // The E-Clutch's own care, from its manual (N.168).
+          if (eClutch.isNotEmpty) ...[
+            gap,
+            SectionCard(
+              title: strings.guideEClutch,
+              children: [
+                for (final note in eClutch)
+                  BulletLine(note, icon: Icons.settings_outlined),
+              ],
+            ),
+          ],
           if (video == null) ...[
             gap,
             SectionCard(

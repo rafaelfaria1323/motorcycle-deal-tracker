@@ -18,6 +18,9 @@ void main() {
     required List<OwnedBikeModel> models,
     required Future<OwnedBikeModel?> Function() pickOther,
     required ValueChanged<OwnedBikeDraft?> onResult,
+    OwnedBikeDraft? initial,
+    OwnedBikeModel? model,
+    Map<String, int> eClutchFrom = const {},
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -35,9 +38,11 @@ void main() {
               onPressed: () async => onResult(
                 await showOwnedBikeForm(
                   context,
-                  initial: null,
+                  initial: initial,
+                  model: model,
                   models: models,
                   pickOther: pickOther,
+                  eClutchFrom: eClutchFrom,
                 ),
               ),
               child: const Text('Abrir'),
@@ -81,9 +86,7 @@ void main() {
     expect(saved?.year, 2019);
   });
 
-  testWidgets('a cancelled pick keeps the model chosen before', (
-    tester,
-  ) async {
+  testWidgets('a cancelled pick keeps the model chosen before', (tester) async {
     OwnedBikeDraft? saved;
     await open(
       tester,
@@ -103,5 +106,54 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
     expect(saved?.motorcycleId, 'mt07');
+  });
+
+  // N.168: the switch only for a model and year with Honda's E-Clutch,
+  // every year from the first; an ad's E-Clutch comes in switched on.
+  testWidgets('the E-Clutch switch follows the model year', (tester) async {
+    OwnedBikeDraft? saved;
+    await open(
+      tester,
+      models: const [],
+      pickOther: () async => null,
+      model: (id: 'cb650r', name: 'Honda CB650R'),
+      eClutchFrom: const {'cb650r': 2024},
+      initial: OwnedBikeDraft(
+        motorcycleId: 'cb650r',
+        year: 2026,
+        boughtOn: DateTime(2026, 11, 30),
+        eClutch: true,
+      ),
+      onResult: (bike) => saved = bike,
+    );
+    expect(find.text('Com E-Clutch'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Ano'), '2023');
+    await tester.pump();
+    expect(find.text('Com E-Clutch'), findsNothing);
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(saved?.eClutch, isFalse);
+  });
+
+  testWidgets('switched on for a later year', (tester) async {
+    OwnedBikeDraft? saved;
+    await open(
+      tester,
+      models: const [],
+      pickOther: () async => null,
+      model: (id: 'cb650r', name: 'Honda CB650R'),
+      eClutchFrom: const {'cb650r': 2024},
+      onResult: (bike) => saved = bike,
+    );
+    expect(find.text('Com E-Clutch'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Ano'), '2027');
+    await tester.pump();
+    await tester.tap(find.text('Com E-Clutch'));
+    await tester.pump();
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(saved?.eClutch, isTrue);
+    expect(saved?.year, 2027);
   });
 }

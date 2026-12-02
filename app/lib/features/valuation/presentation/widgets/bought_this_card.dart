@@ -24,10 +24,13 @@ class const BoughtThisCard({required final Listing listing, super.key})
     final id = listing.motorcycleId!;
     final asking = listing.askingPrice;
     final now = DateTime.now();
+    final eClutchFrom = await eClutchModels();
+    if (!context.mounted) return;
     final bike = await showOwnedBikeForm(
       context,
       model: (id: id, name: '${listing.brand} ${listing.model}'),
       listingId: listing.id,
+      eClutchFrom: eClutchFrom,
       initial: OwnedBikeDraft(
         motorcycleId: id,
         listingId: listing.id,
@@ -35,6 +38,9 @@ class const BoughtThisCard({required final Listing listing, super.key})
         pricePaid: asking?.round(),
         mileageAtPurchase: listing.mileage,
         boughtOn: DateTime(now.year, now.month, now.day),
+        // An ad that names the E-Clutch (N.168): on, when its model and
+        // year can have it.
+        eClutch: listing.eClutch,
       ),
     );
     if (bike == null) return;

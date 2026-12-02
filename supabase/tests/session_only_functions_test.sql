@@ -7,7 +7,7 @@ declare
   v_fn text;
 begin
   foreach v_fn in array array[
-    'public.bike_value(uuid, integer, integer)',
+    'public.bike_value(uuid, integer, integer, boolean)',
     'public.bike_value_in_years(uuid, integer, integer, integer, integer)',
     'public.bike_value_parts(uuid, integer, integer, integer, integer)',
     'public.typed_ad_score(uuid, integer, integer, numeric, boolean, integer, boolean, boolean, text, text, integer, integer, text, text)',

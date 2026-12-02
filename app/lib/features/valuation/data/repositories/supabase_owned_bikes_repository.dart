@@ -18,8 +18,9 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
 
   static const columns =
       'id, motorcycle_id, listing_id, year, price_paid, '
-      'mileage_at_purchase, bought_on, motorcycles(brand, model, '
-      'engine_cc_min, engine_cc_max, ${ListingModel.maintenanceColumns}, '
+      'mileage_at_purchase, bought_on, e_clutch, motorcycles(brand, model, '
+      'engine_cc_min, engine_cc_max, e_clutch_from, '
+      '${ListingModel.maintenanceColumns}, '
       '${ListingModel.careSheetColumns}, model_videos($videoColumns)), '
       'owned_bike_values(month, value), recalls';
 
@@ -32,6 +33,15 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
         .order('bought_on', ascending: false)
         .order('created_at', ascending: false);
     return [for (final row in rows) ownedBikeFrom(row)];
+  }
+
+  @override
+  Future<Map<String, int>> eClutchModels() async {
+    final rows = await _client
+        .from('motorcycles')
+        .select('id, e_clutch_from')
+        .not('e_clutch_from', 'is', null);
+    return eClutchModelsFrom(rows);
   }
 
   @override
@@ -64,6 +74,15 @@ Map<String, Object?> ownedBikeRow(OwnedBikeDraft bike) => {
   'price_paid': bike.pricePaid,
   'mileage_at_purchase': bike.mileageAtPurchase,
   'bought_on': _day(bike.boughtOn),
+  'e_clutch': bike.eClutch,
+};
+
+/// The catalog's models with Honda's E-Clutch, each with its first model
+/// year (N.168).
+Map<String, int> eClutchModelsFrom(List<dynamic> rows) => {
+  for (final row in rows.cast<Map<String, dynamic>>())
+    if (row case {'id': final String id, 'e_clutch_from': final num from})
+      id: from.toInt(),
 };
 
 String _day(DateTime d) =>
@@ -74,6 +93,7 @@ String _day(DateTime d) =>
 /// A row of `owned_bikes` with its model ([SupabaseOwnedBikesRepository.columns]).
 OwnedBike ownedBikeFrom(Map<String, dynamic> row) {
   final model = row['motorcycles'] as Map<String, dynamic>;
+  final eClutch = row['e_clutch'] as bool? ?? false;
   return OwnedBike(
     id: row['id'] as String,
     purchase: OwnedBikeDraft(
@@ -83,12 +103,14 @@ OwnedBike ownedBikeFrom(Map<String, dynamic> row) {
       pricePaid: (row['price_paid'] as num?)?.toInt(),
       mileageAtPurchase: (row['mileage_at_purchase'] as num?)?.toInt(),
       boughtOn: DateTime.parse(row['bought_on'] as String),
+      eClutch: eClutch,
     ),
     brand: model['brand'] as String,
     model: model['model'] as String,
     engineCc: ListingModel.engineCcOf(model),
     maintenance: ListingModel.maintenanceOf(model),
-    careSheet: ListingModel.careSheetOf(model),
+    eClutchFrom: (model['e_clutch_from'] as num?)?.toInt(),
+    careSheet: ListingModel.careSheetOf(model, eClutch: eClutch),
     videos: guideVideosFrom(model['model_videos'] as List<dynamic>?),
     values: monthlyValuesFrom(row['owned_bike_values'] as List<dynamic>?),
     recalls: ListingModel.recallsOf(row['recalls']),
