@@ -154,6 +154,8 @@ void main() {
       ('Yamaha', 'MT-09', 'Niken GT'): null,
       ('Yamaha', 'MT-07', 'Tenere 700 2024'): null,
       ('Yamaha', 'MT-07', 'XSR 700'): null,
+      // Sellers swap its letters (N.161).
+      ('Yamaha', 'MT-07', 'XRS 700'): null,
       ('Yamaha', 'MT-09', 'MT-09 SP 2024'): 'yamaha-mt-09',
       ('Yamaha', 'MT-09', 'MT09 Y-AMT'): 'yamaha-mt-09',
       // Its own line's word never rules a model out.

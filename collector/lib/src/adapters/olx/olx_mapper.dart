@@ -44,9 +44,18 @@ class OlxMapper(final Catalog catalog, {int? currentYear}) {
     final brand = _brand(raw);
     final family = raw.model ?? '';
     final title = _withoutBrand(raw.title, brand);
-    final entry =
-        _models.resolve(brand: brand, family: family, text: '$family $title') ??
-        _fromDescription(raw.description, brand, family);
+    // OLX's model field is the seller's pick ("MT-07" for an XSR 125,
+    // N.161): an engine size the title states must fit the model too. Only
+    // a guard: a size never picks a model the text doesn't name.
+    final titleCc = titleEngineCc(title);
+    final named = _models.resolve(
+      brand: brand,
+      family: family,
+      text: '$family $title',
+    );
+    final entry = named != null && titleCc != null && !_fits(named, titleCc)
+        ? null
+        : named ?? _fromDescription(raw.description, brand, family);
 
     // Unresolved: keep the title, without letting the base mapper's
     // exact lookup undo the resolver's decision, and without its phone
@@ -159,6 +168,30 @@ class OlxMapper(final Catalog catalog, {int? currentYear}) {
   /// "mt", "CBR650R" is "cbr".
   static String _familyKey(String model) =>
       normalizeKey(model).replaceFirst(RegExp(r'[0-9].*$'), '');
+
+  /// The engine size [title] states: "125cc", "125 cc", or a bare 125 (the
+  /// learner class; other bare numbers are years, kilometres, power or a
+  /// model's own digits: "50 anos", "47 cv"). Null when it states none.
+  static int? titleEngineCc(String title) {
+    final words = title.toLowerCase().split(RegExp(r'[^a-z0-9]+'));
+    for (final (i, word) in words.indexed) {
+      final withUnit = RegExp(r'^([0-9]{2,4})cc$').firstMatch(word);
+      if (withUnit != null) return int.parse(withUnit.group(1)!);
+      final next = i + 1 < words.length ? words[i + 1] : '';
+      if (RegExp(r'^[0-9]{2,4}$').hasMatch(word) &&
+          (next == 'cc' || (word == '125' && !_notEngine.contains(next)))) {
+        return int.parse(word);
+      }
+    }
+    return null;
+  }
+
+  static bool _fits(CatalogEntry entry, int cc) =>
+      (entry.engineCcMin == null || cc >= entry.engineCcMin!) &&
+      (entry.engineCcMax == null || cc <= entry.engineCcMax!);
+
+  /// Units after a number that is not an engine size.
+  static const _notEngine = {'cv', 'hp', 'kw', 'km', 'kms', 'nm', 'kg'};
 
   /// How far into the description the brand is looked for.
   static const _descriptionWords = 12;
