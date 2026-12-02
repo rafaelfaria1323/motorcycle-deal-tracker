@@ -27,8 +27,11 @@ class const FactsCard({
 }
 
 /// One label/value row of a [FactsCard], also used inside other cards.
-class const FactRow(final String label, final String value)
-    extends StatelessWidget {
+class const FactRow(
+  final String label,
+  final String value, {
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;

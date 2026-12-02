@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/listings/data/models/listing_model.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/bike_care_sheet.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/care_sheet_text.dart';

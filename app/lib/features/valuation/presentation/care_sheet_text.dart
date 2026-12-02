@@ -132,7 +132,7 @@ List<Fact> careFacts(
 }) => [
   if (sheet != null)
     for (final item in items)
-      if (careFact(item, sheet, language: language) case final fact?) fact,
+      ?careFact(item, sheet, language: language),
 ];
 
 /// The makers' sites a manual may link to: `motorcycles_manual_url`'s
