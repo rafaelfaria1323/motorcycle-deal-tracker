@@ -162,19 +162,24 @@ class _MyBikesPageState extends State<MyBikesPage> {
                       bike: bike,
                       settings: _settings,
                     ),
-                  // Every guide, for any bike (N.162).
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      leading: const Icon(Icons.build_outlined),
-                      title: Text(context.strings.maintenanceGuides),
-                      subtitle: Text(context.strings.maintenanceGuidesSubtitle),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => unawaited(
-                        context.push(AppRoutes.maintenanceGuides()),
+                  // Every guide (N.162), for no bike or for several; one
+                  // bike's card already opens its own guides, with its
+                  // videos and figures (N.167).
+                  if (state.bikes.length != 1)
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        leading: const Icon(Icons.build_outlined),
+                        title: Text(context.strings.maintenanceGuides),
+                        subtitle: Text(
+                          context.strings.maintenanceGuidesSubtitle,
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => unawaited(
+                          context.push(AppRoutes.maintenanceGuides()),
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             },
