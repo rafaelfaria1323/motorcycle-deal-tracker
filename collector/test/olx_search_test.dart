@@ -384,6 +384,10 @@ void main() {
     // One that fits, or a number that is not one, does not.
     expect(map('MT-07 689 cc').motorcycleSlug, 'yamaha-mt-07');
     expect(map('MT-07 2022 125 cv').motorcycleSlug, 'yamaha-mt-07');
+    // A size alone never picks a model: OLX's field "MT" and "MT 689cc".
+    final familyOnly =
+        (mapper.map(one(ad(title: 'MT 689cc', model: 'MT'))) as Mapped).listing;
+    expect(familyOnly.motorcycleSlug, isNull);
   });
 
   test('the engine size a title states', () {

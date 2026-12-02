@@ -45,15 +45,17 @@ class OlxMapper(final Catalog catalog, {int? currentYear}) {
     final family = raw.model ?? '';
     final title = _withoutBrand(raw.title, brand);
     // OLX's model field is the seller's pick ("MT-07" for an XSR 125,
-    // N.161): an engine size the title states must fit the model too.
-    final entry =
-        _models.resolve(
-          brand: brand,
-          family: family,
-          text: '$family $title',
-          engineCc: titleEngineCc(title),
-        ) ??
-        _fromDescription(raw.description, brand, family);
+    // N.161): an engine size the title states must fit the model too. Only
+    // a guard: a size never picks a model the text doesn't name.
+    final titleCc = titleEngineCc(title);
+    final named = _models.resolve(
+      brand: brand,
+      family: family,
+      text: '$family $title',
+    );
+    final entry = named != null && titleCc != null && !_fits(named, titleCc)
+        ? null
+        : named ?? _fromDescription(raw.description, brand, family);
 
     // Unresolved: keep the title, without letting the base mapper's
     // exact lookup undo the resolver's decision, and without its phone
@@ -183,6 +185,10 @@ class OlxMapper(final Catalog catalog, {int? currentYear}) {
     }
     return null;
   }
+
+  static bool _fits(CatalogEntry entry, int cc) =>
+      (entry.engineCcMin == null || cc >= entry.engineCcMin!) &&
+      (entry.engineCcMax == null || cc <= entry.engineCcMax!);
 
   /// Units after a number that is not an engine size.
   static const _notEngine = {'cv', 'hp', 'kw', 'km', 'kms', 'nm', 'kg'};
