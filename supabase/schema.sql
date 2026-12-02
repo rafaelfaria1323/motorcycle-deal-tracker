@@ -2869,6 +2869,8 @@ CREATE FUNCTION public.in_my_models(l public.listings) RETURNS boolean
     AS $$
   select case
     when coalesce((auth.jwt() ->> 'is_anonymous')::boolean, true)
+      or not exists (select 1 from public.user_models u
+                     where u.user_id = auth.uid() and u.tracked)
     then exists (select 1 from public.motorcycles m
                  where m.id = l.motorcycle_id
                    and m.is_active

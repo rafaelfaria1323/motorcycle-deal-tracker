@@ -137,3 +137,18 @@ begin
           where m.model = 'Forza 350' and u.tracked and u.min_year = 2022)
          = array['00000000-0000-0000-0000-0000000000a1'::uuid], 'added: followed by A';
 end $$;
+
+-- B now follows nothing: Ofertas shows every collected model, as for an
+-- anonymous session, and "Modelos acompanhados" still shows none (N.159).
+set local role authenticated;
+set local test.jwt = '{"is_anonymous": false}';
+set local test.uid = '00000000-0000-0000-0000-0000000000b1';
+do $$
+begin
+  assert (select array_agg(source_listing_id order by source_listing_id)
+          from public.listings l where public.in_my_models(l))
+         = array['mt07-2021', 'mt07-2026'], 'following nothing: every collected model';
+  assert not exists (select 1 from public.motorcycles m where public.tracked_by_me(m)),
+    'following nothing: no model switched on';
+end $$;
+reset role;

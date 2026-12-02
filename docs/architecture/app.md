@@ -152,7 +152,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   anonymous). Models per account: lists read `listings.in_my_models` and
   `motorcycles.tracked_by_me` / `my_min_year` (computed fields: the
   caller's own list, or every collected model for an anonymous session; a
-  new account follows nothing). Saved searches match only their owner's
+  new account follows nothing, and its lists show every collected model
+  until it follows one, N.159). Saved searches match only their owner's
   models (`owner_tracks`). Notifications reach each account's own devices
   (Web Push, see `alerts.md`).
 - Android app: the same code built as an APK by the deploy (`--dart-define`s
