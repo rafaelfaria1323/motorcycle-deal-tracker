@@ -12,6 +12,8 @@ import '../../features/compare/presentation/compare_text.dart';
 import '../../features/alerts/presentation/pages/alerts_page.dart';
 import '../../features/valuation/presentation/pages/ad_shortcut_page.dart';
 import '../../features/valuation/presentation/pages/bike_value_page.dart';
+import '../../features/valuation/presentation/maintenance_guide_text.dart';
+import '../../features/valuation/presentation/pages/maintenance_guides_page.dart';
 import '../../features/valuation/presentation/pages/my_bikes_page.dart';
 import '../../features/compare/presentation/pages/compare_page.dart';
 import '../../features/listings/presentation/pages/dashboard_page.dart';
@@ -204,6 +206,22 @@ final appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.myBike,
       builder: (context, state) => const MyBikesPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.maintenanceGuidesPath,
+      builder: (context, state) =>
+          MaintenanceGuidesPage(bike: state.uri.queryParameters['bike']),
+    ),
+    // An unknown guide (an old link) shows the list.
+    GoRoute(
+      path: AppRoutes.maintenanceGuidePath,
+      builder: (context, state) {
+        final bike = state.uri.queryParameters['bike'];
+        return switch (guideNamed(state.uri.queryParameters['guide'])) {
+          final guide? => MaintenanceGuidePage(guide: guide, bike: bike),
+          null => MaintenanceGuidesPage(bike: bike),
+        };
+      },
     ),
     GoRoute(
       path: AppRoutes.dealerPath,

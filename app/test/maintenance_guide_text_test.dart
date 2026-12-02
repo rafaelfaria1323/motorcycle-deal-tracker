@@ -1,0 +1,120 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motorcycle_deal_tracker/app/router/app_routes.dart';
+import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/owned_bike_text.dart';
+
+void main() {
+  group('guideText', () {
+    test('every guide has its text and steps in both languages', () {
+      for (final language in AppLanguage.values) {
+        final titles = <String>{};
+        for (final guide in MaintenanceGuide.values) {
+          final text = guideText(guide, language: language);
+          expect(text.title, isNotEmpty, reason: '$guide');
+          expect(text.when, isNotEmpty, reason: '$guide');
+          expect(text.tools, isNotEmpty, reason: '$guide');
+          expect(text.caution, isNotEmpty, reason: '$guide');
+          expect(text.steps.length, greaterThanOrEqualTo(3), reason: '$guide');
+          titles.add(text.title);
+        }
+        expect(titles, hasLength(MaintenanceGuide.values.length));
+      }
+    });
+
+    test('steps are the lines, trimmed, in the same number per language', () {
+      for (final guide in MaintenanceGuide.values) {
+        final pt = guideText(guide).steps;
+        final en = guideText(guide, language: .english).steps;
+        expect(pt.length, en.length, reason: '$guide');
+        expect(pt.every((s) => s == s.trim() && s.isNotEmpty), isTrue);
+      }
+      expect(guideText(.oil).steps.first, startsWith('Para ver o nível'));
+    });
+
+    test('speaks of the manual for the figures', () {
+      for (final guide in [
+        MaintenanceGuide.chain,
+        MaintenanceGuide.oil,
+        MaintenanceGuide.tyres,
+      ]) {
+        expect(guideText(guide).steps.join(' '), contains('manual'));
+      }
+    });
+  });
+
+  test('guideFor: a due service or valve check opens its guide', () {
+    expect(guideFor(MaintenanceKind.service), MaintenanceGuide.service);
+    expect(guideFor(MaintenanceKind.valveCheck), MaintenanceGuide.valves);
+  });
+
+  test('guideNamed: by the name in the link, null for any other', () {
+    expect(guideNamed('airFilter'), MaintenanceGuide.airFilter);
+    expect(guideNamed('oil'), MaintenanceGuide.oil);
+    expect(guideNamed('pistons'), isNull);
+    expect(guideNamed(null), isNull);
+  });
+
+  group('videoSearchUrl', () {
+    test('searches YouTube for the bike and the job, in the language', () {
+      final url = videoSearchUrl(.oil, bike: 'Yamaha MT-07');
+      expect(url.scheme, 'https');
+      expect(url.host, 'www.youtube.com');
+      expect(url.path, '/results');
+      expect(
+        url.queryParameters['search_query'],
+        'Yamaha MT-07 mudar óleo e filtro',
+      );
+      expect(
+        videoSearchUrl(
+          .chain,
+          bike: 'Honda CB650R',
+          language: .english,
+        ).queryParameters['search_query'],
+        'Honda CB650R chain clean lube adjust',
+      );
+    });
+
+    test('any motorcycle without a bike, or with a blank one', () {
+      expect(
+        videoSearchUrl(.tyres).queryParameters['search_query'],
+        'mota verificar pressão e desgaste pneus',
+      );
+      expect(
+        videoSearchUrl(
+          .valves,
+          bike: ' ',
+          language: .english,
+        ).queryParameters['search_query'],
+        'motorcycle valve clearance check',
+      );
+    });
+
+    test('every guide has its own search words', () {
+      for (final language in AppLanguage.values) {
+        final searches = {
+          for (final guide in MaintenanceGuide.values)
+            videoSearchUrl(guide, language: language).toString(),
+        };
+        expect(searches, hasLength(MaintenanceGuide.values.length));
+      }
+    });
+  });
+
+  test('links: a guide for a bike, the list for one or for any', () {
+    expect(AppRoutes.maintenanceGuides(), '/maintenance');
+    expect(
+      AppRoutes.maintenanceGuides(bike: 'Yamaha MT-07'),
+      '/maintenance?bike=Yamaha+MT-07',
+    );
+    final link = Uri.parse(
+      AppRoutes.maintenanceGuide('oil', bike: 'Honda CB650R & Co'),
+    );
+    expect(link.path, '/maintenance-guide');
+    expect(link.queryParameters, {'guide': 'oil', 'bike': 'Honda CB650R & Co'});
+    expect(
+      AppRoutes.maintenanceGuide('chain'),
+      '/maintenance-guide?guide=chain',
+    );
+  });
+}

@@ -17,6 +17,8 @@ abstract final class AppRoutes {
   static const summary = '/summary';
   static const myBike = '/my-bike';
   static const dealerPath = '/dealer';
+  static const maintenanceGuidesPath = '/maintenance';
+  static const maintenanceGuidePath = '/maintenance-guide';
   static const share = '/share';
   static const sharedFavouritesPath = '/shared-favourites';
 
@@ -31,6 +33,17 @@ abstract final class AppRoutes {
   /// A dealer's page (N.72), by the name its ads give.
   static String dealer(String name) =>
       '$dealerPath?name=${Uri.encodeQueryComponent(name)}';
+
+  /// The maintenance guides (N.162), for one of the account's bikes
+  /// (its brand and model, for the videos) or for any.
+  static String maintenanceGuides({String? bike}) => bike == null
+      ? maintenanceGuidesPath
+      : '$maintenanceGuidesPath?bike=${Uri.encodeQueryComponent(bike)}';
+
+  /// One maintenance guide, by its name (`oil`), for [bike] or for any.
+  static String maintenanceGuide(String guide, {String? bike}) =>
+      '$maintenanceGuidePath?guide=$guide'
+      '${bike == null ? '' : '&bike=${Uri.encodeQueryComponent(bike)}'}';
 
   /// Another account's favourites shown to this one (16.11).
   static String sharedFavourites(String owner) =>
