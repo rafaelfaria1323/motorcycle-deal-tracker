@@ -148,14 +148,17 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   of the current entry (`Router.neglect`); a plain pop on the web would
   add an entry, and the back swipe would reopen the page.
   In the browser the page transitions are `BrowserBackTransitionsBuilder`
-  (`app/theme/browser_back_transitions.dart`, N.172, N.173): on the iPhone
+  (`app/theme/browser_back_transitions.dart`, N.172-N.174): on the iPhone
   and the Mac the system's slide drawn by the app (`_SlideTransition`:
   Flutter's own Cupertino slide would add its edge swipe, a second back on
   Safari's; the zoom flickered there), the zoom elsewhere, and a back the browser made itself (the iPhone's
-  swipe, the phone's back) skips the app's pop animation, which Safari has
+  swipe, the phone's back) skips the app's animations, which Safari has
   already played: `watchBrowserBack()` (`main`) counts every `popstate`
-  that `browserBack()` didn't start (`BrowserPops`, 1.5 s), and the
-  transition's animations read 0 while such a pop runs back. In-app back
+  that `browserBack()` didn't start (`BrowserPops`, 500 ms), and a
+  transition that starts within it is at its end at once, the pop's and
+  also the push go_router makes when it rebuilds the tabs beneath an ad
+  (N.174: that push slid the list in behind Safari's snapshot); each run
+  decides once, so a page opened after it still slides. In-app back
   arrows keep their animation.
   The comparison picks live in `CompareCubit` (lazy singleton, max 3);
   its table is `compare_text.dart` (`compareRows`, tested).
