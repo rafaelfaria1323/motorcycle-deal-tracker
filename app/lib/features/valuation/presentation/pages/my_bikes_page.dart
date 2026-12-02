@@ -60,56 +60,23 @@ class _MyBikesPageState extends State<MyBikesPage> {
   Future<void> _add() async {
     final strings = context.strings;
     final messenger = ScaffoldMessenger.of(context);
-    // The followed models first; any other through "Outra marca ou
+    // The whole catalog (N.170); any other through "Outra marca ou
     // modelo…" (N.120), so a list that can't be read still leaves that.
     final (models, eClutchFrom) = await (
-      getIt<MarketBehaviourRepository>().getTrackedModels().catchError(
-        (Object _) => const <Never>[],
-      ),
+      _catalogModels(),
       eClutchModels(),
     ).wait;
     if (!mounted) return;
     final bike = await showOwnedBikeForm(
       context,
       initial: null,
-      models: [
-        for (final m in [...models]..sort((a, b) => a.name.compareTo(b.name)))
-          (id: m.motorcycleId, name: m.name),
-      ],
-      pickOther: _pickOtherModel,
+      models: models,
+      pickOther: () => _pickOtherModel(context),
       eClutchFrom: eClutchFrom,
     );
     if (bike == null) return;
     if (!await _cubit.add(bike)) {
       showMessage(messenger, strings.couldNotSaveTryAgain);
-    }
-  }
-
-  /// "Outra marca ou modelo…": the sites' brands and models, then the
-  /// catalog's model for it, added when new (followed by nobody; owning
-  /// the bike keeps it collected).
-  Future<OwnedBikeModel?> _pickOtherModel() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final failed = context.strings.bikeValueCouldNotUseModel;
-    final picked = await showAddModelSheet(
-      context,
-      getIt<CatalogRepository>(),
-      forValue: true,
-    );
-    if (picked == null) return null;
-    try {
-      final id = await getIt<MarketBehaviourRepository>().bikeValueModel(
-        brand: picked.brand,
-        model: picked.model,
-        olxSearch: picked.olxSearch,
-        standvirtualSearch: picked.standvirtualSearch,
-        engineCcMin: picked.engineCcMin,
-        engineCcMax: picked.engineCcMax,
-      );
-      return (id: id, name: '${picked.brand} ${picked.model}');
-    } on Object {
-      showMessage(messenger, failed);
-      return null;
     }
   }
 
@@ -233,12 +200,26 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
     final strings = context.strings;
     final messenger = ScaffoldMessenger.of(context);
     final bike = widget.bike;
+    // The model can be changed too (N.170): a bike added as another name
+    // ("CB 650") moves to the catalog's own (the CB650R).
+    final (models, eClutchFrom) = await (
+      _catalogModels(
+        current: (id: bike.purchase.motorcycleId, name: bike.name),
+      ),
+      eClutchModels(),
+    ).wait;
+    if (!mounted) return;
     final edited = await showOwnedBikeForm(
       context,
+      title: ownedBikeTitle(bike),
       initial: bike.purchase,
-      model: (id: bike.purchase.motorcycleId, name: bike.name),
+      models: models,
+      pickOther: () => _pickOtherModel(context),
       listingId: bike.purchase.listingId,
-      eClutchFrom: {bike.purchase.motorcycleId: ?bike.eClutchFrom},
+      eClutchFrom: {
+        ...eClutchFrom,
+        bike.purchase.motorcycleId: ?bike.eClutchFrom,
+      },
     );
     if (edited == null) return;
     if (!await getIt<OwnedBikesCubit>().edit(bike.id, edited)) {
@@ -394,5 +375,41 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
         ],
       ),
     );
+  }
+}
+
+/// The models a bike can be: the whole catalog (N.170), with [current]
+/// kept when it can't be read.
+Future<List<OwnedBikeModel>> _catalogModels({OwnedBikeModel? current}) =>
+    getIt<CatalogRepository>()
+        .getModels()
+        .catchError((Object _) => const <Never>[])
+        .then((catalog) => ownedBikeModels(catalog, current: current));
+
+/// "Outra marca ou modelo…": the sites' brands and models, then the
+/// catalog's model for it, added when new (followed by nobody; owning
+/// the bike keeps it collected).
+Future<OwnedBikeModel?> _pickOtherModel(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final failed = context.strings.bikeValueCouldNotUseModel;
+  final picked = await showAddModelSheet(
+    context,
+    getIt<CatalogRepository>(),
+    forValue: true,
+  );
+  if (picked == null) return null;
+  try {
+    final id = await getIt<MarketBehaviourRepository>().bikeValueModel(
+      brand: picked.brand,
+      model: picked.model,
+      olxSearch: picked.olxSearch,
+      standvirtualSearch: picked.standvirtualSearch,
+      engineCcMin: picked.engineCcMin,
+      engineCcMax: picked.engineCcMax,
+    );
+    return (id: id, name: '${picked.brand} ${picked.model}');
+  } on Object {
+    showMessage(messenger, failed);
+    return null;
   }
 }

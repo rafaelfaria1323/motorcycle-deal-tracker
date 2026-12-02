@@ -43,8 +43,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `ValuationMode`s, N.145) keeps only the form and its state: its queries
   in `bike_value_queries.dart`, the result under it in `BikeValueResult`,
   the form's parts in `TypedAdFields`, `ComparableYearsFields` and
-  `CheckAdSourceFields`; any
-  model through "Outra marca ou modelo…", N.120, without collecting it
+  `CheckAdSourceFields`; the
+  purchase form lists the whole catalog (`ownedBikeModels`, N.170;
+  editing can change the model), any other model through "Outra marca
+  ou modelo…", N.120, without collecting it
   (N.121: only following or asking its value does); its value
   month by month, `owned_bike_values`, kept and pushed by the Monday
   summary, N.80; "Guias de manutenção", N.162: `MaintenanceGuide`,

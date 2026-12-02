@@ -11,7 +11,7 @@ import '../../domain/repositories/owned_bikes_repository.dart';
 import '../owned_bike_text.dart';
 
 /// A model the purchase form can name: an ad's, a kept bike's, or one to
-/// choose from the followed models or any other.
+/// choose from the whole catalog or any other (N.170).
 typedef OwnedBikeModel = ({String id, String name});
 
 /// The purchase form (N.67): the price paid, the km and the date, and the
@@ -29,9 +29,11 @@ Future<OwnedBikeDraft?> showOwnedBikeForm(
   Future<OwnedBikeModel?> Function()? pickOther,
   String? listingId,
   Map<String, int> eClutchFrom = const {},
+  String? title,
 }) => showDialog<OwnedBikeDraft>(
   context: context,
   builder: (_) => _OwnedBikeForm(
+    title: title,
     initial: initial,
     model: model,
     models: models,
@@ -52,6 +54,7 @@ Future<Map<String, int>> eClutchModels() => getIt<OwnedBikesRepository>()
 const _otherModel = '';
 
 class const _OwnedBikeForm({
+  required final String? title,
   required final OwnedBikeDraft? initial,
   required final OwnedBikeModel? model,
   required final List<OwnedBikeModel> models,
@@ -181,7 +184,7 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
     final strings = context.strings;
     final fixed = widget.model;
     return AlertDialog(
-      title: Text(fixed?.name ?? strings.myBikeAddTitle),
+      title: Text(widget.title ?? fixed?.name ?? strings.myBikeAddTitle),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
