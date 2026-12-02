@@ -169,7 +169,10 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   must fit the model the text names, never picking one by itself, N.161); a brand's other lines rule a model out whatever its own rules
   (`relatedModelWords`, N.53: Yamaha tracer, trecer, xsr, xrs, niken, tenere;
   Honda transalp, xadv; never the model's own line: OLX sellers file a
-  Tracer 9 or an XSR 900 under "MT-09"). Ambiguous stays unmatched; Standvirtual's exact-name fallback
+  Tracer 9 or an XSR 900 under "MT-09"; a word of 5+ letters with the
+  same first letter and one letter off one of them, "Tracrer", is read as
+  it, unless it is a real word kept in `notLineWordMisspellings`:
+  `correctLineWords`, N.169). Ambiguous stays unmatched; Standvirtual's exact-name fallback
   cannot override an engine-size rejection. Every import re-checks the model of
   the ads it read (`rematch_listings`), so a better rule also fixes
   listings already stored. When the last account stops following a model
