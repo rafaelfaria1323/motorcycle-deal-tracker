@@ -53,9 +53,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   opened with `openAd`), `maintenance_guides_page.dart`, routes
   `/maintenance?bike=&owned=` and `/maintenance-guide?guide=&bike=&owned=`,
   linked from each bike's card and its next service and valve check, and
-  from the page's own "Guias de manutenção" tile, which opens the bike's
-  guides when the account has one bike and the general ones otherwise,
-  N.167;
+  from the page's own "Guias de manutenção" tile, the general guides,
+  shown only with no bike or several (one bike's card is the way in to
+  its own guides, N.167);
   "Valores do manual", N.163: `BikeCareSheet`, read with the owned bikes
   only (`ListingModel.careSheetColumns`), `care_sheet_text.dart`
   (`careFacts`, `guideCareItems`, `manualLink`: https on the makers'
