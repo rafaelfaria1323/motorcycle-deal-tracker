@@ -99,3 +99,30 @@ do $$
 begin
   assert (select count(*) from public.model_videos) = 0, 'not without an account';
 end $$;
+
+-- N.165: the re-check migration's update makes every stored search due
+-- again and keeps its video until the next run replaces it (the MT-07 is
+-- owned since the first block).
+reset role;
+do $$
+declare
+  v_mt07 uuid := (select id from public.motorcycles where slug = 'yamaha-mt-07');
+begin
+  perform public.store_model_video(v_mt07, 'chain', 'en', jsonb_build_object(
+    'video_id', 'dQw4w9WgXcQ', 'title', 'MT-07 chain #shorts',
+    'channel', 'Garage', 'duration_seconds', 50));
+  assert not exists (select 1 from public.model_videos_to_check(30, 100)
+                     where guide = 'chain' and language = 'en'),
+    'just searched, not due';
+
+  update public.model_videos
+  set checked_at = timestamptz '2000-01-01 00:00:00+00'
+  where checked_at > timestamptz '2000-01-01 00:00:00+00';
+
+  assert exists (select 1 from public.model_videos_to_check(30, 100)
+                 where guide = 'chain' and language = 'en'),
+    'due again after the re-check';
+  assert (select video_id from public.model_videos
+          where motorcycle_id = v_mt07 and guide = 'chain' and language = 'en')
+    = 'dQw4w9WgXcQ', 'the video stays until the next run';
+end $$;

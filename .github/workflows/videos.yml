@@ -4,7 +4,8 @@ name: Guide videos
 # YouTube video in Portuguese and in English, from the YouTube Data API
 # (free quota: 10,000 units a day, a search costs 100; at most 60 searches
 # a run). Picked by rules, no AI: the model and the job in the title,
-# public and embeddable, 1 to 45 minutes, then views and likes. Searched
+# public and embeddable, 3 to 45 minutes, no Shorts, no fault, price or
+# restriction videos (N.165), how-tos first, then views and likes. Searched
 # again after 30 days; the app plays them inside the guides. Without the
 # YOUTUBE_API_KEY secret it says so and passes.
 #

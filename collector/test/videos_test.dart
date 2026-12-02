@@ -154,6 +154,129 @@ void main() {
     });
   });
 
+  group('the first run\'s picks (CB650R, 2026-12-02)', () {
+    const cb = VideoSearch(
+      motorcycleId: 'm2',
+      brand: 'Honda',
+      model: 'CB650R',
+      guide: 'service',
+      language: 'en',
+    );
+    VideoSearch job(String guide, String language) => VideoSearch(
+      motorcycleId: 'm2',
+      brand: 'Honda',
+      model: 'CB650R',
+      guide: guide,
+      language: language,
+    );
+
+    test('Shorts are refused by their tags', () {
+      expect(
+        videoRefusal(
+          cb,
+          _video(
+            title:
+                '#cb650r #motul #service #oilchange #maintenance #asmr '
+                '#viral #shorts',
+          ),
+        ),
+        'a Short',
+      );
+      expect(
+        videoRefusal(
+          job('battery', 'pt'),
+          _video(
+            title:
+                'SUPER DICA: ECONOMIZE A CARGA DA BATERIA DA SUA MOTO - '
+                'FAÇA ISSO AGORA MESMO 🚀 #honda #cb650r #cbr',
+          ),
+        ),
+        'a Short',
+      );
+      expect(
+        videoRefusal(cb, _video(title: 'CB650R service #shorts')),
+        'a Short',
+      );
+      expect(videoRefusal(cb, _video(seconds: 150)), 'too short');
+    });
+
+    test('faults, prices and restrictions are not guides', () {
+      expect(
+        videoRefusal(
+          job('brakes', 'pt'),
+          _video(
+            title:
+                'Problema crônico na #cb650R? Pastilha de freios '
+                'danificada ? 🤦🏻‍♂️❌️ @Kf650-R',
+          ),
+        ),
+        'not a guide',
+      );
+      expect(
+        videoRefusal(
+          job('service', 'pt'),
+          _video(
+            title:
+                'REVISÃO DE 6.000 KM DA CB650R - fui pego de surpresa em '
+                'relação ao valor 😳🤑',
+          ),
+        ),
+        'not a guide',
+      );
+      expect(
+        videoRefusal(
+          job('airFilter', 'en'),
+          _video(
+            title:
+                'Honda CB650R Air Filter/A2 or LAMS Restriction Removal '
+                'TUTORIAL',
+          ),
+        ),
+        'not a guide',
+      );
+    });
+
+    test('the guides stay', () {
+      for (final (guide, language, title) in [
+        ('chain', 'pt', 'Ajuste de corrente ideal para Honda Cb650r'),
+        ('chain', 'en', 'Chain Care & Adjustment / Guide / Honda CB650R'),
+        (
+          'oil',
+          'pt',
+          'Troca do Óleo e Filtro do Motor Honda CB 650R ( DETALHADO )',
+        ),
+        ('brakes', 'en', 'HONDA CB650R - Brake fluid change FRONT & REAR'),
+        (
+          'coolant',
+          'en',
+          'Honda CB650R CBR650R Changing Coolant, Repairing Oil Leak From '
+              'Water Pump.',
+        ),
+      ]) {
+        final search = job(guide, language);
+        expect(
+          videoRefusal(search, _video(title: title)),
+          isNull,
+          reason: title,
+        );
+      }
+    });
+
+    test('a how-to comes before a more viewed video', () {
+      final picked = pickVideo(cb, [
+        _video(title: 'CB650R 20,000 km service', views: 900000),
+        _video(
+          id: 'bbbbbbbbbbb',
+          title: 'How to service a Honda CB650R',
+          views: 2000,
+        ),
+      ]);
+      expect(picked?.id, 'bbbbbbbbbbb');
+      expect(isHowToVideo(_video(title: 'Como trocar o óleo')), isTrue);
+      expect(isHowToVideo(_video(title: 'CB650R service')), isFalse);
+    });
+  });
+
   group('pickVideo', () {
     test('the most viewed and liked of those kept', () {
       final picked = pickVideo(_chainEn, [
