@@ -151,9 +151,81 @@ bool _holds(List<String> words, String phrase) {
   return false;
 }
 
-/// Shortest and longest video kept: no Shorts, no hours-long streams.
-const minVideoSeconds = 60;
+/// Shortest and longest video kept: no Shorts (up to 3 minutes since
+/// 2024), no hours-long streams.
+const minVideoSeconds = 3 * 60;
 const maxVideoSeconds = 45 * 60;
+
+/// Words (compared without accents) of a title that is not a guide to the
+/// job: a fault, a price or a vlog, a review, a change to the bike (its A2
+/// restriction).
+const offTopicVideoWords = [
+  'problema',
+  'problemas',
+  'cronico',
+  'defeito',
+  'avaria',
+  'surpresa',
+  'valor',
+  'preco',
+  'custo',
+  'quanto custa',
+  'limitacao',
+  'restricao',
+  'problem',
+  'problems',
+  'issue',
+  'issues',
+  'fail',
+  'failure',
+  'cost',
+  'price',
+  'restriction',
+  'derestrict',
+  'lams',
+  'a2',
+  'review',
+  'vlog',
+  'unboxing',
+];
+
+/// Words of a title that shows how to do the job; such a video ranks
+/// before any other ([pickVideo]).
+const howToVideoWords = [
+  'como',
+  'trocar',
+  'troca',
+  'mudar',
+  'mudanca',
+  'limpar',
+  'limpeza',
+  'lubrificar',
+  'lubrificacao',
+  'ajustar',
+  'ajuste',
+  'substituir',
+  'substituicao',
+  'verificar',
+  'passo a passo',
+  'tutorial',
+  'how to',
+  'change',
+  'changing',
+  'replace',
+  'replacing',
+  'clean',
+  'cleaning',
+  'lube',
+  'adjust',
+  'adjustment',
+  'check',
+  'checking',
+  'guide',
+  'diy',
+  'step by step',
+];
+
+final _shortsTag = RegExp(r'#shorts?\b', caseSensitive: false);
 
 /// Why [video] can't be [search]'s; null when it can.
 String? videoRefusal(VideoSearch search, YouTubeVideo video) {
@@ -161,13 +233,26 @@ String? videoRefusal(VideoSearch search, YouTubeVideo video) {
   if (video.live) return 'live';
   if (video.durationSeconds < minVideoSeconds) return 'too short';
   if (video.durationSeconds > maxVideoSeconds) return 'too long';
+  // A Short's title is mostly tags; a guide's names its job.
+  if (_shortsTag.hasMatch(video.title) ||
+      '#'.allMatches(video.title).length >= 3) {
+    return 'a Short';
+  }
   final words = titleWords(video.title);
   if (!search.names.any((n) => namesModel(words, n))) return 'other model';
   final jobWords = guideVideoWords[search.guide]?[search.language]?.title;
   if (jobWords == null || !jobWords.any((w) => _holds(words, w))) {
     return 'other job or language';
   }
+  if (offTopicVideoWords.any((w) => _holds(words, w))) return 'not a guide';
   return null;
+}
+
+/// Whether [video]'s title says how to do the job ("como trocar",
+/// "how to", "DIY").
+bool isHowToVideo(YouTubeVideo video) {
+  final words = titleWords(video.title);
+  return howToVideoWords.any((w) => _holds(words, w));
 }
 
 /// How good a kept video is: its views (by orders of magnitude) and the
@@ -178,12 +263,19 @@ double videoScore(YouTubeVideo video) =>
     (video.views == 0 ? 0 : math.min(video.likes / video.views * 40, 2));
 
 /// The best of [videos] for [search] by the rules above; null when none
-/// is kept. Ties go to the earlier (more relevant to YouTube).
+/// is kept. A how-to ([isHowToVideo]) comes before any other, then the
+/// higher [videoScore]; ties go to the earlier (more relevant to YouTube).
 YouTubeVideo? pickVideo(VideoSearch search, List<YouTubeVideo> videos) {
   YouTubeVideo? best;
   for (final video in videos) {
     if (videoRefusal(search, video) != null) continue;
-    if (best == null || videoScore(video) > videoScore(best)) best = video;
+    if (best == null || _better(video, best)) best = video;
   }
   return best;
+}
+
+bool _better(YouTubeVideo a, YouTubeVideo b) {
+  final (howToA, howToB) = (isHowToVideo(a), isHowToVideo(b));
+  if (howToA != howToB) return howToA;
+  return videoScore(a) > videoScore(b);
 }

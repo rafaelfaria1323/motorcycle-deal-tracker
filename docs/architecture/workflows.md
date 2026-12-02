@@ -102,9 +102,11 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   (`model_videos_to_check`, at most 60
                                   searches, 6,000 of the 10,000 free daily
                                   units); videos/video_picker.dart keeps
-                                  public, embeddable, 1-45 min videos
+                                  public, embeddable, 3-45 min videos
                                   naming the model and the job (in the
-                                  language's words) and picks by views and
+                                  language's words), no Shorts or fault,
+                                  price or restriction titles (N.165), and
+                                  picks how-tos first, then by views and
                                   likes; `store_model_video` keeps it (or
                                   none); the picks in the run's summary
 .github/workflows/backup.yml      The weekly database backup (N.79):

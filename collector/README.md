@@ -243,8 +243,10 @@ owned model's guides in pt and en never searched or searched `--days` (30)
 ago, at most `--max` (60); `videos/youtube_client.dart` searches YouTube's
 Data API (embeddable, safe search, the language; the key in a header, one
 request a second) and reads the videos' facts; `videos/video_picker.dart`
-keeps the public, embeddable, 1-45 minute ones whose title names the model
-and the job in the language's words, and picks by views and likes;
+keeps the public, embeddable, 3-45 minute ones whose title names the model
+and the job in the language's words, refuses Shorts (their tags) and
+titles about a fault, a price or a restriction (N.165), and picks a how-to
+first, then by views and likes;
 `store_model_video` keeps it, or none (`videos/video_step.dart`, report in
 the run's summary). A refused key or the day's units used up stops the
 run. It, `bin/model_specs.dart` and `bin/text_audit.dart`

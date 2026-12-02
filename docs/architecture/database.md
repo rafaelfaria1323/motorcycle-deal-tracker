@@ -181,6 +181,8 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   video)` replaces the row (a null video: none found). Both service role
   only (`VideosStore`, `bin/videos.dart`). The app embeds the rows in the
   owned bikes' query (`model_videos(...)` inside `motorcycles`).
+  N.165's migration `20261202194429_model_videos_recheck.sql` dated every
+  stored search 2000-01-01, so the tighter picking rules ran on all of them.
 - Watchdog: pg_cron job `collection-watchdog` (`20 * * * *`) runs
   `check_collection_runs()`: no run recorded for 9 h keeps an admin
   notice (`collection_stopped`), repeated once a day; the next run keeps
