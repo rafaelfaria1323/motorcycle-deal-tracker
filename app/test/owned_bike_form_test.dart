@@ -2,14 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/core/widgets/searchable_picker.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/owned_bike.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/widgets/owned_bike_form.dart';
 
 import '../integration_test/support/interface_fixture.dart';
 
-// "A minha mota" with any model (N.120): besides the followed models, the
-// form offers "Outra marca ou modelo…", and the model picked there is the
-// bike's.
+// "A minha mota" with any model (N.120, N.171): the catalog behind a search
+// box, and "Outra marca ou modelo…" for any other; the model picked there
+// is the bike's.
 void main() {
   setUpAll(loadInterfaceFonts);
 
@@ -56,9 +57,7 @@ void main() {
   }
 
   Future<void> chooseOther(WidgetTester tester) async {
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Outra marca ou modelo…').last);
+    await tester.tap(find.widgetWithText(TextButton, 'Outra marca ou modelo…'));
     await tester.pumpAndSettle();
   }
 
@@ -95,7 +94,7 @@ void main() {
       onResult: (bike) => saved = bike,
     );
 
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(SearchablePickerField<OwnedBikeModel>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Yamaha MT-07').last);
     await tester.pumpAndSettle();
@@ -106,6 +105,42 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
     expect(saved?.motorcycleId, 'mt07');
+  });
+
+  // N.171: the whole catalog behind a search box, so a CB650R is found
+  // by typing it.
+  testWidgets('the model is found by searching the catalog', (tester) async {
+    OwnedBikeDraft? saved;
+    await open(
+      tester,
+      models: const [
+        (id: 'cb650r', name: 'Honda CB650R'),
+        (id: 'cbr650r', name: 'Honda CBR650R'),
+        (id: 'mt07', name: 'Yamaha MT-07'),
+      ],
+      pickOther: () async => null,
+      onResult: (bike) => saved = bike,
+    );
+
+    await tester.tap(find.byType(SearchablePickerField<OwnedBikeModel>));
+    await tester.pumpAndSettle();
+    final dialog = find.byType(AlertDialog).last;
+    await tester.enterText(
+      find.descendant(of: dialog, matching: find.byType(TextField)),
+      'cb650',
+    );
+    await tester.pump();
+    expect(
+      find.descendant(of: dialog, matching: find.byType(ListTile)),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Honda CB650R').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'Ano'), '2024');
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(saved?.motorcycleId, 'cb650r');
   });
 
   // N.168: the switch only for a model and year with Honda's E-Clutch,

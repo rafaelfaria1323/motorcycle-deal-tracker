@@ -53,6 +53,13 @@ class _AddModelSheetState extends State<_AddModelSheet> {
   final _cc = TextEditingController();
   final _year = TextEditingController(text: '${DateTime.now().year - 3}');
   final _aliases = TextEditingController();
+
+  /// The picked model's name, editable (N.171): a site's model can be a
+  /// family ("CB"), and the person names their own version ("CB650R").
+  final _name = TextEditingController();
+
+  /// The name was typed, so a new pick or engine size no longer rewrites it.
+  bool _nameEdited = false;
   Map<String, String> _problems = const {};
 
   List<SiteMake>? _makes;
@@ -68,12 +75,12 @@ class _AddModelSheetState extends State<_AddModelSheet> {
   void initState() {
     super.initState();
     _loadMakes();
-    _cc.addListener(() => setState(() {}));
+    _cc.addListener(() => setState(_syncName));
   }
 
   @override
   void dispose() {
-    for (final c in [_brand, _model, _cc, _year, _aliases]) {
+    for (final c in [_brand, _model, _cc, _year, _aliases, _name]) {
       c.dispose();
     }
     super.dispose();
@@ -97,6 +104,8 @@ class _AddModelSheetState extends State<_AddModelSheet> {
     setState(() {
       _make = make;
       _picked = null;
+      _nameEdited = false;
+      _syncName();
       _makeModels = const [];
       _loadingModels = true;
       _modelsProblem = null;
@@ -122,7 +131,14 @@ class _AddModelSheetState extends State<_AddModelSheet> {
   /// The engine size typed, null when empty or invalid.
   int? get _engineCc => parseEngineCc(_cc.text, language: context.language).cc;
 
-  /// What the picker gives: the name and the searches.
+  /// The name field follows the pick and the engine size until typed in.
+  void _syncName() {
+    if (_nameEdited) return;
+    final picked = _picked;
+    _name.text = picked == null ? '' : pickedModelName(picked.name, _engineCc);
+  }
+
+  /// What the picker gives: the name (as typed, N.171) and the searches.
   ({String brand, String model, String standvirtual, String? olx})?
   get _fromPicker {
     final make = _make;
@@ -131,7 +147,10 @@ class _AddModelSheetState extends State<_AddModelSheet> {
     final olx = olxModelFor(_makeModels, picked);
     return (
       brand: make.name,
-      model: pickedModelName(picked.name, _engineCc),
+      model: switch (_name.text.trim()) {
+        '' => pickedModelName(picked.name, _engineCc),
+        final typed => typed,
+      },
       standvirtual: standvirtualSearchFor(make.id, picked.id, _engineCc),
       olx: olx == null ? null : olxSearchFor(olx.makeId, olx.id),
     );
@@ -238,7 +257,10 @@ class _AddModelSheetState extends State<_AddModelSheet> {
           itemLabel: (m) => m.name,
           selected: _picked,
           errorText: _problems['model'],
-          onSelected: (m) => setState(() => _picked = m),
+          onSelected: (m) => setState(() {
+            _picked = m;
+            _syncName();
+          }),
         ),
       ),
     ];
@@ -304,6 +326,20 @@ class _AddModelSheetState extends State<_AddModelSheet> {
                 keyboard: TextInputType.number,
                 helper: context.strings.leaveBlankForAllEngineSizesForExample,
               ),
+              if (_usePicker && _picked != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: TextField(
+                    controller: _name,
+                    onChanged: (_) => setState(() => _nameEdited = true),
+                    decoration: InputDecoration(
+                      labelText: context.strings.pickedModelNameLabel,
+                      helperText: context.strings.pickedModelNameHelp,
+                      helperMaxLines: 4,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
               if (picked != null && !forValue)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),

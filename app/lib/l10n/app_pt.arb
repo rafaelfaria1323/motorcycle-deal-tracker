@@ -4043,6 +4043,14 @@
   "@searchModel": {
     "description": "Interface text in searchable_picker / add_model_sheet."
   },
+  "pickedModelNameLabel": "Nome do modelo",
+  "@pickedModelNameLabel": {
+    "description": "Label of the editable model name after a site model is picked in add_model_sheet (N.171)."
+  },
+  "pickedModelNameHelp": "Os sites juntam por vezes várias versões num só modelo (CB para a CB650R e a CB650F). Escreva o nome exato da sua, por exemplo CB650R.",
+  "@pickedModelNameHelp": {
+    "description": "Helper under the editable model name in add_model_sheet (N.171)."
+  },
   "nothingFound": "Nada encontrado",
   "@nothingFound": {
     "description": "Interface text in searchable_picker / add_model_sheet."
