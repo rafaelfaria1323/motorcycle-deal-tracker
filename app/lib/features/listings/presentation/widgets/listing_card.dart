@@ -14,6 +14,7 @@ import 'listing_photo.dart';
 import 'photo_tag.dart';
 import 'price_change_tag.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/photo_pill.dart';
 
 class const ListingCard({
   required final Listing listing,
@@ -185,7 +186,7 @@ class const _CardPhoto({
               right: 12,
               child: Align(
                 alignment: Alignment.bottomLeft,
-                child: _PhotoPill(context.strings.removed),
+                child: PhotoPill(context.strings.removed),
               ),
             ),
           if (onFavourite != null || favourite)
@@ -632,28 +633,6 @@ class const _CardFooter({
           else
             const SizedBox(height: 48, width: 8),
         ],
-      ),
-    );
-  }
-}
-
-/// "Removido" on the photo, on a dark scrim.
-class const _PhotoPill(final String text) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.photoPillScrim,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTheme.onPhotoLabel,
-        ),
       ),
     );
   }

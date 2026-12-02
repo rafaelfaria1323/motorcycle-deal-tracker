@@ -7,16 +7,22 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/platform/open_ad.dart';
 import '../../../../core/platform/video_embed.dart';
+import '../../../../core/widgets/photo_pill.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../domain/entities/guide_video.dart';
 import '../maintenance_guide_text.dart';
 
-/// A guide's chosen video (N.164): its still with a play button, which
-/// plays it in the app where it can ([canEmbedVideo]) and opens it on
-/// YouTube elsewhere; its title and channel below. The title and channel
-/// are the author's own, never translated.
-class const GuideVideoCard({required final GuideVideo video, super.key})
-    extends StatefulWidget {
+/// A guide's chosen video (N.164): its still, all of it a play button,
+/// with its length on it as YouTube shows it; tapped, it plays in the app
+/// where it can ([canEmbedVideo]) and opens on YouTube elsewhere. Its
+/// title (two lines at most) and channel below, then one quiet row: open
+/// it on YouTube, and [onMoreVideos] (the guide's YouTube search). The
+/// title and channel are the author's own, never translated.
+class const GuideVideoCard({
+  required final GuideVideo video,
+  required final VoidCallback onMoreVideos,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<GuideVideoCard> createState() => _GuideVideoCardState();
 }
@@ -51,7 +57,8 @@ class _GuideVideoCardState extends State<GuideVideoCard> {
     final strings = context.strings;
     final theme = Theme.of(context);
     final video = widget.video;
-    final facts = videoFacts(video);
+    final length = videoLength(video);
+    final channel = videoChannel(video);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -63,48 +70,101 @@ class _GuideVideoCardState extends State<GuideVideoCard> {
               color: AppColors.photoBackdrop,
               child: _playing
                   ? videoEmbed(videoEmbedUrl(video.videoId))
-                  : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.network(
-                          videoThumbnailUrl(video.videoId).toString(),
-                          fit: BoxFit.cover,
-                          webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                        Center(
-                          child: IconButton(
-                            iconSize: 40,
-                            tooltip: strings.guidePlayVideo,
-                            onPressed: _play,
-                            icon: const Icon(Icons.play_arrow_rounded),
-                            style: IconButton.styleFrom(
-                              backgroundColor: AppColors.photoPillScrim,
-                              foregroundColor: AppColors.onPhoto,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  : _Still(video: video, length: length, onPlay: _play),
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        Text(video.title, style: theme.textTheme.titleSmall),
-        if (facts.isNotEmpty)
-          Text(
-            facts,
-            style: AppTheme.figureLabel(context),
+        const SizedBox(height: 10),
+        Text(
+          video.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleSmall,
+        ),
+        if (channel != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              channel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTheme.figureLabel(context),
+            ),
           ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: () => unawaited(_openOnYouTube()),
-            icon: const Icon(Icons.open_in_new),
-            label: Text(strings.guideOpenOnYouTube),
-          ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 4,
+          children: [
+            TextButton.icon(
+              onPressed: () => unawaited(_openOnYouTube()),
+              icon: const Icon(Icons.open_in_new),
+              label: Text(strings.guideOpenOnYouTube),
+            ),
+            TextButton.icon(
+              onPressed: widget.onMoreVideos,
+              icon: const Icon(Icons.search),
+              label: Text(strings.guideMoreVideos),
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+/// The video's still before it plays: one tap target over all of it, the
+/// play button in the middle and the length in the corner.
+class const _Still({
+  required final GuideVideo video,
+  required final String? length,
+  required final VoidCallback onPlay,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final length = this.length;
+    return Semantics(
+      button: true,
+      label: videoPlayLabel(video, language: context.language),
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onPlay,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.network(
+                videoThumbnailUrl(video.videoId).toString(),
+                fit: BoxFit.cover,
+                webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+              const Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.photoPillScrim,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(10),
+                    child: Icon(
+                      Icons.play_arrow_rounded,
+                      size: 40,
+                      color: AppColors.onPhoto,
+                    ),
+                  ),
+                ),
+              ),
+              if (length != null)
+                PositionedDirectional(
+                  end: 8,
+                  bottom: 8,
+                  child: PhotoPill(length),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

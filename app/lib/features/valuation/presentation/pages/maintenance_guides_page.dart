@@ -134,6 +134,21 @@ class const MaintenanceGuidePage({
             ),
             gap,
           ],
+          // The video first when there is one: watch it, then follow the
+          // steps (N.166).
+          if (video != null) ...[
+            SectionCard(
+              title: strings.guideVideos,
+              footnote: strings.guideVideosNote,
+              children: [
+                GuideVideoCard(
+                  video: video,
+                  onMoreVideos: () => unawaited(_watch(context)),
+                ),
+              ],
+            ),
+            gap,
+          ],
           SectionCard(
             title: strings.guideSteps,
             children: [
@@ -166,31 +181,23 @@ class const MaintenanceGuidePage({
               BulletLine(text.caution, icon: Icons.warning_amber_rounded),
             ],
           ),
-          gap,
-          SectionCard(
-            title: strings.guideVideos,
-            footnote: strings.guideVideosNote,
-            children: [
-              if (video != null) ...[
-                GuideVideoCard(video: video),
-                const SizedBox(height: 8),
+          if (video == null) ...[
+            gap,
+            SectionCard(
+              title: strings.guideVideos,
+              footnote: strings.guideVideosNote,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.icon(
+                    onPressed: () => unawaited(_watch(context)),
+                    icon: const Icon(Icons.play_circle_outline),
+                    label: Text(strings.guideWatchVideos),
+                  ),
+                ),
               ],
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: video == null
-                    ? FilledButton.icon(
-                        onPressed: () => unawaited(_watch(context)),
-                        icon: const Icon(Icons.play_circle_outline),
-                        label: Text(strings.guideWatchVideos),
-                      )
-                    : OutlinedButton.icon(
-                        onPressed: () => unawaited(_watch(context)),
-                        icon: const Icon(Icons.search),
-                        label: Text(strings.guideMoreVideos),
-                      ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ],
       ),
     );

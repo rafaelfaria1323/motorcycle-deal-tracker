@@ -177,21 +177,49 @@ void main() {
       });
     });
 
-    test('the channel and the length', () {
-      expect(videoFacts(oilPt), 'Garagem · 12:05');
-      expect(videoFacts(oilEn), '');
+    test('the length as YouTube writes it', () {
+      expect(videoLength(oilPt), '12:05');
+      expect(videoLength(oilEn), isNull);
       expect(
-        videoFacts(
+        videoLength(
           const GuideVideo(
             guide: 'service',
             language: 'en',
             videoId: 'ddddddddddd',
             title: 'Service',
-            channel: ' ',
             durationSeconds: 3725,
           ),
         ),
         '1:02:05',
+      );
+    });
+
+    test('the channel, none when blank', () {
+      expect(videoChannel(oilPt), 'Garagem');
+      expect(videoChannel(oilEn), isNull);
+      expect(
+        videoChannel(
+          const GuideVideo(
+            guide: 'oil',
+            language: 'pt',
+            videoId: 'eeeeeeeeeee',
+            title: 'Óleo',
+            channel: ' ',
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test("the still's label names the video", () {
+      expect(
+        videoPlayLabel(oilPt),
+        '${AppLanguage.portuguese.messages.guidePlayVideo}: '
+        'Mudar o óleo da MT-07',
+      );
+      expect(
+        videoPlayLabel(oilEn, language: .english),
+        '${AppLanguage.english.messages.guidePlayVideo}: MT-07 oil change',
       );
     });
   });
