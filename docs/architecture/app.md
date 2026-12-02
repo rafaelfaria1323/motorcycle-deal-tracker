@@ -52,13 +52,17 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   per line; `videoSearchUrl`, a YouTube search for the bike and the job,
   opened with `openAd`), `maintenance_guides_page.dart`, routes
   `/maintenance?bike=&owned=` and `/maintenance-guide?guide=&bike=&owned=`,
-  linked from each bike's card and its next service and valve check;
+  linked from each bike's card and its next service and valve check, and
+  from the page's own "Guias de manutenção" tile, which opens the bike's
+  guides when the account has one bike and the general ones otherwise,
+  N.167;
   "Valores do manual", N.163: `BikeCareSheet`, read with the owned bikes
   only (`ListingModel.careSheetColumns`), `care_sheet_text.dart`
   (`careFacts`, `guideCareItems`, `manualLink`: https on the makers'
   sites only), `CareSheetSection` on each bike's card, and in a guide
-  "Valores da sua mota" for the bike `owned` names, found in
-  `OwnedBikesCubit` by the router); the guides' videos, N.164:
+  "Valores da sua mota" for the bike `owned` names, through
+  `OwnedBikeGuide`, which follows `OwnedBikesCubit` and loads it when the
+  app opens straight on the guide, N.167); the guides' videos, N.164:
   `GuideVideo` (`model_videos`, embedded in the owned bikes' query,
   `guideVideosFrom`), `guideVideo` (the app's language first, else the
   other), `GuideVideoCard` (YouTube's still, all of it one play button,

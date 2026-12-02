@@ -162,7 +162,9 @@ class _MyBikesPageState extends State<MyBikesPage> {
                       bike: bike,
                       settings: _settings,
                     ),
-                  // Every guide, for any bike (N.162).
+                  // Every guide (N.162): for the account's bike when it
+                  // has one, so its videos and figures come too (N.167);
+                  // with several, each card has its own button.
                   Card(
                     clipBehavior: Clip.antiAlias,
                     child: ListTile(
@@ -171,7 +173,13 @@ class _MyBikesPageState extends State<MyBikesPage> {
                       subtitle: Text(context.strings.maintenanceGuidesSubtitle),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => unawaited(
-                        context.push(AppRoutes.maintenanceGuides()),
+                        context.push(switch (state.bikes) {
+                          [final only] => AppRoutes.maintenanceGuides(
+                            bike: only.name,
+                            owned: only.id,
+                          ),
+                          _ => AppRoutes.maintenanceGuides(),
+                        }),
                       ),
                     ),
                   ),

@@ -10,13 +10,12 @@ import '../../features/listings/presentation/cubit/listings_cubit.dart';
 import '../../features/saved_searches/presentation/cubit/saved_searches_cubit.dart';
 import '../../features/compare/presentation/compare_text.dart';
 import '../../features/alerts/presentation/pages/alerts_page.dart';
-import '../../features/valuation/domain/entities/owned_bike.dart';
-import '../../features/valuation/presentation/cubit/owned_bikes_cubit.dart';
 import '../../features/valuation/presentation/pages/ad_shortcut_page.dart';
 import '../../features/valuation/presentation/pages/bike_value_page.dart';
 import '../../features/valuation/presentation/maintenance_guide_text.dart';
 import '../../features/valuation/presentation/pages/maintenance_guides_page.dart';
 import '../../features/valuation/presentation/pages/my_bikes_page.dart';
+import '../../features/valuation/presentation/widgets/owned_bike_guide.dart';
 import '../../features/compare/presentation/pages/compare_page.dart';
 import '../../features/listings/presentation/pages/dashboard_page.dart';
 import '../../features/listings/presentation/pages/dealer_page.dart';
@@ -222,14 +221,13 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final bike = state.uri.queryParameters['bike'];
         final owned = state.uri.queryParameters['owned'];
-        final ownedBike = _ownedBike(owned);
         return switch (guideNamed(state.uri.queryParameters['guide'])) {
-          final guide? => MaintenanceGuidePage(
+          final guide? when owned != null => OwnedBikeGuide(
             guide: guide,
             bike: bike,
-            sheet: ownedBike?.careSheet,
-            videos: ownedBike?.videos ?? const [],
+            owned: owned,
           ),
+          final guide? => MaintenanceGuidePage(guide: guide, bike: bike),
           null => MaintenanceGuidesPage(bike: bike, owned: owned),
         };
       },
@@ -264,10 +262,3 @@ final appRouter = GoRouter(
     ),
   ],
 );
-
-/// The account's bike [owned], for its manual's figures (N.163) and its
-/// model's guide videos (N.164), when its bikes are loaded (a guide opened
-/// from "A minha mota"); null for any other guide, such as a link opened
-/// before they are.
-OwnedBike? _ownedBike(String? owned) =>
-    owned == null ? null : getIt<OwnedBikesCubit>().state.byId(owned);
