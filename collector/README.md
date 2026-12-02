@@ -295,7 +295,7 @@ Secrets go in `collector/.env` (gitignored): `SUPABASE_URL`,
 ## Code layout
 
 ```text
-bin/        entry points (refresh, fetch, collector, enrich, photos, searches, report_run, push_test, admin_notices, weekly_summary, text_audit, score_check, spelling_check, model_specs;
+bin/        entry points (refresh, fetch, collector, enrich, photos, searches, report_run, push_test, admin_notices, weekly_summary, text_audit, score_check, spelling_check, model_specs, videos;
             `--help` lists each one's options, package args)
 lib/        fetcher, site adapters and mappers, model matching, store, run steps
 test/       unit tests
