@@ -121,6 +121,7 @@ class const _Still({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final length = this.length;
     return Semantics(
       button: true,
       label: videoPlayLabel(video, language: context.language),
