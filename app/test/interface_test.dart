@@ -2496,15 +2496,23 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        final withVideo = location.contains('guide=oil');
         final end = location.startsWith(AppRoutes.maintenanceGuidePath)
             ? find.text(
-                location.contains('guide=oil')
-                    ? language.messages.guideMoreVideos
+                // With a video, its section comes before the steps and the
+                // page ends with the cautions (N.166).
+                withVideo
+                    ? language.messages.guideCaution
                     : language.messages.guideWatchVideos,
               )
             : find.text(
                 guideText(MaintenanceGuide.valves, language: language).title,
               );
+        if (withVideo) {
+          final more = find.text(language.messages.guideMoreVideos);
+          await _reveal(tester, more);
+          expect(more, findsOneWidget, reason: location);
+        }
         await _reveal(tester, end);
         expect(end, findsOneWidget, reason: location);
         expect(tester.takeException(), isNull, reason: location);

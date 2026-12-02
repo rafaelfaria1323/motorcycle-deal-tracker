@@ -176,28 +176,31 @@ Uri videoThumbnailUrl(String videoId) =>
 /// YouTube's embedded player for the video, without its cookies until it
 /// plays (youtube-nocookie), starting at once (the tap chose it), with
 /// only the same channel's videos at the end.
-Uri videoEmbedUrl(String videoId) =>
-    Uri.https('www.youtube-nocookie.com', '/embed/$videoId', {
-      'rel': '0',
-      'playsinline': '1',
-      'autoplay': '1',
-    });
+Uri videoEmbedUrl(String videoId) => Uri.https(
+  'www.youtube-nocookie.com',
+  '/embed/$videoId',
+  {'rel': '0', 'playsinline': '1', 'autoplay': '1'},
+);
 
-/// The line under a video's title: its channel and length ("Garagem ·
-/// 12:05"); empty when both are unknown. The channel is the author's own
-/// name, never translated.
-String videoFacts(GuideVideo video) {
+/// A video's length as YouTube writes it on the still ("12:05",
+/// "1:02:05"); null when unknown.
+String? videoLength(GuideVideo video) {
   final seconds = video.durationSeconds;
-  final length = seconds == null || seconds <= 0
-      ? null
-      : seconds >= 3600
+  if (seconds == null || seconds <= 0) return null;
+  return seconds >= 3600
       ? '${seconds ~/ 3600}:${_two(seconds % 3600 ~/ 60)}:${_two(seconds % 60)}'
       : '${seconds ~/ 60}:${_two(seconds % 60)}';
-  final channel = video.channel?.trim();
-  return [
-    if (channel != null && channel.isNotEmpty) channel,
-    ?length,
-  ].join(' · ');
 }
+
+/// The video's channel, null when it has none or only spaces.
+String? videoChannel(GuideVideo video) {
+  final channel = video.channel?.trim() ?? '';
+  return channel.isEmpty ? null : channel;
+}
+
+/// What a screen reader says for the video's still: the action and the
+/// video's own title ("Ver o vídeo: Mudar o óleo da MT-07").
+String videoPlayLabel(GuideVideo video, {AppLanguage language = .portuguese}) =>
+    '${language.messages.guidePlayVideo}: ${video.title}';
 
 String _two(int n) => n.toString().padLeft(2, '0');
