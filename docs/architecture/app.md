@@ -45,7 +45,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   the form's parts in `TypedAdFields`, `ComparableYearsFields` and
   `CheckAdSourceFields`; the
   purchase form lists the whole catalog (`ownedBikeModels`, N.170;
-  editing can change the model), any other model through "Outra marca
+  editing can change the model) behind a search box (N.171), any other model through "Outra marca
   ou modelo…", N.120, without collecting it
   (N.121: only following or asking its value does); its value
   month by month, `owned_bike_values`, kept and pushed by the Monday

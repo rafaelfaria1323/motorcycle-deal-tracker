@@ -139,6 +139,36 @@ void main() {
     expect(result?.minYear, 2022);
   });
 
+  // N.171: a site's model can be a family; the person names their version
+  // and the site's searches stay.
+  testWidgets('the picked name can be corrected', (tester) async {
+    NewModel? result;
+    await open(tester, _Catalog(), (value) => result = value);
+    await pickBrand(tester);
+    await tester.tap(find.byType(SearchablePickerField<SiteModel>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forza').last);
+    await tester.pumpAndSettle();
+
+    await enter(tester, 'Cilindrada (opcional)', '350');
+    final name = find.widgetWithText(TextField, 'Nome do modelo');
+    expect(tester.widget<TextField>(name).controller?.text, 'Forza 350');
+    await enter(tester, 'Nome do modelo', 'Forza 350 Sport');
+    await enter(tester, 'Cilindrada (opcional)', '300');
+    expect(
+      tester.widget<TextField>(name).controller?.text,
+      'Forza 350 Sport',
+      reason: 'a typed name stays',
+    );
+    await submit(tester);
+
+    expect(result?.model, 'Forza 350 Sport');
+    expect(
+      result?.standvirtualSearch,
+      'https://www.standvirtual.com/motos/honda/forza/q-300',
+    );
+  });
+
   testWidgets('the open list has a search box that narrows it', (tester) async {
     await open(
       tester,

@@ -31,7 +31,8 @@ by every import from the search pages; view `site_makes` for the brands;
 both lists in name order, each opening with a search box:
 `SearchablePickerField`, `core/widgets/`, `core/formatting/name_search.dart`),
 optional engine size (name "Forza 350", Standvirtual `q-350`, engine range
-+-10 %; a model named with a size but added without one gets that size's
++-10 %; the name can then be corrected, N.171: "CB650R" for Standvirtual's
+family "CB" + 650, the searches unchanged; a model named with a size but added without one gets that size's
 range, `engine_range_from_name`), or brand and model entered by name.
 Both OLX and Standvirtual are always searched: `ensure_model_searches()`
 keeps existing addresses and fills missing ones with `catalog_search_url()`

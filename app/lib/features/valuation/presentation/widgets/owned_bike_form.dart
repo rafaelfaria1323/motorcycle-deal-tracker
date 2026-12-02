@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/searchable_picker.dart';
 import '../../../../app/di/injection.dart';
 import '../../domain/entities/owned_bike.dart';
 import '../../domain/repositories/owned_bikes_repository.dart';
@@ -50,8 +51,6 @@ Future<Map<String, int>> eClutchModels() => getIt<OwnedBikesRepository>()
     .eClutchModels()
     .catchError((Object _) => const <String, int>{});
 
-/// The dropdown's "Outra marca ou modelo…" item.
-const _otherModel = '';
 
 class const _OwnedBikeForm({
   required final String? title,
@@ -81,12 +80,10 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
   late bool _eClutch = widget.initial?.eClutch ?? false;
   bool _invalid = false;
 
-  /// Models picked with "Outra marca ou modelo…", added to the dropdown.
+  /// Models picked with "Outra marca ou modelo…", added to the list.
   final _added = <OwnedBikeModel>[];
 
-  /// Rebuilds the dropdown when a pick is cancelled (back to the choice
-  /// before) or made outside it.
-  int _resets = 0;
+  List<OwnedBikeModel> get _models => [...widget.models, ..._added];
 
   @override
   void initState() {
@@ -138,7 +135,6 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
         }
         _motorcycleId = picked.id;
       }
-      _resets++;
     });
   }
 
@@ -196,30 +192,25 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
                   (widget.models.isNotEmpty || widget.pickOther != null))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: DropdownButtonFormField<String>(
-                    key: ValueKey(_resets),
-                    initialValue: _motorcycleId,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: strings.myBikeModelLabel,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final m in [...widget.models, ..._added])
-                        DropdownMenuItem(value: m.id, child: Text(m.name)),
-                      if (widget.pickOther != null)
-                        DropdownMenuItem(
-                          value: _otherModel,
-                          child: Text(strings.bikeValueOtherModel),
-                        ),
-                    ],
-                    onChanged: (id) {
-                      if (id == _otherModel) {
-                        unawaited(_pickOther());
-                      } else {
-                        setState(() => _motorcycleId = id);
-                      }
-                    },
+                  // A search box over the whole catalog (N.171).
+                  child: SearchablePickerField<OwnedBikeModel>(
+                    label: strings.myBikeModelLabel,
+                    searchHint: strings.searchModel,
+                    items: _models,
+                    enabled: _models.isNotEmpty,
+                    itemLabel: (m) => m.name,
+                    selected: _models
+                        .where((m) => m.id == _motorcycleId)
+                        .firstOrNull,
+                    onSelected: (m) => setState(() => _motorcycleId = m.id),
+                  ),
+                ),
+              if (fixed == null && widget.pickOther != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => unawaited(_pickOther()),
+                    child: Text(strings.bikeValueOtherModel),
                   ),
                 ),
               _number(_year, strings.myBikeYearLabel),

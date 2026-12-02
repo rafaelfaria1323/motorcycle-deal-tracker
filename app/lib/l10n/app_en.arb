@@ -656,6 +656,8 @@
   "loadingModels": "Loading models...",
   "searchMake": "Search makes",
   "searchModel": "Search models",
+  "pickedModelNameLabel": "Model name",
+  "pickedModelNameHelp": "The sites sometimes group several versions under one model (CB for the CB650R and the CB650F). Type the exact name of yours, for example CB650R.",
   "nothingFound": "Nothing found",
   "chooseMakeAndModelWeSearchOLXAnd": "Choose the make and model. We search OLX and Standvirtual automatically.",
   "engineSizeOptional": "Engine size (optional)",
