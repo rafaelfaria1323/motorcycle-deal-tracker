@@ -119,10 +119,7 @@ class YouTubeClient({
       'id': ids.take(50).join(','),
       'maxResults': '50',
     });
-    return [
-      for (final item in _items(body))
-        ?YouTubeVideo.fromItem(item),
-    ];
+    return [for (final item in _items(body)) ?YouTubeVideo.fromItem(item)];
   }
 
   List<Map<String, Object?>> _items(Object? body) => [
