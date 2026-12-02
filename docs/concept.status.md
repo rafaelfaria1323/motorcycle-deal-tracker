@@ -188,6 +188,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ Power and torque found for models whose API entry under the plain name lacks them, from the entry named with the engine size (N.156).
 ➕ ✅ An ad that says its offer is limited to the stock (or an edition, units, time) is no longer taken for an A2 version (N.157).
 ➕ ✅ A bike of 35 kW or less (or 350 cc, power unknown) is never taken for an A2 version, whatever its ad says (N.158).
+➕ ✅ An account that follows no model sees every collected model in Ofertas instead of an empty list (N.159).
 ➕ ✅ The app's copies of the database's rules are checked against it (N.141): collection hours, equipment and colour codes, ISV bands, the placeholder price, the normal yearly mileage and the photo hints; a test fails as soon as one side changes alone.
 ➕ ✅ A fairer dealer score and cheaper reads (N.134): placeholder prices no longer count as sharp changes, relists count half, a small dealer is weighed against the others, a typo's mileage put right is no warning, and the dealer figures and the sites' model lists cost a fraction.
 ➕ ✅ A clearer price history (N.128): the first, lowest and change at a glance, placeholder prices left out of the chart, each change against the previous real price, and every query's order stated.

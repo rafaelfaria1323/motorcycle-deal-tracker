@@ -102,7 +102,8 @@ same {title, body, url, tag} as a data message; UNREGISTERED is gone;
 without the secret they fail and the alert waits as for any failed push).
 Weekly summary (Mondays, `weekly_summary.dart`, pure logic in
 `notify/weekly_summary.dart` and `send_weekly_summaries.dart`): per account
-(`user_models`, its own models from its first year, as `in_my_models`),
+(`user_models`, its own models from its first year, as `in_my_models`;
+an account that follows none gets no summary of every model, N.159),
 kept in `weekly_summaries` (one row per account, the latest; owner-only
 RLS; `weeklySummaryJson`) for the app's "Resumo da semana" (`/summary`,
 pushed; `weekly_summary_text.dart`) and pushed to the account's devices

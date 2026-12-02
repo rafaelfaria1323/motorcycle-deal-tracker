@@ -53,7 +53,8 @@ migration; an unavailable table is reported as a preference load/save error.
 
 Screen names below use the Portuguese labels; English provides the same screens.
 
-- **Ofertas:** listings of your models (from your years), sorted by Deal Score (or
+- **Ofertas:** listings of your models (from your years; every collected model while
+  you follow none, N.159), sorted by Deal Score (or
   newest, cheapest, most expensive, nearest), with filters shown as chips
   (including several models at once, picked by brand, e.g. two of the
   Hondas; year and price from and to; the district, picked from the
@@ -245,7 +246,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
   model names are tucked under "Outros nomes do modelo"; a model's "Dados do
   modelo" correct its engine size and other names, and "Remover modelo"
   takes it out of the list, while no other account follows it), "Mercado por modelo"
-  (your models side by side: typical asking
+  (your models side by side, every collected model while you follow none,
+  N.159: typical asking
   price and its spread, the typical bike, time until leaving the market,
   price drops, depreciation, the price trend of the last weeks adjusted for
   year and km, with a small chart; cheapest first; above them "Comparar

@@ -2860,6 +2860,26 @@ CREATE FUNCTION public.gone_deals(p_motorcycle_id uuid, p_days integer DEFAULT 9
 $$;
 
 --
+-- Name: in_my_lists(public.motorcycles); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.in_my_lists(m public.motorcycles) RETURNS boolean
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  select case
+    when coalesce((auth.jwt() ->> 'is_anonymous')::boolean, true)
+      or not exists (select 1 from public.user_models u
+                     where u.user_id = auth.uid() and u.tracked)
+    then m.is_active
+    else exists (select 1 from public.user_models u
+                 where u.user_id = auth.uid()
+                   and u.motorcycle_id = m.id
+                   and u.tracked)
+  end
+$$;
+
+--
 -- Name: in_my_models(public.listings); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -2869,6 +2889,8 @@ CREATE FUNCTION public.in_my_models(l public.listings) RETURNS boolean
     AS $$
   select case
     when coalesce((auth.jwt() ->> 'is_anonymous')::boolean, true)
+      or not exists (select 1 from public.user_models u
+                     where u.user_id = auth.uid() and u.tracked)
     then exists (select 1 from public.motorcycles m
                  where m.id = l.motorcycle_id
                    and m.is_active
@@ -11663,6 +11685,14 @@ GRANT ALL ON FUNCTION public.github_token_status() TO service_role;
 REVOKE ALL ON FUNCTION public.gone_deals(p_motorcycle_id uuid, p_days integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.gone_deals(p_motorcycle_id uuid, p_days integer) TO service_role;
 GRANT ALL ON FUNCTION public.gone_deals(p_motorcycle_id uuid, p_days integer) TO authenticated;
+
+--
+-- Name: FUNCTION in_my_lists(m public.motorcycles); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.in_my_lists(m public.motorcycles) TO anon;
+GRANT ALL ON FUNCTION public.in_my_lists(m public.motorcycles) TO authenticated;
+GRANT ALL ON FUNCTION public.in_my_lists(m public.motorcycles) TO service_role;
 
 --
 -- Name: FUNCTION in_my_models(l public.listings); Type: ACL; Schema: public; Owner: -

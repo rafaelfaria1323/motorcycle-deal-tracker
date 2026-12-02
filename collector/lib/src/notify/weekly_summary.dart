@@ -161,7 +161,8 @@ String _bikeAndYear(SummaryListing l) =>
 typedef FollowedYears = ({int from, int? to});
 
 /// The listings of the models an account follows ([models]: catalog id
-/// -> its years), as the app's `in_my_models` picks them.
+/// -> its years), as the app's `in_my_models` picks them for an account
+/// that follows some (one that follows none sees every model there, N.159).
 List<SummaryListing> listingsFollowed(
   List<SummaryListing> listings,
   Map<String, FollowedYears> models,
