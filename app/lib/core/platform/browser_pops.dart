@@ -5,9 +5,10 @@
 /// in as the finger moves), so the app's own pop animation after it plays
 /// the same step twice.
 class BrowserPops {
-  /// How long after the browser's back the app's pop counts as that back:
-  /// longer than any page transition.
-  static const window = Duration(milliseconds: 1500);
+  /// How long after the browser's back a page transition that starts
+  /// counts as that back's: the app handles it within a few frames, and a
+  /// page opened later must still animate (N.174).
+  static const window = Duration(milliseconds: 500);
 
   bool _appBack = false;
   DateTime? _browserPopAt;
