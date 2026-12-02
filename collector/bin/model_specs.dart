@@ -42,12 +42,7 @@ Future<void> main(List<String> args) async {
         ask: api.motorcycles,
         store: store.store,
       );
-      final report = specsReport(outcomes);
-      stdout.write(report);
-      final path = Platform.environment['GITHUB_STEP_SUMMARY'];
-      if (path != null && path.isNotEmpty) {
-        File(path).writeAsStringSync(report, mode: FileMode.append);
-      }
+      writeReport(specsReport(outcomes));
       if (outcomes.any((o) => o.error != null)) exitCode = 1;
     } finally {
       httpClient.close();

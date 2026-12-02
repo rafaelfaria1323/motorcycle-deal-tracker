@@ -32,6 +32,7 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/p
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/price_change_tag.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/price_history_section.dart';
 import 'package:motorcycle_deal_tracker/features/settings/presentation/listing_card_preferences_tile.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/pages/maintenance_guides_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -2462,6 +2463,19 @@ void main() {
                 guide: guideNamed(state.uri.queryParameters['guide'])!,
                 bike: state.uri.queryParameters['bike'],
                 sheet: sheet,
+                // A chosen video (N.164), its title long, for the oil.
+                videos: const [
+                  GuideVideo(
+                    guide: 'oil',
+                    language: 'pt',
+                    videoId: 'aaaaaaaaaaa',
+                    title:
+                        'Yamaha MT-07: como mudar o óleo e o filtro em casa, '
+                        'passo a passo, com todas as ferramentas necessárias',
+                    channel: 'Uma garagem com um nome bastante comprido',
+                    durationSeconds: 3725,
+                  ),
+                ],
               ),
             ),
           ],
@@ -2483,7 +2497,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         final end = location.startsWith(AppRoutes.maintenanceGuidePath)
-            ? find.text(language.messages.guideWatchVideos)
+            ? find.text(
+                location.contains('guide=oil')
+                    ? language.messages.guideMoreVideos
+                    : language.messages.guideWatchVideos,
+              )
             : find.text(
                 guideText(MaintenanceGuide.valves, language: language).title,
               );

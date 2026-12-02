@@ -66,3 +66,7 @@ export 'src/store/score_check_store.dart';
 export 'src/store/spelling_check_store.dart';
 export 'src/store/specs_store.dart';
 export 'src/store/summary_store.dart';
+export 'src/store/videos_store.dart';
+export 'src/videos/video_picker.dart';
+export 'src/videos/video_step.dart';
+export 'src/videos/youtube_client.dart';

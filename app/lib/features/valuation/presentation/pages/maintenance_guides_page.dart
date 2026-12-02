@@ -12,9 +12,11 @@ import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../../listings/domain/entities/bike_care_sheet.dart';
 import '../../../listings/presentation/widgets/facts_card.dart';
+import '../../domain/entities/guide_video.dart';
 import '../care_sheet_text.dart';
 import '../maintenance_guide_text.dart';
 import '../widgets/care_sheet_section.dart';
+import '../widgets/guide_video_card.dart';
 
 /// The maintenance guides (N.162), from "A minha mota": for one of the
 /// account's bikes ([bike], its brand and model, searched with the
@@ -75,12 +77,14 @@ class const MaintenanceGuidesPage({
 }
 
 /// One guide: when, what is needed, the figures from the manual of the
-/// account's bike ([sheet], N.163), the steps, the care to take, and a
-/// YouTube search for videos of it on [bike].
+/// account's bike ([sheet], N.163), the steps, the care to take, the
+/// video chosen for its model ([videos], N.164) and a YouTube search for
+/// more on [bike].
 class const MaintenanceGuidePage({
   required final MaintenanceGuide guide,
   final String? bike,
   final BikeCareSheet? sheet,
+  final List<GuideVideo> videos = const [],
   super.key,
 }) extends StatelessWidget {
   Future<void> _watch(BuildContext context) async {
@@ -102,6 +106,7 @@ class const MaintenanceGuidePage({
       language: context.language,
     );
     final manual = manualLink(sheet);
+    final video = guideVideo(videos, guide, language: context.language);
     return Scaffold(
       appBar: AppBar(leading: const PageBackButton(), title: Text(text.title)),
       body: ListView(
@@ -166,10 +171,23 @@ class const MaintenanceGuidePage({
             title: strings.guideVideos,
             footnote: strings.guideVideosNote,
             children: [
-              FilledButton.icon(
-                onPressed: () => unawaited(_watch(context)),
-                icon: const Icon(Icons.play_circle_outline),
-                label: Text(strings.guideWatchVideos),
+              if (video != null) ...[
+                GuideVideoCard(video: video),
+                const SizedBox(height: 8),
+              ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: video == null
+                    ? FilledButton.icon(
+                        onPressed: () => unawaited(_watch(context)),
+                        icon: const Icon(Icons.play_circle_outline),
+                        label: Text(strings.guideWatchVideos),
+                      )
+                    : OutlinedButton.icon(
+                        onPressed: () => unawaited(_watch(context)),
+                        icon: const Icon(Icons.search),
+                        label: Text(strings.guideMoreVideos),
+                      ),
               ),
             ],
           ),

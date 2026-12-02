@@ -50,7 +50,7 @@ do $$
 declare
   r record;
 begin
-  assert (select count(*) from public.api_usage()) = 2, 'both services';
+  assert (select count(*) from public.api_usage()) = 3, 'the three services';
   select * into r from public.api_usage() where service = 'api_ninjas';
   assert r.month_requests = 16 and r.last_month_requests = 40
          and r.last_used_on = (now() at time zone 'Europe/Lisbon')::date, r::text;

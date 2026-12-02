@@ -8916,6 +8916,18 @@
   "@guideCouldNotOpen": {
     "description": "Error opening YouTube."
   },
+  "guidePlayVideo": "Ver o vídeo",
+  "@guidePlayVideo": {
+    "description": "Play button on a guide's chosen video (N.164)."
+  },
+  "guideOpenOnYouTube": "Abrir no YouTube",
+  "@guideOpenOnYouTube": {
+    "description": "Opens a guide's chosen video on YouTube (N.164)."
+  },
+  "guideMoreVideos": "Procurar mais vídeos",
+  "@guideMoreVideos": {
+    "description": "Opens a YouTube search, under a guide's chosen video (N.164)."
+  },
   "guideChainTitle": "Corrente: limpar, lubrificar e esticar",
   "@guideChainTitle": {
     "description": "Maintenance guide title."

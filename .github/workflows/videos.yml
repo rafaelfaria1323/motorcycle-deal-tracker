@@ -1,0 +1,39 @@
+name: Guide videos
+
+# N.164: for the models an account owns, each maintenance guide's best
+# YouTube video in Portuguese and in English, from the YouTube Data API
+# (free quota: 10,000 units a day, a search costs 100; at most 60 searches
+# a run). Picked by rules, no AI: the model and the job in the title,
+# public and embeddable, 1 to 45 minutes, then views and likes. Searched
+# again after 30 days; the app plays them inside the guides. Without the
+# YOUTUBE_API_KEY secret it says so and passes.
+#
+# Called by weekly-summary.yml after the Monday summary for everyone;
+# "Run workflow" here runs it now (e.g. after adding a bike in the app).
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: videos
+  cancel-in-progress: false
+
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/collector
+
+      - name: Pick the guides' videos
+        run: cd collector && dart run bin/videos.dart

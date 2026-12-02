@@ -30,7 +30,8 @@ to (below): this file holds the rules, those pages the details.
   tier reads a sample of the week's ads; the disagreements with the rules
   are a report for fixing them with tests, never a score; beside it the
   weekly score check, N.61, and spelling check, N.137, without AI, and the model specifications,
-  N.76: API Ninjas' data, no AI). Checks: analyzer rules (`*/analysis_options.yaml`, with Dart
+  N.76: API Ninjas' data, no AI; the guides' videos, N.164: YouTube's
+  data API, picked by rules). Checks: analyzer rules (`*/analysis_options.yaml`, with Dart
   3.11-3.14's lints, N.40, N.112),
   `make duplication` (jscpd), `make coverage` (floors in the Makefile),
   `make lint-scripts` (actionlint, shellcheck), `make dead-code`
@@ -163,7 +164,8 @@ docs/       architecture/ (the details, below), sources.md (data-source
 tool/       Build, check and database scripts (make tool-check tests them)
 .github/    collect.yml (collection, started by pg_cron) -> photos.yml;
             weekly-summary.yml (Mondays) -> text-audit, score-check,
-            spelling-check, model-specs, tax-tables, backup; push-test.yml;
+            spelling-check, model-specs, videos, tax-tables, backup;
+            push-test.yml;
             notices.yml (admin notices); check.yml (every PR, sharded,
             only the jobs the files need); preview-web.yml (PR previews);
             deploy-web.yml (migrations, then web and Android on merge);
@@ -217,6 +219,7 @@ make text-audit [ARGS=--ads=20]        the description check against Gemini (GEM
 make score-check [ARGS=--days=14]      the estimates and Deal Score against likely sales (N.61)
 make spelling-check [ARGS=--days=14]   misspelt rule words in the recent ads (N.137, no AI)
 make model-specs                the catalog's missing figures from API Ninjas (N.76)
+make videos [ARGS=--max=10]    the guides' YouTube videos for the owned models (N.164)
 make mutation PKG=collector|app FILES="lib/..."   mutation testing of those files
                                (needs `dart pub global activate mutation_test`)
 ```
@@ -241,7 +244,8 @@ pooler connection string, `[YOUR-PASSWORD]` left in) and
 `FIREBASE_SERVICE_ACCOUNT` (its service account key, the collector's
 sender) for the Android app's notifications, `GEMINI_API_KEY` for the
 weekly description check (N.55), `API_NINJAS_KEY` for the catalog's
-figures (N.76), `BACKUP_PASSPHRASE` for the weekly encrypted
+figures (N.76), `YOUTUBE_API_KEY` for the guides' videos (N.164),
+`BACKUP_PASSPHRASE` for the weekly encrypted
 database backup (N.79). Supabase's Vault holds `github_dispatch_token`
 (starts the scheduled workflows and notices.yml), `vapid_private_key` (Web
 Push) and `service_url` / `service_role_key` (Auth's admin API, for

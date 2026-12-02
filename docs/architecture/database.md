@@ -116,7 +116,7 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   and the data quality), with the database's size against the
   free plan's 500 MB and its 5 biggest tables (`database_usage`, admins;
   red from 80 %), and "Serviços externos": the requests the weekly steps
-  sent to API Ninjas and Gemini this month and last (N.101: each client's
+  sent to API Ninjas, Gemini and YouTube this month and last (N.101, N.164: each client's
   `requests`, stored by `record_api_usage` per Lisbon day in `api_usage`,
   RLS, no API access; read by `api_usage()`, admins; `apiUsageText`).
 - Schedules live in Supabase, not in the workflows (GitHub's scheduler never
@@ -171,6 +171,16 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   published within `recall_notice_days()` = 60, outside quiet hours;
   `mark_recall_noticed`, `recall_notices`, RLS, no API access; marked when
   a device took it or there is none). Push-test kind `recall`.
+- Guide videos (N.164): `model_videos` (one row per catalog model, guide
+  and language, `pt`/`en`; the guide names are the app's
+  `MaintenanceGuide`'s, `database_mirror_test.dart`; `video_id` null when
+  the search found none; RLS: readable by signed-in accounts, written only
+  by the collector). `model_videos_to_check(p_days, p_limit)` gives the
+  guides of models an account owns never searched or searched `p_days`
+  ago, never asked first; `store_model_video(model, guide, language,
+  video)` replaces the row (a null video: none found). Both service role
+  only (`VideosStore`, `bin/videos.dart`). The app embeds the rows in the
+  owned bikes' query (`model_videos(...)` inside `motorcycles`).
 - Watchdog: pg_cron job `collection-watchdog` (`20 * * * *`) runs
   `check_collection_runs()`: no run recorded for 9 h keeps an admin
   notice (`collection_stopped`), repeated once a day; the next run keeps

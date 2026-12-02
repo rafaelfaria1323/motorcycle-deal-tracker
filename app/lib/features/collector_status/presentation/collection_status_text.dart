@@ -99,7 +99,11 @@ String? biggestTablesText(
 }
 
 /// The outside APIs' names (`api_usage.service`); never translated.
-const apiServiceNames = {'api_ninjas': 'API Ninjas', 'gemini': 'Gemini'};
+const apiServiceNames = {
+  'api_ninjas': 'API Ninjas',
+  'gemini': 'Gemini',
+  'youtube': 'YouTube',
+};
 
 /// "API Ninjas: 12 pedidos este mês, 30 no mês passado; o último a
 /// 09/11/2026", or "Gemini: ainda sem pedidos" (N.101).

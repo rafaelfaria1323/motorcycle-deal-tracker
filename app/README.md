@@ -15,7 +15,7 @@ visit goes to the phone's calendar through the in-repo plugin
 `packages/calendar_event` (no calendar permission). An ad shared from the
 OLX or Standvirtual app (Share › Deal Tracker) opens "Avaliar um anúncio"
 with its link filled in (the in-repo plugin `packages/share_receiver`). The ad's report PDF goes to
-Android's share sheet through the in-repo plugin `packages/file_share`. It keeps the
+Android's share sheet through the in-repo plugin `packages/file_share`. A guide's video plays in a WebView of the in-repo plugin `packages/video_view` (N.164). It keeps the
 sign-in encrypted with a key in the Android Keystore
 (`flutter_secure_storage`) and leaves its data out of Android's backups.
 
@@ -288,10 +288,12 @@ Screen names below use the Portuguese labels; English provides the same screens.
   cover it, also pushed when a new one is published; "Guias de
   manutenção": nine written guides, with "Como fazer" beside the next
   service and valve check, and "Ver vídeos no YouTube", a search for the
-  bike and the job opened outside the app, N.162; "Valores do manual":
+  bike and the job opened outside the app, N.162; in each guide the video
+  chosen each week for the bike's model, played in the app, with "Abrir
+  no YouTube" and "Procurar mais vídeos", N.164; "Valores do manual":
   the bike's oil, spark plug, tyre pressures, chain slack, fluids and
   battery from its official owner's manual, also in its guides, and
-  "Abrir o manual oficial", N.163), the collection in one line (when the last run was and the next is, tinted when the last failed, a site blocked it or it is 12 h old; admins tap it, or Administração's tile, for "Estado da recolha": the last runs with what they found, their requests, errors and how long the scores took, where the time goes (each step's median over the last runs, slowest first, N.118), the last 30 days' failures by site and cause, each site's requests today and pause, each search's pages read and ads found in the last run, this month's runs and GitHub minutes, the data quality per site (live listings, unmatched, duplicates, missing year/km/location, when listings were last seen, sudden price changes), the GitHub token's expiry, the database's size against the free plan's 500 MB and the calls sent this month and last to API Ninjas and Gemini (N.101); "Recolher agora").
+  "Abrir o manual oficial", N.163), the collection in one line (when the last run was and the next is, tinted when the last failed, a site blocked it or it is 12 h old; admins tap it, or Administração's tile, for "Estado da recolha": the last runs with what they found, their requests, errors and how long the scores took, where the time goes (each step's median over the last runs, slowest first, N.118), the last 30 days' failures by site and cause, each site's requests today and pause, each search's pages read and ads found in the last run, this month's runs and GitHub minutes, the data quality per site (live listings, unmatched, duplicates, missing year/km/location, when listings were last seen, sudden price changes), the GitHub token's expiry, the database's size against the free plan's 500 MB and the calls sent this month and last to API Ninjas, Gemini and YouTube (N.101, N.164); "Recolher agora").
 
 ## Running it
 

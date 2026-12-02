@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import '../../../listings/domain/entities/bike_care_sheet.dart';
 import '../../../listings/domain/entities/bike_maintenance.dart';
 import '../../../listings/domain/entities/vehicle_recall.dart';
+import 'guide_video.dart';
 
 /// What the owner tells about a bike they bought ("Comprei esta", N.67).
 class const OwnedBikeDraft({
@@ -43,6 +44,9 @@ class const OwnedBike({
   /// Its model's figures from the owner's manual (N.163).
   final BikeCareSheet? careSheet,
 
+  /// Its model's guide videos (N.164), those found only.
+  final List<GuideVideo> videos = const [],
+
   /// The values kept once a month, the latest first.
   final List<MonthlyValue> values = const [],
 
@@ -61,6 +65,7 @@ class const OwnedBike({
     engineCc,
     maintenance,
     careSheet,
+    videos,
     values,
     recalls,
   ];

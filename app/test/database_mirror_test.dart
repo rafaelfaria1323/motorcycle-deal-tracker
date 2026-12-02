@@ -12,6 +12,7 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_hin
 import 'package:motorcycle_deal_tracker/features/listings/presentation/score_explanation.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/care_sheet_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/import_cost.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
 
 final _schema = File('../supabase/schema.sql').readAsStringSync();
 
@@ -26,6 +27,18 @@ String _body(String name) {
 }
 
 void main() {
+  test("the guides are model_videos' guide names (N.164)", () {
+    final check = RegExp(
+      r'CONSTRAINT model_videos_guide_check CHECK \(\(guide = ANY \(ARRAY\[([^\]]*)\]',
+    ).firstMatch(_schema);
+    expect(check, isNotNull);
+    final names = {
+      for (final m in RegExp(r"'([^']+)'::text").allMatches(check!.group(1)!))
+        m.group(1),
+    };
+    expect({for (final g in MaintenanceGuide.values) g.name}, names);
+  });
+
   test("the manuals' sites are motorcycles_manual_url's (N.163)", () {
     final check = RegExp(
       r"CONSTRAINT motorcycles_manual_url CHECK \(\(manual_url ~ '\^https://\(([^)]*)\)/'",

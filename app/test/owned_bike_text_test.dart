@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motorcycle_deal_tracker/core/formatting/formatters.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/data/repositories/supabase_owned_bikes_repository.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/bike_value.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/owned_bike.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/owned_bike_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/ownership_cost.dart';
@@ -219,6 +220,47 @@ void main() {
       ]);
       expect(bike.values.first.value, 5432.5);
       expect(monthlyValuesFrom(null), isEmpty);
+    });
+
+    test("its model's guide videos (N.164)", () {
+      final bike = ownedBikeFrom({
+        'id': 'b1',
+        'motorcycle_id': 'mt07',
+        'year': 2021,
+        'bought_on': '2026-03-04',
+        'motorcycles': {
+          'brand': 'Yamaha',
+          'model': 'MT-07',
+          'model_videos': [
+            {
+              'guide': 'oil',
+              'language': 'pt',
+              'video_id': 'aaaaaaaaaaa',
+              'title': 'Mudar o óleo',
+              'channel': 'Garagem',
+              'duration_seconds': 725,
+            },
+            // A search that found none.
+            {
+              'guide': 'chain',
+              'language': 'en',
+              'video_id': null,
+              'title': null,
+            },
+          ],
+        },
+      });
+      expect(bike.videos, const [
+        GuideVideo(
+          guide: 'oil',
+          language: 'pt',
+          videoId: 'aaaaaaaaaaa',
+          title: 'Mudar o óleo',
+          channel: 'Garagem',
+          durationSeconds: 725,
+        ),
+      ]);
+      expect(guideVideosFrom(null), isEmpty);
     });
 
     test('the recalls of its model (N.87)', () {
