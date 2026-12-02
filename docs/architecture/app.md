@@ -148,9 +148,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   of the current entry (`Router.neglect`); a plain pop on the web would
   add an entry, and the back swipe would reopen the page.
   In the browser the page transitions are `BrowserBackTransitionsBuilder`
-  (`app/theme/browser_back_transitions.dart`, N.172): the zoom on every
-  platform (the iPhone's slide would add Flutter's own edge swipe, a second
-  back on Safari's), and a back the browser made itself (the iPhone's
+  (`app/theme/browser_back_transitions.dart`, N.172, N.173): on the iPhone
+  and the Mac the system's slide drawn by the app (`_SlideTransition`:
+  Flutter's own Cupertino slide would add its edge swipe, a second back on
+  Safari's; the zoom flickered there), the zoom elsewhere, and a back the browser made itself (the iPhone's
   swipe, the phone's back) skips the app's pop animation, which Safari has
   already played: `watchBrowserBack()` (`main`) counts every `popstate`
   that `browserBack()` didn't start (`BrowserPops`, 1.5 s), and the
