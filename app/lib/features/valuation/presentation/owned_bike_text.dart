@@ -1,5 +1,6 @@
 import '../../../core/formatting/formatters.dart';
 import '../../../core/localization/localizations.dart';
+import '../../listings/domain/entities/catalog_model.dart';
 import '../../listings/presentation/score_explanation.dart' show eClutchLabel;
 import '../domain/entities/bike_value.dart';
 import '../domain/entities/owned_bike.dart';
@@ -224,4 +225,23 @@ OwnedBikeDraft? parseOwnedBike({
     boughtOn: DateTime(boughtOn.year, boughtOn.month, boughtOn.day),
     eClutch: eClutch,
   );
+}
+
+/// The models a bike can be (N.170): the whole catalog, by name, not only
+/// the followed ones, so a CB650R is picked as the CB650R (its manual's
+/// figures, E-Clutch and videos) rather than added again as "CB 650".
+/// [current], the bike's own model, stays in the list when the catalog
+/// can't be read or no longer has it.
+List<({String id, String name})> ownedBikeModels(
+  List<CatalogModel> catalog, {
+  ({String id, String name})? current,
+}) {
+  final models = [
+    for (final m in catalog) (id: m.id, name: '${m.brand} ${m.model}'),
+  ];
+  if (current != null && !models.any((m) => m.id == current.id)) {
+    models.add(current);
+  }
+  return models
+    ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 }

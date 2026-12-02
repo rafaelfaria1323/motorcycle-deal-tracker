@@ -131,6 +131,29 @@ begin
 end $$;
 reset role;
 
+-- A bike moved to another model (N.170) starts its value history again;
+-- an edit that keeps the model keeps it.
+update public.owned_bikes set mileage_at_purchase = 18500
+where id = '00000000-0000-0000-0000-00000000b0e3';
+do $$
+begin
+  assert exists (select 1 from public.owned_bike_values
+                 where bike_id = '00000000-0000-0000-0000-00000000b0e3'),
+    'the same model keeps its values';
+end $$;
+update public.owned_bikes
+set motorcycle_id = (select id from public.motorcycles where slug = 'yamaha-r7')
+where id = '00000000-0000-0000-0000-00000000b0e3';
+do $$
+begin
+  assert not exists (select 1 from public.owned_bike_values
+                     where bike_id = '00000000-0000-0000-0000-00000000b0e3'),
+    'another model: the old values go';
+  assert exists (select 1 from public.owned_bike_values
+                 where bike_id = '00000000-0000-0000-0000-00000000b0e1'),
+    'other bikes keep theirs';
+end $$;
+
 -- A bike deleted takes its values.
 delete from public.owned_bikes where id = '00000000-0000-0000-0000-00000000b0e1';
 do $$

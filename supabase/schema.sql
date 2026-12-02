@@ -4603,6 +4603,20 @@ CREATE FUNCTION public.owned_bike_mileage(p_mileage_at_purchase integer, p_bough
 $$;
 
 --
+-- Name: owned_bike_model_changed(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.owned_bike_model_changed() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  delete from public.owned_bike_values v where v.bike_id = new.id;
+  return new;
+end;
+$$;
+
+--
 -- Name: owned_bike_value_min_comparables(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10416,6 +10430,12 @@ CREATE TRIGGER motorcycles_similar_group BEFORE INSERT ON public.motorcycles FOR
 CREATE TRIGGER owned_bikes_e_clutch_fits BEFORE INSERT OR UPDATE OF e_clutch, motorcycle_id, year ON public.owned_bikes FOR EACH ROW EXECUTE FUNCTION public.owned_bike_e_clutch_fits();
 
 --
+-- Name: owned_bikes owned_bikes_model_changed; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER owned_bikes_model_changed AFTER UPDATE OF motorcycle_id ON public.owned_bikes FOR EACH ROW WHEN ((old.motorcycle_id IS DISTINCT FROM new.motorcycle_id)) EXECUTE FUNCTION public.owned_bike_model_changed();
+
+--
 -- Name: saved_searches saved_searches_limit; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -12395,6 +12415,13 @@ GRANT ALL ON FUNCTION public.owned_bike_e_clutch_fits() TO service_role;
 
 REVOKE ALL ON FUNCTION public.owned_bike_mileage(p_mileage_at_purchase integer, p_bought_on date, p_km_per_year integer, p_day date) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.owned_bike_mileage(p_mileage_at_purchase integer, p_bought_on date, p_km_per_year integer, p_day date) TO service_role;
+
+--
+-- Name: FUNCTION owned_bike_model_changed(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.owned_bike_model_changed() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.owned_bike_model_changed() TO service_role;
 
 --
 -- Name: FUNCTION owned_bike_value_min_comparables(); Type: ACL; Schema: public; Owner: -

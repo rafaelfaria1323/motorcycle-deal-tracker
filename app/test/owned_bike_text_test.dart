@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motorcycle_deal_tracker/core/formatting/formatters.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/entities/catalog_model.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/data/repositories/supabase_owned_bikes_repository.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/bike_value.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
@@ -19,7 +20,42 @@ OwnedBikeDraft _bike({int? km = 12000, int? paid = 5600, DateTime? on}) =>
 String _price(double v) => Formatters.price(v);
 String _km(int v) => Formatters.mileage(v);
 
+CatalogModel _model(String id, String brand, String model) => CatalogModel(
+  id: id,
+  brand: brand,
+  model: model,
+  minYear: 2020,
+  isTracked: false,
+);
+
 void main() {
+  group('ownedBikeModels (N.170)', () {
+    final catalog = [
+      _model('r7', 'Yamaha', 'R7'),
+      _model('cb650r', 'Honda', 'CB650R'),
+      _model('mt07', 'Yamaha', 'MT-07'),
+    ];
+
+    test('the whole catalog, followed or not, by name', () {
+      expect(ownedBikeModels(catalog), [
+        (id: 'cb650r', name: 'Honda CB650R'),
+        (id: 'mt07', name: 'Yamaha MT-07'),
+        (id: 'r7', name: 'Yamaha R7'),
+      ]);
+    });
+
+    test("keeps the bike's own model once", () {
+      expect(
+        ownedBikeModels(catalog, current: (id: 'mt07', name: 'Yamaha MT-07')),
+        hasLength(3),
+      );
+      expect(
+        ownedBikeModels(const [], current: (id: 'cb650', name: 'Honda CB 650')),
+        [(id: 'cb650', name: 'Honda CB 650')],
+      );
+    });
+  });
+
   group('mileageNow', () {
     test('adds the km a year for the time since, to the nearest 100', () {
       // Half a year (182 days) at 5 000 km a year: about 2 500.
