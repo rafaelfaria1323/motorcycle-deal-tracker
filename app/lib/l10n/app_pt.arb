@@ -9131,5 +9131,118 @@
   "guideValvesSearch": "afinação de válvulas",
   "@guideValvesSearch": {
     "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "careSheetTitle": "Valores do manual",
+  "@careSheetTitle": {
+    "description": "Title of the bike's care sheet in My bike."
+  },
+  "careSheetSummary": "Óleo, vela, pneus, corrente, líquidos e bateria",
+  "@careSheetSummary": {
+    "description": "What the closed care sheet holds."
+  },
+  "careSheetNote": "Do manual oficial do fabricante, do modelo mais recente. Confirme no manual do ano da sua mota.",
+  "@careSheetNote": {
+    "description": "Note under the care sheet."
+  },
+  "careOil": "Óleo do motor",
+  "@careOil": {
+    "description": "Care sheet label."
+  },
+  "careOilAmount": "Quantidade de óleo",
+  "@careOilAmount": {
+    "description": "Care sheet label."
+  },
+  "careOilAmountValue": "{litres} l ao mudar o óleo",
+  "@careOilAmountValue": {
+    "description": "Oil quantity; litres is a formatted number.",
+    "placeholders": {
+      "litres": {
+        "type": "String"
+      }
+    }
+  },
+  "careOilAmountWithFilter": "{litres} l ao mudar o óleo, {withFilter} l com o filtro",
+  "@careOilAmountWithFilter": {
+    "description": "Oil quantity with and without the filter; formatted numbers.",
+    "placeholders": {
+      "litres": {
+        "type": "String"
+      },
+      "withFilter": {
+        "type": "String"
+      }
+    }
+  },
+  "careSparkPlug": "Vela",
+  "@careSparkPlug": {
+    "description": "Care sheet label."
+  },
+  "careTyres": "Pressão dos pneus (a frio, só condutor)",
+  "@careTyres": {
+    "description": "Care sheet label."
+  },
+  "careTyresValue": "{front} bar à frente, {rear} bar atrás",
+  "@careTyresValue": {
+    "description": "Tyre pressures; formatted numbers in bar.",
+    "placeholders": {
+      "front": {
+        "type": "String"
+      },
+      "rear": {
+        "type": "String"
+      }
+    }
+  },
+  "careChain": "Folga da corrente",
+  "@careChain": {
+    "description": "Care sheet label."
+  },
+  "careChainValue": "{min} a {max} mm",
+  "@careChainValue": {
+    "description": "Chain slack range in millimetres.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "careCoolant": "Líquido de refrigeração",
+  "@careCoolant": {
+    "description": "Care sheet label."
+  },
+  "careBrakeFluid": "Líquido de travões",
+  "@careBrakeFluid": {
+    "description": "Care sheet label."
+  },
+  "careChangeEvery": "{what}, mudar {years, plural, =1{todos os anos} other{a cada {years} anos}}",
+  "@careChangeEvery": {
+    "description": "A fluid and its change interval; what is \"1,6 l\" or \"DOT 4\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "careBattery": "Bateria",
+  "@careBattery": {
+    "description": "Care sheet label."
+  },
+  "careManual": "Abrir o manual oficial",
+  "@careManual": {
+    "description": "Button that opens the maker's owner's manual."
+  },
+  "careManualCouldNotOpen": "Não foi possível abrir o manual",
+  "@careManualCouldNotOpen": {
+    "description": "Message when the manual did not open."
+  },
+  "guideYourBike": "Valores da sua mota",
+  "@guideYourBike": {
+    "description": "Title of the figures from the bike's manual in a guide."
   }
 }

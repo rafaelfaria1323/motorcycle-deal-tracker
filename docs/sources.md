@@ -5,6 +5,28 @@ here. Robots.txt is not permission; the source's terms of use decide.
 
 ## Decision log
 
+### 2026-12-02: owners' manuals from Honda and Yamaha, read by hand (N.163)
+
+**Why.** "A minha mota" and its guides (N.162) left every figure that
+differs by model (oil, pressures, chain slack, fluids, battery) to "the
+manual", and the owner rarely has it at hand.
+
+**Source.** The makers' own Portuguese owner's manuals: Honda's
+publications site (https://www.hondamotopub.com, pages
+`/om/HMEPt/<model>/<year>`, PDFs served from its CDN) and Yamaha's library
+(https://library.ymcapps.net, PDFs found through its public manual search
+for Portugal). Free to read; no account. No personal data. Honda's terms
+forbid copying or redistributing the manuals.
+
+**Decision.** Rafael, 2026-12-02 ("allow maker sites"). Claude read each
+catalog model's latest manual once, by hand, with plain requests, and
+copied only facts (quantities, part numbers, pressures, intervals) into a
+migration (`20261202180724_model_care_sheet.sql`); the app links to the
+makers' own page or PDF and stores no copy. Neither the app nor the
+collector fetches the manuals: a model added later gets its figures with
+a new migration. The database accepts manual links on those two sites
+only.
+
 ### 2026-11-16: the yearly tax tables from the Tax Authority's PDF (N.114)
 
 **Why.** The import calculator, the cost of ownership and the legalisation
@@ -625,6 +647,8 @@ URL on every listing.
 - Standvirtual terms (help centre): https://ajuda.standvirtual.com/standvirtualhelp/s/topic/0TO09000000kiW2GAI/novos-termos-e-condi%C3%A7%C3%B5es
 - DGEG fuel prices (portal and API): https://precoscombustiveis.dgeg.gov.pt/
 - API Ninjas motorcycles API: https://api-ninjas.com/api/motorcycles
+- Honda owner's manuals: https://www.hondamotopub.com/
+- Yamaha owner's manuals: https://library.ymcapps.net/
 - Safety Gate (EU alerts on dangerous products): https://ec.europa.eu/safety-gate-alerts/
 - CustoJusto robots.txt (not used, N.98): https://www.custojusto.pt/robots.txt
 - Candidates read for 15.9 (not used): https://www.leboncoin.fr/robots.txt,

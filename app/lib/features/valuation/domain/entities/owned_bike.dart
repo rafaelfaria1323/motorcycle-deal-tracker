@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../listings/domain/entities/bike_care_sheet.dart';
 import '../../../listings/domain/entities/bike_maintenance.dart';
 import '../../../listings/domain/entities/vehicle_recall.dart';
 
@@ -39,6 +40,9 @@ class const OwnedBike({
   final int? engineCc,
   final BikeMaintenance? maintenance,
 
+  /// Its model's figures from the owner's manual (N.163).
+  final BikeCareSheet? careSheet,
+
   /// The values kept once a month, the latest first.
   final List<MonthlyValue> values = const [],
 
@@ -56,6 +60,7 @@ class const OwnedBike({
     model,
     engineCc,
     maintenance,
+    careSheet,
     values,
     recalls,
   ];

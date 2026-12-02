@@ -10,13 +10,21 @@ import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/page_intro.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/show_message.dart';
+import '../../../listings/domain/entities/bike_care_sheet.dart';
+import '../../../listings/presentation/widgets/facts_card.dart';
+import '../care_sheet_text.dart';
 import '../maintenance_guide_text.dart';
+import '../widgets/care_sheet_section.dart';
 
 /// The maintenance guides (N.162), from "A minha mota": for one of the
 /// account's bikes ([bike], its brand and model, searched with the
-/// videos) or for any. Needs no account: the text is the app's own.
-class const MaintenanceGuidesPage({final String? bike, super.key})
-    extends StatelessWidget {
+/// videos; [owned], its id, for its manual's figures, N.163) or for any.
+/// Needs no account: the text is the app's own.
+class const MaintenanceGuidesPage({
+  final String? bike,
+  final String? owned,
+  super.key,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
@@ -49,7 +57,11 @@ class const MaintenanceGuidesPage({final String? bike, super.key})
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => unawaited(
                       context.push(
-                        AppRoutes.maintenanceGuide(guide.name, bike: bike),
+                        AppRoutes.maintenanceGuide(
+                          guide.name,
+                          bike: bike,
+                          owned: owned,
+                        ),
                       ),
                     ),
                   ),
@@ -62,13 +74,16 @@ class const MaintenanceGuidesPage({final String? bike, super.key})
   }
 }
 
-/// One guide: when, what is needed, the steps, the care to take, and a
+/// One guide: when, what is needed, the figures from the manual of the
+/// account's bike ([sheet], N.163), the steps, the care to take, and a
 /// YouTube search for videos of it on [bike].
 class const MaintenanceGuidePage({
   required final MaintenanceGuide guide,
   final String? bike,
+  final BikeCareSheet? sheet,
   super.key,
 }) extends StatelessWidget {
+
   Future<void> _watch(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.strings.guideCouldNotOpen;
@@ -82,6 +97,12 @@ class const MaintenanceGuidePage({
     final text = guideText(guide, language: context.language);
     final theme = Theme.of(context);
     const gap = SizedBox(height: 12);
+    final figures = careFacts(
+      sheet,
+      items: guideCareItems(guide),
+      language: context.language,
+    );
+    final manual = manualLink(sheet);
     return Scaffold(
       appBar: AppBar(leading: const PageBackButton(), title: Text(text.title)),
       body: ListView(
@@ -91,6 +112,24 @@ class const MaintenanceGuidePage({
           gap,
           SectionCard(title: strings.guideTools, children: [Text(text.tools)]),
           gap,
+          if (figures.isNotEmpty || manual != null) ...[
+            SectionCard(
+              title: strings.guideYourBike,
+              footnote: strings.careSheetNote,
+              children: [
+                for (final (i, (label, value)) in figures.indexed) ...[
+                  if (i > 0) const Divider(height: 1),
+                  FactRow(label, value),
+                ],
+                if (manual != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: ManualButton(manual: manual),
+                  ),
+              ],
+            ),
+            gap,
+          ],
           SectionCard(
             title: strings.guideSteps,
             children: [

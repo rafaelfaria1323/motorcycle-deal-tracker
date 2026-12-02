@@ -19,6 +19,15 @@ class const OwnedBikesState({
     return null;
   }
 
+  /// The bike [id]; null when the account has none by it (or the list is
+  /// not loaded).
+  OwnedBike? byId(String id) {
+    for (final bike in bikes) {
+      if (bike.id == id) return bike;
+    }
+    return null;
+  }
+
   @override
   List<Object?> get props => [status, bikes];
 }

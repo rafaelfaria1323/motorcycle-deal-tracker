@@ -116,5 +116,13 @@ void main() {
       AppRoutes.maintenanceGuide('chain'),
       '/maintenance-guide?guide=chain',
     );
+    // The account's bike, for its manual's figures (N.163).
+    expect(
+      Uri.parse(
+        AppRoutes.maintenanceGuide('chain', bike: 'Yamaha R7', owned: 'b1'),
+      ).queryParameters,
+      {'guide': 'chain', 'bike': 'Yamaha R7', 'owned': 'b1'},
+    );
+    expect(AppRoutes.maintenanceGuides(owned: 'b1'), '/maintenance?owned=b1');
   });
 }

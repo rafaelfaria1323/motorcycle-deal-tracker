@@ -10,6 +10,8 @@ import '../../features/listings/presentation/cubit/listings_cubit.dart';
 import '../../features/saved_searches/presentation/cubit/saved_searches_cubit.dart';
 import '../../features/compare/presentation/compare_text.dart';
 import '../../features/alerts/presentation/pages/alerts_page.dart';
+import '../../features/listings/domain/entities/bike_care_sheet.dart';
+import '../../features/valuation/presentation/cubit/owned_bikes_cubit.dart';
 import '../../features/valuation/presentation/pages/ad_shortcut_page.dart';
 import '../../features/valuation/presentation/pages/bike_value_page.dart';
 import '../../features/valuation/presentation/maintenance_guide_text.dart';
@@ -209,17 +211,24 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: AppRoutes.maintenanceGuidesPath,
-      builder: (context, state) =>
-          MaintenanceGuidesPage(bike: state.uri.queryParameters['bike']),
+      builder: (context, state) => MaintenanceGuidesPage(
+        bike: state.uri.queryParameters['bike'],
+        owned: state.uri.queryParameters['owned'],
+      ),
     ),
     // An unknown guide (an old link) shows the list.
     GoRoute(
       path: AppRoutes.maintenanceGuidePath,
       builder: (context, state) {
         final bike = state.uri.queryParameters['bike'];
+        final owned = state.uri.queryParameters['owned'];
         return switch (guideNamed(state.uri.queryParameters['guide'])) {
-          final guide? => MaintenanceGuidePage(guide: guide, bike: bike),
-          null => MaintenanceGuidesPage(bike: bike),
+          final guide? => MaintenanceGuidePage(
+            guide: guide,
+            bike: bike,
+            sheet: _ownedCareSheet(owned),
+          ),
+          null => MaintenanceGuidesPage(bike: bike, owned: owned),
         };
       },
     ),
@@ -253,3 +262,10 @@ final appRouter = GoRouter(
     ),
   ],
 );
+
+/// The manual's figures of the account's bike [owned] (N.163), when its
+/// bikes are loaded (a guide opened from "A minha mota"); null for any
+/// other guide, such as a link opened before they are.
+BikeCareSheet? _ownedCareSheet(String? owned) => owned == null
+    ? null
+    : getIt<OwnedBikesCubit>().state.byId(owned)?.careSheet;

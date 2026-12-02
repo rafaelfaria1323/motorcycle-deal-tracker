@@ -2299,22 +2299,49 @@ CREATE TABLE public.motorcycles (
     specs_checked_at timestamp with time zone,
     generation_years smallint[] DEFAULT '{}'::smallint[] NOT NULL,
     similar_group text,
+    oil_grade text,
+    oil_litres numeric(3,2),
+    oil_filter_litres numeric(3,2),
+    spark_plug text,
+    tyre_front_kpa smallint,
+    tyre_rear_kpa smallint,
+    chain_slack_min_mm smallint,
+    chain_slack_max_mm smallint,
+    coolant_litres numeric(3,2),
+    coolant_years smallint,
+    brake_fluid text,
+    brake_fluid_years smallint,
+    battery text,
+    manual_url text,
+    CONSTRAINT motorcycles_battery CHECK (((length(battery) >= 3) AND (length(battery) <= 30))),
     CONSTRAINT motorcycles_both_source_searches CHECK (((olx_search IS NOT NULL) AND (standvirtual_search IS NOT NULL))),
+    CONSTRAINT motorcycles_brake_fluid CHECK ((brake_fluid ~ '^DOT [345](\.1)?$'::text)),
+    CONSTRAINT motorcycles_brake_fluid_years CHECK (((brake_fluid_years >= 1) AND (brake_fluid_years <= 10))),
+    CONSTRAINT motorcycles_chain_slack CHECK ((((chain_slack_min_mm >= 5) AND (chain_slack_min_mm <= 80)) AND ((chain_slack_max_mm >= chain_slack_min_mm) AND (chain_slack_max_mm <= 80)))),
+    CONSTRAINT motorcycles_coolant_litres CHECK (((coolant_litres >= 0.2) AND (coolant_litres <= (9)::numeric))),
+    CONSTRAINT motorcycles_coolant_years CHECK (((coolant_years >= 1) AND (coolant_years <= 10))),
     CONSTRAINT motorcycles_cylinders CHECK (((cylinders >= 1) AND (cylinders <= 6))),
     CONSTRAINT motorcycles_engine_cc_max_check CHECK ((engine_cc_max > 0)),
     CONSTRAINT motorcycles_engine_cc_min_check CHECK ((engine_cc_min > 0)),
     CONSTRAINT motorcycles_engine_cc_range CHECK (((engine_cc_min IS NULL) OR (engine_cc_max IS NULL) OR (engine_cc_min <= engine_cc_max))),
     CONSTRAINT motorcycles_front_tyre_size CHECK ((front_tyre ~ '^[0-9]{2,3}/[0-9]{2}-[0-9]{2}$'::text)),
     CONSTRAINT motorcycles_fuel_consumption CHECK (((fuel_l_per_100km >= (1)::numeric) AND (fuel_l_per_100km <= (15)::numeric))),
+    CONSTRAINT motorcycles_manual_url CHECK ((manual_url ~ '^https://(www\.hondamotopub\.com|library\.ymcapps\.net)/'::text)),
     CONSTRAINT motorcycles_new_price_reference_check CHECK ((new_price_reference >= (0)::numeric)),
+    CONSTRAINT motorcycles_oil_filter_litres CHECK (((oil_filter_litres >= 0.5) AND (oil_filter_litres <= (9)::numeric))),
+    CONSTRAINT motorcycles_oil_grade CHECK (((length(oil_grade) >= 3) AND (length(oil_grade) <= 60))),
+    CONSTRAINT motorcycles_oil_litres CHECK (((oil_litres >= 0.5) AND (oil_litres <= (9)::numeric))),
     CONSTRAINT motorcycles_olx_search_check CHECK ((olx_search ~~ 'https://www.olx.pt/carros-motos-e-barcos/motociclos-scooters/%'::text)),
     CONSTRAINT motorcycles_power_kw CHECK (((power_kw > (0)::numeric) AND (power_kw <= (250)::numeric))),
     CONSTRAINT motorcycles_rear_tyre_size CHECK ((rear_tyre ~ '^[0-9]{2,3}/[0-9]{2}-[0-9]{2}$'::text)),
     CONSTRAINT motorcycles_seat_height_mm CHECK (((seat_height_mm >= 500) AND (seat_height_mm <= 1100))),
     CONSTRAINT motorcycles_service_interval CHECK (((service_interval_km >= 1000) AND (service_interval_km <= 50000))),
+    CONSTRAINT motorcycles_spark_plug CHECK (((length(spark_plug) >= 3) AND (length(spark_plug) <= 30))),
     CONSTRAINT motorcycles_standvirtual_search_check CHECK ((standvirtual_search ~~ 'https://www.standvirtual.com/motos/%'::text)),
     CONSTRAINT motorcycles_tank_l CHECK (((tank_l >= (3)::numeric) AND (tank_l <= (40)::numeric))),
     CONSTRAINT motorcycles_torque_nm CHECK (((torque_nm > (0)::numeric) AND (torque_nm <= (300)::numeric))),
+    CONSTRAINT motorcycles_tyre_front_kpa CHECK (((tyre_front_kpa >= 100) AND (tyre_front_kpa <= 400))),
+    CONSTRAINT motorcycles_tyre_rear_kpa CHECK (((tyre_rear_kpa >= 100) AND (tyre_rear_kpa <= 400))),
     CONSTRAINT motorcycles_valve_check CHECK (((valve_check_km >= 5000) AND (valve_check_km <= 100000))),
     CONSTRAINT motorcycles_weight_kg CHECK (((weight_kg >= 60) AND (weight_kg <= 450)))
 );
@@ -2426,6 +2453,48 @@ COMMENT ON COLUMN public.motorcycles.tank_l IS 'The fuel tank in litres; null un
 --
 
 COMMENT ON COLUMN public.motorcycles.specs_checked_at IS 'When API Ninjas was last asked for the model''s figures (N.76); null never.';
+
+--
+-- Name: COLUMN motorcycles.oil_grade; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.oil_grade IS 'Engine oil from the owner''s manual, e.g. SAE 10W-40, JASO MA (N.163).';
+
+--
+-- Name: COLUMN motorcycles.oil_litres; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.oil_litres IS 'Engine oil to refill after draining, litres (N.163).';
+
+--
+-- Name: COLUMN motorcycles.oil_filter_litres; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.oil_filter_litres IS 'Engine oil with the oil filter changed, litres; null without a filter (N.163).';
+
+--
+-- Name: COLUMN motorcycles.tyre_front_kpa; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.tyre_front_kpa IS 'Cold front tyre pressure, rider alone, kPa (N.163).';
+
+--
+-- Name: COLUMN motorcycles.chain_slack_min_mm; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.chain_slack_min_mm IS 'Drive chain slack, the manual''s range with chain_slack_max_mm (N.163).';
+
+--
+-- Name: COLUMN motorcycles.coolant_litres; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.coolant_litres IS 'Coolant capacity (radiator and lines), litres (N.163).';
+
+--
+-- Name: COLUMN motorcycles.manual_url; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.manual_url IS 'The maker''s own page or PDF of the owner''s manual, linked, never copied (N.163).';
 
 --
 -- Name: followed_by_others(public.motorcycles); Type: FUNCTION; Schema: public; Owner: -

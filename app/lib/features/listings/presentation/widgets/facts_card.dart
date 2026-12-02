@@ -19,14 +19,15 @@ class const FactsCard({
       children: [
         for (final (i, (label, value)) in facts.indexed) ...[
           if (i > 0) const Divider(height: 1),
-          _FactRow(label, value),
+          FactRow(label, value),
         ],
       ],
     );
   }
 }
 
-class const _FactRow(final String label, final String value)
+/// One label/value row of a [FactsCard], also used inside other cards.
+class const FactRow(final String label, final String value)
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

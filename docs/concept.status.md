@@ -191,6 +191,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ An account that follows no model sees every collected model in Ofertas instead of an empty list (N.159).
 ➕ ✅ An OLX ad of another bike filed under a model by its seller ("XRS 125" under MT-07) is no longer counted as that model (N.161).
 ➕ ✅ The account's e-mail in Mais stays on one line, lined up with the other settings (N.160).
+➕ ✅ "A minha mota" shows each bike's own figures from its official owner's manual (oil, spark plug, tyre pressures, chain slack, coolant, brake fluid, battery), in its guides too, with a link to the maker's manual (N.163).
 ➕ ✅ "A minha mota" has maintenance guides (chain, oil, tyres, brakes, coolant, battery, air filter, service, valves) with steps in both languages and a YouTube search for videos of the job on the bike (N.162).
 ➕ ✅ The app's copies of the database's rules are checked against it (N.141): collection hours, equipment and colour codes, ISV bands, the placeholder price, the normal yearly mileage and the photo hints; a test fails as soon as one side changes alone.
 ➕ ✅ A fairer dealer score and cheaper reads (N.134): placeholder prices no longer count as sharp changes, relists count half, a small dealer is weighed against the others, a typo's mileage put right is no warning, and the dealer figures and the sites' model lists cost a fraction.
