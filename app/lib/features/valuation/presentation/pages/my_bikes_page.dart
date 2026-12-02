@@ -238,9 +238,7 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
       initial: bike.purchase,
       model: (id: bike.purchase.motorcycleId, name: bike.name),
       listingId: bike.purchase.listingId,
-      eClutchFrom: {
-        if (bike.eClutchFrom case final from?) bike.purchase.motorcycleId: from,
-      },
+      eClutchFrom: {bike.purchase.motorcycleId: ?bike.eClutchFrom},
     );
     if (edited == null) return;
     if (!await getIt<OwnedBikesCubit>().edit(bike.id, edited)) {
