@@ -82,16 +82,16 @@ class _MoreBodyState extends State<_MoreBody> {
                 _Header(context.strings.account),
                 _Group(
                   children: [
+                    // Lined up with the group's other tiles; the address on
+                    // one line (a long one wrapped mid-word, "gmail.co / m").
                     ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
                       leading: const SettingsIcon(Icons.person_outline),
                       title: Text(
                         signedIn
                             ? session.email ?? context.strings.signedIn
                             : context.strings.notSignedIn,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: Text(
                         signedIn
