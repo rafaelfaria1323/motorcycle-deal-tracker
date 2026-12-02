@@ -201,10 +201,10 @@ abstract final class AppTheme {
       textTheme: text,
       // In the browser its own back is already animated (N.172).
       pageTransitionsTheme: kIsWeb
-          ? const PageTransitionsTheme(
+          ? PageTransitionsTheme(
               builders: {
                 for (final platform in TargetPlatform.values)
-                  platform: BrowserBackTransitionsBuilder(),
+                  platform: const BrowserBackTransitionsBuilder(),
               },
             )
           : null,
