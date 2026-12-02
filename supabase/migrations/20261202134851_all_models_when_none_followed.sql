@@ -30,3 +30,26 @@ as $$
                         or l.year <= u.max_year))
   end
 $$;
+
+-- The models those lists offer (Ofertas' model filter, "Mercado por
+-- modelo"): the ones the account follows or, while it follows none (or
+-- for an anonymous session), every collected one, so the filter matches
+-- the list. tracked_by_me stays the account's own choice for "Modelos
+-- acompanhados".
+create function public.in_my_lists(m public.motorcycles)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select case
+    when coalesce((auth.jwt() ->> 'is_anonymous')::boolean, true)
+      or not exists (select 1 from public.user_models u
+                     where u.user_id = auth.uid() and u.tracked)
+    then m.is_active
+    else exists (select 1 from public.user_models u
+                 where u.user_id = auth.uid()
+                   and u.motorcycle_id = m.id
+                   and u.tracked)
+  end
+$$;

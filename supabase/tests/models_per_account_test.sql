@@ -150,5 +150,21 @@ begin
          = array['mt07-2021', 'mt07-2026'], 'following nothing: every collected model';
   assert not exists (select 1 from public.motorcycles m where public.tracked_by_me(m)),
     'following nothing: no model switched on';
+  assert (select array_agg(m.slug order by m.slug) from public.motorcycles m
+          where public.in_my_lists(m))
+         = (select array_agg(m.slug order by m.slug) from public.motorcycles m
+            where m.is_active), 'following nothing: the filter offers every collected model';
+  assert (select count(*) from public.motorcycles m where public.in_my_lists(m)) = 2,
+    'the MT-07 and A''s Forza 350';
+end $$;
+
+-- A follows its own: the filter offers only those.
+set local test.uid = '00000000-0000-0000-0000-0000000000a1';
+do $$
+begin
+  assert (select array_agg(m.slug order by m.slug) from public.motorcycles m
+          where public.in_my_lists(m)) = (select array_agg(m.slug order by m.slug)
+          from public.motorcycles m where public.tracked_by_me(m)),
+    'following some: the same as tracked_by_me';
 end $$;
 reset role;

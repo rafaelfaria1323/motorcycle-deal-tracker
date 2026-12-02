@@ -112,7 +112,7 @@ class SupabaseMarketBehaviourRepository implements MarketBehaviourRepository {
           'id, brand, model, engine_cc_min, engine_cc_max, '
           '${ListingModel.maintenanceColumns}, recalls',
         )
-        .eq('tracked_by_me', true);
+        .eq('in_my_lists', true);
     final ids = [for (final m in models) m['id'] as String];
     if (ids.isEmpty) return const [];
 

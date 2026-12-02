@@ -53,7 +53,8 @@ migration; an unavailable table is reported as a preference load/save error.
 
 Screen names below use the Portuguese labels; English provides the same screens.
 
-- **Ofertas:** listings of your models (from your years), sorted by Deal Score (or
+- **Ofertas:** listings of your models (from your years; every collected model while
+  you follow none, N.159), sorted by Deal Score (or
   newest, cheapest, most expensive, nearest), with filters shown as chips
   (including several models at once, picked by brand, e.g. two of the
   Hondas; year and price from and to; the district, picked from the

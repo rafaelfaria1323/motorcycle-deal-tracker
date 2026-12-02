@@ -21,7 +21,8 @@ class SupabaseListingsRepository(final SupabaseClient _client)
     int limit = 40,
   }) async {
     // Only listings of the account's own models, from its own years
-    // (in_my_models; anonymous sessions: every collected model).
+    // (in_my_models; anonymous sessions and accounts that follow none:
+    // every collected model, N.159).
     // web/index.html asks for the first page with the default filters
     // and order before the app starts: keep it in step
     // (test/first_page_test.dart).
@@ -162,11 +163,13 @@ class SupabaseListingsRepository(final SupabaseClient _client)
 
   @override
   Future<List<MotorcycleOption>> getMotorcycleOptions() async {
-    // Also asked by web/index.html (test/first_page_test.dart).
+    // The models the list shows (in_my_lists, as in_my_models): the
+    // account's own, or every collected one while it follows none. Also
+    // asked by web/index.html (test/first_page_test.dart).
     final rows = await _client
         .from('motorcycles')
         .select('id, brand, model')
-        .eq('tracked_by_me', true)
+        .eq('in_my_lists', true)
         .order('brand', ascending: true)
         .order('model', ascending: true);
 
