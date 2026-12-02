@@ -83,7 +83,6 @@ class const MaintenanceGuidePage({
   final BikeCareSheet? sheet,
   super.key,
 }) extends StatelessWidget {
-
   Future<void> _watch(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.strings.guideCouldNotOpen;

@@ -135,15 +135,14 @@ List<Fact> careFacts(
       if (careFact(item, sheet, language: language) case final fact?) fact,
 ];
 
+/// The makers' sites a manual may link to: `motorcycles_manual_url`'s
+/// (`database_mirror_test.dart`).
+const manualHosts = {'www.hondamotopub.com', 'library.ymcapps.net'};
+
 /// The maker's manual, when it is a link the app may open: https on the
 /// makers' own sites, as the database requires.
 Uri? manualLink(BikeCareSheet? sheet) {
   final uri = Uri.tryParse(sheet?.manualUrl ?? '');
   if (uri == null || uri.scheme != 'https') return null;
-  return const {
-        'www.hondamotopub.com',
-        'library.ymcapps.net',
-      }.contains(uri.host)
-      ? uri
-      : null;
+  return manualHosts.contains(uri.host) ? uri : null;
 }
