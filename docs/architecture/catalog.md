@@ -2,6 +2,12 @@
 
 How the models are chosen and searched (moved from CLAUDE.md, N.146).
 
+The 13 seeded models carry their owner's manual figures (N.163: oil,
+spark plug, pressures, chain slack, fluids, battery and `manual_url`,
+read by hand from the makers' Portuguese manuals,
+`20261202180724_model_care_sheet.sql`); a model added later gets them
+only with a new migration (`docs/sources.md`).
+
 Catalog (table `motorcycles`): 13 seeded models. Each account chooses its own
 models and first years in the app ("Modelos acompanhados", table
 `user_models`); the collector searches every model any account follows

@@ -413,7 +413,9 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   one). Models added from the app have none of them until the weekly
   API Ninjas step (N.76) or a migration fills them (the maintenance
   intervals: only a migration). The owner's figures live in `ownership_settings` (one row
-  per account).
+  per account). The owner's manual figures (N.163: oil, spark plug,
+  pressures, chain slack, fluids, battery, `manual_url`) are shown in
+  "A minha mota" and never enter a cost or a score.
 - Favourite colours: `listings.colour` (a code: `colour_code()` of
   Standvirtual's `site_colour`, else `colour_in_text()`: a colour word in
   the variant before "com", or after "cor" in the description; trigger

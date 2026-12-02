@@ -29,6 +29,7 @@ import '../cubit/owned_bikes_cubit.dart';
 import '../maintenance_guide_text.dart';
 import '../owned_bike_text.dart';
 import '../ownership_cost.dart';
+import '../widgets/care_sheet_section.dart';
 import '../widgets/owned_bike_form.dart';
 
 /// "A minha mota" (Mais, or "Comprei esta" on an ad; N.67): the account's
@@ -338,6 +339,7 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
                                 AppRoutes.maintenanceGuide(
                                   guideFor(due.kind).name,
                                   bike: bike.name,
+                                  owned: bike.id,
                                 ),
                               ),
                             ),
@@ -355,12 +357,16 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(
               onPressed: () => unawaited(
-                context.push(AppRoutes.maintenanceGuides(bike: bike.name)),
+                context.push(
+                  AppRoutes.maintenanceGuides(bike: bike.name, owned: bike.id),
+                ),
               ),
               icon: const Icon(Icons.build_outlined),
               label: Text(context.strings.maintenanceGuides),
             ),
           ),
+          // The figures from its owner's manual (N.163).
+          CareSheetSection(sheet: bike.careSheet),
           if (recalls.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(

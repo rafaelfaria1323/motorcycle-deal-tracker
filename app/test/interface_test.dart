@@ -15,6 +15,7 @@ import 'package:motorcycle_deal_tracker/features/alerts/presentation/pages/alert
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/collector_run.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/domain/entities/favourite.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/presentation/pages/favourites_page.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/entities/bike_care_sheet.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing_card_preferences.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing_filters.dart';
@@ -2429,6 +2430,23 @@ void main() {
         for (final guide in MaintenanceGuide.values)
           AppRoutes.maintenanceGuide(guide.name, bike: 'Yamaha MT-07'),
       ]) {
+        // With the bike's manual figures (N.163), the longest of them.
+        const sheet = BikeCareSheet(
+          oilGrade: 'SAE 10W-40, API SG, JASO MA',
+          oilLitres: 2.3,
+          oilFilterLitres: 2.6,
+          sparkPlug: 'NGK LMAR8A-9',
+          tyreFrontKpa: 225,
+          tyreRearKpa: 250,
+          chainSlackMinMm: 51,
+          chainSlackMaxMm: 56,
+          coolantLitres: 1.6,
+          coolantYears: 3,
+          brakeFluid: 'DOT 4',
+          brakeFluidYears: 2,
+          battery: 'YTZ10S',
+          manualUrl: 'https://library.ymcapps.net/library/om/a_06.pdf',
+        );
         final router = GoRouter(
           initialLocation: location,
           routes: [
@@ -2443,6 +2461,7 @@ void main() {
               builder: (_, state) => MaintenanceGuidePage(
                 guide: guideNamed(state.uri.queryParameters['guide'])!,
                 bike: state.uri.queryParameters['bike'],
+                sheet: sheet,
               ),
             ),
           ],

@@ -35,15 +35,27 @@ abstract final class AppRoutes {
       '$dealerPath?name=${Uri.encodeQueryComponent(name)}';
 
   /// The maintenance guides (N.162), for one of the account's bikes
-  /// (its brand and model, for the videos) or for any.
-  static String maintenanceGuides({String? bike}) => bike == null
-      ? maintenanceGuidesPath
-      : '$maintenanceGuidesPath?bike=${Uri.encodeQueryComponent(bike)}';
+  /// (its brand and model, for the videos; [owned], its `owned_bikes` id,
+  /// for its manual's figures, N.163) or for any.
+  static String maintenanceGuides({String? bike, String? owned}) => Uri(
+    path: maintenanceGuidesPath,
+    queryParameters: _guideQuery(bike: bike, owned: owned),
+  ).toString();
 
   /// One maintenance guide, by its name (`oil`), for [bike] or for any.
-  static String maintenanceGuide(String guide, {String? bike}) =>
-      '$maintenanceGuidePath?guide=$guide'
-      '${bike == null ? '' : '&bike=${Uri.encodeQueryComponent(bike)}'}';
+  static String maintenanceGuide(String guide, {String? bike, String? owned}) =>
+      Uri(
+        path: maintenanceGuidePath,
+        queryParameters: {
+          'guide': guide,
+          ...?_guideQuery(bike: bike, owned: owned),
+        },
+      ).toString();
+
+  static Map<String, String>? _guideQuery({String? bike, String? owned}) {
+    final query = {'bike': ?bike, 'owned': ?owned};
+    return query.isEmpty ? null : query;
+  }
 
   /// Another account's favourites shown to this one (16.11).
   static String sharedFavourites(String owner) =>

@@ -10,6 +10,7 @@ import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listin
 import 'package:motorcycle_deal_tracker/features/listings/presentation/colour_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_hints_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/score_explanation.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/care_sheet_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/import_cost.dart';
 
 final _schema = File('../supabase/schema.sql').readAsStringSync();
@@ -25,6 +26,18 @@ String _body(String name) {
 }
 
 void main() {
+  test("the manuals' sites are motorcycles_manual_url's (N.163)", () {
+    final check = RegExp(
+      r"CONSTRAINT motorcycles_manual_url CHECK \(\(manual_url ~ '\^https://\(([^)]*)\)/'",
+    ).firstMatch(_schema);
+    expect(check, isNotNull);
+    final hosts = {
+      for (final host in check!.group(1)!.split('|'))
+        host.replaceAll(r'\.', '.'),
+    };
+    expect(manualHosts, hosts);
+  });
+
   test("the next run's hours are collection_due's", () {
     final array = RegExp(r'array\[([^\]]*)\]')
         .firstMatch(_body('collection_due'));

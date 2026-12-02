@@ -1,3 +1,4 @@
+import '../../domain/entities/bike_care_sheet.dart';
 import '../../domain/entities/bike_maintenance.dart';
 import '../../domain/entities/bike_specs.dart';
 import '../../domain/entities/listing.dart';
@@ -218,6 +219,38 @@ class const ListingModel({
       fuelPer100Km: (bike['fuel_l_per_100km'] as num?)?.toDouble(),
     );
     return value == const BikeMaintenance() ? null : value;
+  }
+
+  /// The columns of `motorcycles` that [careSheetOf] reads (N.163): only
+  /// "A minha mota" selects them, never the lists.
+  static const careSheetColumns =
+      'oil_grade, oil_litres, oil_filter_litres, spark_plug, '
+      'tyre_front_kpa, tyre_rear_kpa, chain_slack_min_mm, '
+      'chain_slack_max_mm, coolant_litres, coolant_years, brake_fluid, '
+      'brake_fluid_years, battery, manual_url';
+
+  /// The model's figures from its owner's manual; null when it has none.
+  static BikeCareSheet? careSheetOf(Map<String, dynamic>? bike) {
+    if (bike == null) return null;
+    double? decimal(String column) => (bike[column] as num?)?.toDouble();
+    int? whole(String column) => (bike[column] as num?)?.toInt();
+    final value = BikeCareSheet(
+      oilGrade: bike['oil_grade'] as String?,
+      oilLitres: decimal('oil_litres'),
+      oilFilterLitres: decimal('oil_filter_litres'),
+      sparkPlug: bike['spark_plug'] as String?,
+      tyreFrontKpa: whole('tyre_front_kpa'),
+      tyreRearKpa: whole('tyre_rear_kpa'),
+      chainSlackMinMm: whole('chain_slack_min_mm'),
+      chainSlackMaxMm: whole('chain_slack_max_mm'),
+      coolantLitres: decimal('coolant_litres'),
+      coolantYears: whole('coolant_years'),
+      brakeFluid: bike['brake_fluid'] as String?,
+      brakeFluidYears: whole('brake_fluid_years'),
+      battery: bike['battery'] as String?,
+      manualUrl: bike['manual_url'] as String?,
+    );
+    return value == const BikeCareSheet() ? null : value;
   }
 
   /// The columns of `motorcycles` that [specsOf] reads.

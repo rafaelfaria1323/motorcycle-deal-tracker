@@ -288,7 +288,10 @@ Screen names below use the Portuguese labels; English provides the same screens.
   cover it, also pushed when a new one is published; "Guias de
   manutenção": nine written guides, with "Como fazer" beside the next
   service and valve check, and "Ver vídeos no YouTube", a search for the
-  bike and the job opened outside the app, N.162), the collection in one line (when the last run was and the next is, tinted when the last failed, a site blocked it or it is 12 h old; admins tap it, or Administração's tile, for "Estado da recolha": the last runs with what they found, their requests, errors and how long the scores took, where the time goes (each step's median over the last runs, slowest first, N.118), the last 30 days' failures by site and cause, each site's requests today and pause, each search's pages read and ads found in the last run, this month's runs and GitHub minutes, the data quality per site (live listings, unmatched, duplicates, missing year/km/location, when listings were last seen, sudden price changes), the GitHub token's expiry, the database's size against the free plan's 500 MB and the calls sent this month and last to API Ninjas and Gemini (N.101); "Recolher agora").
+  bike and the job opened outside the app, N.162; "Valores do manual":
+  the bike's oil, spark plug, tyre pressures, chain slack, fluids and
+  battery from its official owner's manual, also in its guides, and
+  "Abrir o manual oficial", N.163), the collection in one line (when the last run was and the next is, tinted when the last failed, a site blocked it or it is 12 h old; admins tap it, or Administração's tile, for "Estado da recolha": the last runs with what they found, their requests, errors and how long the scores took, where the time goes (each step's median over the last runs, slowest first, N.118), the last 30 days' failures by site and cause, each site's requests today and pause, each search's pages read and ads found in the last run, this month's runs and GitHub minutes, the data quality per site (live listings, unmatched, duplicates, missing year/km/location, when listings were last seen, sudden price changes), the GitHub token's expiry, the database's size against the free plan's 500 MB and the calls sent this month and last to API Ninjas and Gemini (N.101); "Recolher agora").
 
 ## Running it
 

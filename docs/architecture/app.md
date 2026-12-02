@@ -51,8 +51,14 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `maintenance_guide_text.dart` (each guide's text from the ARBs, steps one
   per line; `videoSearchUrl`, a YouTube search for the bike and the job,
   opened with `openAd`), `maintenance_guides_page.dart`, routes
-  `/maintenance?bike=` and `/maintenance-guide?guide=&bike=`, linked from
-  each bike's card and its next service and valve check),
+  `/maintenance?bike=&owned=` and `/maintenance-guide?guide=&bike=&owned=`,
+  linked from each bike's card and its next service and valve check;
+  "Valores do manual", N.163: `BikeCareSheet`, read with the owned bikes
+  only (`ListingModel.careSheetColumns`), `care_sheet_text.dart`
+  (`careFacts`, `guideCareItems`, `manualLink`: https on the makers'
+  sites only), `CareSheetSection` on each bike's card, and in a guide
+  "Valores da sua mota" for the bike `owned` names, found in
+  `OwnedBikesCubit` by the router),
   `collector_status`, `settings`
   (the "Mais" tab).
 - Text built from data lives in pure functions (`*_text.dart`) with tests.
