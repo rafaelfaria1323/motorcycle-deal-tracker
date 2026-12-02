@@ -29,7 +29,7 @@ GuideText guideText(
   AppLanguage language = .portuguese,
 }) {
   final s = language.messages;
-  final (title, when, tools, steps, caution) = switch (guide) {
+  final (title, timing, tools, steps, caution) = switch (guide) {
     .chain => (
       s.guideChainTitle,
       s.guideChainWhen,
@@ -96,7 +96,7 @@ GuideText guideText(
   };
   return (
     title: title,
-    when: when,
+    when: timing,
     tools: tools,
     steps: [
       for (final step in steps.split('\n'))
