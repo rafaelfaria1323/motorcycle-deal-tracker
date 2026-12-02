@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'browser_back_transitions.dart';
 
 /// The app's look: cool greys with one racing-orange accent, white cards
 /// with a hairline border, Barlow for text and Barlow Semi Condensed for
@@ -197,6 +199,15 @@ abstract final class AppTheme {
 
     return base.copyWith(
       textTheme: text,
+      // In the browser its own back is already animated (N.172).
+      pageTransitionsTheme: kIsWeb
+          ? PageTransitionsTheme(
+              builders: {
+                for (final platform in TargetPlatform.values)
+                  platform: const BrowserBackTransitionsBuilder(),
+              },
+            )
+          : null,
       scaffoldBackgroundColor: scheme.surface,
       canvasColor: scheme.surface,
       extensions: [colors],

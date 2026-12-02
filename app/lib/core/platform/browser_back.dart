@@ -10,3 +10,11 @@ import 'browser_back_stub.dart'
 /// reports the screen beneath as a new history entry, so the browser's
 /// (and the phone's) back gesture would then open the page just closed.
 bool browserBack() => impl.browserBack();
+
+/// Starts telling the browser's own backs from the app's ([browserPopping]);
+/// called once, before the app runs.
+void watchBrowserBack() => impl.watchBrowserBack();
+
+/// A pop under way comes from the browser's own back (the iPhone's edge
+/// swipe), which the browser has already animated (N.172).
+bool browserPopping() => impl.browserPopping();
