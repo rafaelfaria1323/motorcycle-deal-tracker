@@ -83,9 +83,9 @@ class ModelResolver(final Catalog catalog) {
 /// database's one-off fix of stored ads uses the same words
 /// (`20261110120000_listing_facts.sql`).
 const relatedModelWords = <String, List<String>>{
-  // Tracer (and the common "Trecer"), XSR, Niken and Ténéré share the MT
-  // engines.
-  'yamaha': ['tracer', 'trecer', 'xsr', 'niken', 'tenere'],
+  // Tracer (and the common "Trecer"), XSR (and "XRS", N.161), Niken and
+  // Ténéré share the MT engines or their filters.
+  'yamaha': ['tracer', 'trecer', 'xsr', 'xrs', 'niken', 'tenere'],
   // The Transalp shares the Hornet 750's engine, the X-ADV the NC750's.
   'honda': ['transalp', 'xadv'],
 };

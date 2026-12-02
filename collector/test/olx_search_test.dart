@@ -371,6 +371,31 @@ void main() {
     expect(listing.model, 'Tracer 7 2023');
   });
 
+  test('an XSR 125 filed under MT-07 stays unmatched (N.161)', () {
+    NormalizedListing map(String title) =>
+        (mapper.map(one(ad(title: title))) as Mapped).listing;
+
+    // The ad Rafael found: "XRS", the letters swapped.
+    expect(map('XRS 125').motorcycleSlug, isNull);
+    expect(map('XRS 125').model, 'XRS 125');
+    // An engine size the title states rules the model out.
+    expect(map('MT 125 como nova').motorcycleSlug, isNull);
+    expect(map('MT-07 125cc').motorcycleSlug, isNull);
+    // One that fits, or a number that is not one, does not.
+    expect(map('MT-07 689 cc').motorcycleSlug, 'yamaha-mt-07');
+    expect(map('MT-07 2022 125 cv').motorcycleSlug, 'yamaha-mt-07');
+  });
+
+  test('the engine size a title states', () {
+    expect(OlxMapper.titleEngineCc('XRS 125'), 125);
+    expect(OlxMapper.titleEngineCc('Forza 350cc'), 350);
+    expect(OlxMapper.titleEngineCc('CB650R 649 cc 2022'), 649);
+    expect(OlxMapper.titleEngineCc('MT-07 2022 8000 km'), isNull);
+    expect(OlxMapper.titleEngineCc('R7 edição 50 anos'), isNull);
+    expect(OlxMapper.titleEngineCc('MT-07 125 km'), isNull);
+    expect(OlxMapper.titleEngineCc('CB125R'), isNull);
+  });
+
   test('an unmatched title is the model without its phone numbers', () {
     NormalizedListing map(String title, {String model = 'MT-07'}) =>
         (mapper.map(one(ad(title: title, model: model))) as Mapped).listing;

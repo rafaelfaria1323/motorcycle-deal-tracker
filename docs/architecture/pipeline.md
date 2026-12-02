@@ -165,8 +165,9 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   N.77), per-model `excluded_words` ("tracer" for the MT-07,
   "650f", "125f"), on OLX the title read after the brand (also after sale words: "Vendo mota Honda ...", and past a form's label or the brand again: "Honda • Modelo: Honda ..."), `engine_cc_min/max` as tiebreaker and guard (a model
   without limits is never picked by engine size alone; "350cc" reads as
-  "350"); a brand's other lines rule a model out whatever its own rules
-  (`relatedModelWords`, N.53: Yamaha tracer, trecer, xsr, niken, tenere;
+  "350"; on OLX an engine size the title states, "125cc" or a bare 125,
+  must fit too, N.161); a brand's other lines rule a model out whatever its own rules
+  (`relatedModelWords`, N.53: Yamaha tracer, trecer, xsr, xrs, niken, tenere;
   Honda transalp, xadv; never the model's own line: OLX sellers file a
   Tracer 9 or an XSR 900 under "MT-09"). Ambiguous stays unmatched; Standvirtual's exact-name fallback
   cannot override an engine-size rejection. Every import re-checks the model of
