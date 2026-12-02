@@ -1,0 +1,155 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../app/router/app_routes.dart';
+import '../../../../core/localization/localizations.dart';
+import '../../../../core/platform/open_ad.dart';
+import '../../../../core/widgets/page_back_button.dart';
+import '../../../../core/widgets/page_intro.dart';
+import '../../../../core/widgets/section_card.dart';
+import '../../../../core/widgets/show_message.dart';
+import '../maintenance_guide_text.dart';
+
+/// The maintenance guides (N.162), from "A minha mota": for one of the
+/// account's bikes ([bike], its brand and model, searched with the
+/// videos) or for any. Needs no account: the text is the app's own.
+class const MaintenanceGuidesPage({final String? bike, super.key})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final language = context.language;
+    final bike = this.bike;
+    return Scaffold(
+      appBar: AppBar(
+        leading: const PageBackButton(),
+        title: Text(strings.maintenanceGuides),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          PageIntro(
+            eyebrow: bike == null
+                ? strings.myBike
+                : strings.maintenanceGuidesFor(bike: bike),
+            title: strings.maintenanceGuides,
+            description: strings.maintenanceGuidesIntro,
+          ),
+          const SizedBox(height: 16),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final guide in MaintenanceGuide.values)
+                  ListTile(
+                    leading: Icon(guideIcon(guide)),
+                    title: Text(guideText(guide, language: language).title),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => unawaited(
+                      context.push(
+                        AppRoutes.maintenanceGuide(guide.name, bike: bike),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One guide: when, what is needed, the steps, the care to take, and a
+/// YouTube search for videos of it on [bike].
+class const MaintenanceGuidePage({
+  required final MaintenanceGuide guide,
+  final String? bike,
+  super.key,
+}) extends StatelessWidget {
+  Future<void> _watch(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.strings.guideCouldNotOpen;
+    final url = videoSearchUrl(guide, bike: bike, language: context.language);
+    if (!await openAd(url)) showMessage(messenger, failed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final text = guideText(guide, language: context.language);
+    final theme = Theme.of(context);
+    const gap = SizedBox(height: 12);
+    return Scaffold(
+      appBar: AppBar(leading: const PageBackButton(), title: Text(text.title)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          SectionCard(title: strings.guideWhen, children: [Text(text.when)]),
+          gap,
+          SectionCard(title: strings.guideTools, children: [Text(text.tools)]),
+          gap,
+          SectionCard(
+            title: strings.guideSteps,
+            children: [
+              for (final (i, step) in text.steps.indexed)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 28,
+                        child: Text(
+                          '${i + 1}.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Expanded(child: Text(step)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          gap,
+          SectionCard(
+            title: strings.guideCaution,
+            children: [
+              BulletLine(text.caution, icon: Icons.warning_amber_rounded),
+            ],
+          ),
+          gap,
+          SectionCard(
+            title: strings.guideVideos,
+            footnote: strings.guideVideosNote,
+            children: [
+              FilledButton.icon(
+                onPressed: () => unawaited(_watch(context)),
+                icon: const Icon(Icons.play_circle_outline),
+                label: Text(strings.guideWatchVideos),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The icon of a guide in the list.
+IconData guideIcon(MaintenanceGuide guide) => switch (guide) {
+  .chain => Icons.link,
+  .oil => Icons.oil_barrel_outlined,
+  .tyres => Icons.tire_repair,
+  .brakes => Icons.album_outlined,
+  .coolant => Icons.water_drop_outlined,
+  .battery => Icons.battery_charging_full,
+  .airFilter => Icons.air,
+  .service => Icons.build_outlined,
+  .valves => Icons.tune,
+};

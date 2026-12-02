@@ -47,7 +47,12 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   model through "Outra marca ou modelo…", N.120, without collecting it
   (N.121: only following or asking its value does); its value
   month by month, `owned_bike_values`, kept and pushed by the Monday
-  summary, N.80),
+  summary, N.80; "Guias de manutenção", N.162: `MaintenanceGuide`,
+  `maintenance_guide_text.dart` (each guide's text from the ARBs, steps one
+  per line; `videoSearchUrl`, a YouTube search for the bike and the job,
+  opened with `openAd`), `maintenance_guides_page.dart`, routes
+  `/maintenance?bike=` and `/maintenance-guide?guide=&bike=`, linked from
+  each bike's card and its next service and valve check),
   `collector_status`, `settings`
   (the "Mais" tab).
 - Text built from data lives in pure functions (`*_text.dart`) with tests.
@@ -89,7 +94,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   title and Limpar/Aplicar fixed while the choices scroll.
   Switching tabs uses `context.go`; full pages outside the shell
   (`/models`, `/market`, `/worth`, `/import`, `/check-ad` (`?link=`), `/compare?ids=a,b,c`,
-  `/summary`, `/my-bike`, `/ad-shortcut`, `/dealer?name=…`, `/shared-favourites?owner=…`)
+  `/summary`, `/my-bike`, `/ad-shortcut`, `/dealer?name=…`, `/maintenance?bike=…`,
+  `/maintenance-guide?guide=…&bike=…`, `/shared-favourites?owner=…`)
   and an ad (`/deals/<id>`, from anywhere) are pushed, so back returns
   where the person was; pushed pages show their own address
   (`GoRouter.optionURLReflectsImperativeAPIs`, set in `main.dart`). The

@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/auth/session_cubit.dart';
 import '../../../../core/localization/localizations.dart';
@@ -24,6 +26,7 @@ import '../../domain/entities/owned_bike.dart';
 import '../../domain/entities/ownership_settings.dart';
 import '../../domain/repositories/ownership_settings_repository.dart';
 import '../cubit/owned_bikes_cubit.dart';
+import '../maintenance_guide_text.dart';
 import '../owned_bike_text.dart';
 import '../ownership_cost.dart';
 import '../widgets/owned_bike_form.dart';
@@ -158,6 +161,19 @@ class _MyBikesPageState extends State<MyBikesPage> {
                       bike: bike,
                       settings: _settings,
                     ),
+                  // Every guide, for any bike (N.162).
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: const Icon(Icons.build_outlined),
+                      title: Text(context.strings.maintenanceGuides),
+                      subtitle: Text(context.strings.maintenanceGuidesSubtitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => unawaited(
+                        context.push(AppRoutes.maintenanceGuides()),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             },
@@ -309,11 +325,41 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
                   if (km != null) ...[
                     const SizedBox(height: 8),
                     for (final due in nextMaintenance(km, costs))
-                      Text(maintenanceText(due, language: language)),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              maintenanceText(due, language: language),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => unawaited(
+                              context.push(
+                                AppRoutes.maintenanceGuide(
+                                  guideFor(due.kind).name,
+                                  bike: bike.name,
+                                ),
+                              ),
+                            ),
+                            child: Text(context.strings.guideHowTo),
+                          ),
+                        ],
+                      ),
                   ],
                 ],
               );
             },
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              onPressed: () => unawaited(
+                context.push(AppRoutes.maintenanceGuides(bike: bike.name)),
+              ),
+              icon: const Icon(Icons.build_outlined),
+              label: Text(context.strings.maintenanceGuides),
+            ),
           ),
           if (recalls.isNotEmpty) ...[
             const SizedBox(height: 12),

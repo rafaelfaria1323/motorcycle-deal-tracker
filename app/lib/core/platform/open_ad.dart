@@ -2,7 +2,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'home_screen_app.dart';
 
-/// Opens a seller's ad outside the app.
+/// Opens a seller's ad, or another page (a guide's YouTube search,
+/// N.162), outside the app.
 Future<bool> openAd(Uri ad) {
   final target = adLaunch(ad, iosHomeScreenApp: isIosHomeScreenApp);
   return launchUrl(

@@ -31,6 +31,8 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/p
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/price_change_tag.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/price_history_section.dart';
 import 'package:motorcycle_deal_tracker/features/settings/presentation/listing_card_preferences_tile.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/pages/maintenance_guides_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../integration_test/support/interface_fixture.dart';
@@ -2415,6 +2417,63 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  // N.162: the guides, in both languages, on a narrow enlarged screen.
+  for (final language in AppLanguage.values) {
+    testWidgets('maintenance guides fit a narrow enlarged screen ($language)', (
+      tester,
+    ) async {
+      _screen(tester, const Size(320, 720));
+      for (final location in [
+        AppRoutes.maintenanceGuides(bike: 'Yamaha MT-07'),
+        for (final guide in MaintenanceGuide.values)
+          AppRoutes.maintenanceGuide(guide.name, bike: 'Yamaha MT-07'),
+      ]) {
+        final router = GoRouter(
+          initialLocation: location,
+          routes: [
+            GoRoute(
+              path: AppRoutes.maintenanceGuidesPath,
+              builder: (_, state) => MaintenanceGuidesPage(
+                bike: state.uri.queryParameters['bike'],
+              ),
+            ),
+            GoRoute(
+              path: AppRoutes.maintenanceGuidePath,
+              builder: (_, state) => MaintenanceGuidePage(
+                guide: guideNamed(state.uri.queryParameters['guide'])!,
+                bike: state.uri.queryParameters['bike'],
+              ),
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          MaterialApp.router(
+            locale: language.locale,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: appLocales,
+            theme: AppTheme.light,
+            routerConfig: router,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final end = location.startsWith(AppRoutes.maintenanceGuidePath)
+            ? find.text(language.messages.guideWatchVideos)
+            : find.text(
+                guideText(MaintenanceGuide.valves, language: language).title,
+              );
+        await _reveal(tester, end);
+        expect(end, findsOneWidget, reason: location);
+        expect(tester.takeException(), isNull, reason: location);
+      }
+    });
+  }
 }
 
 /// A text that starts with [prefix] ("2023 · 12 000 km").

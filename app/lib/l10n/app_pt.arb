@@ -8854,5 +8854,282 @@
   "scoreCapLegalisation": "Máximo por legalizar",
   "@scoreCapLegalisation": {
     "description": "Interface text for the Deal Score's calculation on the ad (N.126)."
+  },
+  "maintenanceGuides": "Guias de manutenção",
+  "@maintenanceGuides": {
+    "description": "Title of the maintenance guides list."
+  },
+  "maintenanceGuidesSubtitle": "Como fazer o mais comum, com vídeos no YouTube",
+  "@maintenanceGuidesSubtitle": {
+    "description": "Subtitle of the guides entry in My bike."
+  },
+  "maintenanceGuidesIntro": "Tarefas que pode fazer em casa e as que são para a oficina. Os valores (quantidades, pressões, binários) estão sempre no manual da sua mota; na dúvida, prefira uma oficina.",
+  "@maintenanceGuidesIntro": {
+    "description": "Intro of the maintenance guides list."
+  },
+  "maintenanceGuidesFor": "Para a {bike}",
+  "@maintenanceGuidesFor": {
+    "description": "Which bike the guides are for; bike is a brand and model.",
+    "placeholders": {
+      "bike": {
+        "type": "String"
+      }
+    }
+  },
+  "guideHowTo": "Como fazer",
+  "@guideHowTo": {
+    "description": "Link from a due service to its guide."
+  },
+  "guideWhen": "Quando",
+  "@guideWhen": {
+    "description": "Guide section title."
+  },
+  "guideTools": "O que precisa",
+  "@guideTools": {
+    "description": "Guide section title."
+  },
+  "guideSteps": "Passo a passo",
+  "@guideSteps": {
+    "description": "Guide section title."
+  },
+  "guideCaution": "Atenção",
+  "@guideCaution": {
+    "description": "Guide section title."
+  },
+  "guideVideos": "Vídeos",
+  "@guideVideos": {
+    "description": "Guide section title."
+  },
+  "guideWatchVideos": "Ver vídeos no YouTube",
+  "@guideWatchVideos": {
+    "description": "Button opening a YouTube search."
+  },
+  "guideVideosNote": "Vídeos de outras pessoas, no YouTube. Confirme sempre os valores no manual da sua mota.",
+  "@guideVideosNote": {
+    "description": "Under the YouTube button."
+  },
+  "guideAnyBike": "mota",
+  "@guideAnyBike": {
+    "description": "The bike searched for when the guide is not for a bike of the account."
+  },
+  "guideCouldNotOpen": "Não foi possível abrir o YouTube",
+  "@guideCouldNotOpen": {
+    "description": "Error opening YouTube."
+  },
+  "guideChainTitle": "Corrente: limpar, lubrificar e esticar",
+  "@guideChainTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideChainWhen": "A cada 500 a 1 000 km, depois de andar à chuva e antes de uma viagem.",
+  "@guideChainWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideChainTools": "Escova para correntes, desengordurante próprio para correntes com O-ring, lubrificante de corrente, panos e uma régua. Um cavalete traseiro ajuda muito.",
+  "@guideChainTools": {
+    "description": "What is needed for this job."
+  },
+  "guideChainSteps": "Com o motor desligado, ponha a mota no cavalete traseiro (ou peça a alguém para a empurrar aos poucos).\nAplique o desengordurante e esfregue com a escova, rodando a roda à mão, com os dedos longe do sítio onde a corrente entra na cremalheira e no carreto. Nunca rode a roda com o motor a trabalhar e uma mudança engrenada.\nLimpe com um pano e deixe secar.\nAplique o lubrificante na parte de dentro da corrente, sobre os roletes, enquanto roda a roda devagar. Limpe o excesso e deixe atuar uns minutos antes de andar (o ideal é umas horas).\nMeça a folga a meio do troço de baixo: empurre a corrente para cima e para baixo e compare com o valor do manual (em muitas motas, entre 20 e 40 mm). A corrente estica de forma desigual: meça em vários pontos e use o mais esticado.\nPara a esticar, desaperte a porca do eixo traseiro, rode os esticadores dos dois lados por igual (as marcas dos dois lados devem coincidir), aperte a porca com o binário do manual e volte a medir (apertar pode mudar a folga). Se houver troço (cavilha de segurança), ponha um novo.",
+  "@guideChainSteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideChainCaution": "Não use gasolina nem lavagem a alta pressão: estragam os O-rings. Elos presos, ou dentes da cremalheira em bico, pedem um kit de transmissão novo.",
+  "@guideChainCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideChainSearch": "limpar lubrificar esticar corrente",
+  "@guideChainSearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "guideOilTitle": "Óleo do motor: verificar e mudar",
+  "@guideOilTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideOilWhen": "Veja o nível uma vez por mês ou a cada 1 000 km. Mude o óleo e o filtro nas revisões do fabricante, ou uma vez por ano se andar pouco.",
+  "@guideOilWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideOilTools": "Óleo com a viscosidade e a norma do manual (JASO MA ou MA2), filtro de óleo novo, anilha nova para o bujão, chave de filtro, chave dinamométrica, tabuleiro para o óleo, funil e luvas.",
+  "@guideOilTools": {
+    "description": "What is needed for this job."
+  },
+  "guideOilSteps": "Para ver o nível: com a mota direita (não no descanso lateral) e o motor como o manual indicar (em muitas motas, parado há uns minutos; nas de cárter seco, quente), o óleo deve ficar entre as marcas do visor ou da vareta.\nPara o mudar: ande uns minutos para aquecer o óleo, desligue o motor e ponha a mota direita, com o tabuleiro por baixo.\nRetire o bujão de escoamento e deixe escorrer bem. Cuidado: o óleo e o escape estão quentes.\nRetire o filtro com a chave. Unte com óleo novo a borracha do filtro novo e aperte-o como o filtro ou o manual indicar.\nPonha o bujão com uma anilha nova e aperte-o com o binário do manual: uma rosca do cárter estragada é uma reparação cara.\nEncha com a quantidade do manual, ponha o motor a trabalhar um minuto, desligue, espere e acerte o nível pelo visor. Veja se há fugas no bujão e no filtro.",
+  "@guideOilSteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideOilCaution": "Não use óleo de carro: a embraiagem da mota trabalha no óleo e precisa da norma JASO MA. Entregue o óleo usado num ecocentro ou numa oficina, nunca no esgoto.",
+  "@guideOilCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideOilSearch": "mudar óleo e filtro",
+  "@guideOilSearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "guideTyresTitle": "Pneus: pressão e desgaste",
+  "@guideTyresTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideTyresWhen": "A pressão de duas em duas semanas e antes de uma viagem, com os pneus frios.",
+  "@guideTyresWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideTyresTools": "Um manómetro e uma bomba ou um compressor.",
+  "@guideTyresTools": {
+    "description": "What is needed for this job."
+  },
+  "guideTyresSteps": "Meça com os pneus frios, antes de andar: as pressões estão no manual ou num autocolante no braço oscilante ou no quadro.\nAcerte a pressão. Com passageiro ou bagagem, use a pressão mais alta que o manual indicar.\nVeja o desgaste pelos indicadores dentro dos sulcos (TWI): quando o piso chega ao nível deles, o pneu tem de ser trocado. Na chuva, a aderência cai muito antes disso.\nProcure cortes, objetos espetados, bolhas e fendas nos flancos.\nVeja a data no flanco (DOT, quatro algarismos: semana e ano). Um pneu com mais de 5 ou 6 anos endurece e agarra menos, mesmo com piso.",
+  "@guideTyresSteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideTyresCaution": "Um pneu furado deve ser visto numa oficina: um remendo por fora serve só para lá chegar, devagar.",
+  "@guideTyresCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideTyresSearch": "verificar pressão e desgaste pneus",
+  "@guideTyresSearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "guideBrakesTitle": "Travões: pastilhas e líquido",
+  "@guideBrakesTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideBrakesWhen": "Veja as pastilhas e o nível do líquido uma vez por mês. O líquido muda-se a cada 2 anos, ou como o manual indicar.",
+  "@guideBrakesWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideBrakesTools": "Uma lanterna. Para trocar as pastilhas ou o líquido: ferramentas e experiência, ou uma oficina.",
+  "@guideBrakesTools": {
+    "description": "What is needed for this job."
+  },
+  "guideBrakesSteps": "Pastilhas: olhe para a pinça por trás ou por cima, com a lanterna. Com menos de 2 mm de material, ou com o sulco indicador gasto, está na altura de as trocar.\nDiscos: com o disco frio, passe o dedo pela borda. Um degrau, riscos fundos ou vibração ao travar pedem que um mecânico os veja.\nLíquido: com o depósito direito, o nível deve ficar entre as marcas MIN e MAX. Descer aos poucos acompanha o gasto das pastilhas; uma descida rápida é uma fuga.\nA cor diz a idade: claro e amarelado está bom; escuro, cor de café, está na altura de o mudar.\nDepois de pastilhas novas, bombeie a manete e o pedal antes de andar e trave com suavidade nos primeiros 200 km.",
+  "@guideBrakesSteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideBrakesCaution": "Os travões são a peça de segurança mais importante: na dúvida, a troca de pastilhas e de líquido faz-se numa oficina. Não abra o depósito do líquido sem precisar: o líquido absorve humidade. O líquido de travões estraga a pintura: limpe logo qualquer pingo.",
+  "@guideBrakesCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideBrakesSearch": "verificar pastilhas e líquido de travões",
+  "@guideBrakesSearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "guideCoolantTitle": "Líquido de refrigeração",
+  "@guideCoolantTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideCoolantWhen": "Veja o nível uma vez por mês, nos motores arrefecidos a água. O líquido muda-se a cada 2 ou 3 anos, ou como o manual indicar.",
+  "@guideCoolantWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideCoolantTools": "Líquido de refrigeração do tipo do manual (próprio para motores de alumínio) e um funil.",
+  "@guideCoolantTools": {
+    "description": "What is needed for this job."
+  },
+  "guideCoolantSteps": "Com o motor frio e a mota direita, encontre o vaso de expansão (o manual mostra onde): o nível deve ficar entre as marcas LOWER e UPPER, ou MIN e MAX.\nSe faltar, ateste pelo vaso de expansão com o mesmo tipo de líquido. Não misture tipos diferentes.\nSe tiver de atestar muitas vezes, procure fugas nas mangueiras, no radiador e por baixo da bomba de água, ou peça a uma oficina para ver.\nVeja o radiador: insetos e lama tapam as alhetas e o motor aquece mais. Lave-o com água a baixa pressão.",
+  "@guideCoolantSteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideCoolantCaution": "Nunca abra o tampão do radiador com o motor quente: o líquido sob pressão queima. O líquido é tóxico e tem um sabor doce que atrai animais: limpe o que cair.",
+  "@guideCoolantCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideCoolantSearch": "nível líquido de refrigeração",
+  "@guideCoolantSearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "guideBatteryTitle": "Bateria e paragem no inverno",
+  "@guideBatteryTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideBatteryWhen": "Quando a mota fica parada mais de duas ou três semanas.",
+  "@guideBatteryWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideBatteryTools": "Um carregador de manutenção para motas, próprio para o tipo da sua bateria (chumbo-ácido, AGM, gel ou lítio). Um multímetro ajuda.",
+  "@guideBatteryTools": {
+    "description": "What is needed for this job."
+  },
+  "guideBatterySteps": "Ligue o carregador de manutenção: muitas motas têm uma ficha própria, ou pode montar-se uma, sem tirar a bateria.\nSem carregador, desligue o polo negativo. Se tirar a bateria, desligue primeiro o negativo e depois o positivo, e guarde-a num sítio seco e sem gelo.\nAntes de uma paragem longa, ateste o depósito (evita condensação) e encha os pneus à pressão do manual.\nLave e seque a mota, lubrifique a corrente e cubra-a com uma capa que deixe respirar.\nNo regresso, veja os pneus, os travões e os níveis antes de andar.",
+  "@guideBatterySteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideBatteryCaution": "Uma bateria de chumbo ou AGM parada com menos de 12,4 V (medida com o multímetro) está a descarregar: carregue-a quanto antes, porque descarregada muito tempo estraga-se. Use só um carregador do tipo da sua bateria: um carregador de chumbo pode estragar uma de lítio. Carregue uma bateria de chumbo num sítio arejado.",
+  "@guideBatteryCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideBatterySearch": "carregador de bateria e guardar no inverno",
+  "@guideBatterySearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "guideAirFilterTitle": "Filtro de ar",
+  "@guideAirFilterTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideAirFilterWhen": "Veja-o nas revisões, e mais vezes se andar com pó ou em terra.",
+  "@guideAirFilterWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideAirFilterTools": "Um filtro novo com a referência do manual e as chaves para tirar o banco e a tampa da caixa do filtro (às vezes, também o depósito).",
+  "@guideAirFilterTools": {
+    "description": "What is needed for this job."
+  },
+  "guideAirFilterSteps": "Encontre a caixa do filtro (o manual mostra onde): em muitas motas fica debaixo do banco ou do depósito.\nRetire a tampa e o filtro, e tape a entrada com um pano limpo para não cair nada no motor.\nUm filtro de papel não se lava: se estiver escuro ou sujo, troque-o. Um de espuma ou de algodão lava-se e volta a ser oleado com o produto próprio.\nMonte o filtro na posição certa, bem assente em toda a volta, e feche a caixa.",
+  "@guideAirFilterSteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideAirFilterCaution": "Nunca ande sem filtro nem com a caixa mal fechada: o pó gasta o motor por dentro.",
+  "@guideAirFilterCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideAirFilterSearch": "trocar filtro de ar",
+  "@guideAirFilterSearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "guideServiceTitle": "Revisão",
+  "@guideServiceTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideServiceWhen": "Nos km ou no tempo do plano do fabricante, o que chegar primeiro.",
+  "@guideServiceWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideServiceTools": "O manual da mota (o plano de manutenção) e uma oficina, ou as ferramentas dos outros guias.",
+  "@guideServiceTools": {
+    "description": "What is needed for this job."
+  },
+  "guideServiceSteps": "Uma revisão inclui quase sempre o óleo e o filtro, e a inspeção dos travões, pneus, corrente, luzes, direção, suspensão e fugas. Algumas juntam o filtro de ar, as velas ou os líquidos.\nVeja no manual o que cabe a cada intervalo: a lista muda de revisão para revisão.\nEm casa pode fazer o óleo e o filtro (guia «Óleo do motor») e as verificações; o resto, ou na dúvida, numa oficina.\nGuarde as faturas ou anote o que fez e com quantos km: uma mota com revisões provadas vale mais na venda.",
+  "@guideServiceSteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideServiceCaution": "Durante a garantia, siga o plano do fabricante e guarde as provas: uma revisão em falta pode servir para recusar uma reparação. Se fizer o óleo em casa durante a garantia, guarde as faturas do óleo e do filtro, ou deixe a revisão ao concessionário.",
+  "@guideServiceCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideServiceSearch": "revisão",
+  "@guideServiceSearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
+  },
+  "guideValvesTitle": "Afinação de válvulas",
+  "@guideValvesTitle": {
+    "description": "Maintenance guide title."
+  },
+  "guideValvesWhen": "Nos km do plano do fabricante: nas 125 e monocilíndricas pequenas, muitas vezes entre 6 000 e 12 000 km; em muitas motas maiores, entre 20 000 e 40 000 km.",
+  "@guideValvesWhen": {
+    "description": "When to do this maintenance job."
+  },
+  "guideValvesTools": "Uma oficina de confiança: é um trabalho para mecânicos.",
+  "@guideValvesTools": {
+    "description": "What is needed for this job."
+  },
+  "guideValvesSteps": "As válvulas abrem e fecham a entrada da mistura e a saída dos gases. Com o uso, a folga entre elas e o comando muda.\nNa afinação, o mecânico mede essas folgas com o motor frio e acerta as que saíram dos valores do manual: com pastilhas de afinação ou com parafusos, conforme o motor. Alguns motores têm tuchos hidráulicos e não precisam de afinação.\nUma folga pequena demais pode queimar uma válvula. Sinais: arranque difícil a frio, ralenti irregular ou perda de força.\nEm muitas motas é preciso tirar o depósito, a caixa do filtro e as tampas das válvulas, e montar juntas novas: por isso custa mais do que uma revisão.\nPeça o preço antes e pergunte se a oficina faz ao mesmo tempo as outras tarefas desse intervalo.",
+  "@guideValvesSteps": {
+    "description": "The steps of this job, one per line."
+  },
+  "guideValvesCaution": "Não deixe passar muito o intervalo: é a manutenção mais cara, mas um motor com válvulas queimadas custa muito mais.",
+  "@guideValvesCaution": {
+    "description": "Safety note for this job."
+  },
+  "guideValvesSearch": "afinação de válvulas",
+  "@guideValvesSearch": {
+    "description": "Words searched on YouTube after the bike, in the language of the videos wanted."
   }
 }
