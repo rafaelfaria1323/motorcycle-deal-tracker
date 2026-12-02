@@ -51,7 +51,6 @@ Future<Map<String, int>> eClutchModels() => getIt<OwnedBikesRepository>()
     .eClutchModels()
     .catchError((Object _) => const <String, int>{});
 
-
 class const _OwnedBikeForm({
   required final String? title,
   required final OwnedBikeDraft? initial,
