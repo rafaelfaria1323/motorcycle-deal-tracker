@@ -150,6 +150,7 @@ class SupabaseMarketBehaviourRepository implements MarketBehaviourRepository {
     int? mileage,
     int? fromYear,
     int? toYear,
+    bool eClutch = false,
   }) async {
     final ranged = fromYear != null || toYear != null;
     final rows = await _client.rpc<List<dynamic>>(
@@ -160,6 +161,8 @@ class SupabaseMarketBehaviourRepository implements MarketBehaviourRepository {
         'p_year': year,
         'p_mileage': mileage,
         if (ranged) ...{'p_from_year': fromYear, 'p_to_year': toYear},
+        // The version's premium (N.168); a range of years has none.
+        if (eClutch && !ranged) 'p_e_clutch': true,
       },
     );
     return rows.isEmpty

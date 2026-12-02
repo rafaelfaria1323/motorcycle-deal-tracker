@@ -51,6 +51,9 @@ class _Bikes implements OwnedBikesRepository {
 
   @override
   Future<void> delete(String id) async {}
+
+  @override
+  Future<Map<String, int>> eClutchModels() async => const {};
 }
 
 void main() {

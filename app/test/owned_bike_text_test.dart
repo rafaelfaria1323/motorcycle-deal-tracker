@@ -167,6 +167,19 @@ void main() {
       expect(parse(year: ''), isNull);
     });
 
+    test('keeps the E-Clutch switch (N.168)', () {
+      final bike = parseOwnedBike(
+        motorcycleId: 'cb650r',
+        year: '2025',
+        price: '',
+        mileage: '',
+        boughtOn: on,
+        eClutch: true,
+      );
+      expect(bike?.eClutch, isTrue);
+      expect(parse()!.eClutch, isFalse);
+    });
+
     test('refuses what the database would', () {
       expect(parse(year: '1949'), isNull);
       expect(parse(year: '2028'), isNull);
@@ -314,7 +327,65 @@ void main() {
         'price_paid': 5600,
         'mileage_at_purchase': 12000,
         'bought_on': '2026-03-04',
+        'e_clutch': false,
       });
+    });
+
+    test('a bike with the E-Clutch, its manual and figures (N.168)', () {
+      Map<String, dynamic> row({required bool eClutch}) => {
+        'id': 'b1',
+        'motorcycle_id': 'cb650r',
+        'year': 2026,
+        'bought_on': '2026-03-04',
+        'e_clutch': eClutch,
+        'motorcycles': {
+          'brand': 'Honda',
+          'model': 'CB650R',
+          'e_clutch_from': 2024,
+          'clutch_play_min_mm': 10,
+          'clutch_play_max_mm': 20,
+          'manual_url': 'https://www.hondamotopub.com/om/HMEPt/CB650R/2024',
+          'e_clutch_manual_url':
+              'https://www.hondamotopub.com/om/HMEPt/CB650RAC/2024',
+        },
+      };
+      final bike = ownedBikeFrom(row(eClutch: true));
+      expect(bike.purchase.eClutch, isTrue);
+      expect(bike.eClutchFrom, 2024);
+      expect(bike.careSheet?.eClutch, isTrue);
+      expect(bike.careSheet?.clutchPlayMaxMm, 20);
+      expect(bike.careSheet?.manualUrl, endsWith('/CB650RAC/2024'));
+      expect(ownedBikeTitle(bike), 'Honda CB650R E-Clutch 2026');
+      final plain = ownedBikeFrom(row(eClutch: false));
+      expect(plain.careSheet?.eClutch, isFalse);
+      expect(plain.careSheet?.manualUrl, endsWith('/CB650R/2024'));
+      expect(ownedBikeTitle(plain), 'Honda CB650R 2026');
+      expect(
+        SupabaseOwnedBikesRepository.columns,
+        allOf(contains('e_clutch, motorcycles('), contains('e_clutch_from')),
+      );
+    });
+
+    test('the models with the E-Clutch', () {
+      expect(
+        eClutchModelsFrom([
+          {'id': 'cb650r', 'e_clutch_from': 2024},
+          {'id': 'mt07', 'e_clutch_from': null},
+        ]),
+        {'cb650r': 2024},
+      );
+    });
+  });
+
+  group('eClutchOffered', () {
+    test('from the first model year on, every year after (N.168)', () {
+      expect(eClutchOffered(2024, '2024'), isTrue);
+      expect(eClutchOffered(2024, '2026'), isTrue);
+      expect(eClutchOffered(2024, '2031'), isTrue);
+      expect(eClutchOffered(2024, '2023'), isFalse);
+      expect(eClutchOffered(null, '2026'), isFalse);
+      expect(eClutchOffered(2024, ''), isFalse);
+      expect(eClutchOffered(2024, 'abc'), isFalse);
     });
   });
 

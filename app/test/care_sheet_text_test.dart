@@ -19,6 +19,9 @@ const _mt07 = {
   'brake_fluid': 'DOT 4',
   'brake_fluid_years': 2,
   'battery': 'YTZ10S',
+  'clutch_play_min_mm': null,
+  'clutch_play_max_mm': null,
+  'e_clutch_manual_url': null,
   'manual_url': 'https://library.ymcapps.net/library/om/contents/pdf/10/D49-F819D-P0_06.pdf',
 };
 
@@ -111,6 +114,29 @@ void main() {
       expect(careFacts(null), isEmpty);
     });
 
+    test('the clutch play, with the ignition off on the E-Clutch (N.168)', () {
+      const plain = BikeCareSheet(clutchPlayMinMm: 10, clutchPlayMaxMm: 20);
+      const eClutch = BikeCareSheet(
+        clutchPlayMinMm: 10,
+        clutchPlayMaxMm: 20,
+        eClutch: true,
+      );
+      expect(careFacts(plain), [
+        ('Folga da manete da embraiagem', '10 a 20 mm'),
+      ]);
+      expect(careFacts(eClutch), [
+        (
+          'Folga da manete da embraiagem',
+          '10 a 20 mm, com a ignição desligada',
+        ),
+      ]);
+      expect(careFacts(eClutch, language: .english), [
+        ('Clutch lever free play', '10 to 20 mm, with the ignition off'),
+      ]);
+      expect(careFacts(plain, items: guideCareItems(.service)), hasLength(1));
+      expect(careFacts(plain, items: guideCareItems(.chain)), isEmpty);
+    });
+
     test('every guide names a known list', () {
       for (final guide in MaintenanceGuide.values) {
         expect(
@@ -118,6 +144,55 @@ void main() {
           guideCareItems(guide).length,
         );
       }
+    });
+  });
+
+  group('careSheetOf with the E-Clutch (N.168)', () {
+    const cb650r = {
+      'clutch_play_min_mm': 10,
+      'clutch_play_max_mm': 20,
+      'manual_url': 'https://www.hondamotopub.com/om/HMEPt/CB650R/2024',
+      'e_clutch_manual_url':
+          'https://www.hondamotopub.com/om/HMEPt/CB650RAC/2024',
+    };
+
+    test("the E-Clutch's own manual, else the model's", () {
+      expect(
+        manualLink(ListingModel.careSheetOf(cb650r, eClutch: true))?.path,
+        '/om/HMEPt/CB650RAC/2024',
+      );
+      expect(
+        manualLink(ListingModel.careSheetOf(cb650r))?.path,
+        '/om/HMEPt/CB650R/2024',
+      );
+      expect(
+        ListingModel.careSheetOf(_mt07, eClutch: true)?.manualUrl,
+        _mt07['manual_url'],
+      );
+    });
+
+    test('a model without figures still has no sheet', () {
+      expect(
+        ListingModel.careSheetOf({'brand': 'Honda'}, eClutch: true),
+        isNull,
+      );
+    });
+  });
+
+  group('eClutchNotes', () {
+    const eClutch = BikeCareSheet(eClutch: true);
+
+    test("only for a bike with it, in the guides it touches", () {
+      expect(eClutchNotes(.chain, eClutch), hasLength(1));
+      expect(eClutchNotes(.tyres, eClutch).single, contains('pneus'));
+      expect(eClutchNotes(.service, eClutch), hasLength(2));
+      expect(eClutchNotes(.oil, eClutch), isEmpty);
+      expect(eClutchNotes(.chain, const BikeCareSheet()), isEmpty);
+      expect(eClutchNotes(.chain, null), isEmpty);
+      expect(
+        eClutchNotes(.service, eClutch, language: .english).last,
+        contains('first'),
+      );
     });
   });
 

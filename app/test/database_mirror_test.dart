@@ -39,16 +39,21 @@ void main() {
     expect({for (final g in MaintenanceGuide.values) g.name}, names);
   });
 
-  test("the manuals' sites are motorcycles_manual_url's (N.163)", () {
-    final check = RegExp(
-      r"CONSTRAINT motorcycles_manual_url CHECK \(\(manual_url ~ '\^https://\(([^)]*)\)/'",
-    ).firstMatch(_schema);
-    expect(check, isNotNull);
-    final hosts = {
-      for (final host in check!.group(1)!.split('|'))
-        host.replaceAll(r'\.', '.'),
-    };
-    expect(manualHosts, hosts);
+  test("the manuals' sites are motorcycles_manual_url's (N.163, N.168)", () {
+    for (final column in ['manual_url', 'e_clutch_manual_url']) {
+      final check = RegExp(
+        'CONSTRAINT motorcycles_$column CHECK '
+        r"\(\("
+        '$column'
+        r" ~ '\^https://\(([^)]*)\)/'",
+      ).firstMatch(_schema);
+      expect(check, isNotNull, reason: column);
+      final hosts = {
+        for (final host in check!.group(1)!.split('|'))
+          host.replaceAll(r'\.', '.'),
+      };
+      expect(manualHosts, hosts, reason: column);
+    }
   });
 
   test("the next run's hours are collection_due's", () {

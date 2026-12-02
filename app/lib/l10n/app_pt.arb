@@ -9256,5 +9256,61 @@
   "guideYourBike": "Valores da sua mota",
   "@guideYourBike": {
     "description": "Title of the figures from the bike's manual in a guide."
+  },
+  "myBikeEClutch": "Com E-Clutch",
+  "@myBikeEClutch": {
+    "description": "Purchase form switch: the bike has Honda's E-Clutch (N.168)."
+  },
+  "myBikeEClutchHint": "A embraiagem eletrónica da Honda: conta no valor da mota e nos cuidados.",
+  "@myBikeEClutchHint": {
+    "description": "Under the E-Clutch switch."
+  },
+  "careClutch": "Folga da manete da embraiagem",
+  "@careClutch": {
+    "description": "Care sheet label."
+  },
+  "careClutchValue": "{min} a {max} mm",
+  "@careClutchValue": {
+    "description": "Clutch lever free play range in millimetres.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "careClutchValueEClutch": "{min} a {max} mm, com a ignição desligada",
+  "@careClutchValueEClutch": {
+    "description": "Clutch lever free play of a bike with Honda's E-Clutch, measured with the ignition off.",
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "guideEClutch": "Com E-Clutch",
+  "@guideEClutch": {
+    "description": "Guide section title: notes for a bike with Honda's E-Clutch."
+  },
+  "guideEClutchChain": "Use carretos com o número de dentes de origem: o E-Clutch conta com a relação de transmissão original.",
+  "@guideEClutchChain": {
+    "description": "E-Clutch note in the chain guide."
+  },
+  "guideEClutchTyres": "Use os pneus recomendados no manual: o E-Clutch lê a velocidade das rodas, e outras medidas alteram o seu funcionamento.",
+  "@guideEClutchTyres": {
+    "description": "E-Clutch note in the tyres guide."
+  },
+  "guideEClutchService": "Verifique a folga da manete da embraiagem com a ignição desligada e lubrifique o cabo. O sistema E-Clutch é verificado na revisão do concessionário Honda.",
+  "@guideEClutchService": {
+    "description": "E-Clutch note in the service guide."
+  },
+  "guideEClutchPullAway": "Arranque sempre em primeira: arrancar numa mudança acima gasta a embraiagem.",
+  "@guideEClutchPullAway": {
+    "description": "E-Clutch note in the service guide."
   }
 }

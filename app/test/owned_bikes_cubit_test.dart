@@ -47,6 +47,9 @@ class _Bikes implements OwnedBikesRepository {
     if (writeError case final error?) throw error;
     stored.removeWhere((b) => b.id == id);
   }
+
+  @override
+  Future<Map<String, int>> eClutchModels() async => const {};
 }
 
 void main() {

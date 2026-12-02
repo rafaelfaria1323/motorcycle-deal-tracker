@@ -6,7 +6,12 @@ The 13 seeded models carry their owner's manual figures (N.163: oil,
 spark plug, pressures, chain slack, fluids, battery and `manual_url`,
 read by hand from the makers' Portuguese manuals,
 `20261202180724_model_care_sheet.sql`); a model added later gets them
-only with a new migration (`docs/sources.md`).
+only with a new migration (`docs/sources.md`). N.168 adds Honda's
+E-Clutch: `e_clutch_from` (the first model year offering it, every later
+year too: the CB650R and CBR650R from 2024), `e_clutch_manual_url` (the
+E-Clutch version's own manual) and the clutch lever's free play
+(`clutch_play_min_mm` / `clutch_play_max_mm`), in
+`20261202203457_owned_bike_e_clutch.sql`.
 
 Catalog (table `motorcycles`): 13 seeded models. Each account chooses its own
 models and first years in the app ("Modelos acompanhados", table

@@ -232,6 +232,22 @@ void main() {
     },
   );
 
+  test('getBikeValue asks for the E-Clutch version (N.168)', () async {
+    await repository.getBikeValue(
+      'm1',
+      year: 2024,
+      mileage: 3000,
+      eClutch: true,
+    );
+    expect(requests.single.url.path, endsWith('/rpc/bike_value'));
+    expect(jsonDecode(requests.single.body), {
+      'p_motorcycle_id': 'm1',
+      'p_year': 2024,
+      'p_mileage': 3000,
+      'p_e_clutch': true,
+    });
+  });
+
   test('getBikeValue asks bike_value_in_years for a range of years', () async {
     final value = await repository.getBikeValue(
       'm1',

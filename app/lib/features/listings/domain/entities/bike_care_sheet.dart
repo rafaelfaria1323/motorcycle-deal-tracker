@@ -30,8 +30,17 @@ class const BikeCareSheet({
   /// The battery model ("YTZ10S").
   final String? battery,
 
-  /// The maker's own page or PDF of the manual, in Portuguese.
+  /// The clutch lever's free play, mm (N.168).
+  final int? clutchPlayMinMm,
+  final int? clutchPlayMaxMm,
+
+  /// The maker's own page or PDF of the manual, in Portuguese: the
+  /// E-Clutch version's own when [eClutch].
   final String? manualUrl,
+
+  /// The sheet of a bike with Honda's E-Clutch (N.168): its clutch play is
+  /// measured with the ignition off.
+  final bool eClutch = false,
 }) extends Equatable {
   @override
   List<Object?> get props => [
@@ -48,6 +57,9 @@ class const BikeCareSheet({
     brakeFluid,
     brakeFluidYears,
     battery,
+    clutchPlayMinMm,
+    clutchPlayMaxMm,
     manualUrl,
+    eClutch,
   ];
 }

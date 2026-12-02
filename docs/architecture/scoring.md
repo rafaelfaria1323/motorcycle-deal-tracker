@@ -38,8 +38,10 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   brought to the listing's version (outside the 0.35-2.5 factor) and the
   breakdown's `version_premiums` (`version_premium_notes`) names them
   ("Cálculo da pontuação", `versionLabels`). `bike_value` is the plain
-  version's; `typed_ad_score` adds the versions its text names.
-  `bike_value(model, year, km)` applies the same rules to a bike of one's
+  version's unless `p_e_clutch` (N.168: an owned bike with the E-Clutch,
+  today's and the monthly value, `record_owned_bike_values`) multiplies it
+  by the model's E-Clutch premium, as `typed_ad_score` adds the versions
+  its text names. `bike_value(model, year, km)` applies the same rules to a bike of one's
   own (Mais › "Quanto vale a minha mota", `/worth`, `bike_value_text.dart`:
   the asking price adds the model's typical drop, 3-8 %, else 5 %;
   trade-in 80 %; the owner's optional answers on its condition adjust

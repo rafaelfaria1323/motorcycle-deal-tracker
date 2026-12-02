@@ -106,6 +106,13 @@ begin
     format('typed note, got %s', typed_ec.breakdown -> 'version_premiums');
   assert typed_plain.breakdown -> 'version_premiums' = 'null'::jsonb,
     format('no typed note, got %s', typed_plain.breakdown -> 'version_premiums');
+  -- One's own bike with the E-Clutch (N.168): the typed ad's value.
+  assert (select fair_price from public.bike_value(cb, 2024, 3000, true))
+         = (typed_ec.breakdown ->> 'market_price')::numeric,
+    format('own E-Clutch bike, got %s',
+           (select fair_price from public.bike_value(cb, 2024, 3000, true)));
+  assert (select fair_price from public.bike_value(cb, 2024, 3000, false)) = v.fair_price,
+    'without the E-Clutch, the plain value';
   -- 8 500 is below the E-Clutch's value and above the plain one's.
   assert typed_ec.deal_score > typed_plain.deal_score,
     format('the same price is a better deal on the E-Clutch: %s vs %s',

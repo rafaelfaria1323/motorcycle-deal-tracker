@@ -11,6 +11,7 @@ enum CareItem {
   sparkPlug,
   tyres,
   chain,
+  clutch,
   coolant,
   brakeFluid,
   battery,
@@ -24,7 +25,12 @@ List<CareItem> guideCareItems(MaintenanceGuide guide) => switch (guide) {
   .brakes => const [CareItem.brakeFluid],
   .coolant => const [CareItem.coolant],
   .battery => const [CareItem.battery],
-  .service => const [CareItem.oilGrade, CareItem.oilAmount, CareItem.sparkPlug],
+  .service => const [
+    CareItem.oilGrade,
+    CareItem.oilAmount,
+    CareItem.sparkPlug,
+    CareItem.clutch,
+  ],
   .airFilter || .valves => const [],
 };
 
@@ -103,6 +109,15 @@ Fact? careFact(
       ),
       _ => null,
     },
+    .clutch => switch ((sheet.clutchPlayMinMm, sheet.clutchPlayMaxMm)) {
+      (final min?, final max?) => (
+        m.careClutch,
+        sheet.eClutch
+            ? m.careClutchValueEClutch(min: min, max: max)
+            : m.careClutchValue(min: min, max: max),
+      ),
+      _ => null,
+    },
     .coolant => switch (sheet.coolantLitres) {
       final l? => (
         m.careCoolant,
@@ -131,12 +146,33 @@ List<Fact> careFacts(
   AppLanguage language = .portuguese,
 }) => [
   if (sheet != null)
-    for (final item in items)
-      ?careFact(item, sheet, language: language),
+    for (final item in items) ?careFact(item, sheet, language: language),
 ];
 
-/// The makers' sites a manual may link to: `motorcycles_manual_url`'s
-/// (`database_mirror_test.dart`).
+/// What a guide adds for a bike with Honda's E-Clutch (N.168), from its
+/// owner's manual; none for a bike without it or a guide it doesn't touch.
+List<String> eClutchNotes(
+  MaintenanceGuide guide,
+  BikeCareSheet? sheet, {
+  AppLanguage language = .portuguese,
+}) {
+  if (sheet == null || !sheet.eClutch) return const [];
+  final m = language.messages;
+  return switch (guide) {
+    .chain => [m.guideEClutchChain],
+    .tyres => [m.guideEClutchTyres],
+    .service => [m.guideEClutchService, m.guideEClutchPullAway],
+    .oil ||
+    .brakes ||
+    .coolant ||
+    .battery ||
+    .airFilter ||
+    .valves => const [],
+  };
+}
+
+/// The makers' sites a manual may link to: `motorcycles_manual_url`'s and
+/// `motorcycles_e_clutch_manual_url`'s (`database_mirror_test.dart`).
 const manualHosts = {'www.hondamotopub.com', 'library.ymcapps.net'};
 
 /// The maker's manual, when it is a link the app may open: https on the

@@ -1,5 +1,6 @@
 import '../../../core/formatting/formatters.dart';
 import '../../../core/localization/localizations.dart';
+import '../../listings/presentation/score_explanation.dart' show eClutchLabel;
 import '../domain/entities/bike_value.dart';
 import '../domain/entities/owned_bike.dart';
 import 'ownership_cost.dart';
@@ -27,6 +28,22 @@ int? mileageNow(
   if (days <= 0) return start;
   final km = start + kmPerYear * days / 365.25;
   return (km / mileageStep).round() * mileageStep;
+}
+
+/// The bike's card title: its model, "E-Clutch" when it has it (as Honda
+/// names the version, N.168), and its year ("Honda CB650R E-Clutch 2024").
+String ownedBikeTitle(OwnedBike bike) => [
+  bike.name,
+  if (bike.purchase.eClutch) eClutchLabel,
+  bike.purchase.year,
+].join(' ');
+
+/// Whether a bike of a model offering Honda's E-Clutch from [from] (null:
+/// never) and of the [year] typed may have it (N.168): every model year
+/// from the first on.
+bool eClutchOffered(int? from, String year) {
+  final y = _wholeNumber(year);
+  return from != null && y != null && y >= from;
 }
 
 /// "Comprada em 12/11/2026 por 5 600 €, com 12 000 km": what is known.
@@ -190,6 +207,7 @@ OwnedBikeDraft? parseOwnedBike({
   required String mileage,
   required DateTime boughtOn,
   String? listingId,
+  bool eClutch = false,
 }) {
   final y = _wholeNumber(year);
   final p = _wholeNumber(price);
@@ -204,5 +222,6 @@ OwnedBikeDraft? parseOwnedBike({
     pricePaid: p,
     mileageAtPurchase: km,
     boughtOn: DateTime(boughtOn.year, boughtOn.month, boughtOn.day),
+    eClutch: eClutch,
   );
 }

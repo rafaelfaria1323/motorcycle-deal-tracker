@@ -59,7 +59,13 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   "Valores do manual", N.163: `BikeCareSheet`, read with the owned bikes
   only (`ListingModel.careSheetColumns`), `care_sheet_text.dart`
   (`careFacts`, `guideCareItems`, `manualLink`: https on the makers'
-  sites only), `CareSheetSection` on each bike's card, and in a guide
+  sites only); the E-Clutch, N.168: `OwnedBikeDraft.eClutch`, the form's
+  switch for the models of `OwnedBikesRepository.eClutchModels` from
+  their first year on (`eClutchOffered`), on from an ad's `eClutch`;
+  `careSheetOf(eClutch:)` takes the E-Clutch manual and the clutch play
+  "com a ignição desligada", `eClutchNotes` a guide's "Com E-Clutch"
+  section, `getBikeValue(eClutch:)` the value with its premium;
+  `CareSheetSection` on each bike's card, and in a guide
   "Valores da sua mota" for the bike `owned` names, through
   `OwnedBikeGuide`, which follows `OwnedBikesCubit` and loads it when the
   app opens straight on the guide, N.167); the guides' videos, N.164:

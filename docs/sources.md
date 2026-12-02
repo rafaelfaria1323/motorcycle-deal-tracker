@@ -47,7 +47,11 @@ migration (`20261202180724_model_care_sheet.sql`); the app links to the
 makers' own page or PDF and stores no copy. Neither the app nor the
 collector fetches the manuals: a model added later gets its figures with
 a new migration. The database accepts manual links on those two sites
-only.
+only. N.168: the same way, Honda's E-Clutch manuals (CB650RAC and
+CBR650RAC, 2024, the only year Honda's site lists) gave the E-Clutch
+care notes and the clutch lever's free play (10-20 mm on both versions),
+and the E-Clutch years (from 2024, offered every year since) came from
+the ads and Honda's range, in `20261202203457_owned_bike_e_clutch.sql`.
 
 ### 2026-11-16: the yearly tax tables from the Tax Authority's PDF (N.114)
 

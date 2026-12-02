@@ -227,10 +227,16 @@ class const ListingModel({
       'oil_grade, oil_litres, oil_filter_litres, spark_plug, '
       'tyre_front_kpa, tyre_rear_kpa, chain_slack_min_mm, '
       'chain_slack_max_mm, coolant_litres, coolant_years, brake_fluid, '
-      'brake_fluid_years, battery, manual_url';
+      'brake_fluid_years, battery, clutch_play_min_mm, clutch_play_max_mm, '
+      'manual_url, e_clutch_manual_url';
 
   /// The model's figures from its owner's manual; null when it has none.
-  static BikeCareSheet? careSheetOf(Map<String, dynamic>? bike) {
+  /// With [eClutch] (N.168), those of a bike with Honda's E-Clutch: its own
+  /// manual when the model has one.
+  static BikeCareSheet? careSheetOf(
+    Map<String, dynamic>? bike, {
+    bool eClutch = false,
+  }) {
     if (bike == null) return null;
     double? decimal(String column) => (bike[column] as num?)?.toDouble();
     int? whole(String column) => (bike[column] as num?)?.toInt();
@@ -248,9 +254,14 @@ class const ListingModel({
       brakeFluid: bike['brake_fluid'] as String?,
       brakeFluidYears: whole('brake_fluid_years'),
       battery: bike['battery'] as String?,
-      manualUrl: bike['manual_url'] as String?,
+      clutchPlayMinMm: whole('clutch_play_min_mm'),
+      clutchPlayMaxMm: whole('clutch_play_max_mm'),
+      manualUrl:
+          (eClutch ? bike['e_clutch_manual_url'] as String? : null) ??
+          bike['manual_url'] as String?,
+      eClutch: eClutch,
     );
-    return value == const BikeCareSheet() ? null : value;
+    return value == BikeCareSheet(eClutch: eClutch) ? null : value;
   }
 
   /// The columns of `motorcycles` that [specsOf] reads.

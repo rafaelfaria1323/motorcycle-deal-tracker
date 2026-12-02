@@ -14,7 +14,8 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   (`session_only_functions_test.sql`).
 - Rules written in both SQL and the app (collection hours, equipment and
   colour codes, ISV bands, the placeholder price, the normal yearly
-  mileage, photo hint codes, districts) are compared with `schema.sql` by
+  mileage, photo hint codes, districts, the makers' manual sites of
+  `manual_url` and `e_clutch_manual_url`) are compared with `schema.sql` by
   `app/test/database_mirror_test.dart` and `districts_test.dart`: a
   migration that changes one fails the app's tests until the app follows.
 - Table privileges: anon and authenticated have only `select` on public's
@@ -162,6 +163,10 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   given; select it explicitly). App: `RecallsCard` (Avaliação: those that
   apply; Mercado: the others), `recall_text.dart`, and the checklist item
   `recall:<case number>` (a visit blocker, `isVisitBlocker`). Never a score.
+  N.168: `owned_bikes.e_clutch` only for a model and year from
+  `motorcycles.e_clutch_from` on (trigger `owned_bikes_e_clutch_fits`,
+  22023 otherwise); `bike_value(..., p_e_clutch)` and
+  `record_owned_bike_values` add the model's E-Clutch premium.
   N.87: computed fields `recalls(owned_bikes)` (those that apply, "A minha
   mota") and `recalls(motorcycles)` (all, "Mercado por modelo"'s cards,
   `RecallTile`); `finishRun`'s last step (`noticeRecalls`,

@@ -808,14 +808,25 @@ end;
 $$;
 
 --
--- Name: bike_value(uuid, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+-- Name: bike_value(uuid, integer, integer, boolean); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer DEFAULT NULL::integer) RETURNS TABLE(comparable_count integer, fair_price numeric, low_price numeric, high_price numeric)
+CREATE FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer DEFAULT NULL::integer, p_e_clutch boolean DEFAULT false) RETURNS TABLE(comparable_count integer, fair_price numeric, low_price numeric, high_price numeric)
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
-  select * from public.bike_value_in_years(p_motorcycle_id, p_year, p_mileage, null, null);
+  select v.comparable_count,
+         round(v.fair_price * f.factor, 2),
+         round(v.low_price * f.factor, 2),
+         round(v.high_price * f.factor, 2)
+  from public.bike_value_in_years(p_motorcycle_id, p_year, p_mileage, null, null) v
+  cross join (
+    select exp(case when p_e_clutch
+                    then coalesce(max(p.premium) filter (where p.version = 'e_clutch'), 0)
+                    else 0 end) as factor
+    from public.model_version_premiums p
+    where p.motorcycle_id = p_motorcycle_id
+  ) f;
 $$;
 
 --
@@ -2313,14 +2324,21 @@ CREATE TABLE public.motorcycles (
     brake_fluid_years smallint,
     battery text,
     manual_url text,
+    e_clutch_from smallint,
+    e_clutch_manual_url text,
+    clutch_play_min_mm smallint,
+    clutch_play_max_mm smallint,
     CONSTRAINT motorcycles_battery CHECK (((length(battery) >= 3) AND (length(battery) <= 30))),
     CONSTRAINT motorcycles_both_source_searches CHECK (((olx_search IS NOT NULL) AND (standvirtual_search IS NOT NULL))),
     CONSTRAINT motorcycles_brake_fluid CHECK ((brake_fluid ~ '^DOT [345](\.1)?$'::text)),
     CONSTRAINT motorcycles_brake_fluid_years CHECK (((brake_fluid_years >= 1) AND (brake_fluid_years <= 10))),
     CONSTRAINT motorcycles_chain_slack CHECK ((((chain_slack_min_mm >= 5) AND (chain_slack_min_mm <= 80)) AND ((chain_slack_max_mm >= chain_slack_min_mm) AND (chain_slack_max_mm <= 80)))),
+    CONSTRAINT motorcycles_clutch_play CHECK ((((clutch_play_min_mm >= 1) AND (clutch_play_min_mm <= 60)) AND ((clutch_play_max_mm >= clutch_play_min_mm) AND (clutch_play_max_mm <= 60)))),
     CONSTRAINT motorcycles_coolant_litres CHECK (((coolant_litres >= 0.2) AND (coolant_litres <= (9)::numeric))),
     CONSTRAINT motorcycles_coolant_years CHECK (((coolant_years >= 1) AND (coolant_years <= 10))),
     CONSTRAINT motorcycles_cylinders CHECK (((cylinders >= 1) AND (cylinders <= 6))),
+    CONSTRAINT motorcycles_e_clutch_from CHECK (((e_clutch_from >= 2000) AND (e_clutch_from <= 2100))),
+    CONSTRAINT motorcycles_e_clutch_manual_url CHECK ((e_clutch_manual_url ~ '^https://(www\.hondamotopub\.com|library\.ymcapps\.net)/'::text)),
     CONSTRAINT motorcycles_engine_cc_max_check CHECK ((engine_cc_max > 0)),
     CONSTRAINT motorcycles_engine_cc_min_check CHECK ((engine_cc_min > 0)),
     CONSTRAINT motorcycles_engine_cc_range CHECK (((engine_cc_min IS NULL) OR (engine_cc_max IS NULL) OR (engine_cc_min <= engine_cc_max))),
@@ -2495,6 +2513,24 @@ COMMENT ON COLUMN public.motorcycles.coolant_litres IS 'Coolant capacity (radiat
 --
 
 COMMENT ON COLUMN public.motorcycles.manual_url IS 'The maker''s own page or PDF of the owner''s manual, linked, never copied (N.163).';
+
+--
+-- Name: COLUMN motorcycles.e_clutch_from; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.e_clutch_from IS 'First model year sold with Honda''s E-Clutch as an option; null without it (N.168).';
+
+--
+-- Name: COLUMN motorcycles.e_clutch_manual_url; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.e_clutch_manual_url IS 'The E-Clutch version''s own owner''s manual, on the maker''s site (N.168).';
+
+--
+-- Name: COLUMN motorcycles.clutch_play_min_mm; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.motorcycles.clutch_play_min_mm IS 'Clutch lever free play from the owner''s manual, mm (N.168).';
 
 --
 -- Name: followed_by_others(public.motorcycles); Type: FUNCTION; Schema: public; Owner: -
@@ -4532,6 +4568,25 @@ CREATE FUNCTION public.olx_copies_to_skip(p_copies jsonb) RETURNS SETOF text
 $$;
 
 --
+-- Name: owned_bike_e_clutch_fits(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.owned_bike_e_clutch_fits() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  if new.e_clutch and not exists (
+    select 1 from public.motorcycles m
+    where m.id = new.motorcycle_id and m.e_clutch_from <= new.year
+  ) then
+    raise exception 'This model and year have no E-Clutch' using errcode = '22023';
+  end if;
+  return new;
+end;
+$$;
+
+--
 -- Name: owned_bike_mileage(integer, date, integer, date); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5449,10 +5504,17 @@ CREATE TABLE public.owned_bikes (
     mileage_at_purchase integer,
     bought_on date DEFAULT CURRENT_DATE NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    e_clutch boolean DEFAULT false NOT NULL,
     CONSTRAINT owned_bikes_mileage_at_purchase_check CHECK (((mileage_at_purchase >= 0) AND (mileage_at_purchase <= 500000))),
     CONSTRAINT owned_bikes_price_paid_check CHECK (((price_paid >= 0) AND (price_paid <= 200000))),
     CONSTRAINT owned_bikes_year_check CHECK (((year >= 1950) AND (year <= 2100)))
 );
+
+--
+-- Name: COLUMN owned_bikes.e_clutch; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.owned_bikes.e_clutch IS 'The bike has Honda''s E-Clutch; only for a model and year that offer it (N.168).';
 
 --
 -- Name: recalls(public.owned_bikes); Type: FUNCTION; Schema: public; Owner: -
@@ -5673,7 +5735,7 @@ declare
 begin
   return query
   with due as (
-    select b.id, b.user_id, b.motorcycle_id, b.year::integer as year,
+    select b.id, b.user_id, b.motorcycle_id, b.year::integer as year, b.e_clutch,
            public.owned_bike_mileage(b.mileage_at_purchase, b.bought_on,
                                      coalesce(s.km_per_year, 5000), v_day) as km
     from public.owned_bikes b
@@ -5686,7 +5748,7 @@ begin
   valued as (
     select d.id, d.km, bv.fair_price, bv.comparable_count
     from due d
-    cross join lateral public.bike_value(d.motorcycle_id, d.year, d.km) bv
+    cross join lateral public.bike_value(d.motorcycle_id, d.year, d.km, d.e_clutch) bv
     where bv.comparable_count >= public.owned_bike_value_min_comparables()
       and bv.fair_price > 0
   ),
@@ -10348,6 +10410,12 @@ CREATE TRIGGER motorcycles_refresh_a2_signals AFTER UPDATE OF power_kw, engine_c
 CREATE TRIGGER motorcycles_similar_group BEFORE INSERT ON public.motorcycles FOR EACH ROW EXECUTE FUNCTION public.fill_similar_group();
 
 --
+-- Name: owned_bikes owned_bikes_e_clutch_fits; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER owned_bikes_e_clutch_fits BEFORE INSERT OR UPDATE OF e_clutch, motorcycle_id, year ON public.owned_bikes FOR EACH ROW EXECUTE FUNCTION public.owned_bike_e_clutch_fits();
+
+--
 -- Name: saved_searches saved_searches_limit; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -11333,12 +11401,12 @@ REVOKE ALL ON FUNCTION public.auth_admin_request(p_method text, p_path text, p_b
 GRANT ALL ON FUNCTION public.auth_admin_request(p_method text, p_path text, p_body jsonb) TO service_role;
 
 --
--- Name: FUNCTION bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_e_clutch boolean); Type: ACL; Schema: public; Owner: -
 --
 
-REVOKE ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer) TO authenticated;
-GRANT ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer) TO service_role;
+REVOKE ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_e_clutch boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_e_clutch boolean) TO authenticated;
+GRANT ALL ON FUNCTION public.bike_value(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_e_clutch boolean) TO service_role;
 
 --
 -- Name: FUNCTION bike_value_in_years(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_from_year integer, p_to_year integer); Type: ACL; Schema: public; Owner: -
@@ -12313,6 +12381,13 @@ GRANT ALL ON FUNCTION public.new_bike_ad(p_year integer, p_mileage integer, p_pr
 
 REVOKE ALL ON FUNCTION public.olx_copies_to_skip(p_copies jsonb) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.olx_copies_to_skip(p_copies jsonb) TO service_role;
+
+--
+-- Name: FUNCTION owned_bike_e_clutch_fits(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.owned_bike_e_clutch_fits() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.owned_bike_e_clutch_fits() TO service_role;
 
 --
 -- Name: FUNCTION owned_bike_mileage(p_mileage_at_purchase integer, p_bought_on date, p_km_per_year integer, p_day date); Type: ACL; Schema: public; Owner: -
