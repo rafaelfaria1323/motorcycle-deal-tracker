@@ -184,6 +184,11 @@ void main() {
       expect(correctLineWords('Tracer 7', 'yamaha'), 'Tracer 7');
       expect(correctLineWords('Trecer MT09', 'yamaha'), 'Trecer MT09');
       expect(correctLineWords('Tracker racer', 'yamaha'), 'Tracker racer');
+      expect(
+        correctLineWords('MT07 vou trazer, nao treme', 'yamaha'),
+        'MT07 vou trazer, nao treme',
+      );
+      expect(correctLineWords('Tecer tremer', 'yamaha'), 'Tecer tremer');
       expect(correctLineWords('Transalpe', 'honda'), 'transalp');
       expect(correctLineWords('Tracrer', 'honda'), 'Tracrer');
       expect(correctLineWords('Tracrer', 'kawasaki'), 'Tracrer');

@@ -125,8 +125,19 @@ final _letters = RegExp('[A-Za-z]+');
 /// Shorter words are never corrected: "nike" is not a Niken.
 const minLineWordLength = 5;
 
-/// Real words one letter off a line word, never corrected to it.
-const notLineWordMisspellings = {'trace', 'traces', 'tracker', 'trader'};
+/// Real words one letter off a line word, never corrected to it: English
+/// ones, and Portuguese verbs a title may hold ("trazer", "tecer",
+/// "tremer", "traçar" without its cedilla).
+const notLineWordMisspellings = {
+  'trace',
+  'traces',
+  'tracker',
+  'trader',
+  'trazer',
+  'tecer',
+  'tremer',
+  'tracar',
+};
 
 /// Catalog-only work, prepared once per resolver rather than once per ad.
 class _ModelRule(final CatalogEntry entry) {
