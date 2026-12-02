@@ -139,14 +139,14 @@ class const _Still({
                 webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
-              Center(
+              const Center(
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.photoPillScrim,
                     shape: BoxShape.circle,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(10),
+                    padding: EdgeInsets.all(10),
                     child: Icon(
                       Icons.play_arrow_rounded,
                       size: 40,
