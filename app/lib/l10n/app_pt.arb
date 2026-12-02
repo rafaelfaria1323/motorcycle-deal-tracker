@@ -8928,7 +8928,7 @@
   "@guideChainTools": {
     "description": "What is needed for this job."
   },
-  "guideChainSteps": "Com o motor desligado, ponha a mota no cavalete traseiro (ou peça a alguém para a empurrar aos poucos).\nAplique o desengordurante e esfregue com a escova, rodando a roda à mão. Nunca rode a roda com o motor a trabalhar e uma mudança engrenada.\nLimpe com um pano e deixe secar.\nAplique o lubrificante na parte de dentro da corrente, sobre os roletes, enquanto roda a roda devagar. Limpe o excesso e deixe atuar uns minutos antes de andar (o ideal é umas horas).\nMeça a folga a meio do troço de baixo: empurre a corrente para cima e para baixo e compare com o valor do manual (em muitas motas, entre 20 e 40 mm). A corrente estica de forma desigual: meça em vários pontos e use o mais esticado.\nPara a esticar, desaperte a porca do eixo traseiro, rode os esticadores dos dois lados por igual (as marcas dos dois lados devem coincidir), volte a medir e aperte a porca com o binário do manual.",
+  "guideChainSteps": "Com o motor desligado, ponha a mota no cavalete traseiro (ou peça a alguém para a empurrar aos poucos).\nAplique o desengordurante e esfregue com a escova, rodando a roda à mão, com os dedos longe do sítio onde a corrente entra na cremalheira e no carreto. Nunca rode a roda com o motor a trabalhar e uma mudança engrenada.\nLimpe com um pano e deixe secar.\nAplique o lubrificante na parte de dentro da corrente, sobre os roletes, enquanto roda a roda devagar. Limpe o excesso e deixe atuar uns minutos antes de andar (o ideal é umas horas).\nMeça a folga a meio do troço de baixo: empurre a corrente para cima e para baixo e compare com o valor do manual (em muitas motas, entre 20 e 40 mm). A corrente estica de forma desigual: meça em vários pontos e use o mais esticado.\nPara a esticar, desaperte a porca do eixo traseiro, rode os esticadores dos dois lados por igual (as marcas dos dois lados devem coincidir), aperte a porca com o binário do manual e volte a medir (apertar pode mudar a folga). Se houver troço (cavilha de segurança), ponha um novo.",
   "@guideChainSteps": {
     "description": "The steps of this job, one per line."
   },
@@ -8952,7 +8952,7 @@
   "@guideOilTools": {
     "description": "What is needed for this job."
   },
-  "guideOilSteps": "Para ver o nível: com a mota direita (não no descanso lateral) e o motor parado há uns minutos, o óleo deve ficar entre as marcas do visor ou da vareta.\nPara o mudar: ande uns minutos para aquecer o óleo, desligue o motor e ponha a mota direita, com o tabuleiro por baixo.\nRetire o bujão de escoamento e deixe escorrer bem. Cuidado: o óleo e o escape estão quentes.\nRetire o filtro com a chave. Unte com óleo novo a borracha do filtro novo e aperte-o como o filtro ou o manual indicar.\nPonha o bujão com uma anilha nova e aperte-o com o binário do manual: uma rosca do cárter estragada é uma reparação cara.\nEncha com a quantidade do manual, ponha o motor a trabalhar um minuto, desligue, espere e acerte o nível pelo visor. Veja se há fugas no bujão e no filtro.",
+  "guideOilSteps": "Para ver o nível: com a mota direita (não no descanso lateral) e o motor como o manual indicar (em muitas motas, parado há uns minutos; nas de cárter seco, quente), o óleo deve ficar entre as marcas do visor ou da vareta.\nPara o mudar: ande uns minutos para aquecer o óleo, desligue o motor e ponha a mota direita, com o tabuleiro por baixo.\nRetire o bujão de escoamento e deixe escorrer bem. Cuidado: o óleo e o escape estão quentes.\nRetire o filtro com a chave. Unte com óleo novo a borracha do filtro novo e aperte-o como o filtro ou o manual indicar.\nPonha o bujão com uma anilha nova e aperte-o com o binário do manual: uma rosca do cárter estragada é uma reparação cara.\nEncha com a quantidade do manual, ponha o motor a trabalhar um minuto, desligue, espere e acerte o nível pelo visor. Veja se há fugas no bujão e no filtro.",
   "@guideOilSteps": {
     "description": "The steps of this job, one per line."
   },
@@ -9004,7 +9004,7 @@
   "@guideBrakesSteps": {
     "description": "The steps of this job, one per line."
   },
-  "guideBrakesCaution": "Os travões são a peça de segurança mais importante: na dúvida, a troca de pastilhas e de líquido faz-se numa oficina. O líquido de travões estraga a pintura: limpe logo qualquer pingo.",
+  "guideBrakesCaution": "Os travões são a peça de segurança mais importante: na dúvida, a troca de pastilhas e de líquido faz-se numa oficina. Não abra o depósito do líquido sem precisar: o líquido absorve humidade. O líquido de travões estraga a pintura: limpe logo qualquer pingo.",
   "@guideBrakesCaution": {
     "description": "Safety note for this job."
   },
@@ -9016,7 +9016,7 @@
   "@guideCoolantTitle": {
     "description": "Maintenance guide title."
   },
-  "guideCoolantWhen": "Veja o nível uma vez por mês, nos motores arrefecidos a água. Muda-se a cada 2 ou 3 anos, ou como o manual indicar.",
+  "guideCoolantWhen": "Veja o nível uma vez por mês, nos motores arrefecidos a água. O líquido muda-se a cada 2 ou 3 anos, ou como o manual indicar.",
   "@guideCoolantWhen": {
     "description": "When to do this maintenance job."
   },
@@ -9052,7 +9052,7 @@
   "@guideBatterySteps": {
     "description": "The steps of this job, one per line."
   },
-  "guideBatteryCaution": "Uma bateria parada com menos de 12,4 V (medida com o multímetro) está a descarregar: carregue-a quanto antes, porque descarregada muito tempo estraga-se. Use só um carregador do tipo da sua bateria: um carregador de chumbo pode estragar uma de lítio.",
+  "guideBatteryCaution": "Uma bateria de chumbo ou AGM parada com menos de 12,4 V (medida com o multímetro) está a descarregar: carregue-a quanto antes, porque descarregada muito tempo estraga-se. Use só um carregador do tipo da sua bateria: um carregador de chumbo pode estragar uma de lítio. Carregue uma bateria de chumbo num sítio arejado.",
   "@guideBatteryCaution": {
     "description": "Safety note for this job."
   },
@@ -9100,7 +9100,7 @@
   "@guideServiceSteps": {
     "description": "The steps of this job, one per line."
   },
-  "guideServiceCaution": "Durante a garantia, siga o plano do fabricante e guarde as provas: uma revisão em falta pode servir para recusar uma reparação.",
+  "guideServiceCaution": "Durante a garantia, siga o plano do fabricante e guarde as provas: uma revisão em falta pode servir para recusar uma reparação. Se fizer o óleo em casa durante a garantia, guarde as faturas do óleo e do filtro, ou deixe a revisão ao concessionário.",
   "@guideServiceCaution": {
     "description": "Safety note for this job."
   },
@@ -9112,7 +9112,7 @@
   "@guideValvesTitle": {
     "description": "Maintenance guide title."
   },
-  "guideValvesWhen": "Nos km do plano do fabricante: em muitas motas, entre 20 000 e 40 000 km.",
+  "guideValvesWhen": "Nos km do plano do fabricante: nas 125 e monocilíndricas pequenas, muitas vezes entre 6 000 e 12 000 km; em muitas motas maiores, entre 20 000 e 40 000 km.",
   "@guideValvesWhen": {
     "description": "When to do this maintenance job."
   },
@@ -9120,7 +9120,7 @@
   "@guideValvesTools": {
     "description": "What is needed for this job."
   },
-  "guideValvesSteps": "As válvulas abrem e fecham a entrada da mistura e a saída dos gases. Com o uso, a folga entre elas e o comando muda.\nNa afinação, o mecânico mede essas folgas com o motor frio e acerta as que saíram dos valores do manual, trocando as pastilhas de afinação.\nUma folga pequena demais pode queimar uma válvula. Sinais: arranque difícil a frio, ralenti irregular ou perda de força.\nEm muitas motas é preciso tirar o depósito, a caixa do filtro e as tampas das válvulas, e montar juntas novas: por isso custa mais do que uma revisão.\nPeça o preço antes e pergunte se a oficina faz ao mesmo tempo as outras tarefas desse intervalo.",
+  "guideValvesSteps": "As válvulas abrem e fecham a entrada da mistura e a saída dos gases. Com o uso, a folga entre elas e o comando muda.\nNa afinação, o mecânico mede essas folgas com o motor frio e acerta as que saíram dos valores do manual: com pastilhas de afinação ou com parafusos, conforme o motor. Alguns motores têm tuchos hidráulicos e não precisam de afinação.\nUma folga pequena demais pode queimar uma válvula. Sinais: arranque difícil a frio, ralenti irregular ou perda de força.\nEm muitas motas é preciso tirar o depósito, a caixa do filtro e as tampas das válvulas, e montar juntas novas: por isso custa mais do que uma revisão.\nPeça o preço antes e pergunte se a oficina faz ao mesmo tempo as outras tarefas desse intervalo.",
   "@guideValvesSteps": {
     "description": "The steps of this job, one per line."
   },

@@ -94,7 +94,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   title and Limpar/Aplicar fixed while the choices scroll.
   Switching tabs uses `context.go`; full pages outside the shell
   (`/models`, `/market`, `/worth`, `/import`, `/check-ad` (`?link=`), `/compare?ids=a,b,c`,
-  `/summary`, `/my-bike`, `/ad-shortcut`, `/dealer?name=…`, `/shared-favourites?owner=…`)
+  `/summary`, `/my-bike`, `/ad-shortcut`, `/dealer?name=…`, `/maintenance?bike=…`,
+  `/maintenance-guide?guide=…&bike=…`, `/shared-favourites?owner=…`)
   and an ad (`/deals/<id>`, from anywhere) are pushed, so back returns
   where the person was; pushed pages show their own address
   (`GoRouter.optionURLReflectsImperativeAPIs`, set in `main.dart`). The
