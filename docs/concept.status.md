@@ -190,6 +190,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ A bike of 35 kW or less (or 350 cc, power unknown) is never taken for an A2 version, whatever its ad says (N.158).
 ➕ ✅ An account that follows no model sees every collected model in Ofertas instead of an empty list (N.159).
 ➕ ✅ An OLX ad of another bike filed under a model by its seller ("XRS 125" under MT-07) is no longer counted as that model (N.161).
+➕ ✅ A misspelt line name in the title ("Tracrer 7" filed under MT-07) is read as that line, so the ad is a Tracer 7, not an MT-07 (N.169).
 ➕ ✅ The account's e-mail in Mais stays on one line, lined up with the other settings (N.160).
 ➕ ✅ Each maintenance guide of "A minha mota" shows a YouTube video chosen each week for the bike's model, by rules, and plays it inside the app (N.164); Shorts and videos about a fault, a price or a restriction are left out, how-tos first (N.165); with a video, it comes before the steps, its whole still plays it and its length is on it (N.166); every way into a bike's guides keeps the bike, so its video shows (N.167).
 ➕ ✅ "A minha mota" shows each bike's own figures from its official owner's manual (oil, spark plug, tyre pressures, chain slack, coolant, brake fluid, battery), in its guides too, with a link to the maker's manual (N.163).

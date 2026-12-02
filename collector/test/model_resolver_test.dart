@@ -156,6 +156,14 @@ void main() {
       ('Yamaha', 'MT-07', 'XSR 700'): null,
       // Sellers swap its letters (N.161).
       ('Yamaha', 'MT-07', 'XRS 700'): null,
+      // A line word one letter off is that line's (N.169).
+      ('Yamaha', 'MT-07', 'Tracrer 7 2023'): 'yamaha-tracer-7',
+      ('Yamaha', 'MT-07', 'Tarcer 7'): 'yamaha-tracer-7',
+      ('Yamaha', 'MT-07', 'Trcer7 GT'): 'yamaha-tracer-7',
+      ('Yamaha', 'MT-09', 'Tracerr 9 GT'): null,
+      ('Yamaha', 'MT-07', 'Tenre 700'): null,
+      ('Yamaha', 'MT-07', 'MT-07 com tracker GPS'): 'yamaha-mt-07',
+      ('Yamaha', 'MT-07', 'MT07 Nike edition'): 'yamaha-mt-07',
       ('Yamaha', 'MT-09', 'MT-09 SP 2024'): 'yamaha-mt-09',
       ('Yamaha', 'MT-09', 'MT09 Y-AMT'): 'yamaha-mt-09',
       // Its own line's word never rules a model out.
@@ -169,6 +177,17 @@ void main() {
         expect(slugOf(withMt09, brand, family, title), slug);
       });
     }
+
+    test('a misspelt line word is corrected, real words are kept', () {
+      expect(correctLineWords('Tracrer 7 2023', 'yamaha'), 'tracer 7 2023');
+      expect(correctLineWords('Traser7', 'yamaha'), 'tracer7');
+      expect(correctLineWords('Tracer 7', 'yamaha'), 'Tracer 7');
+      expect(correctLineWords('Trecer MT09', 'yamaha'), 'Trecer MT09');
+      expect(correctLineWords('Tracker racer', 'yamaha'), 'Tracker racer');
+      expect(correctLineWords('Transalpe', 'honda'), 'transalp');
+      expect(correctLineWords('Tracrer', 'honda'), 'Tracrer');
+      expect(correctLineWords('Tracrer', 'kawasaki'), 'Tracrer');
+    });
 
     test('every word is a key the text can hold', () {
       for (final MapEntry(key: brand, value: words)

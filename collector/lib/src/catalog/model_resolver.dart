@@ -1,4 +1,5 @@
 import 'catalog.dart';
+import 'edit_distance.dart';
 
 /// Decides which catalog model a listing is from the words sellers and sites
 /// use. Shared by every source, so a bike is matched the same way wherever
@@ -27,15 +28,16 @@ class ModelResolver(final Catalog catalog) {
   }) {
     // A model's excluded words (searched in the letters and digits of the
     // text) rule out that model only: "MT-07 Tracer" can still be a Tracer 7.
-    final textKey = normalizeKey(text);
     final brandKey = normalizeKey(brand);
+    final corrected = correctLineWords(text, brandKey);
+    final textKey = normalizeKey(corrected);
     final entries = [
       for (final e in _byBrand[brandKey] ?? const <_ModelRule>[])
         if (!e.excludedWords.any(textKey.contains)) e,
     ];
 
     // 1. The text names the model ("CB" + "650 RA", "R" + "YZF-R7").
-    final tokens = _tokens(text);
+    final tokens = _tokens(corrected);
     final named = [
       for (final e in entries)
         if (e.hasModel(tokens)) e,
@@ -89,6 +91,42 @@ const relatedModelWords = <String, List<String>>{
   // The Transalp shares the Hornet 750's engine, the X-ADV the NC750's.
   'honda': ['transalp', 'xadv'],
 };
+
+/// [text] with a misspelt line word of the brand written correctly
+/// (N.169): "Tracrer 7" filed under MT-07 is a Tracer 7, not an MT-07. A
+/// word of [minLineWordLength] letters or more, starting with the same
+/// letter and one letter off ([editDistance]) a [relatedModelWords] word,
+/// becomes that word; real words that sit that close stay
+/// ([notLineWordMisspellings]).
+String correctLineWords(String text, String brandKey) {
+  final words = [
+    for (final w in relatedModelWords[brandKey] ?? const <String>[])
+      if (w.length >= minLineWordLength) w,
+  ];
+  if (words.isEmpty) return text;
+  return text.replaceAllMapped(_letters, (match) {
+    final word = match[0]!.toLowerCase();
+    if (word.length < minLineWordLength ||
+        notLineWordMisspellings.contains(word) ||
+        words.contains(word)) {
+      return match[0]!;
+    }
+    for (final line in words) {
+      if (line[0] == word[0] && editDistance(word, line, limit: 1) == 1) {
+        return line;
+      }
+    }
+    return match[0]!;
+  });
+}
+
+final _letters = RegExp('[A-Za-z]+');
+
+/// Shorter words are never corrected: "nike" is not a Niken.
+const minLineWordLength = 5;
+
+/// Real words one letter off a line word, never corrected to it.
+const notLineWordMisspellings = {'trace', 'traces', 'tracker', 'trader'};
 
 /// Catalog-only work, prepared once per resolver rather than once per ad.
 class _ModelRule(final CatalogEntry entry) {
