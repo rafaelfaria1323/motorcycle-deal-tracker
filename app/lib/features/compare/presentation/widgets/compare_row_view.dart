@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
+import '../../../listings/presentation/widgets/deal_score_badge.dart';
 import '../compare_text.dart';
 
 /// One row of a side-by-side comparison: its label, then one value per
-/// column, the best ones in the positive colour with a tick. Shared by the
+/// column, the best ones in the positive colour with a tick; a Deal Score
+/// row shows the app's score badges (N.189). Shared by the
 /// comparison of listings and the comparison of two models (N.81).
 class const CompareRowView(final CompareRow row, {super.key})
     extends StatelessWidget {
@@ -30,17 +32,20 @@ class const CompareRowView(final CompareRow row, {super.key})
               Expanded(
                 child: Row(
                   children: [
-                    Flexible(
-                      child: Text(
-                        value,
-                        style: row.best.contains(i)
-                            ? theme.textTheme.bodyMedium?.copyWith(
-                                color: colors.positive,
-                                fontWeight: FontWeight.w700,
-                              )
-                            : theme.textTheme.bodyMedium,
+                    if (row.dealScores.elementAtOrNull(i) case final score?)
+                      DealScoreBadge(score: score)
+                    else
+                      Flexible(
+                        child: Text(
+                          value,
+                          style: row.best.contains(i)
+                              ? theme.textTheme.bodyMedium?.copyWith(
+                                  color: colors.positive,
+                                  fontWeight: FontWeight.w700,
+                                )
+                              : theme.textTheme.bodyMedium,
+                        ),
                       ),
-                    ),
                     if (row.best.contains(i))
                       Padding(
                         padding: const EdgeInsets.only(left: 4),

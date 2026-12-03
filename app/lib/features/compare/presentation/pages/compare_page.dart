@@ -102,7 +102,10 @@ class const _Table({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final rows = compareRows(listings, language: context.language);
+    final (:known, :unknown) = splitUnknownRows(
+      compareRows(listings, language: context.language),
+    );
+    final theme = Theme.of(context);
 
     // The photos scroll away; the names stay pinned under the bar, so a
     // row far down still shows which column is which bike (N.180).
@@ -124,9 +127,20 @@ class const _Table({
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           sliver: SliverList.list(
             children: [
-              for (final (i, row) in rows.indexed) ...[
+              for (final (i, row) in known.indexed) ...[
                 if (i > 0) const Divider(height: 16),
                 CompareRowView(row),
+              ],
+              // What nobody's ad says, named once instead of rows of dashes
+              // (N.189).
+              if (unknown.isNotEmpty) ...[
+                const Divider(height: 16),
+                Text(
+                  context.strings.compareNoData(unknown.join(', ')),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ],
           ),

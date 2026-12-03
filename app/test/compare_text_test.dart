@@ -80,6 +80,9 @@ void main() {
     expect(rowOf(rows, 'Preço').best, {1});
     expect(rowOf(rows, 'Pontuação').best, {1});
     expect(rowOf(rows, 'Risco').best, {0});
+    expect(rowOf(rows, 'Risco').values, ['Médio (30)', 'Médio (45)']);
+    expect(rowOf(rows, 'Pontuação').dealScores, [72, 85]);
+    expect(rowOf(rows, 'Preço').dealScores, isEmpty);
     expect(rowOf(rows, 'Face ao mercado').values, [
       '4 % abaixo do mercado',
       '3 % acima do mercado',
@@ -187,5 +190,19 @@ void main() {
     final plain = compareRows([listing('a'), listing('b')]);
     expect(plain.where((r) => r.label == 'Potência'), isEmpty);
     expect(plain.where((r) => r.label == 'Autonomia'), isEmpty);
+  });
+
+  test('rows nobody has a value for are named once (N.189)', () {
+    final rows = compareRows([
+      listing('a', year: 2021, riskScore: 10),
+      listing('b', year: 2022),
+    ]);
+    final (:known, :unknown) = splitUnknownRows(rows);
+
+    expect(known.map((r) => r.label), containsAll(['Ano', 'Risco']));
+    expect(rowOf(known, 'Risco').values, ['Baixo (10)', '—']);
+    expect(unknown, containsAll(['Pontuação', 'Face ao mercado']));
+    expect(unknown, isNot(contains('Ano')));
+    expect(known.length + unknown.length, rows.length);
   });
 }

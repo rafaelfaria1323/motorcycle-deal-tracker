@@ -1648,5 +1648,6 @@
   "guideEClutchChain": "Use sprockets with the original number of teeth: the E-Clutch relies on the original gearing.",
   "guideEClutchTyres": "Use the tyres the manual recommends: the E-Clutch reads the wheels' speed, and other sizes change how it works.",
   "guideEClutchService": "Check the clutch lever's free play with the ignition off and lubricate the cable. The E-Clutch system is checked at the Honda dealer's service.",
-  "guideEClutchPullAway": "Always pull away in first: pulling away in a higher gear wears the clutch."
+  "guideEClutchPullAway": "Always pull away in first: pulling away in a higher gear wears the clutch.",
+  "compareNoData": "No data for any of them: {rows}."
 }

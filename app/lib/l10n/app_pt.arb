@@ -9323,5 +9323,14 @@
   "guideEClutchPullAway": "Arranque sempre em primeira: arrancar numa mudança acima gasta a embraiagem.",
   "@guideEClutchPullAway": {
     "description": "E-Clutch note in the service guide."
+  },
+  "compareNoData": "Sem dados em nenhum: {rows}.",
+  "@compareNoData": {
+    "description": "Under the comparison: the rows no compared listing has a value for, named once instead of rows of dashes (N.189).",
+    "placeholders": {
+      "rows": {
+        "type": "String"
+      }
+    }
   }
 }

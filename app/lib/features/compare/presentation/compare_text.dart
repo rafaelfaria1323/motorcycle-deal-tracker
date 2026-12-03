@@ -18,7 +18,36 @@ class const CompareRow(
   /// Indexes of the best values; empty when the row is not a contest, fewer
   /// than two listings have a value, or they are all equal.
   final Set<int> best = const {},
+
+  /// The Deal Scores behind [values], one per column, shown as the app's
+  /// score badge (N.189); empty for every other row.
+  final List<int?> dealScores = const [],
 });
+
+/// What is unknown for every listing ("—" in each column).
+const unknownValue = '—';
+
+/// [rows] without those nobody has a value for, and those rows' labels,
+/// named once under the comparison (N.189).
+({List<CompareRow> known, List<String> unknown}) splitUnknownRows(
+  List<CompareRow> rows,
+) => (
+  known: [
+    for (final r in rows)
+      if (!_allUnknown(r)) r,
+  ],
+  unknown: [
+    for (final r in rows)
+      if (_allUnknown(r)) r.label,
+  ],
+);
+
+bool _allUnknown(CompareRow row) => row.values.every((v) => v == unknownValue);
+
+/// The risk as its level and figure: "Baixo (18)" (N.189).
+String _riskText(int? risk, AppLanguage language) => risk == null
+    ? unknownValue
+    : '${ScoreExplainer.riskLabel(risk, language: language)} ($risk)';
 
 /// The indexes holding the best of [values] ([higherIsBetter] or lower).
 Set<int> bestOf(List<num?> values, {required bool higherIsBetter}) {
@@ -54,9 +83,11 @@ List<CompareRow> compareRows(
     String Function(Listing) text, {
     num? Function(Listing)? score,
     bool higherIsBetter = false,
+    bool dealScores = false,
   }) => CompareRow(
     label,
     [for (final l in listings) text(l)],
+    dealScores: dealScores ? [for (final l in listings) l.dealScore] : const [],
     best: score == null
         ? const {}
         : bestOf([
@@ -75,10 +106,11 @@ List<CompareRow> compareRows(
       (l) => _or(l.dealScore),
       score: (l) => l.dealScore,
       higherIsBetter: true,
+      dealScores: true,
     ),
     row(
       language.messages.risk,
-      (l) => _or(l.riskScore),
+      (l) => _riskText(l.riskScore, language),
       score: (l) => l.riskScore,
     ),
     row(
@@ -153,6 +185,7 @@ typedef _Row = CompareRow Function(
   String Function(Listing) text, {
   num? Function(Listing)? score,
   bool higherIsBetter,
+  bool dealScores,
 });
 
 /// The model's figures (N.75), each only when some listing has it: more

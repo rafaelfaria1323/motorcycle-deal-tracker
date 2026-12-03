@@ -182,7 +182,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   The comparison picks live in `CompareCubit` (lazy singleton, max 3);
   its table is `compare_text.dart` (`compareRows`, tested). On
   `ComparePage` the photos scroll away while the bikes' names stay pinned
-  under the bar (`PinnedHeaderSliver`, N.180).
+  under the bar (`PinnedHeaderSliver`, N.180). The score row shows the
+  `DealScoreBadge` of each ad and the risk its level ("Médio (30)"); rows
+  no compared ad has a value for are left out and named once under the
+  table (`splitUnknownRows`, "Sem dados em nenhum: …", N.189).
 - Formatting: `Formatters.price`, `.mileage`, `.date`, `.daysAgo`,
   `.percent` ("5,3 %": decimal comma, space before the sign)
   (`core/formatting/formatters.dart`). A listing is an "anúncio" (Ofertas
