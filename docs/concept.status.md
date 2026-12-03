@@ -199,6 +199,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ An empty Ofertas hides Filtros and the sort, says why it is empty and what to tap ("Escolher modelos"), and when the next collection runs (N.176).
 ➕ ✅ A minha mota shows the next service and valve check as bars of their intervals, amber when close and red when due, with "Como fazer" under each (N.177).
 ➕ ✅ Mais is calmer: no eyebrow over "A sua garagem", and its group names in sentence case (N.178).
+➕ ✅ On a phone the ad's photo runs edge to edge under a clear bar with round buttons, solid again past the photo (N.179).
 ➕ ✅ The bike's model is found by typing it in a search box, and a model picked from the sites' lists can be given its exact name ("CB650R" for the site's "CB" + 650) (N.171).
 ➕ ✅ A bike of one's own is picked from the whole catalog, followed or not, and editing it can change its model, which starts its monthly values again (N.170).
 ➕ ✅ A bike of one's own can have Honda's E-Clutch (the CB650R and CBR650R from 2024 on, every later year): a switch in the purchase form, on when the bike comes from an ad that names it; its value adds the model's E-Clutch premium, and its care sheet and guides follow the E-Clutch manual (clutch play with the ignition off, tyres, sprockets, pulling away in first) (N.168).

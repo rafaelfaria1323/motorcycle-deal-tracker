@@ -26,6 +26,12 @@ class const PhotoGallery({
   required final String listingId,
   required final List<String> images,
   final List<String> tags = const [],
+
+  /// Edge to edge on a phone, under the page's bar (N.179): square
+  /// corners, the thumbnails inset as the rest of the page, the tags
+  /// below the bar's buttons ([topInset], the bar's bottom).
+  final bool fullBleed = false,
+  final double topInset = 0,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -62,7 +68,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
     final tags = widget.tags;
 
     final photo = ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(widget.fullBleed ? 0 : 16),
       child: AspectRatio(
         aspectRatio: 4 / 3,
         child: Stack(
@@ -98,7 +104,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
             ],
             if (tags.isNotEmpty)
               Positioned(
-                top: 12,
+                top: 12 + widget.topInset,
                 left: 12,
                 right: 12,
                 child: Align(
@@ -123,7 +129,10 @@ class _PhotoGalleryState extends State<PhotoGallery> {
       children: [
         photo,
         const SizedBox(height: 8),
-        _Thumbnails(images: images, selected: _index, onShow: _show),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: widget.fullBleed ? 20 : 0),
+          child: _Thumbnails(images: images, selected: _index, onShow: _show),
+        ),
       ],
     );
   }

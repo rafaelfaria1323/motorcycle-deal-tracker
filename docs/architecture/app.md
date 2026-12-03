@@ -139,7 +139,13 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   (Ofertas, Favoritos, the comparison, another ad) is pushed with
   `extra: AppRoutes.fromList` and opens on the part last read; any other
   way in (a notification, an alert, a shared link) opens on Avaliação
-  (F.4). Its bar has no title while the heading shows and names the bike
+  (F.4). On a phone (under 840 px) the photo runs edge to edge from the
+  top of the screen (`PhotoGallery(fullBleed: true)`: square corners, the
+  site and age tags below the bar) and the bar lies over it, clear, its
+  back, share and star buttons light on round dark scrims
+  (`AppColors.photoControlScrim`, `overPhotoBar`); it turns solid once the
+  photo has scrolled under it (N.179). Wider, the photo sits beside the
+  summary under a solid bar. Its bar has no title while the heading shows and names the bike
   and its year once it scrolls away (N.175: "O anúncio" read as "0 anúncio";
   the price stays in the bottom bar, over where it sits against the
   market, with no name and no Deal Score); it
