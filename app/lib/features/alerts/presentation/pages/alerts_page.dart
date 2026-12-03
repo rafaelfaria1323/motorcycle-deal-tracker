@@ -19,6 +19,7 @@ import '../../../listings/presentation/photo_url.dart';
 import '../../../listings/presentation/widgets/listing_photo.dart';
 import '../../../listings/presentation/widgets/photo_tag.dart';
 import '../alerts_text.dart';
+import '../../../collector_status/presentation/collection_text.dart';
 import '../cubit/alerts_cubit.dart';
 import '../cubit/alerts_state.dart';
 import '../../../saved_searches/presentation/cubit/saved_searches_cubit.dart';
@@ -169,6 +170,11 @@ class const AlertsPage({super.key}) extends StatelessWidget {
                 message: context.strings.saveSearchAndWeWillLetYouKnow,
                 actionLabel: context.strings.viewSearches,
                 onAction: () => context.go(AppRoutes.searches),
+                // When new alerts can come (N.180).
+                footnote: nextCollectionText(
+                  DateTime.now(),
+                  language: context.language,
+                ),
               );
             }
           }
@@ -243,7 +249,7 @@ class const AlertsPage({super.key}) extends StatelessWidget {
                         child: Row(
                           children: [
                             Text(
-                              day.label.toUpperCase(),
+                              day.label,
                               style: AppTheme.groupLabel(context),
                             ),
                             const SizedBox(width: 12),
@@ -501,7 +507,7 @@ class const _AlertTile({
                               Flexible(
                                 child: Text(
                                   kind.toUpperCase(),
-                                  style: AppTheme.groupLabel(context)
+                                  style: AppTheme.tagLabel(context)
                                       ?.copyWith(color: foreground),
                                 ),
                               ),

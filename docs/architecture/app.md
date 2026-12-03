@@ -179,7 +179,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   decides once, so a page opened after it still slides. In-app back
   arrows keep their animation.
   The comparison picks live in `CompareCubit` (lazy singleton, max 3);
-  its table is `compare_text.dart` (`compareRows`, tested).
+  its table is `compare_text.dart` (`compareRows`, tested). On
+  `ComparePage` the photos scroll away while the bikes' names stay pinned
+  under the bar (`PinnedHeaderSliver`, N.180).
 - Formatting: `Formatters.price`, `.mileage`, `.date`, `.daysAgo`,
   `.percent` ("5,3 %": decimal comma, space before the sign)
   (`core/formatting/formatters.dart`). A listing is an "anúncio" (Ofertas
@@ -321,7 +323,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   labelled filter, sort, save and comparison actions. Ofertas' header is
   one row (Filtros, the sort, the count; F.3), and "Guardar pesquisa" sits
   with the filter chips, only once there is a criterion to save. Listing
-  counts say "carregados" while more pages remain.
+  counts say "40+ anúncios" while more pages remain (N.180).
   `AppShell` uses bottom navigation below 840px, a compact rail above it,
   and an extended sidebar from 1180px (compact with enlarged text).
   Cards size naturally on phones and with enlarged text; otherwise up to
@@ -382,9 +384,12 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   tints) and `app_colors.dart` (`AppColors.of(context)`: positive/negative
   and Deal Score band colours, light and dark). Never hard-code colours in
   widgets. Shared text styles live in `AppTheme` too (`tabularFigures`
-  for prices and scores, `eyebrow`, `groupLabel`, `sectionLabel`, `figureLabel`,
-  `onPhotoLabel`, `errorText`): use them rather than setting weights and
-  sizes in a widget. `theme_contrast_test.dart` checks the WCAG contrast of the
+  for prices and scores, `eyebrow`, `groupLabel`, `tagLabel`, `sectionLabel`,
+  `figureLabel`, `onPhotoLabel`, `errorText`): use them rather than setting
+  weights and sizes in a widget. Capitals only for a page's one eyebrow
+  (`PageIntro`) and for tags (`tagLabel`: the score tiles' names, photo
+  tags, an alert's kind); every other label is in sentence case
+  (`groupLabel`, N.180). `theme_contrast_test.dart` checks the WCAG contrast of the
   colours (text 4.5:1, score badges 3:1): keep it green when changing them. Fonts are bundled (`assets/fonts`, Latin subset plus arrows,
   `tool/font_arrows.py`): Barlow for text, Barlow Semi Condensed
   (`AppTheme.displayFont`) for titles, prices and scores; prices use

@@ -289,7 +289,7 @@ class const _Header(final String text) extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-      child: Text(text.toUpperCase(), style: AppTheme.groupLabel(context)),
+      child: Text(text, style: AppTheme.groupLabel(context)),
     );
   }
 }

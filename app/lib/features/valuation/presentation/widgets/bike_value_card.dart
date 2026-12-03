@@ -201,7 +201,7 @@ class const _Tile({
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              label.toUpperCase(),
+              label,
               textAlign: TextAlign.center,
               style: AppTheme.groupLabel(context)?.copyWith(
                 color: strong ? scheme.onPrimary : null,
@@ -251,7 +251,7 @@ class const _Range({required final BikeValueFigures figures})
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          context.strings.bikeValueRange.toUpperCase(),
+          context.strings.bikeValueRange,
           style: AppTheme.groupLabel(context),
         ),
         const SizedBox(height: 8),
@@ -350,7 +350,7 @@ class const _Factors({required final BikeValueFigures figures})
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                context.strings.bikeValueFactors.toUpperCase(),
+                context.strings.bikeValueFactors,
                 style: AppTheme.groupLabel(context),
               ),
               const SizedBox(height: 6),

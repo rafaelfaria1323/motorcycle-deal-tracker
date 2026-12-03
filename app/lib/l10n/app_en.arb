@@ -949,7 +949,7 @@
   "authRateLimited": "Too many attempts. Wait a moment and try again.",
   "authEmailNotConfirmed": "This email has not been confirmed. Contact an administrator.",
   "authAccountUnavailable": "This account cannot sign in. Contact an administrator.",
-  "listingsResultCount": "{count, plural, =0{0 listings} =1{1 listing} other{{count} listings}}{hasMore, select, true{ loaded} other{}}",
+  "listingsResultCount": "{hasMore, select, true{{count}+ listings} other{{count, plural, =0{0 listings} =1{1 listing} other{{count} listings}}}}",
   "matchingListingCount": "{count, plural, =0{0 matching listings} =1{1 matching listing} other{{count} matching listings}}",
   "unreadAlertCount": "{count, plural, =0{All read} =1{1 unread alert} other{{count} unread alerts}}",
   "partialRun": "Incomplete",

@@ -104,87 +104,128 @@ class const _Table({
   Widget build(BuildContext context) {
     final rows = compareRows(listings, language: context.language);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, l) in listings.indexed) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: _Header(listing: l, onRemove: () => onRemove(l.id)),
-              ),
-            ],
-          ],
+    // The photos scroll away; the names stay pinned under the bar, so a
+    // row far down still shows which column is which bike (N.180).
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          sliver: SliverToBoxAdapter(
+            child: _Columns(
+              children: [
+                for (final l in listings)
+                  _Photo(listing: l, onRemove: () => onRemove(l.id)),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
-        for (final row in rows) ...[
-          const Divider(height: 16),
-          CompareRowView(row),
-        ],
+        PinnedHeaderSliver(child: _Names(listings: listings)),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          sliver: SliverList.list(
+            children: [
+              for (final (i, row) in rows.indexed) ...[
+                if (i > 0) const Divider(height: 16),
+                CompareRowView(row),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }
 }
 
-class const _Header({
+/// One cell per listing, side by side, as the rows lay out their values.
+class const _Columns({required final List<Widget> children})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final (i, child) in children.indexed) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(child: child),
+      ],
+    ],
+  );
+}
+
+/// The listings' names, pinned over the rows.
+class const _Names({required final List<Listing> listings})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Material(
+      color: theme.colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Columns(
+              children: [
+                for (final listing in listings)
+                  Text(
+                    [
+                      listing.brand,
+                      listing.model,
+                      if (listing.year != null) '${listing.year}',
+                    ].join(' '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
+                  ),
+              ],
+            ),
+            const Divider(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _Photo({
   required final Listing listing,
   required final VoidCallback onRemove,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final title = [
-      listing.brand,
-      listing.model,
-      if (listing.year != null) '${listing.year}',
-    ].join(' ');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Stack(
       children: [
-        Stack(
-          children: [
-            InkWell(
-              onTap: () => context.push(
-                AppRoutes.listingDetail(listing.id),
-                extra: AppRoutes.fromList,
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AspectRatio(
-                  aspectRatio: 4 / 3,
-                  child: ListingPhoto(
-                    url: listing.images.isEmpty ? null : listing.images.first,
-                    // Narrower than a card: the card's size is enough.
-                    box: cardPhotoBox(
-                      MediaQuery.sizeOf(context).width,
-                      MediaQuery.devicePixelRatioOf(context),
-                    ),
-                  ),
+        InkWell(
+          onTap: () => context.push(
+            AppRoutes.listingDetail(listing.id),
+            extra: AppRoutes.fromList,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: ListingPhoto(
+                url: listing.images.isEmpty ? null : listing.images.first,
+                // Narrower than a card: the card's size is enough.
+                box: cardPhotoBox(
+                  MediaQuery.sizeOf(context).width,
+                  MediaQuery.devicePixelRatioOf(context),
                 ),
               ),
             ),
-            Positioned(
-              top: 2,
-              right: 2,
-              child: IconButton.filledTonal(
-                visualDensity: VisualDensity.compact,
-                iconSize: 16,
-                tooltip: context.strings.removeFromComparison,
-                icon: const Icon(Icons.close),
-                onPressed: onRemove,
-              ),
-            ),
-          ],
+          ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall,
+        Positioned(
+          top: 2,
+          right: 2,
+          child: IconButton.filledTonal(
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            tooltip: context.strings.removeFromComparison,
+            icon: const Icon(Icons.close),
+            onPressed: onRemove,
+          ),
         ),
       ],
     );

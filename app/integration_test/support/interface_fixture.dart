@@ -24,7 +24,9 @@ import 'package:motorcycle_deal_tracker/features/collector_status/domain/github_
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/source_quality.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/presentation/collection_status_page.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/presentation/collector_status_cubit.dart';
+import 'package:motorcycle_deal_tracker/features/compare/presentation/compare_text.dart';
 import 'package:motorcycle_deal_tracker/features/compare/presentation/cubit/compare_cubit.dart';
+import 'package:motorcycle_deal_tracker/features/compare/presentation/pages/compare_page.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/domain/entities/favourite.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/domain/entities/favourite_share.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/domain/repositories/favourite_shares_repository.dart';
@@ -294,6 +296,11 @@ class InterfaceFixture {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.comparePath,
+        builder: (_, state) =>
+            ComparePage(ids: parseCompareIds(state.uri.queryParameters['ids'])),
       ),
     ],
   );

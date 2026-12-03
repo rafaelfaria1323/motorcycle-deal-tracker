@@ -5392,7 +5392,7 @@
   "@authAccountUnavailable": {
     "description": "Language setting or shared interface message: authAccountUnavailable."
   },
-  "listingsResultCount": "{hasMore, select, true{{count, plural, =0{0 anúncios carregados} =1{1 anúncio carregado} other{{count} anúncios carregados}}} other{{count, plural, =0{0 anúncios} =1{1 anúncio} other{{count} anúncios}}}}",
+  "listingsResultCount": "{hasMore, select, true{{count}+ anúncios} other{{count, plural, =0{0 anúncios} =1{1 anúncio} other{{count} anúncios}}}}",
   "@listingsResultCount": {
     "description": "Language setting or shared interface message: listingsResultCount.",
     "placeholders": {

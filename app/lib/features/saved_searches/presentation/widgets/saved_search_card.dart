@@ -50,10 +50,8 @@ class const SavedSearchCard({
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            context.strings
-                                .searchNumber(number: '$number')
-                                .toUpperCase(),
-                            style: AppTheme.eyebrow(context),
+                            context.strings.searchNumber(number: '$number'),
+                            style: AppTheme.groupLabel(context),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -242,10 +240,9 @@ class const _CriterionChip(final SearchCriterion criterion)
           TextSpan(
             children: [
               TextSpan(
-                text: '${criterion.label.toUpperCase()}  ',
+                text: '${criterion.label}  ',
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
                   color: labelColour,
                 ),
               ),

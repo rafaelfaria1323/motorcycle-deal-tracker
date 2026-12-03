@@ -20,7 +20,7 @@ class const PhotoTag(final String text, {final bool strong = false, super.key})
           text.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTheme.groupLabel(context)?.copyWith(
+          style: AppTheme.tagLabel(context)?.copyWith(
             color: strong ? scheme.onSurface : scheme.onSurfaceVariant,
           ),
         ),
