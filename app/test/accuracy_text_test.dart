@@ -47,9 +47,9 @@ void main() {
       ]);
       expect(accuracySummary(month, language: .english), [
         'In 11/2026, half of the 120 bikes that likely sold were last asking '
-            'within 8.5 % of our estimate, above or below.',
-        '58 % were within 10 % and 84 % within 20 %.',
-        '45 % were asking more than our estimate; the rest the same or less.',
+            'within 8.5% of our estimate, above or below.',
+        '58% were within 10% and 84% within 20%.',
+        '45% were asking more than our estimate; the rest the same or less.',
       ]);
     });
 
@@ -92,7 +92,7 @@ void main() {
         today,
         language: .english,
       ),
-      '12/2026 (so far): half within 8.5 %; 1 bike',
+      '12/2026 (so far): half within 8.5%; 1 bike',
     );
     expect(
       accuracyMonthLine(_month(DateTime(2026, 10), gap: null), today),

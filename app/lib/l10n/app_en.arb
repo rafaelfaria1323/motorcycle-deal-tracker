@@ -1689,7 +1689,7 @@
   "accuracySubtitle": "Our estimates against each month's likely sales",
   "accuracyIntro": "Each month we compare our estimates with the last asking price of the bikes that likely sold. The figures are updated daily.",
   "accuracyHeadline": "In {month}, half of the {ads} bikes that likely sold were last asking within {gap} of our estimate, above or below.",
-  "accuracyWithin": "{within10} were within 10 % and {within20} within 20 %.",
+  "accuracyWithin": "{within10} were within 10% and {within20} within 20%.",
   "accuracyAbove": "{above} were asking more than our estimate; the rest the same or less.",
   "accuracyTooFew": "In {month}, {ads, plural, =0{no bikes} =1{only 1 bike} other{only {ads} bikes}} likely sold: too few for a reliable figure.",
   "accuracyEmpty": "There isn't a full month of likely sales yet. Come back early next month.",
