@@ -1913,12 +1913,19 @@ void main() {
         'Mercado',
         'Negociar',
       ]);
-      // The tab itself in reach, not just the bar's top edge.
-      await tester.scrollUntilVisible(
+      // The tab itself in reach, not just the bar's top edge: drag the
+      // ad's own list until the tap would land on it.
+      await tester.dragUntilVisible(
         find.text('Detalhes'),
-        100,
-        scrollable: find.byType(Scrollable).first,
+        find
+            .ancestor(
+              of: find.byType(TabBar),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+        const Offset(0, -100),
       );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Detalhes'));
       await tester.pumpAndSettle();
       expect(find.text('A mota'), findsOneWidget);
