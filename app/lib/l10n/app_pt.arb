@@ -9490,6 +9490,10 @@
   "@usageFirstMinute": {
     "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
   },
+  "checkAdAction": "Avaliar anúncio",
+  "@checkAdAction": {
+    "description": "Interface text in CheckAdEntry: Ofertas' top-bar button that opens \"Avaliar um anúncio\" (N.195)."
+  },
   "checkAdAnotherTitle": "Tem outro anúncio em vista?",
   "@checkAdAnotherTitle": {
     "description": "Interface text in CheckAnotherAdCard: an ad opened by a shared link offers to check another (N.195)."

@@ -5,21 +5,29 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/section_card.dart';
 
-/// "Avaliar um anúncio" as Ofertas' first action (N.195): people often
-/// arrive with an ad they already found, so the way in is a tap away
-/// rather than a row in Mais.
+/// "Avaliar um anúncio" as Ofertas' first action, in its top bar (N.195):
+/// a labelled button, or the icon alone when the bar is narrow or the text
+/// enlarged.
 class const CheckAdEntry({super.key}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    child: ListTile(
-      leading: const Icon(Icons.manage_search),
-      title: Text(context.strings.checkAdTitle),
-      subtitle: Text(context.strings.checkAdSubtitle),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.push(AppRoutes.checkAd),
-    ),
-  );
+  Widget build(BuildContext context) {
+    void open() => context.push(AppRoutes.checkAd);
+    const icon = Icon(Icons.manage_search);
+    final roomy =
+        MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(16) <= 20;
+    return roomy
+        ? TextButton.icon(
+            onPressed: open,
+            icon: icon,
+            label: Text(context.strings.checkAdAction),
+          )
+        : IconButton(
+            onPressed: open,
+            icon: icon,
+            tooltip: context.strings.checkAdTitle,
+          );
+  }
 }
 
 /// On an ad opened by a shared link, for a visitor without an account

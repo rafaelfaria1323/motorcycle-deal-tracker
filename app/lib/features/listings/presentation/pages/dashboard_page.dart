@@ -39,6 +39,9 @@ class const DashboardPage({super.key}) extends StatelessWidget {
                 ),
               )
             : Text(context.strings.deals),
+        // "Avaliar um anúncio", Ofertas' first action (N.195): in the bar,
+        // so the first ad keeps its place near the top.
+        actions: const [CheckAdEntry(), SizedBox(width: 8)],
       ),
       body: _OffersScroll(
         builder: (context, scroll) => BlocBuilder<ListingsCubit, ListingsState>(
@@ -63,9 +66,8 @@ class const DashboardPage({super.key}) extends StatelessWidget {
                   controller: scroll,
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    // The first minute's questions for a newcomer (N.194),
-                    // then "Avaliar um anúncio" (N.195).
-                    const SliverToBoxAdapter(child: _FirstAction()),
+                    // The first minute's questions, for a newcomer (N.194).
+                    const SliverToBoxAdapter(child: _FirstMinute()),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
@@ -179,20 +181,22 @@ class const DashboardPage({super.key}) extends StatelessWidget {
   }
 }
 
-/// Ofertas' first action: the first minute's card (N.194) while the
-/// newcomer hasn't answered it, then "Avaliar um anúncio" (N.195).
-class const _FirstAction() extends StatelessWidget {
+/// The first minute's card (N.194) while the newcomer hasn't answered it.
+class const _FirstMinute() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = getIt<FirstMinuteCubit>();
     return BlocBuilder<FirstMinuteCubit, FirstMinuteState>(
       bloc: cubit,
-      builder: (context, state) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-        child: state.asking
-            ? FirstMinuteCard(cubit: cubit, hasA1Models: state.hasA1Models)
-            : const CheckAdEntry(),
-      ),
+      builder: (context, state) => state.asking
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: FirstMinuteCard(
+                cubit: cubit,
+                hasA1Models: state.hasA1Models,
+              ),
+            )
+          : const SizedBox.shrink(),
     );
   }
 }

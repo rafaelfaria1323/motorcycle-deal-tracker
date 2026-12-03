@@ -2291,28 +2291,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Ofertas opens with "Avaliar um anúncio" (N.195)', (
+  testWidgets('Ofertas\' bar opens "Avaliar um anúncio" (N.195)', (
     tester,
   ) async {
-    final router = await _open(tester, InterfaceFixture());
-    final entry = find.byType(CheckAdEntry);
-    expect(entry, findsOneWidget);
-    expect(
-      tester.getTopLeft(entry).dy,
-      lessThan(tester.getTopLeft(find.byType(ListingCard).first).dy),
+    final router = await _open(tester, InterfaceFixture(firstMinute: true));
+    final entry = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.widgetWithText(TextButton, 'Avaliar anúncio'),
     );
+    expect(entry, findsOneWidget);
+    // Beside the newcomer's questions, not instead of them.
+    expect(find.byType(FirstMinuteCard), findsOneWidget);
     await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(router.state.uri.path, AppRoutes.checkAd);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the newcomer\'s questions come before the ad check (N.195)', (
+  testWidgets('a narrow bar keeps the ad check as an icon (N.195)', (
     tester,
   ) async {
-    await _open(tester, InterfaceFixture(firstMinute: true));
-    expect(find.byType(FirstMinuteCard), findsOneWidget);
-    expect(find.byType(CheckAdEntry), findsNothing);
+    await _open(tester, InterfaceFixture(), size: const Size(320, 720));
+    expect(find.text('Avaliar anúncio'), findsNothing);
+    expect(find.byTooltip('Avaliar um anúncio'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
