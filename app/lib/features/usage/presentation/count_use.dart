@@ -12,8 +12,9 @@ void countUse(UsageFeature feature) {
 
 /// Sends the pending counts (the app leaving the screen).
 void flushUses() {
-  if (getIt.isRegistered<UsageTracker>())
+  if (getIt.isRegistered<UsageTracker>()) {
     unawaited(getIt<UsageTracker>().flush());
+  }
 }
 
 /// Counts the screen an address shows, once per change of address.

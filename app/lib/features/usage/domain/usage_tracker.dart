@@ -45,7 +45,11 @@ class UsageTracker(
   /// they are only numbers, so a lost batch costs nothing but accuracy.
   Future<void> flush() async {
     // While a batch is on its way, the counts since wait for the timer.
-    if (_sending != null) return _sending;
+    final inFlight = _sending;
+    if (inFlight != null) {
+      await inFlight;
+      return;
+    }
     _timer?.cancel();
     _timer = null;
     if (_pending.isEmpty) return;
