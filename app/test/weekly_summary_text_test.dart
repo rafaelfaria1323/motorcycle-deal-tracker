@@ -106,12 +106,21 @@ void main() {
       now: Formatters.price(7200),
     ));
     expect(summaryDealFacts(drop), '−4 % · ${Formatters.mileage(12000)}');
-    const priceOnly = SummaryDeal(listingId: 'x', bike: 'B', price: 10);
+    const priceOnly = SummaryDeal(listingId: 'x', bike: 'B', price: 6500);
     expect(summaryDealPrices(priceOnly), (
       before: null,
-      now: Formatters.price(10),
+      now: Formatters.price(6500),
     ));
     expect(summaryDealFacts(priceOnly), '');
+    // A placeholder (under 300 €) is no price (N.184).
+    const placeholder = SummaryDeal(
+      listingId: 'p',
+      bike: 'B',
+      price: 1,
+      oldPrice: 7500,
+    );
+    expect(summaryDealPrices(placeholder), (before: null, now: null));
+    expect(summaryDealFacts(placeholder), '');
   });
 
   test('the footnote says when it was made', () {
