@@ -184,7 +184,20 @@ void main() {
       );
       expect(
         usageFeatureLine(report.features.first, language: AppLanguage.english),
-        'Uses: 40 (last 7 days: 10); accounts: 3',
+        'Uses: 40 (last 7 days: 10); accounts: 3; '
+        'average per account: 13.3',
+      );
+      expect(
+        usageFeatureLine(
+          const FeatureUses(
+            feature: 'deals',
+            uses7: 0,
+            uses30: 0,
+            accounts30: 0,
+          ),
+          language: AppLanguage.portuguese,
+        ),
+        'Utilizações: 0 (últimos 7 dias: 0); contas: 0; média por conta: 0,0',
       );
       expect(
         usageFeatureLabel('deals', language: AppLanguage.portuguese),

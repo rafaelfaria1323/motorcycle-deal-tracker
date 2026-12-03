@@ -1665,7 +1665,7 @@
   "usageDaily": "Sessions per day, last 30 days",
   "usageDailySummary": "Today {today}; at most {most} in a day",
   "usageFeatures": "Screens and tools, last 30 days",
-  "usageFeatureLine": "Uses: {uses30} (last 7 days: {uses7}); accounts: {accounts}",
+  "usageFeatureLine": "Uses: {uses30} (last 7 days: {uses7}); accounts: {accounts}; average per account: {average}",
   "usageEmpty": "No usage recorded yet.",
   "usageAppOpen": "App opens",
   "usageAdPage": "Ad page",

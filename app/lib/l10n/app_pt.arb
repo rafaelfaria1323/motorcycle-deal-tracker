@@ -9406,7 +9406,7 @@
   "@usageFeatures": {
     "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
   },
-  "usageFeatureLine": "Utilizações: {uses30} (últimos 7 dias: {uses7}); contas: {accounts}",
+  "usageFeatureLine": "Utilizações: {uses30} (últimos 7 dias: {uses7}); contas: {accounts}; média por conta: {average}",
   "@usageFeatureLine": {
     "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193).",
     "placeholders": {
@@ -9418,6 +9418,9 @@
       },
       "accounts": {
         "type": "int"
+      },
+      "average": {
+        "type": "String"
       }
     }
   },

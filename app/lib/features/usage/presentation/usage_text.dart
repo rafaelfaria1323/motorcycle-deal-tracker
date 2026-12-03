@@ -1,3 +1,4 @@
+import '../../../core/formatting/formatters.dart';
 import '../../../core/localization/localizations.dart';
 import '../domain/usage_feature.dart';
 import '../domain/usage_report.dart';
@@ -34,12 +35,17 @@ String usageFeatureLabel(String wire, {required AppLanguage language}) {
   };
 }
 
-/// Under a feature: its uses in 30 and 7 days and the sessions that used it.
+/// Under a feature: its uses in 30 and 7 days, the sessions that used it
+/// and their average (the 30 days' uses per session, one decimal; N.196).
 String usageFeatureLine(FeatureUses uses, {required AppLanguage language}) =>
     language.messages.usageFeatureLine(
       uses30: uses.uses30,
       uses7: uses.uses7,
       accounts: uses.accounts30,
+      average: Formatters.decimal(
+        uses.accounts30 == 0 ? 0 : uses.uses30 / uses.accounts30,
+        language: language,
+      ),
     );
 
 /// Under the bars of the last 30 days: today's sessions and the most in
