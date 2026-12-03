@@ -164,7 +164,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
     the reasons say how the dealer scored; "Ver os anúncios do stand"
     opens its page: every ad of it we have seen, for sale first, then
     the ones gone as compact rows with their last price and days on sale
-    under one closed heading), and "O que as fotos podem
+    under one closed heading; with none, "Ver ofertas", N.192), and "O que as fotos podem
     mostrar": a free image model's hints of damage in the photos, and
     "Parecida com fotos marcadas como problema" once the admins' marks
     trained a classifier (a tap opens the photo; never part of a score).
