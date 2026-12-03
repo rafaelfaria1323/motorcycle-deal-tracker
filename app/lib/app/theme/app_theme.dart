@@ -33,20 +33,9 @@ abstract final class AppTheme {
     );
   }
 
-  /// The small capitals line above a title (a page's eyebrow, the listing's
-  /// site): bold and spaced, in the accent colour.
-  static TextStyle? eyebrow(BuildContext context) {
-    final theme = Theme.of(context);
-    return theme.textTheme.labelSmall?.copyWith(
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.6,
-      color: theme.colorScheme.primary,
-    );
-  }
-
   /// A small label in sentence case over a group of rows or a figure (a
   /// day of alerts, a kind of account, "Preço anunciado"). Capitals are
-  /// kept for the page's one eyebrow and for tags (N.180).
+  /// kept for tags (N.180; pages lost their eyebrows in N.182).
   static TextStyle? groupLabel(BuildContext context) {
     final theme = Theme.of(context);
     return theme.textTheme.labelMedium?.copyWith(

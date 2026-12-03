@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/platform/open_ad.dart';
 import '../../../../core/widgets/page_back_button.dart';
@@ -40,13 +41,15 @@ class const MaintenanceGuidesPage({
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          PageIntro(
-            eyebrow: bike == null
-                ? strings.myBike
-                : strings.maintenanceGuidesFor(bike: bike),
-            title: strings.maintenanceGuides,
-            description: strings.maintenanceGuidesIntro,
-          ),
+          // The bar names the page; the bike they are for stays (N.182).
+          if (bike != null) ...[
+            Text(
+              strings.maintenanceGuidesFor(bike: bike),
+              style: AppTheme.sectionLabel(context),
+            ),
+            const SizedBox(height: 6),
+          ],
+          PageIntro(description: strings.maintenanceGuidesIntro),
           const SizedBox(height: 16),
           Card(
             clipBehavior: Clip.antiAlias,

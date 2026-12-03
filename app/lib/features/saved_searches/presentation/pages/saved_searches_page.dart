@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/widgets/page_intro.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../../../core/widgets/state_message.dart';
 import '../../../listings/domain/entities/motorcycle_option.dart';
@@ -149,12 +150,7 @@ class const SavedSearchesPage({super.key}) extends StatelessWidget {
                     children: [
                       // The bar names the page; one line says what it
                       // does (N.181).
-                      Text(
-                        context.strings.searchesIntro,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                      PageIntro(description: context.strings.searchesIntro),
                       const SizedBox(height: 16),
                       for (final (index, search) in state.searches.indexed)
                         SavedSearchCard(

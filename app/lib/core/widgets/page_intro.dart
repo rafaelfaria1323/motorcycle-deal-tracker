@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_theme.dart';
-
+/// A page's opening: a large heading when the bar doesn't name the page,
+/// then a muted line on what the page does. Pages whose bar already names
+/// them leave the heading out, so the name is said once (N.181, N.182).
 class const PageIntro({
-  required final String title,
   required final String description,
-  final String? eyebrow,
+  final String? title,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -16,36 +16,20 @@ class const PageIntro({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (eyebrow case final eyebrow?) ...[
-          Row(
-            children: [
-              SizedBox(
-                width: 20,
-                child: Divider(color: scheme.primary, thickness: 2),
+        if (title case final title?) ...[
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: theme.textTheme.headlineLarge?.copyWith(
+                fontSize: 36,
+                height: 1.05,
+                letterSpacing: -0.5,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  eyebrow.toUpperCase(),
-                  style: AppTheme.eyebrow(context),
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: 10),
         ],
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: theme.textTheme.headlineLarge?.copyWith(
-              fontSize: 36,
-              height: 1.05,
-              letterSpacing: -0.5,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: Text(

@@ -594,7 +594,6 @@ class _BikeValuePageState extends State<BikeValuePage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               PageIntro(
-                eyebrow: context.strings.bikeValueTools,
                 title: _checkingAd
                     ? context.strings.checkAdTitle
                     : _importing

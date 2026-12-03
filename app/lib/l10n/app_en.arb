@@ -1153,7 +1153,6 @@
   "alertKindRemoved": "Removed or sold",
   "alertKindBack": "Back on the market",
   "alertKindTarget": "Target price reached",
-  "bikeValueTools": "Valuation tools",
   "bikeValueMarketEstimate": "Market estimate",
   "bikeValueBasedOn": "{name} · {count, plural, =1{1 comparable listing} other{{count} comparable listings}}",
   "bikeValueTileAsking": "Asking price",
