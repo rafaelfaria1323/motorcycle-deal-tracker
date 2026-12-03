@@ -18,7 +18,41 @@ class const CompareRow(
   /// Indexes of the best values; empty when the row is not a contest, fewer
   /// than two listings have a value, or they are all equal.
   final Set<int> best = const {},
+
+  /// The Deal Scores behind [values], one per column, shown as the app's
+  /// score badge (N.189); empty for every other row.
+  final List<int?> dealScores = const [],
 });
+
+/// What is unknown for every listing ("—" in each column).
+const unknownValue = '—';
+
+/// [rows] without those nobody has a value for, and those rows' labels,
+/// named once under the comparison (N.189).
+({List<CompareRow> known, List<String> unknown}) splitUnknownRows(
+  List<CompareRow> rows,
+) => (
+  known: [
+    for (final r in rows)
+      if (!_allUnknown(r)) r,
+  ],
+  unknown: [
+    for (final r in rows)
+      if (_allUnknown(r)) r.label,
+  ],
+);
+
+/// The unknown rows' labels as one list to name ("Pontuação, Extras"),
+/// or null when every row has a value somewhere (N.189).
+String? unknownRowsText(List<String> labels) =>
+    labels.isEmpty ? null : labels.join(', ');
+
+bool _allUnknown(CompareRow row) => row.values.every((v) => v == unknownValue);
+
+/// The risk as its level and figure: "Baixo (18)" (N.189).
+String _riskText(int? risk, AppLanguage language) => risk == null
+    ? unknownValue
+    : '${ScoreExplainer.riskLabel(risk, language: language)} ($risk)';
 
 /// The indexes holding the best of [values] ([higherIsBetter] or lower).
 Set<int> bestOf(List<num?> values, {required bool higherIsBetter}) {
@@ -39,9 +73,9 @@ double? belowMarketPct(Listing l) =>
     (l.scoreBreakdown?['pct_below_market'] as num?)?.toDouble();
 
 String _marketText(Listing l, {AppLanguage language = .portuguese}) =>
-    marketPositionText(belowMarketPct(l), language: language) ?? '—';
+    marketPositionText(belowMarketPct(l), language: language) ?? unknownValue;
 
-String _or(Object? value) => value == null ? '—' : '$value';
+String _or(Object? value) => value == null ? unknownValue : '$value';
 
 /// The rows of the comparison, in reading order: what decides first.
 List<CompareRow> compareRows(
@@ -54,9 +88,11 @@ List<CompareRow> compareRows(
     String Function(Listing) text, {
     num? Function(Listing)? score,
     bool higherIsBetter = false,
+    bool dealScores = false,
   }) => CompareRow(
     label,
     [for (final l in listings) text(l)],
+    dealScores: dealScores ? [for (final l in listings) l.dealScore] : const [],
     best: score == null
         ? const {}
         : bestOf([
@@ -75,10 +111,11 @@ List<CompareRow> compareRows(
       (l) => _or(l.dealScore),
       score: (l) => l.dealScore,
       higherIsBetter: true,
+      dealScores: true,
     ),
     row(
       language.messages.risk,
-      (l) => _or(l.riskScore),
+      (l) => _riskText(l.riskScore, language),
       score: (l) => l.riskScore,
     ),
     row(
@@ -102,7 +139,7 @@ List<CompareRow> compareRows(
       language.messages.priceDrop,
       (l) => l.hasPriceChanged && l.priceChange! < 0
           ? '−${Formatters.price(-l.priceChange!, language: language)}'
-          : '—',
+          : unknownValue,
     ),
     row(
       language.messages.registeredOwners,
@@ -114,7 +151,7 @@ List<CompareRow> compareRows(
       (l) => switch (l.serviceBook) {
         true => language.messages.complete,
         false => language.messages.no,
-        null => '—',
+        null => unknownValue,
       },
       score: (l) => switch (l.serviceBook) {
         true => 1,
@@ -125,12 +162,12 @@ List<CompareRow> compareRows(
     ),
     row(
       language.messages.extras,
-      (l) => extrasText(l.scoreBreakdown, language: language) ?? '—',
+      (l) => extrasText(l.scoreBreakdown, language: language) ?? unknownValue,
       score: (l) => (l.scoreBreakdown?['extras'] as List?)?.length,
       higherIsBetter: true,
     ),
     ..._specRows(listings, row, language),
-    row(language.messages.locationLabel, (l) => l.location ?? '—'),
+    row(language.messages.locationLabel, (l) => l.location ?? unknownValue),
     row(
       language.messages.seller,
       (l) => l.sellerType.label(language: language),
@@ -142,7 +179,7 @@ List<CompareRow> compareRows(
     row(
       language.messages.firstSeen,
       (l) => l.firstSeenAt == null
-          ? '—'
+          ? unknownValue
           : Formatters.daysAgo(l.firstSeenAt!, now: now, language: language),
     ),
   ];
@@ -153,6 +190,7 @@ typedef _Row = CompareRow Function(
   String Function(Listing) text, {
   num? Function(Listing)? score,
   bool higherIsBetter,
+  bool dealScores,
 });
 
 /// The model's figures (N.75), each only when some listing has it: more
@@ -165,7 +203,7 @@ List<CompareRow> _specRows(
 ) {
   final m = language.messages;
   String decimal(num? value, String unit) => value == null
-      ? '—'
+      ? unknownValue
       : '${Formatters.decimal(value.toDouble(), decimals: value % 1 == 0 ? 0 : 1, language: language)} $unit';
   double? fuel(Listing l) => l.maintenance?.fuelPer100Km;
   int? range(Listing l) => rangeKm(l.specs?.tankLitres, fuel(l));
@@ -176,7 +214,7 @@ List<CompareRow> _specRows(
           (l) => l.specs?.powerKw,
           (l) => switch (l.specs?.powerKw) {
             final kw? => powerText(kw, language: language),
-            null => '—',
+            null => unknownValue,
           },
           true,
         ),
@@ -204,7 +242,7 @@ List<CompareRow> _specRows(
           range,
           (l) => switch (range(l)) {
             final km? => Formatters.mileage(km, language: language),
-            null => '—',
+            null => unknownValue,
           },
           true,
         ),

@@ -807,6 +807,8 @@ void main() {
         interfaceListing(0).id,
         interfaceListing(1).id,
       ]),
+      // Short enough that the rows scroll the photos away.
+      size: const Size(390, 640),
     );
     final name = find.text('Yamaha MT-07 2023');
     expect(name, findsOneWidget);
@@ -819,6 +821,28 @@ void main() {
     expect(pinned.top, lessThan(top));
     expect(pinned.top, greaterThanOrEqualTo(68));
     expect(find.text('Honda CB650R 2023').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the comparison shows score badges and names empty rows once '
+      '(N.189)', (tester) async {
+    await _open(
+      tester,
+      InterfaceFixture(),
+      location: AppRoutes.compare([
+        interfaceListing(0).id,
+        interfaceListing(1).id,
+      ]),
+    );
+    expect(find.byType(DealScoreBadge), findsNWidgets(2));
+    expect(find.text('Baixo (10)'), findsNWidgets(2));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Sem dados em nenhum: ', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Face ao mercado'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
