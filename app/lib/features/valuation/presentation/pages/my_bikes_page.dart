@@ -30,6 +30,7 @@ import '../maintenance_guide_text.dart';
 import '../owned_bike_text.dart';
 import '../ownership_cost.dart';
 import '../widgets/care_sheet_section.dart';
+import '../widgets/maintenance_bar.dart';
 import '../widgets/owned_bike_form.dart';
 
 /// "A minha mota" (Mais, or "Comprei esta" on an ad; N.67): the account's
@@ -319,31 +320,21 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
                     ))
                       Text(line, style: muted),
                   ],
-                  if (km != null) ...[
-                    const SizedBox(height: 8),
+                  // A bar per job, the soonest first (N.177).
+                  if (km != null)
                     for (final due in nextMaintenance(km, costs))
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              maintenanceText(due, language: language),
+                      MaintenanceBar(
+                        due: due,
+                        onHowTo: () => unawaited(
+                          context.push(
+                            AppRoutes.maintenanceGuide(
+                              guideFor(due.kind).name,
+                              bike: bike.name,
+                              owned: bike.id,
                             ),
                           ),
-                          TextButton(
-                            onPressed: () => unawaited(
-                              context.push(
-                                AppRoutes.maintenanceGuide(
-                                  guideFor(due.kind).name,
-                                  bike: bike.name,
-                                  owned: bike.id,
-                                ),
-                              ),
-                            ),
-                            child: Text(context.strings.guideHowTo),
-                          ),
-                        ],
+                        ),
                       ),
-                  ],
                 ],
               );
             },

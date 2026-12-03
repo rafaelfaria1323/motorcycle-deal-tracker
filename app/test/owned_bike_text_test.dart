@@ -156,22 +156,50 @@ void main() {
       expect(due.last.cost, smallBikeCosts.valveCheck);
     });
 
-    test('right on an interval is due now', () {
+    test('right on an interval is due now, its bar full', () {
       final due = nextMaintenance(24000, smallBikeCosts);
       expect(due.every((d) => d.inKm == 0), isTrue);
+      expect(maintenanceLeftText(due.first), 'já');
+      expect(maintenanceProgress(due.first), 1);
+      expect(maintenanceSoon(due.first), isTrue);
+    });
+
+    test('names the job, the km left and when (N.177)', () {
+      final due = nextMaintenance(14500, smallBikeCosts).first;
+      expect(maintenanceName(due), 'Revisão');
+      expect(maintenanceLeftText(due), 'faltam ${_km(3500)}');
       expect(
-        maintenanceText(due.first),
-        'Revisão já aos ${_km(24000)}: cerca de ${roughPrice(smallBikeCosts.service)}',
+        maintenanceDetailText(due),
+        'aos ${_km(18000)} · cerca de ${roughPrice(smallBikeCosts.service)}',
+      );
+      expect(
+        maintenanceLeftText(due, language: .english),
+        '${Formatters.mileage(3500, language: .english)} to go',
       );
     });
 
-    test('names the km left', () {
-      final due = nextMaintenance(14500, smallBikeCosts).first;
-      expect(
-        maintenanceText(due),
-        'Revisão aos ${_km(18000)} (faltam ${_km(3500)}): '
-        'cerca de ${roughPrice(smallBikeCosts.service)}',
-      );
+    test('the bar: the interval ridden, amber in its last tenth', () {
+      final every = smallBikeCosts.serviceIntervalKm;
+      final fresh = nextMaintenance(
+        1,
+        smallBikeCosts,
+      ).firstWhere((d) => d.kind == MaintenanceKind.service);
+      expect(fresh.everyKm, every);
+      expect(maintenanceProgress(fresh), closeTo(1 / every, 1e-9));
+      expect(maintenanceSoon(fresh), isFalse);
+
+      final close = nextMaintenance(
+        every - every ~/ 10,
+        smallBikeCosts,
+      ).firstWhere((d) => d.kind == MaintenanceKind.service);
+      expect(maintenanceProgress(close), closeTo(0.9, 0.001));
+      expect(maintenanceSoon(close), isTrue);
+
+      final notYet = nextMaintenance(
+        every - every ~/ 10 - 1,
+        smallBikeCosts,
+      ).firstWhere((d) => d.kind == MaintenanceKind.service);
+      expect(maintenanceSoon(notYet), isFalse);
     });
   });
 
