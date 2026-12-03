@@ -29,22 +29,6 @@ Map<String, String> colourLabels({AppLanguage language = .portuguese}) =>
 String? colourLabel(String? code, {AppLanguage language = .portuguese}) =>
     colourLabels(language: language)[code];
 
-/// The person's colours for a model ("Preto, Azul", in the offered order),
-/// or null when none is chosen.
-String? favouriteColoursText(
-  Iterable<String> codes, {
-  AppLanguage language = .portuguese,
-}) {
-  final chosen = codes.toSet();
-  final labels = [
-    for (final MapEntry(:key, :value) in colourLabels(
-      language: language,
-    ).entries)
-      if (chosen.contains(key)) value,
-  ];
-  return labels.isEmpty ? null : labels.join(', ');
-}
-
 /// The plus on the score card when the bike is in one of the person's
 /// colours; it says it adds no points (an older bike or one with more km
 /// must not win on colour).

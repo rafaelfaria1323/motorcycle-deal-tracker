@@ -303,12 +303,20 @@ class _TrackedModelsPageState extends State<TrackedModelsPage> {
             style: muted,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Text(
-            searchesLine(models, language: context.language),
-            style: muted,
-          ),
+        // The rest of the explanation waits behind one line (N.183).
+        CollapsibleSection(
+          title: context.strings.trackedModelsHowItWorks,
+          summary: context.strings.trackedModelsHowItWorksSummary,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          children: [
+            Text(context.strings.trackedModelsHowItWorksBody, style: muted),
+            const SizedBox(height: 12),
+            Text(
+              searchesLine(models, language: context.language),
+              style: muted,
+            ),
+          ],
         ),
         for (final MapEntry(key: brand, value: brandModels) in modelsByBrand(
           models,
@@ -320,10 +328,9 @@ class _TrackedModelsPageState extends State<TrackedModelsPage> {
           for (final m in brandModels)
             ListTile(
               title: Text(m.model),
-              subtitle: Text(
-                '${modelSubtitle(m, language: context.language)}\n${newPriceSubtitle(m, language: context.language)}',
-              ),
-              isThreeLine: true,
+              // One line: years and new price; the sites are on the
+              // model's sheet (N.183).
+              subtitle: Text(modelSubtitle(m, language: context.language)),
               onTap: _saving.contains(m.id) ? null : () => _edit(m),
               trailing: Switch(
                 value: m.isTracked,
@@ -374,9 +381,7 @@ class _ModelDialogState extends State<_ModelDialog> {
   late final _price = TextEditingController(
     text: widget.model.newPrice?.toStringAsFixed(0) ?? '',
   );
-  late final _cc = TextEditingController(
-    text: engineCcFieldText(widget.model),
-  );
+  late final _cc = TextEditingController(text: engineCcFieldText(widget.model));
   late final _aliases = TextEditingController(
     text: widget.model.aliases.join(', '),
   );
@@ -506,6 +511,16 @@ class _ModelDialogState extends State<_ModelDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Where it is searched and its new-bike price, off the row
+            // since N.183.
+            Text(
+              '${modelSites(widget.model, language: context.language)}\n'
+              '${newPriceSubtitle(widget.model, language: context.language)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(context.strings.fromYear, style: theme.textTheme.titleSmall),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

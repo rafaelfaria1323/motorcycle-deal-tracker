@@ -1,19 +1,16 @@
 import '../../../core/formatting/formatters.dart';
 import '../domain/entities/catalog_model.dart';
-import 'colour_text.dart';
 import '../../../core/localization/localizations.dart';
 
 const olxSearchPrefix =
     'https://www.olx.pt/carros-motos-e-barcos/motociclos-scooters/';
 const standvirtualSearchPrefix = 'https://www.standvirtual.com/motos/';
 
-/// "Desde 2023 · OLX e Standvirtual · Azul, Preto", or with a last year
-/// "De 2018 a 2020 · ...".
+/// A row's one line (N.183): "Desde 2023 · Nova: 8 400 €", or with a last
+/// year "De 2018 a 2020 · ...". The sites move to the model's sheet
+/// ([modelSites]); a model without a search still says so here.
 String modelSubtitle(CatalogModel m, {AppLanguage language = .portuguese}) {
-  final sites = [
-    if (m.olxSearch != null) 'OLX',
-    if (m.standvirtualSearch != null) 'Standvirtual',
-  ];
+  final price = m.newPriceFromAds ?? m.newPrice;
   return [
     switch (m.maxYear) {
       final to? => language.messages.fromTo(
@@ -22,11 +19,25 @@ String modelSubtitle(CatalogModel m, {AppLanguage language = .portuguese}) {
       ),
       null => language.messages.fromMinYear(minYear: m.minYear.toString()),
     },
-    sites.isEmpty
-        ? language.messages.noSearch
-        : sites.join(language.messages.andSeparator),
-    ?favouriteColoursText(m.colours, language: language),
+    if (price != null)
+      language.messages.newPriceShort(
+        price: Formatters.price(price, language: language),
+      ),
+    if (m.olxSearch == null && m.standvirtualSearch == null)
+      language.messages.noSearch,
   ].join(' · ');
+}
+
+/// The sites the model is searched on, for its sheet: "OLX e
+/// Standvirtual", or "sem pesquisa" (N.183).
+String modelSites(CatalogModel m, {AppLanguage language = .portuguese}) {
+  final sites = [
+    if (m.olxSearch != null) 'OLX',
+    if (m.standvirtualSearch != null) 'Standvirtual',
+  ];
+  return sites.isEmpty
+      ? language.messages.noSearch
+      : sites.join(language.messages.andSeparator);
 }
 
 /// "Preço de uma nova: 8 400 € (mediana de 4 motas novas nos stands)", or
