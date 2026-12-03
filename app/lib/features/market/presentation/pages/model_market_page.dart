@@ -44,16 +44,12 @@ class _ModelMarketPageState extends State<ModelMarketPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               if (models.length >= 2) ModelComparisonCard(models: models),
+              // What the prices are, once, before the cards (N.187).
+              _PageNote(text: context.strings.marketPricesNote),
               for (final model in models) _ModelCard(model: model),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                child: Text(
-                  context.strings.marketPricesNote,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+              // Where the recalls come from, once for every card (N.187).
+              if (models.any((model) => model.recalls.isNotEmpty))
+                _PageNote(text: context.strings.modelRecallsNote),
             ],
           );
         },
@@ -107,12 +103,6 @@ class const _ModelCard({required final ModelMarket model})
               ),
               for (final line in recalls)
                 RecallTile(line: line, warning: false),
-              Text(
-                context.strings.modelRecallsNote,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
             ],
           ],
         ),
@@ -197,6 +187,23 @@ class const _PriceHeadline({
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// A muted line of the page about every card.
+class const _PageNote({required final String text}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+      child: Text(
+        text,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

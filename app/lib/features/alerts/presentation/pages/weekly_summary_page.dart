@@ -152,7 +152,7 @@ class const _SummaryView({required final WeeklySummary summary})
           const SizedBox(height: 12),
           SectionCard(
             title: context.strings.bestDeals,
-            footnote: context.strings.activeListingsWithRiskBelow50OrderedBy,
+            footnote: context.strings.lowestRiskActiveListingsByScore,
             children: [for (final d in summary.bestDeals) _DealTile(deal: d)],
           ),
         ],
