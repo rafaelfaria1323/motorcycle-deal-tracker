@@ -41,7 +41,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `OwnedBikesCubit`, "Comprei esta" on the ad's Negociar, N.67; the
   valuation page (`BikeValuePage`, one form for its three
   `ValuationMode`s, N.145) keeps only the form and its state: its queries
-  in `bike_value_queries.dart`, the result under it in `BikeValueResult`,
+  in `bike_value_queries.dart`, the result under it in `BikeValueResult` (once asked, the form folds
+  into the bike's line with "Alterar" and the page scrolls to it, N.188),
   the form's parts in `TypedAdFields`, `ComparableYearsFields` and
   `CheckAdSourceFields`; the
   purchase form lists the whole catalog (`ownedBikeModels`, N.170;

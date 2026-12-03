@@ -530,8 +530,14 @@ class _BikeValuePageState extends State<BikeValuePage> {
   }
 
   void _calculate(Map<String, String> choices) {
-    // Folded, the form was checked when it was sent ("Tentar de novo").
-    if (_form.currentState case final form? when !form.validate()) return;
+    // Folded ("Tentar de novo"), the form isn't built: what it would
+    // check is checked here, and anything amiss opens it again (N.188).
+    if (_form.currentState case final form?) {
+      if (!form.validate()) return;
+    } else if (!_foldedFormValid()) {
+      setState(() => _asked = null);
+      return;
+    }
     final id = _motorcycleId!;
     final year = int.parse(_year.text.trim());
     final mileage = _mileage.text.trim().isEmpty ? null : _mileageValue();
@@ -589,6 +595,24 @@ class _BikeValuePageState extends State<BikeValuePage> {
       );
     });
     _foldOnto(choices[id]!, year, mileage);
+  }
+
+  /// What the form's validators check, for a retry while it is folded
+  /// (a request opened from "Os seus pedidos" was never validated).
+  bool _foldedFormValid() {
+    final year = int.tryParse(_year.text.trim());
+    return _motorcycleId != null &&
+        _motorcycleId != _otherModel &&
+        year != null &&
+        year >= BikeValuePage.firstYear &&
+        year <= _lastYear &&
+        (_mileage.text.trim().isEmpty || _mileageValue() != null) &&
+        (!_comparableYearsShown || _comparableYears() != null) &&
+        switch ((_checkingAd, _otherSite)) {
+          (true, true) => _priceValue() != null && _history() != null,
+          (true, false) => adLinkOf(_link.text) != null,
+          _ => true,
+        };
   }
 
   /// "Outra marca ou modelo…": the make and model form, then the catalog
