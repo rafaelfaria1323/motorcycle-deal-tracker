@@ -128,8 +128,17 @@ class _AdShortcutPageState extends State<AdShortcutPage> {
         children: [
           PageIntro(
             title: strings.adShortcutTitle,
-            description: strings.adShortcutIntro,
+            description: strings.adShortcutLead,
           ),
+          const SizedBox(height: 12),
+          // How it is used, once made (N.186): three steps and what it reads.
+          for (final (index, step) in [
+            strings.adShortcutUse1,
+            strings.adShortcutUse2,
+            strings.adShortcutUse3,
+          ].indexed)
+            _Step(number: index + 1, text: step),
+          _Note(text: strings.adShortcutReads),
           const SizedBox(height: 20),
           FutureBuilder<DateTime?>(
             future: _created,

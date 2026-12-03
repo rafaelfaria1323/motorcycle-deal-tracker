@@ -98,7 +98,8 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   free source gives it, and a brand's dealer finds the bike's service
   history and recalls by it.
   The iPhone shortcut (N.110, Mais › "Atalho do iPhone", `/ad-shortcut`,
-  `AdShortcutPage`, signed-in accounts): a personal key
+  `AdShortcutPage`, signed-in accounts; it opens with the three steps of
+  use and a note on what the shortcut reads and never reads, N.186): a personal key
   (`create_ad_import_key`, `ad_import_keys`: its sha256 only; shown once,
   inside `sharedAdScript`, `shortcut_script.dart`, with the address and
   publishable key from `core/config/supabase_config.dart`; or, N.110b,
