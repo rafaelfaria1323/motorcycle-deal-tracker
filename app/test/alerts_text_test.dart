@@ -198,11 +198,42 @@ void main() {
       final prices = alertPrices(rise);
       expect(prices.before, Formatters.price(6500));
       expect(prices.now, Formatters.price(7500));
-      expect(
-        AlertFilter.priceRises.types,
-        {AlertType.priceIncrease},
-        reason: 'its own chip in Alertas',
+      expect(AlertFilter.priceRises.types, {
+        AlertType.priceIncrease,
+      }, reason: 'its own chip in Alertas');
+    });
+
+    test('the change after the prices (N.192): its share, coloured', () {
+      final drop = alertPriceChange(
+        of(AlertType.priceReduction, oldPrice: 7500, newPrice: 6900),
       );
+      expect(drop?.text, '−${Formatters.percent(8)}');
+      expect(drop?.drop, isTrue);
+      final rise = alertPriceChange(
+        of(AlertType.priceIncrease, oldPrice: 6000, newPrice: 6900),
+        language: AppLanguage.english,
+      );
+      expect(
+        rise?.text,
+        '+${Formatters.percent(15, language: AppLanguage.english)}',
+      );
+      expect(rise?.drop, isFalse);
+      expect(
+        alertPriceChange(
+          of(AlertType.priceReduction, oldPrice: 10000, newPrice: 9950),
+        )?.text,
+        '−${Formatters.percent(0.5, decimals: 1)}',
+        reason: 'under 1 % keeps a decimal',
+      );
+      for (final none in [
+        of(AlertType.newListing),
+        of(AlertType.priceReduction, newPrice: 6500),
+        of(AlertType.priceReduction, oldPrice: 100, newPrice: 6500),
+        of(AlertType.priceIncrease, oldPrice: 6500, newPrice: 6500),
+        of(AlertType.targetPriceReached, oldPrice: 6600, newPrice: 6500),
+      ]) {
+        expect(alertPriceChange(none), isNull, reason: '${none.type}');
+      }
     });
 
     test('a target price reached: the price and the target', () {

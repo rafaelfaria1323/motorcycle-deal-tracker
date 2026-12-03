@@ -76,6 +76,8 @@ class _AcceptSharePageState extends State<AcceptSharePage> {
           return StateMessage(
             icon: Icons.group_outlined,
             title: context.strings.shareLinkConfirm,
+            // A short question, then what accepting means (N.192).
+            message: context.strings.shareLinkConfirmMessage,
             actionLabel: context.strings.showSharedList,
             onAction: _accept,
           );

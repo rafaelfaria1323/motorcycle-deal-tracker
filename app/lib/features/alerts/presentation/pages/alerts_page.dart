@@ -423,6 +423,7 @@ class const _AlertTile({
     final kind = alertKindLabel(alert, language: language);
     final facts = alertFactsLine(listing, language: language);
     final prices = alertPrices(alert, language: language);
+    final change = alertPriceChange(alert, language: language);
     final score = listing.dealScore;
 
     Widget photo(double size) => SizedBox.square(
@@ -586,6 +587,16 @@ class const _AlertTile({
                       fontFeatures: AppTheme.tabularFigures,
                     ),
                   ),
+                  // How much it moved, at a glance (N.192).
+                  if (change != null)
+                    Text(
+                      change.text,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: change.drop ? colors.positive : colors.negative,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
                 ],
               ),
             ),
