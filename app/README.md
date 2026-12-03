@@ -66,7 +66,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   one first; ads priced under 300 € read "Preço por consultar" and sort
   after every real price. Filtros, the sort and the count share one row
   above the results (on most phones the count takes a short line below);
-  while more pages remain, the count explicitly describes loaded ads.
+  while more pages remain, the count reads "40+ anúncios".
   "Guardar pesquisa" sits with the filter chips once a criterion is
   chosen, so the first ad starts in the top quarter of a phone. An empty
   list shows no controls, only "Ainda não há anúncios", what to do (follow
@@ -123,7 +123,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
 - **Comparar:** up to 3 listings side by side ("Comparar" on a card in
   Ofertas, long press the card, or "Comparar" on a listing's page), the best
   value of each row marked; the models' power, weight, seat height, tank,
-  consumption and range once any of them has a figure.
+  consumption and range once any of them has a figure. The bikes' names
+  stay pinned under the bar as the rows scroll.
 - **Listing page:** photo gallery (on a phone edge to edge from the top, under a bar that collapses over it, its back, share and star buttons light on a top shade, solid past the photo; full screen on a tap; there pinch, the
   mouse wheel or a double tap zooms; admins also mark each of the first 3
   photos "Problema" or "Bem", which the collector learns from, P.3); in

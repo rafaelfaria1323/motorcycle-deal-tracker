@@ -108,7 +108,7 @@ class const _Price({required final Listing listing}) extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          context.strings.askingPriceLabel.toUpperCase(),
+          context.strings.askingPriceLabel,
           style: AppTheme.groupLabel(context),
         ),
         if (listing.hasPriceChanged) ...[
@@ -329,7 +329,7 @@ class const _ScoreTile({
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title.toUpperCase(), style: AppTheme.groupLabel(context)),
+          Text(title.toUpperCase(), style: AppTheme.tagLabel(context)),
           const SizedBox(height: 6),
           Text.rich(
             TextSpan(

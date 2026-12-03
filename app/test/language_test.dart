@@ -79,18 +79,9 @@ void main() {
         expectedEn,
       );
     }
-    expect(
-      listingsResultsText(1, hasMore: true, language: pt),
-      '1 anúncio carregado',
-    );
-    expect(
-      listingsResultsText(4, hasMore: true, language: pt),
-      '4 anúncios carregados',
-    );
-    expect(
-      listingsResultsText(1, hasMore: true, language: en),
-      '1 listing loaded',
-    );
+    expect(listingsResultsText(1, hasMore: true, language: pt), '1+ anúncios');
+    expect(listingsResultsText(4, hasMore: true, language: pt), '4+ anúncios');
+    expect(listingsResultsText(1, hasMore: true, language: en), '1+ listings');
     expect(unreadAlertsText(0, language: pt), 'Tudo lido');
     expect(unreadAlertsText(0, language: en), 'All read');
     expect(unreadAlertsText(1, language: en), '1 unread alert');

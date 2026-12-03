@@ -44,9 +44,20 @@ abstract final class AppTheme {
     );
   }
 
-  /// A heading in capitals over a group of rows (a day of alerts, a kind
-  /// of account).
+  /// A small label in sentence case over a group of rows or a figure (a
+  /// day of alerts, a kind of account, "Preço anunciado"). Capitals are
+  /// kept for the page's one eyebrow and for tags (N.180).
   static TextStyle? groupLabel(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.textTheme.labelMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+    );
+  }
+
+  /// A tag in spaced capitals: the score tile's name, a photo's source,
+  /// an alert's kind.
+  static TextStyle? tagLabel(BuildContext context) {
     final theme = Theme.of(context);
     return theme.textTheme.labelMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,

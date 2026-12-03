@@ -164,7 +164,7 @@ class const _SummaryTile({
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title.toUpperCase(), style: AppTheme.groupLabel(context)),
+          Text(title, style: AppTheme.groupLabel(context)),
           const SizedBox(height: 4),
           // A long price shrinks to the tile rather than wrapping.
           FittedBox(

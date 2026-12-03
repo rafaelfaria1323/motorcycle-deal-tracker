@@ -10,8 +10,8 @@ void main() {
     expect(listingsResultsText(0, hasMore: false), '0 anúncios');
     expect(listingsResultsText(1, hasMore: false), '1 anúncio');
     expect(listingsResultsText(12, hasMore: false), '12 anúncios');
-    expect(listingsResultsText(1, hasMore: true), '1 anúncio carregado');
-    expect(listingsResultsText(40, hasMore: true), '40 anúncios carregados');
+    expect(listingsResultsText(1, hasMore: true), '1+ anúncios');
+    expect(listingsResultsText(40, hasMore: true), '40+ anúncios');
   });
 
   test('unread alerts have a clear zero and singular state', () {

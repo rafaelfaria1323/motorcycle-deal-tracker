@@ -66,6 +66,9 @@ class const FavouritesPage({super.key}) extends StatelessWidget {
                   icon: Icons.star_border,
                   title: context.strings.youHaveNoFavouritesYet,
                   message: context.strings.tapListingSStarToSaveItHere,
+                  // The one action that fills it (N.180).
+                  actionLabel: context.strings.viewDeals,
+                  onAction: () => context.go(AppRoutes.deals),
                 );
               }
               final theme = Theme.of(context);

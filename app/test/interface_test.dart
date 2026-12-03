@@ -147,7 +147,7 @@ void main() {
       final filters = tester.getRect(
         find.widgetWithText(OutlinedButton, 'Filtros'),
       );
-      final count = tester.getRect(find.text('40 anúncios carregados'));
+      final count = tester.getRect(find.text('40+ anúncios'));
       expect(count.center.dy, closeTo(filters.center.dy, 1));
       expect(count.left, greaterThan(filters.right));
       // Nothing above the toolbar: the ads start at once.
@@ -166,7 +166,7 @@ void main() {
       size: const Size(320, 720),
       textScale: 2,
     );
-    final count = tester.getRect(find.text('40 anúncios carregados'));
+    final count = tester.getRect(find.text('40+ anúncios'));
     final filters = tester.getRect(
       find.widgetWithText(OutlinedButton, 'Filtros'),
     );
@@ -797,6 +797,31 @@ void main() {
     );
   }
 
+  testWidgets('the compared bikes\' names stay pinned over the rows (N.180)', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      InterfaceFixture(),
+      location: AppRoutes.compare([
+        interfaceListing(0).id,
+        interfaceListing(1).id,
+      ]),
+    );
+    final name = find.text('Yamaha MT-07 2023');
+    expect(name, findsOneWidget);
+    final top = tester.getRect(name).top;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    // The photos went up; the names now sit right under the bar.
+    expect(find.byTooltip('Retirar da comparação').hitTestable(), findsNothing);
+    final pinned = tester.getRect(name);
+    expect(pinned.top, lessThan(top));
+    expect(pinned.top, greaterThanOrEqualTo(68));
+    expect(find.text('Honda CB650R 2023').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('comparison has a visible control and does not open the ad', (
     tester,
   ) async {
@@ -985,7 +1010,7 @@ void main() {
   ) async {
     final fixture = InterfaceFixture(total: 45);
     await _open(tester, fixture);
-    expect(find.text('40 anúncios carregados'), findsOneWidget);
+    expect(find.text('40+ anúncios'), findsOneWidget);
     await tester.fling(
       find.byType(CustomScrollView),
       const Offset(0, -18000),
@@ -1091,7 +1116,7 @@ void main() {
   ) async {
     final fixture = InterfaceFixture();
     final router = await _open(tester, fixture, location: AppRoutes.searches);
-    expect(find.text('PESQUISA 1'), findsOneWidget);
+    expect(find.text('Pesquisa 1'), findsOneWidget);
     expect(find.textContaining('desde 2022'), findsOneWidget);
     expect(find.text('Novos anúncios · Baixas de preço'), findsOneWidget);
 
