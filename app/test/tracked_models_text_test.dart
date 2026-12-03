@@ -24,27 +24,46 @@ CatalogModel model(
 );
 
 void main() {
-  test('the subtitle names the year and the sites searched', () {
+  test('the row says the years and the new-bike price (N.183)', () {
+    final searched = model(
+      'R7',
+      olx: yamahaR,
+      standvirtual: '${standvirtualSearchPrefix}yamaha/r/q-7',
+    );
+    expect(modelSubtitle(searched), 'Desde 2023');
+    expect(
+      modelSubtitle(searched.withNewPrice(8250, DateTime(2026, 10, 13))),
+      'Desde 2023 · Nova: ${Formatters.price(8250)}',
+    );
     expect(
       modelSubtitle(
+        searched.withNewPrice(8250, DateTime(2026, 10, 13)),
+        language: .english,
+      ),
+      'From 2023 · New: ${Formatters.price(8250, language: .english)}',
+    );
+    // A model without a search still says so on its row.
+    expect(modelSubtitle(model('R7')), 'Desde 2023 · sem pesquisa');
+    // A last year (N.108); copyWith((null,)) clears it again.
+    final capped = model('R7').copyWith(maxYear: (2025,));
+    expect(modelSubtitle(capped), 'De 2023 a 2025 · sem pesquisa');
+    expect(capped.copyWith(minYear: 2024).maxYear, 2025);
+    expect(capped.copyWith(maxYear: (null,)).maxYear, isNull);
+  });
+
+  test('the sheet names the sites searched (N.183)', () {
+    expect(
+      modelSites(
         model(
           'R7',
           olx: yamahaR,
           standvirtual: '${standvirtualSearchPrefix}yamaha/r/q-7',
         ),
       ),
-      'Desde 2023 · OLX e Standvirtual',
+      'OLX e Standvirtual',
     );
-    expect(modelSubtitle(model('R7')), 'Desde 2023 · sem pesquisa');
-    expect(
-      modelSubtitle(model('R7').copyWith(colours: ['blue', 'black'])),
-      'Desde 2023 · sem pesquisa · Preto, Azul',
-    );
-    // A last year (N.108); copyWith((null,)) clears it again.
-    final capped = model('R7').copyWith(maxYear: (2025,));
-    expect(modelSubtitle(capped), 'De 2023 a 2025 · sem pesquisa');
-    expect(capped.copyWith(minYear: 2024).maxYear, 2025);
-    expect(capped.copyWith(maxYear: (null,)).maxYear, isNull);
+    expect(modelSites(model('R7', olx: yamahaR)), 'OLX');
+    expect(modelSites(model('R7')), 'sem pesquisa');
   });
 
   test('tracked models that share a search count once', () {

@@ -226,7 +226,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   new account follows nothing, and its lists show every collected model
   until it follows one, N.159). Ofertas' model filter and "Mercado por
   modelo" read `motorcycles.in_my_lists` (the same choice for models), so
-  they match the list; "Modelos acompanhados" keeps `tracked_by_me`. Saved searches match only their owner's
+  they match the list; "Modelos acompanhados" keeps `tracked_by_me`; it opens with one sentence and a "Como funciona" expander (collection, the searches per run, how to change a model), and each row has one line, the years and the new-bike price ("sem pesquisa" when a model has none), with the sites and the full price line in the model's sheet (N.183). Saved searches match only their owner's
   models (`owner_tracks`). Notifications reach each account's own devices
   (Web Push, see `alerts.md`).
 - Android app: the same code built as an APK by the deploy (`--dart-define`s

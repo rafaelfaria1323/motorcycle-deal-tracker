@@ -2855,9 +2855,21 @@
   "@addModel": {
     "description": "Interface text in tracked_models_page, build."
   },
-  "chooseModelsYouWantToFollowAndEarliest": "Escolha os modelos que quer acompanhar e desde que ano: só esses aparecem em Ofertas, nos alertas e no mercado. A recolha pesquisa os modelos de todas as contas, por isso um modelo novo pode já ter anúncios. Os anúncios novos chegam na próxima recolha (até 8 horas, de noite). Toque num modelo para mudar o ano, as suas cores preferidas, o preço de uma nova, a cilindrada ou os outros nomes, ou para o remover.",
+  "chooseModelsYouWantToFollowAndEarliest": "Escolha os modelos que quer acompanhar e desde que ano: só esses aparecem em Ofertas, nos alertas e no mercado.",
   "@chooseModelsYouWantToFollowAndEarliest": {
     "description": "Interface text in tracked_models_page, _body."
+  },
+  "trackedModelsHowItWorks": "Como funciona",
+  "@trackedModelsHowItWorks": {
+    "description": "The expander under Modelos acompanhados' intro (N.183)."
+  },
+  "trackedModelsHowItWorksSummary": "Recolha, pesquisas e como mudar um modelo",
+  "@trackedModelsHowItWorksSummary": {
+    "description": "The closed line of the Como funciona expander (N.183)."
+  },
+  "trackedModelsHowItWorksBody": "A recolha pesquisa os modelos de todas as contas, por isso um modelo novo pode já ter anúncios. Os anúncios novos chegam na próxima recolha (até 8 horas, de noite). Toque num modelo para ver onde é pesquisado e mudar o ano, as suas cores preferidas, o preço de uma nova, a cilindrada ou os outros nomes, ou para o remover.",
+  "@trackedModelsHowItWorksBody": {
+    "description": "Inside the Como funciona expander (N.183)."
   },
   "fromYear": "Desde o ano",
   "@fromYear": {
@@ -3750,6 +3762,15 @@
     "description": "The first year followed for a model.",
     "placeholders": {
       "minYear": {
+        "type": "String"
+      }
+    }
+  },
+  "newPriceShort": "Nova: {price}",
+  "@newPriceShort": {
+    "description": "A tracked model's new-bike price on its row (N.183).",
+    "placeholders": {
+      "price": {
         "type": "String"
       }
     }

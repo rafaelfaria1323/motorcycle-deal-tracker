@@ -46,14 +46,6 @@ void main() {
     expect(colourLabel(null), isNull);
   });
 
-  test('the chosen colours read in the offered order', () {
-    expect(
-      favouriteColoursText(['red', 'black', 'unknown']),
-      'Preto, Vermelho',
-    );
-    expect(favouriteColoursText(const []), isNull);
-  });
-
   test('a favourite colour is a plus that adds no points', () {
     expect(favouriteColourLine(_listing(colour: 'blue')), isNull);
     expect(
