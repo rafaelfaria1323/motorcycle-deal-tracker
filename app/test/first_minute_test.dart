@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:motorcycle_deal_tracker/app/di/injection.dart';
 import 'package:motorcycle_deal_tracker/core/auth/session_cubit.dart';
 import 'package:motorcycle_deal_tracker/core/formatting/formatters.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
@@ -200,6 +201,10 @@ void main() {
   });
 
   group('the card on Ofertas', () {
+    // Each test's fixture registers its cubits; close them outside the
+    // test's fake clock, as interface_test does.
+    tearDown(getIt.reset);
+
     Future<InterfaceFixture> open(
       WidgetTester tester, {
       Size size = const Size(390, 844),
