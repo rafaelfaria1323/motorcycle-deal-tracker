@@ -164,9 +164,11 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
     await load();
   }
 
-  Future<void> applyFilters(ListingFilters filters) async {
+  /// Applies [filters] (and [sort], when given: the first minute's
+  /// answers set both at once, N.194).
+  Future<void> applyFilters(ListingFilters filters, {ListingSort? sort}) async {
     if (!isCurrentAccount(accountGeneration)) return;
-    emit(state.copyWith(filters: filters));
+    emit(state.copyWith(filters: filters, sort: sort));
     await load();
   }
 }

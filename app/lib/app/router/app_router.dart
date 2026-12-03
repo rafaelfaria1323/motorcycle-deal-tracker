@@ -6,6 +6,7 @@ import '../../features/collector_status/presentation/collection_status_page.dart
 import '../../features/alerts/presentation/cubit/alerts_cubit.dart';
 import '../../features/favourites/presentation/cubit/favourites_cubit.dart';
 import '../../features/listings/presentation/cubit/listing_detail_cubit.dart';
+import '../../features/listings/presentation/cubit/first_minute_cubit.dart';
 import '../../features/listings/presentation/cubit/listings_cubit.dart';
 import '../../features/saved_searches/presentation/cubit/saved_searches_cubit.dart';
 import '../../features/compare/presentation/compare_text.dart';
@@ -67,6 +68,9 @@ final appRouter = GoRouter(
               builder: (context, state) {
                 final cubit = getIt<ListingsCubit>();
                 if (cubit.state.status == .initial) cubit.load();
+                // The first minute's questions, asked once (N.194).
+                final firstMinute = getIt<FirstMinuteCubit>();
+                if (!firstMinute.loaded) firstMinute.load();
                 // .value: the cubit is shared, so this route must not close it.
                 return BlocProvider.value(
                   value: cubit,

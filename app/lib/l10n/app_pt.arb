@@ -9440,5 +9440,54 @@
   "usageAdOriginal": "Anúncio no site",
   "@usageAdOriginal": {
     "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "firstMinuteTitle": "Encontre a sua próxima mota",
+  "@firstMinuteTitle": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "firstMinuteIntro": "Três perguntas e mostramos já as melhores ofertas para si, dos anúncios que já lemos.",
+  "@firstMinuteIntro": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "firstMinuteLicence": "A sua carta",
+  "@firstMinuteLicence": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "firstMinuteLicenceHelp": "A1: até 125 cc. A2: até 35 kW, ou limitável a 35 kW. A: qualquer mota.",
+  "@firstMinuteLicenceHelp": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "firstMinuteNoA1": "Ainda não acompanhamos motas até 125 cc. Escolha um modelo e começamos a ler os anúncios dele.",
+  "@firstMinuteNoA1": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "firstMinuteBudget": "Orçamento",
+  "@firstMinuteBudget": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "firstMinuteBudgetUpTo": "Até {price}",
+  "@firstMinuteBudgetUpTo": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194).",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "firstMinuteWholeCountry": "Todo o país",
+  "@firstMinuteWholeCountry": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "firstMinuteShow": "Ver as melhores ofertas",
+  "@firstMinuteShow": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "firstMinuteNotNow": "Agora não",
+  "@firstMinuteNotNow": {
+    "description": "Interface text in FirstMinuteCard / first_minute_text: the first minute's questions on Ofertas (N.194)."
+  },
+  "usageFirstMinute": "Primeiras perguntas",
+  "@usageFirstMinute": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
   }
 }

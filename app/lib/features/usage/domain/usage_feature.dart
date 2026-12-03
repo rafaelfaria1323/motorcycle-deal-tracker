@@ -23,7 +23,8 @@ enum UsageFeature {
   myBikes('my_bikes'),
   dealer('dealer'),
   guides('guides'),
-  sharedList('shared_list');
+  sharedList('shared_list'),
+  firstMinute('first_minute');
 
   const UsageFeature(this.wire);
 

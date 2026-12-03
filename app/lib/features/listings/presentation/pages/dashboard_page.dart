@@ -13,11 +13,13 @@ import '../../../collector_status/presentation/collection_text.dart';
 import '../../../compare/presentation/widgets/compare_fab.dart';
 import '../../domain/entities/listing_card_preferences.dart';
 import '../../domain/entities/listing_filters.dart';
+import '../cubit/first_minute_cubit.dart';
 import '../cubit/listing_card_preferences_cubit.dart';
 import '../cubit/listings_cubit.dart';
 import '../cubit/listings_state.dart';
 import '../widgets/deals_header.dart';
 import '../widgets/deals_list_item.dart';
+import '../widgets/first_minute_card.dart';
 import '../widgets/listing_card.dart';
 import '../widgets/listing_card_skeleton.dart';
 
@@ -60,6 +62,8 @@ class const DashboardPage({super.key}) extends StatelessWidget {
                   controller: scroll,
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
+                    // The first minute's questions, for a newcomer (N.194).
+                    const SliverToBoxAdapter(child: _FirstMinute()),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
@@ -169,6 +173,26 @@ class const DashboardPage({super.key}) extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+/// The first minute's card (N.194) while the newcomer hasn't answered it.
+class const _FirstMinute() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cubit = getIt<FirstMinuteCubit>();
+    return BlocBuilder<FirstMinuteCubit, FirstMinuteState>(
+      bloc: cubit,
+      builder: (context, state) => state.asking
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: FirstMinuteCard(
+                cubit: cubit,
+                hasA1Models: state.hasA1Models,
+              ),
+            )
+          : const SizedBox.shrink(),
     );
   }
 }

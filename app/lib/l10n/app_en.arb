@@ -1670,5 +1670,16 @@
   "usageAppOpen": "App opens",
   "usageAdPage": "Ad page",
   "usageAdPhotos": "Ad photos",
-  "usageAdOriginal": "Ad on the site"
+  "usageAdOriginal": "Ad on the site",
+  "firstMinuteTitle": "Find your next bike",
+  "firstMinuteIntro": "Three questions and we show the best deals for you straight away, from the ads we have already read.",
+  "firstMinuteLicence": "Your licence",
+  "firstMinuteLicenceHelp": "A1: up to 125 cc. A2: up to 35 kW, or one that can be limited to 35 kW. A: any bike.",
+  "firstMinuteNoA1": "We don't follow any bikes up to 125 cc yet. Choose a model and we start reading its ads.",
+  "firstMinuteBudget": "Budget",
+  "firstMinuteBudgetUpTo": "Up to {price}",
+  "firstMinuteWholeCountry": "The whole country",
+  "firstMinuteShow": "Show the best deals",
+  "firstMinuteNotNow": "Not now",
+  "usageFirstMinute": "First questions"
 }
