@@ -102,7 +102,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   The grid grows to three columns; phone and enlarged-text layouts use
   naturally sized cards.
 - **Favoritos** (a tab): the listings you starred (star on a listing's
-  page), newest first, each with what changed since you last opened it
+  page; empty, it offers "Ver ofertas", N.180), newest first, each with what changed since you last opened it
   (a drop, gone or back, the mileage, a renewal on the site; N.97),
   your private note, the problems found on the viewing checklist and the
   planned visit ("Para a visita" on the ad: a day and time, reminded on
@@ -226,7 +226,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
 - **Alertas:** new listings, price drops, excellent opportunities, bikes
   you followed back on the market in a new ad ("Voltou ao mercado") and
   removed listings, grouped by day, with the unread count in a badge above
-  them; the tab also shows the unread count. Each alert is a card (UI.4):
+  them (empty, "Ver pesquisas" and when the next collection runs, N.180); the tab also shows the unread count. Each alert is a card (UI.4):
   the ad's photo with its site and an unread dot, the kind in its colour
   ("BAIXA DE PREÇO (-600 €)") and the time, the bike, its place, mileage
   and engine size, the prices (the earlier one struck out) with the Deal
