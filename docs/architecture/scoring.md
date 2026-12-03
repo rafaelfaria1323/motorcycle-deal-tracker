@@ -47,7 +47,9 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   trade-in 80 %; the owner's optional answers on its condition adjust
   the value, app only and not part of the request: an accident -15 %, a
   fall with cosmetic damage -5 %, first owner +3 %, 3+ owners -5 %, no
-  service book -5 %, factory warranty +3 %, `ConditionFactor`). Signed-in accounts can value any brand and model:
+  service book -5 %, factory warranty +3 %, `ConditionFactor`). After "Calcular" (or "Avaliar") the form folds into
+  one line, "Honda CB650R · 2021 · 18 000 km" with "Alterar" to open it
+  again (`askedBikeLine`), and the page scrolls to the value (N.188). Signed-in accounts can value any brand and model:
   `bike_value_model` finds it (also by letters and digits or an alias,
   `name_key`: "MT07" is the MT-07) or adds it (followed by nobody, both sites'
   searches), `request_bike_value` (table `bike_value_requests`, owner

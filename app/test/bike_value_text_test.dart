@@ -236,6 +236,27 @@ void main() {
     });
   });
 
+  group('askedBikeLine (N.188)', () {
+    test('name, year and mileage', () {
+      expect(
+        askedBikeLine('Honda CB650R', 2021, 18000),
+        'Honda CB650R · 2021 · ${Formatters.mileage(18000)}',
+      );
+    });
+
+    test('the mileage left out when not given', () {
+      expect(
+        askedBikeLine(
+          'Honda CB650R',
+          2021,
+          null,
+          language: AppLanguage.english,
+        ),
+        'Honda CB650R · 2021',
+      );
+    });
+  });
+
   group('bikeValueRequestLine', () {
     final asked = BikeValueRequest(
       id: 'r1',
