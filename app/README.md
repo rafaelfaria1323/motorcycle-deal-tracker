@@ -150,8 +150,10 @@ Screen names below use the Portuguese labels; English provides the same screens.
   Below, four parts picked using scrollable tabs (an ad opened from
   Ofertas, Favoritos, the comparison or another ad opens on the part
   last read; from a notification, an alert or a shared link, on
-  Avaliação):
-  - **Avaliação:** why this score (the reasons and the risk), how it
+  Avaliação; by a link, a visitor without an account also gets "Tem outro
+  anúncio em vista?" at its end, N.195):
+  - **Avaliação:** opened from "Avaliar um anúncio", first the ad's
+    report ready to send (then not on Negociar, N.195); then why this score (the reasons and the risk), how it
     was worked out ("Cálculo da pontuação": each part's score, weight
     and points, the weighted average, the equipment bonus, any cap), the EU
     recalls of the model that may cover this bike's year ("Recolhas na
