@@ -1,6 +1,7 @@
 import '../../../core/formatting/formatters.dart';
 import '../domain/entities/dealer_reliability.dart';
 import '../domain/entities/listing.dart';
+import 'offer_text.dart';
 import '../../../core/localization/localizations.dart';
 
 /// Below this many bikes the figures say little about a dealer.
@@ -28,6 +29,21 @@ String? dealerLookupName(Listing listing) {
       if (!ad.isLive) ad,
   ],
 );
+
+/// A gone ad's row on the dealer's page: its last price and how long we
+/// saw it on sale, "6 400 € · 34 dias à venda" (N.190): counted as
+/// [daysOnSale] counts (from the site's publication date, else the first
+/// time we saw it) up to the last time we saw it. Either part is left out
+/// when unknown; a placeholder price is no price.
+String goneAdLine(Listing ad, {AppLanguage language = .portuguese}) {
+  final last = ad.lastSeenAt;
+  final days = last == null ? null : daysOnSale(ad, now: last);
+  return [
+    if (ad.askingPrice case final price?)
+      Formatters.price(price, language: language),
+    if (days != null) language.messages.daysOnSale(count: days),
+  ].join(' · ');
+}
 
 /// "Motos Lda: 12 motas vistas desde 21/08/2026 (5 à venda)".
 String dealerHeadline(

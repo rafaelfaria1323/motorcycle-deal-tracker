@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motorcycle_deal_tracker/app/router/app_routes.dart';
 import 'package:motorcycle_deal_tracker/core/formatting/formatters.dart';
+import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/listings/data/models/dealer_reliability_model.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/dealer_reliability.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing.dart';
@@ -190,6 +191,63 @@ void main() {
             .queryParameters['name'],
         'Motos & Filhos, Lda',
       );
+    });
+  });
+
+  group('goneAdLine (N.190)', () {
+    Listing gone({
+      double? price,
+      DateTime? published,
+      DateTime? first,
+      DateTime? last,
+    }) => Listing(
+      id: '2',
+      source: 'standvirtual',
+      url: 'https://example.com/2',
+      brand: 'Yamaha',
+      model: 'MT-07',
+      status: ListingStatus.removed,
+      sellerType: SellerType.dealer,
+      images: const [],
+      price: price,
+      publishedAt: published,
+      firstSeenAt: first,
+      lastSeenAt: last,
+    );
+
+    test('the last price and the days on sale', () {
+      final ad = gone(
+        price: 6400,
+        first: DateTime.utc(2026, 9, 1),
+        last: DateTime.utc(2026, 10, 5),
+      );
+      expect(goneAdLine(ad), '${Formatters.price(6400)} · 34 dias à venda');
+      expect(
+        goneAdLine(ad, language: AppLanguage.english),
+        '${Formatters.price(6400, language: AppLanguage.english)} · 34 days on sale',
+      );
+    });
+
+    test('a part left out when unknown, a placeholder is no price', () {
+      expect(
+        goneAdLine(
+          gone(first: DateTime.utc(2026, 9, 1), last: DateTime.utc(2026, 9, 2)),
+        ),
+        '1 dia à venda',
+      );
+      expect(goneAdLine(gone(price: 1)), '');
+      // From the site's publication, as everywhere else days on sale are.
+      expect(
+        goneAdLine(
+          gone(
+            published: DateTime.utc(2026, 8, 22),
+            first: DateTime.utc(2026, 9, 1),
+            last: DateTime.utc(2026, 9, 11),
+          ),
+        ),
+        '20 dias à venda',
+      );
+      expect(goneAdLine(gone(price: 6400)), Formatters.price(6400));
     });
   });
 }

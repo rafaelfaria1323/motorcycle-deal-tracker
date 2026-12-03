@@ -9332,5 +9332,18 @@
         "type": "String"
       }
     }
+  },
+  "daysOnSale": "{count, plural, =1{1 dia à venda} other{{count} dias à venda}}",
+  "@daysOnSale": {
+    "description": "How long a gone ad was on sale, in its row on the dealer's page (N.190).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dealerGoneAdsSummary": "O último preço e quanto tempo estiveram à venda",
+  "@dealerGoneAdsSummary": {
+    "description": "Under the dealer page's closed list of gone ads: what each row shows (N.190)."
   }
 }

@@ -395,8 +395,11 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   (to a real price). Scored as the Deal Score's seller
   slice (`dealer_score`, see Scoring model). Its button opens the
   dealer's page (N.72, `/dealer?name=…`, `DealerPage`, pushed): the
-  figures, then every ad of it on both sites, live first, then the gone
-  ones (`dealer_listings(p_name)`: repeats left out, 100 by default, at most 200, index
+  figures, then every ad of it on both sites, live first as cards, then
+  the gone ones as compact rows (photo, name, last price, days on sale
+  from `published_at`, else `first_seen_at`, to `last_seen_at`;
+  `goneAdLine`) in one section closed until asked for (N.190)
+  (`dealer_listings(p_name)`: repeats left out, 100 by default, at most 200, index
   `listings_dealer_key`; readable by everyone).
 - Cost of ownership (`ownership_cost.dart`, app only): per year =
   average depreciation over the years kept (model's curve at the owner's
