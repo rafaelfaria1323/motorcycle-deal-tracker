@@ -1713,7 +1713,7 @@
   "sellBestMonthIsNow": "That's this month: a good time to advertise.",
   "sellMonthsSoFar": "So far there are enough ads for only {count, plural, =1{1 month} other{{count} months}} of the year: the answer may change.",
   "sellMonthFewData": "There aren't enough ads yet to tell the best month to advertise.",
-  "monthName": "{month, select, m1{January} m2{February} m3{March} m4{April} m5{May} m6{June} m7{July} m8{August} m9{September} m10{October} m11{November} m12{December} other{{month}}}",
+  "monthName": "{month, select, jan{January} feb{February} mar{March} apr{April} may{May} jun{June} jul{July} aug{August} sep{September} oct{October} nov{November} dec{December} other{{month}}}",
   "sellPhotosTitle": "Photos",
   "sellPhotoLight": "In daylight, with the bike clean and nothing in front of it",
   "sellPhotoSides": "Both whole sides, the front and the back",

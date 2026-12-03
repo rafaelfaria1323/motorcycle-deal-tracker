@@ -14,6 +14,23 @@ import 'bike_value_text.dart';
 /// ads put up in it (`sale_months`, N.198).
 const saleMonthMinAds = 30;
 
+/// `monthName`'s keys, January first (letters only: the resource check
+/// tells a select's cases from placeholders by them).
+const monthKeys = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+];
+
 /// What "Trocar por outra" offers on top of the bike's value, in euros.
 const upgradeExtras = [1000, 2000, 3000];
 
@@ -81,7 +98,7 @@ List<String> saleMonthLines(
       Formatters.percent(value.round(), language: language);
   return [
     messages.sellBestMonth(
-      month: messages.monthName(month: 'm${best.month}'),
+      month: messages.monthName(month: monthKeys[best.month - 1]),
       percent: percent(best.soldPct!),
       average: percent(100 * sold / ads),
     ),

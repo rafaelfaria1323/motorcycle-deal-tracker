@@ -124,9 +124,10 @@ void main() {
 
     test('every month has a name', () {
       for (final language in AppLanguage.values) {
-        for (var m = 1; m <= 12; m++) {
-          final name = language.messages.monthName(month: 'm$m');
-          expect(name, isNot('m$m'), reason: '$language $m');
+        expect(monthKeys, hasLength(12));
+        for (final key in monthKeys) {
+          final name = language.messages.monthName(month: key);
+          expect(name, isNot(key), reason: '$language $key');
         }
       }
     });

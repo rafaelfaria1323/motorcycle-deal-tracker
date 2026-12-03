@@ -9691,9 +9691,9 @@
   "@sellMonthFewData": {
     "description": "Sale page: no month has enough ads"
   },
-  "monthName": "{month, select, m1{janeiro} m2{fevereiro} m3{março} m4{abril} m5{maio} m6{junho} m7{julho} m8{agosto} m9{setembro} m10{outubro} m11{novembro} m12{dezembro} other{{month}}}",
+  "monthName": "{month, select, jan{janeiro} feb{fevereiro} mar{março} apr{abril} may{maio} jun{junho} jul{julho} aug{agosto} sep{setembro} oct{outubro} nov{novembro} dec{dezembro} other{{month}}}",
   "@monthName": {
-    "description": "A calendar month as m1 (January) to m12, inside a sentence",
+    "description": "A calendar month as jan to dec (English three-letter keys), inside a sentence",
     "placeholders": {
       "month": {
         "type": "String"
