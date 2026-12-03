@@ -1,6 +1,7 @@
 import '../../../core/formatting/formatters.dart';
 import '../domain/entities/dealer_reliability.dart';
 import '../domain/entities/listing.dart';
+import 'offer_text.dart';
 import '../../../core/localization/localizations.dart';
 
 /// Below this many bikes the figures say little about a dealer.
@@ -30,18 +31,17 @@ String? dealerLookupName(Listing listing) {
 );
 
 /// A gone ad's row on the dealer's page: its last price and how long we
-/// saw it on sale, "6 400 € · 34 dias à venda" (N.190). Either part is
-/// left out when unknown; a placeholder price is no price.
+/// saw it on sale, "6 400 € · 34 dias à venda" (N.190): counted as
+/// [daysOnSale] counts (from the site's publication date, else the first
+/// time we saw it) up to the last time we saw it. Either part is left out
+/// when unknown; a placeholder price is no price.
 String goneAdLine(Listing ad, {AppLanguage language = .portuguese}) {
-  final first = ad.firstSeenAt;
   final last = ad.lastSeenAt;
-  final days = first == null || last == null
-      ? null
-      : last.difference(first).inDays;
+  final days = last == null ? null : daysOnSale(ad, now: last);
   return [
     if (ad.askingPrice case final price?)
       Formatters.price(price, language: language),
-    if (days != null && days >= 0) language.messages.daysOnSale(count: days),
+    if (days != null) language.messages.daysOnSale(count: days),
   ].join(' · ');
 }
 

@@ -195,7 +195,12 @@ void main() {
   });
 
   group('goneAdLine (N.190)', () {
-    Listing gone({double? price, DateTime? first, DateTime? last}) => Listing(
+    Listing gone({
+      double? price,
+      DateTime? published,
+      DateTime? first,
+      DateTime? last,
+    }) => Listing(
       id: '2',
       source: 'standvirtual',
       url: 'https://example.com/2',
@@ -205,6 +210,7 @@ void main() {
       sellerType: SellerType.dealer,
       images: const [],
       price: price,
+      publishedAt: published,
       firstSeenAt: first,
       lastSeenAt: last,
     );
@@ -230,6 +236,17 @@ void main() {
         '1 dia à venda',
       );
       expect(goneAdLine(gone(price: 1)), '');
+      // From the site's publication, as everywhere else days on sale are.
+      expect(
+        goneAdLine(
+          gone(
+            published: DateTime.utc(2026, 8, 22),
+            first: DateTime.utc(2026, 9, 1),
+            last: DateTime.utc(2026, 9, 11),
+          ),
+        ),
+        '20 dias à venda',
+      );
       expect(goneAdLine(gone(price: 6400)), Formatters.price(6400));
     });
   });

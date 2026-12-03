@@ -396,7 +396,8 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   slice (`dealer_score`, see Scoring model). Its button opens the
   dealer's page (N.72, `/dealer?name=…`, `DealerPage`, pushed): the
   figures, then every ad of it on both sites, live first as cards, then
-  the gone ones as compact rows (photo, name, last price, days on sale,
+  the gone ones as compact rows (photo, name, last price, days on sale
+  from `published_at`, else `first_seen_at`, to `last_seen_at`;
   `goneAdLine`) in one section closed until asked for (N.190)
   (`dealer_listings(p_name)`: repeats left out, 100 by default, at most 200, index
   `listings_dealer_key`; readable by everyone).
