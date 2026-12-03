@@ -34,26 +34,32 @@ String? newByModelText(WeeklySummary s) => s.newByModel.isEmpty
 String summaryDealTitle(SummaryDeal d) =>
     [d.bike, if (d.year != null) '${d.year}'].join(' ');
 
-/// A best deal: price, mileage and Deal Score.
-String bestDealText(SummaryDeal d, {AppLanguage language = .portuguese}) => [
-  if (d.price != null) Formatters.price(d.price, language: language),
-  if (d.mileage != null) Formatters.mileage(d.mileage, language: language),
-  if (d.dealScore != null)
-    language.messages.scoreValue(dealScore: d.dealScore.toString()),
-].join(' · ');
-
-/// A price drop: "7 500 € → 7 200 € (−4 %)".
-String priceDropText(SummaryDeal d, {AppLanguage language = .portuguese}) {
+/// A deal's prices for its row (N.184): [now] in the display font, and
+/// [before], struck through, when the price came down from it.
+({String? before, String? now}) summaryDealPrices(
+  SummaryDeal d, {
+  AppLanguage language = .portuguese,
+}) {
   final old = d.oldPrice;
   final now = d.price;
-  if (old == null || now == null || old <= 0) {
-    return Formatters.price(now, language: language);
-  }
-  final percent = Formatters.percent(
-    (old - now) / old * 100,
-    language: language,
+  return (
+    before: old != null && now != null && old > now
+        ? Formatters.price(old, language: language)
+        : null,
+    now: now == null ? null : Formatters.price(now, language: language),
   );
-  return '${Formatters.price(old, language: language)} → ${Formatters.price(now, language: language)} (−$percent)';
+}
+
+/// The small line under a deal's name: the drop's share ("−4 %") and the
+/// mileage, what the listing has (N.184). The score is a badge beside it.
+String summaryDealFacts(SummaryDeal d, {AppLanguage language = .portuguese}) {
+  final old = d.oldPrice;
+  final now = d.price;
+  return [
+    if (old != null && now != null && old > now)
+      '−${Formatters.percent((old - now) / old * 100, language: language)}',
+    if (d.mileage != null) Formatters.mileage(d.mileage, language: language),
+  ].join(' · ');
 }
 
 /// When the summary was made, for the page's footnote.

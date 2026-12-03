@@ -3991,15 +3991,6 @@
       }
     }
   },
-  "scoreValue": "Pontuação {dealScore}",
-  "@scoreValue": {
-    "description": "A Deal Score value.",
-    "placeholders": {
-      "dealScore": {
-        "type": "String"
-      }
-    }
-  },
   "weeklySummaryCreated": "Feito a {date} às {time}, com os seus modelos acompanhados. Chega todas as segundas-feiras de manhã aos aparelhos com notificações ativas.",
   "@weeklySummaryCreated": {
     "description": "Interface text in weekly_summary_text, summaryMadeText.",

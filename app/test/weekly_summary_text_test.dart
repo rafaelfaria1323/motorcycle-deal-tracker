@@ -91,19 +91,27 @@ void main() {
   test('deals leave out what the listing lacks', () {
     final best = summary.bestDeals.single;
     expect(summaryDealTitle(best), 'Yamaha MT-07');
-    expect(bestDealText(best), '${Formatters.price(6900)} · Pontuação 88');
+    expect(summaryDealPrices(best), (
+      before: null,
+      now: Formatters.price(6900),
+    ));
+    expect(summaryDealFacts(best), '');
     expect(summaryDealTitle(summary.biggestDrops.single), 'Honda CB650R 2021');
   });
 
-  test('a drop shows both prices and the share', () {
-    expect(
-      priceDropText(summary.biggestDrops.single),
-      '${Formatters.price(7500)} → ${Formatters.price(7200)} (−4 %)',
-    );
-    expect(
-      priceDropText(const SummaryDeal(listingId: 'x', bike: 'B', price: 10)),
-      Formatters.price(10),
-    );
+  test('a drop strikes the old price and gives the share (N.184)', () {
+    final drop = summary.biggestDrops.single;
+    expect(summaryDealPrices(drop), (
+      before: Formatters.price(7500),
+      now: Formatters.price(7200),
+    ));
+    expect(summaryDealFacts(drop), '−4 % · ${Formatters.mileage(12000)}');
+    const priceOnly = SummaryDeal(listingId: 'x', bike: 'B', price: 10);
+    expect(summaryDealPrices(priceOnly), (
+      before: null,
+      now: Formatters.price(10),
+    ));
+    expect(summaryDealFacts(priceOnly), '');
   });
 
   test('the footnote says when it was made', () {

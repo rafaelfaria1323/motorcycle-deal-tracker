@@ -110,7 +110,11 @@ pushed; `weekly_summary_text.dart`) and pushed to the account's devices
 (`weeklySummaryPush`, a tap opens it); non-duplicates; new = first
 seen in the last 7 days, gone = removed with `last_checked_at` in them,
 drop = last price this week >= 1% below the price the week started with
-(live listings), best deals = live, risk < 50, by Deal Score.
+(live listings), best deals = live, risk < 50, by Deal Score. In the app
+each deal and drop reads like a listing (N.184): its name, the drop's share
+and the mileage, the price in the display font (the old one struck through
+on a drop) and the Deal Score as the badge (`summaryDealPrices`,
+`summaryDealFacts`).
 Favourites (`listing_favourites`: user, listing, private note; owner-only
 RLS) alert their owner without a saved search (`saved_search_id` null):
 `generate_favourite_alerts()` gives every `price_reduction` (>= 1%) and the
