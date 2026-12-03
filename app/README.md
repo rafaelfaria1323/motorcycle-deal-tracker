@@ -117,8 +117,9 @@ Screen names below use the Portuguese labels; English provides the same screens.
   favourite always alerts you about price drops and its removal.
   Its menu: "Partilhar a lista" (accounts) sends a link that shows your
   favourites, with notes, visits and checklist, to one more account,
-  read only (the people icon opens a list shared with you; "Deixar de
-  ver" leaves it), and "Exportar (CSV)" downloads them for a
+  read only (the people icon opens a list shared with you, titled
+  "Lista partilhada" with the owner's email under the bar; "Deixar de
+  ver", in its menu, leaves it after a confirmation), and "Exportar (CSV)" downloads them for a
   spreadsheet (copied in the Android app). Both free (16.11).
 - **Comparar:** up to 3 listings side by side ("Comparar" on a card in
   Ofertas, long press the card, or "Comparar" on a listing's page), the best

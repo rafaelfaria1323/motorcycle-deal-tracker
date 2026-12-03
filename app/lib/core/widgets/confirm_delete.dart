@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../localization/localizations.dart';
 
 Future<bool> confirmDelete(
   BuildContext context, {
   required String title,
   required String message,
+
+  /// The red button's label; "Eliminar" unless the action is another one
+  /// that can't be undone, such as leaving a shared list (N.191).
+  String? confirmLabel,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -22,7 +27,7 @@ Future<bool> confirmDelete(
             foregroundColor: Theme.of(context).colorScheme.onError,
           ),
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(context.strings.delete),
+          child: Text(confirmLabel ?? context.strings.delete),
         ),
       ],
     ),

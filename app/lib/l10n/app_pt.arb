@@ -9345,5 +9345,13 @@
   "dealerGoneAdsSummary": "O último preço e quanto tempo estiveram à venda",
   "@dealerGoneAdsSummary": {
     "description": "Under the dealer page's closed list of gone ads: what each row shows (N.190)."
+  },
+  "leaveSharedListTitle": "Deixar de ver esta lista?",
+  "@leaveSharedListTitle": {
+    "description": "The title of the confirmation before leaving a shared favourites list (N.191)."
+  },
+  "leaveSharedListMessage": "Para voltar a vê-la, precisa de uma ligação nova.",
+  "@leaveSharedListMessage": {
+    "description": "The confirmation before leaving a shared favourites list: what it takes to see it again (N.191)."
   }
 }
