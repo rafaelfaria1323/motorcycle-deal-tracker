@@ -289,9 +289,11 @@ Screen names below use the Portuguese labels; English provides the same screens.
   another model by editing it, which starts its monthly values again); what each
   is worth today at its estimated km against what you paid, its value
   month by month (also pushed once a month with the change), and the next
-  service and valve check with their cost, and the EU recalls that may
+  service and valve check, soonest first, each as a bar of its interval
+  (amber in its last tenth, red when due) with the km left, when and its
+  cost, N.177, and the EU recalls that may
   cover it, also pushed when a new one is published; "Guias de
-  manutenção": nine written guides, with "Como fazer" beside the next
+  manutenção": nine written guides, with "Como fazer" under the next
   service and valve check, and "Ver vídeos no YouTube", a search for the
   bike and the job opened outside the app, N.162; in each guide the video
   chosen each week for the bike's model, played in the app, with "Abrir

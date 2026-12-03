@@ -54,7 +54,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   per line; `videoSearchUrl`, a YouTube search for the bike and the job,
   opened with `openAd`), `maintenance_guides_page.dart`, routes
   `/maintenance?bike=&owned=` and `/maintenance-guide?guide=&bike=&owned=`,
-  linked from each bike's card and its next service and valve check, and
+  linked from each bike's card and its next service and valve check (each a
+  `MaintenanceBar`, N.177: `maintenanceProgress`, `maintenanceSoon` and
+  the texts in `owned_bike_text.dart`; "Como fazer" under it), and
   from the page's own "Guias de manutenção" tile, the general guides,
   shown only with no bike or several (one bike's card is the way in to
   its own guides, N.167);

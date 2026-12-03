@@ -149,6 +149,9 @@ typedef MaintenanceDue = ({
   int atKm,
   int inKm,
   double cost,
+
+  /// The interval it repeats at, for the bar (N.177).
+  int everyKm,
 });
 
 /// The next service and valve check after [mileage] (the model's own
@@ -159,7 +162,13 @@ List<MaintenanceDue> nextMaintenance(int mileage, RunningCostTable table) {
     final atKm = mileage % every == 0
         ? mileage
         : (mileage ~/ every + 1) * every;
-    return (kind: kind, atKm: atKm, inKm: atKm - mileage, cost: cost);
+    return (
+      kind: kind,
+      atKm: atKm,
+      inKm: atKm - mileage,
+      cost: cost,
+      everyKm: every,
+    );
   }
 
   return [
@@ -168,27 +177,47 @@ List<MaintenanceDue> nextMaintenance(int mileage, RunningCostTable table) {
   ]..sort((a, b) => a.inKm.compareTo(b.inKm));
 }
 
-/// "Revisão aos 20 000 km (faltam 6 700 km): cerca de 180 €".
-String maintenanceText(
+/// How much of the interval has been ridden, 0 to 1: the bar (N.177).
+double maintenanceProgress(MaintenanceDue due) => due.everyKm <= 0
+    ? 1
+    : ((due.everyKm - due.inKm) / due.everyKm).clamp(0, 1).toDouble();
+
+/// Close enough to book it: the last tenth of the interval, or due now.
+bool maintenanceSoon(MaintenanceDue due) => due.inKm * 10 <= due.everyKm;
+
+/// "Revisão", "Afinação de válvulas".
+String maintenanceName(
   MaintenanceDue due, {
   AppLanguage language = .portuguese,
 }) {
   final strings = language.messages;
-  final name = switch (due.kind) {
+  return switch (due.kind) {
     MaintenanceKind.service => strings.myBikeService,
     MaintenanceKind.valveCheck => strings.myBikeValveCheck,
   };
-  final cost = roughPrice(due.cost, language: language);
-  final at = Formatters.mileage(due.atKm, language: language);
+}
+
+/// "faltam 6 700 km", or "já" when it is due now: beside the job's name.
+String maintenanceLeftText(
+  MaintenanceDue due, {
+  AppLanguage language = .portuguese,
+}) {
+  final strings = language.messages;
   return due.inKm == 0
-      ? strings.myBikeMaintenanceDueNow(name: name, at: at, cost: cost)
-      : strings.myBikeMaintenanceAt(
-          name: name,
-          at: at,
+      ? strings.myBikeMaintenanceDueNow
+      : strings.myBikeMaintenanceLeft(
           left: Formatters.mileage(due.inKm, language: language),
-          cost: cost,
         );
 }
+
+/// "aos 20 000 km · cerca de 180 €": under the bar.
+String maintenanceDetailText(
+  MaintenanceDue due, {
+  AppLanguage language = .portuguese,
+}) => language.messages.myBikeMaintenanceAt(
+  at: Formatters.mileage(due.atKm, language: language),
+  cost: roughPrice(due.cost, language: language),
+);
 
 /// A whole number as typed, thousands separators (spaces, dots) allowed;
 /// null when blank; -1 when it is not a number.

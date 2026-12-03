@@ -7128,32 +7128,24 @@
   "@myBikeValveCheck": {
     "description": "Maintenance name."
   },
-  "myBikeMaintenanceDueNow": "{name} já aos {at}: cerca de {cost}",
+  "myBikeMaintenanceDueNow": "já",
   "@myBikeMaintenanceDueNow": {
-    "description": "Maintenance due now.",
+    "description": "Beside a maintenance job due now, instead of the km left (N.177)."
+  },
+  "myBikeMaintenanceLeft": "faltam {left}",
+  "@myBikeMaintenanceLeft": {
+    "description": "Beside a maintenance job: the km left before it (N.177).",
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "at": {
-        "type": "String"
-      },
-      "cost": {
+      "left": {
         "type": "String"
       }
     }
   },
-  "myBikeMaintenanceAt": "{name} aos {at} (faltam {left}): cerca de {cost}",
+  "myBikeMaintenanceAt": "aos {at} · cerca de {cost}",
   "@myBikeMaintenanceAt": {
-    "description": "Next maintenance.",
+    "description": "Under a maintenance job's bar: when it is due and about how much (N.177).",
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
       "at": {
-        "type": "String"
-      },
-      "left": {
         "type": "String"
       },
       "cost": {
