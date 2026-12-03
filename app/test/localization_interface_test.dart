@@ -89,7 +89,10 @@ void main() {
     expect(find.byTooltip('Mark all as read'), findsOneWidget);
     await tester.tap(find.widgetWithText(NavigationDestination, 'Searches'));
     await tester.pumpAndSettle();
-    expect(find.text('Your searches'), findsOneWidget);
+    expect(
+      find.text('New listings and price drops that match your criteria.'),
+      findsOneWidget,
+    );
     expect(find.text('New search'), findsOneWidget);
     await tester.tap(find.widgetWithText(NavigationDestination, 'Deals'));
     await tester.pumpAndSettle();

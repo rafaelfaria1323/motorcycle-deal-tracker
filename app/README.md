@@ -214,9 +214,10 @@ Screen names below use the Portuguese labels; English provides the same screens.
     checklist's marks and notes, the recalls; for a mechanic or whoever
     goes to see the bike).
 - **Pesquisas** (its own tab, between Favoritos and Alertas; F.12):
-  saved searches as Stitch's cards (UI.3): "PESQUISA 1", the name and
+  one line on what the page does (N.181), then the saved searches as
+  Stitch's cards (UI.3): "Pesquisa 1", the name and
   "N anúncios encontrados", the alert types in a tinted box (a tap edits
-  them), each criterion as a labelled chip ("ANO  De 2020 a 2023", the
+  them), each criterion as a labelled chip ("Ano  De 2020 a 2023", the
   minimum Deal Score in green), and when it was made beside "Ver
   resultados". Tap the card or that button to apply it; the options menu
   edits or deletes it; swipe right to edit, left to confirm deletion.

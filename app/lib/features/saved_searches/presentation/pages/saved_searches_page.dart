@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
-import '../../../../core/widgets/page_intro.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../../../core/widgets/state_message.dart';
 import '../../../listings/domain/entities/motorcycle_option.dart';
@@ -148,12 +147,15 @@ class const SavedSearchesPage({super.key}) extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                     children: [
-                      PageIntro(
-                        eyebrow: context.strings.savedSearches,
-                        title: context.strings.yourSearches,
-                        description: context.strings.searchesIntro,
+                      // The bar names the page; one line says what it
+                      // does (N.181).
+                      Text(
+                        context.strings.searchesIntro,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 16),
                       for (final (index, search) in state.searches.indexed)
                         SavedSearchCard(
                           key: ValueKey(search.id),
