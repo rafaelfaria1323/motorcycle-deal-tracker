@@ -10,7 +10,11 @@ const standvirtualSearchPrefix = 'https://www.standvirtual.com/motos/';
 /// year "De 2018 a 2020 · ...". The sites move to the model's sheet
 /// ([modelSites]); a model without a search still says so here.
 String modelSubtitle(CatalogModel m, {AppLanguage language = .portuguese}) {
-  final price = m.newPriceFromAds ?? m.newPrice;
+  // The price [newPriceSubtitle] shows on the sheet: from new bikes for
+  // sale when counted, else the list price.
+  final price = m.newPriceFromAds != null && m.newPriceAdCount != null
+      ? m.newPriceFromAds
+      : m.newPrice;
   return [
     switch (m.maxYear) {
       final to? => language.messages.fromTo(
