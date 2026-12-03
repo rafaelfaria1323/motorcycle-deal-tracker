@@ -158,7 +158,9 @@ policies, no API access; `accept_favourite_share`, `my_favourite_share`,
 `leave_shared_favourites`), which reads the list read only
 (`shared_favourites(p_owner)`: rows of `listing_favourites`, the listing
 embedded; `/shared-favourites?owner=…`, `SharedFavouritesPage`,
-`SharedListsButton`). "Exportar (CSV)" (`favouritesCsv`,
+`SharedListsButton`; titled "Lista partilhada" with "Favoritos de
+{email}" on a line under the bar, and "Deixar de ver" in its ⋯ menu
+behind a confirmation, N.191). "Exportar (CSV)" (`favouritesCsv`,
 `favourite_share_text.dart`: ";" in Portuguese, BOM, formula guard)
 downloads through `core/platform/download.dart` (also the visit's .ics),
 or copies in the Android app.

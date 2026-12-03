@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/confirm_delete.dart';
 import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../../../core/widgets/state_message.dart';
@@ -17,7 +18,9 @@ import '../widgets/favourite_widgets.dart';
 /// Another account's favourites, read only (16.11,
 /// `/shared-favourites?owner=…`, pushed): each ad with its owner's note,
 /// visit and checklist. The star on a card is this account's own, as on
-/// every list of ads; "Deixar de ver" stops seeing the list.
+/// every list of ads. The bar says "Lista partilhada" with the owner's
+/// email on a line under it; "Deixar de ver", in the ⋯ menu, stops seeing
+/// the list once confirmed, since only a new link brings it back (N.191).
 class const SharedFavouritesPage({required final String ownerId, super.key})
     extends StatefulWidget {
   @override
@@ -46,8 +49,16 @@ class _SharedFavouritesPageState extends State<SharedFavouritesPage> {
   }
 
   Future<void> _leave() async {
+    final strings = context.strings;
     final messenger = ScaffoldMessenger.of(context);
-    final failed = context.strings.couldNotShareFavourites;
+    final failed = strings.couldNotShareFavourites;
+    final confirmed = await confirmDelete(
+      context,
+      title: strings.leaveSharedListTitle,
+      message: strings.leaveSharedListMessage,
+      confirmLabel: strings.leaveSharedList,
+    );
+    if (!confirmed) return;
     try {
       await _repository.leave(widget.ownerId);
     } catch (_) {
@@ -93,11 +104,10 @@ class _SharedFavouritesPageState extends State<SharedFavouritesPage> {
       return Scaffold(
         appBar: AppBar(
           leading: const PageBackButton(fallback: AppRoutes.favourites),
-          title: Text(
-            email == null
-                ? context.strings.sharedListTitle
-                : context.strings.favouritesListOf(email: email),
-          ),
+          title: Text(context.strings.sharedListTitle),
+          // The owner's email is often too long for the title: its own
+          // line under the bar (N.191).
+          bottom: email == null ? null : _OwnerLine(email: email),
           actions: [
             if (data != null && email != null) ...[
               if (data.favourites.isNotEmpty)
@@ -107,9 +117,17 @@ class _SharedFavouritesPageState extends State<SharedFavouritesPage> {
                   onPressed: () =>
                       exportFavouritesCsv(context, data.favourites),
                 ),
-              TextButton(
-                onPressed: _leave,
-                child: Text(context.strings.leaveSharedList),
+              PopupMenuButton<bool>(
+                onSelected: (_) => _leave(),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: true,
+                    child: ListTile(
+                      leading: const Icon(Icons.visibility_off_outlined),
+                      title: Text(context.strings.leaveSharedList),
+                    ),
+                  ),
+                ],
               ),
             ],
           ],
@@ -123,28 +141,56 @@ class _SharedFavouritesPageState extends State<SharedFavouritesPage> {
 class const _SharedList({required final List<Favourite> favourites})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => BlocBuilder<
-    ListingCardPreferencesCubit,
-    ListingCardPreferencesState
-  >(
-    bloc: getIt<ListingCardPreferencesCubit>(),
-    builder: (context, cards) => Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            for (final f in favourites) ...[
-              DealsListItem(listing: f.listing!, preferences: cards.preferences),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 24),
-                child: FavouriteFacts(favourite: f),
-              ),
-            ],
-          ],
+  Widget build(BuildContext context) =>
+      BlocBuilder<ListingCardPreferencesCubit, ListingCardPreferencesState>(
+        bloc: getIt<ListingCardPreferencesCubit>(),
+        builder: (context, cards) => Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final f in favourites) ...[
+                  DealsListItem(
+                    listing: f.listing!,
+                    preferences: cards.preferences,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 24),
+                    child: FavouriteFacts(favourite: f),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// "Favoritos de ana@exemplo.pt" under the bar, muted (N.191).
+class const _OwnerLine({required final String email})
+    extends StatelessWidget
+    implements PreferredSizeWidget {
+  @override
+  Size get preferredSize => const Size.fromHeight(28);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          context.strings.favouritesListOf(email: email),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

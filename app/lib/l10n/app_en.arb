@@ -1651,5 +1651,7 @@
   "guideEClutchPullAway": "Always pull away in first: pulling away in a higher gear wears the clutch.",
   "compareNoData": "No data for any of them: {rows}.",
   "daysOnSale": "{count, plural, =1{1 day on sale} other{{count} days on sale}}",
-  "dealerGoneAdsSummary": "Their last price and how long they were on sale"
+  "dealerGoneAdsSummary": "Their last price and how long they were on sale",
+  "leaveSharedListTitle": "Stop seeing this list?",
+  "leaveSharedListMessage": "To see it again, you will need a new link."
 }
