@@ -117,7 +117,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   so it is its own tab again; Alertas carries the unread badge). Account, "Modelos acompanhados" and collection status live in Mais,
   in sections (Recolha de dados first, then Conta, Pessoal, Ferramentas,
   Notificações, A app; UI.6: each icon in a `SettingsIcon` square, names
-  in `AppTheme.groupLabel`) plus "Administração" for admins only (`AdminTiles`; `MorePage`
+  in sentence case in `AppTheme.sectionLabel`, N.178; the headline "A sua garagem" has no eyebrow, `PageIntro`'s is optional) plus "Administração" for admins only (`AdminTiles`; `MorePage`
   asks `isAdmin()` once per account). Recolha de dados is one line for
   everyone (`CollectionLineTile`, `collectionLine`: the last run and the
   next, tinted when the last failed, was blocked or is 12 h old; only the
@@ -374,7 +374,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   tints) and `app_colors.dart` (`AppColors.of(context)`: positive/negative
   and Deal Score band colours, light and dark). Never hard-code colours in
   widgets. Shared text styles live in `AppTheme` too (`tabularFigures`
-  for prices and scores, `eyebrow`, `groupLabel`, `figureLabel`,
+  for prices and scores, `eyebrow`, `groupLabel`, `sectionLabel`, `figureLabel`,
   `onPhotoLabel`, `errorText`): use them rather than setting weights and
   sizes in a widget. `theme_contrast_test.dart` checks the WCAG contrast of the
   colours (text 4.5:1, score badges 3:1): keep it green when changing them. Fonts are bundled (`assets/fonts`, Latin subset plus arrows,

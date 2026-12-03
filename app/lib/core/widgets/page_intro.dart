@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_theme.dart';
 
 class const PageIntro({
-  required final String eyebrow,
   required final String title,
   required final String description,
+  final String? eyebrow,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -16,22 +16,24 @@ class const PageIntro({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            SizedBox(
-              width: 20,
-              child: Divider(color: scheme.primary, thickness: 2),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                eyebrow.toUpperCase(),
-                style: AppTheme.eyebrow(context),
+        if (eyebrow case final eyebrow?) ...[
+          Row(
+            children: [
+              SizedBox(
+                width: 20,
+                child: Divider(color: scheme.primary, thickness: 2),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  eyebrow.toUpperCase(),
+                  style: AppTheme.eyebrow(context),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
         Semantics(
           header: true,
           child: Text(
