@@ -143,7 +143,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   top of the screen as the background of a pinned `SliverAppBar` that
   collapses over it (`PhotoGallery(fullBleed: true)`: square corners, at
   most about half the screen, a dark top shade `AppColors.photoTopShade`
-  under the bar's light back, share and star buttons, the counter and the
+  under the bar's light back, share and star buttons and a black status bar (theme-color on the web), the counter and the
   site and age tags at the bottom, no arrows nor enlarge button: a swipe
   turns, a tap enlarges); the photo fades as the bar collapses into the
   usual solid one (N.179). Wider, the photo sits beside the

@@ -128,10 +128,14 @@ class _PhotoGalleryState extends State<PhotoGallery> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
+                    // Black at the very top, where it meets the black
+                    // status bar, then the shade, then clear.
                     colors: [
+                      AppColors.photoBackdrop,
                       AppColors.photoTopShade,
                       AppColors.photoTopShade.withValues(alpha: 0),
                     ],
+                    stops: const [0, 0.3, 1],
                   ),
                 ),
               ),

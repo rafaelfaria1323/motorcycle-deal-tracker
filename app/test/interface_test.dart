@@ -2018,6 +2018,8 @@ void main() {
     expect(photo.left, 0);
     expect(photo.width, 390);
     expect(bar().foregroundColor, AppColors.onPhoto);
+    // A black status bar running on into the photo's shade.
+    expect(bar().systemOverlayStyle?.statusBarColor, AppColors.photoBackdrop);
     final back = tester.getRect(find.byType(BackButton));
     expect(photo.contains(back.center), isTrue);
     expect(find.byTooltip('Partilhar o anúncio'), findsOneWidget);
