@@ -117,8 +117,9 @@ void main() {
     expect(originalLinkLabel('manual'), 'Ver anúncio original');
   });
 
-  test('the bike: year and km always, the rest only when known', () {
-    expect(bikeFacts(listing()), [('Ano', '—'), ('Quilometragem', '—')]);
+  test('the bike: only what the ad says, no dashes (N.175)', () {
+    expect(bikeFacts(listing()), isEmpty);
+    expect(bikeFacts(listing(year: 2021)), [('Ano', '2021')]);
 
     const full = Listing(
       id: 'l2',
@@ -137,7 +138,6 @@ void main() {
     );
     expect(bikeFacts(full).map((f) => f.$1), [
       'Ano',
-      'Quilometragem',
       'Registos (donos)',
       'Livro de revisões',
       'Origem',
@@ -189,17 +189,18 @@ void main() {
     );
   });
 
-  test('the ad: dashes for the unknown, dates only when known', () {
+  test('the ad: no row without a value, dates only when known', () {
     final facts = adFacts(listing());
 
-    expect(facts.map((f) => f.$1), [
-      'Localização',
-      'Vendedor',
-      'Tipo de vendedor',
-      'Fonte',
-      'Estado',
-    ]);
-    expect(facts.first, ('Localização', '—'));
+    expect(facts.map((f) => f.$1), ['Tipo de vendedor', 'Fonte', 'Estado']);
+    expect(
+      adFacts(listing(location: 'Lisboa', sellerName: 'Motos Lda')).take(2),
+      [('Localização', 'Lisboa'), ('Vendedor', 'Motos Lda')],
+    );
+    expect(
+      adFacts(listing(sellerName: ' ')).map((f) => f.$1),
+      isNot(contains('Vendedor')),
+    );
     expect(facts, contains(('Fonte', 'OLX')));
 
     final published = Listing(
@@ -224,23 +225,6 @@ void main() {
       expect(listing().name, 'Yamaha MT-07');
       expect(listing().nameAndYear, 'Yamaha MT-07');
       expect(listing(year: 2021).nameAndYear, 'Yamaha MT-07 · 2021');
-    });
-
-    test('the title bar\'s second line: year and price', () {
-      expect(
-        compactTitleLine(listing(year: 2021, price: 6400)),
-        '2021 · ${Formatters.price(6400)}',
-      );
-      expect(compactTitleLine(listing(price: 6400)), Formatters.price(6400));
-      expect(compactTitleLine(listing(year: 2021)), '2021');
-      expect(
-        compactTitleLine(listing(year: 2021, price: 1)),
-        '2021 · Preço por consultar',
-      );
-      expect(
-        compactTitleLine(listing(price: 1), language: .english),
-        'Price on request',
-      );
     });
 
     test('only a web address is the original ad', () {

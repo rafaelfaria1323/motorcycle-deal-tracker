@@ -372,7 +372,8 @@ class const _ScoreTile({
 }
 
 /// The bar's title once the page's own heading has scrolled away: the
-/// bike, then its year and price (F.4).
+/// bike, then its year (F.4). Not the price: the bottom bar has it
+/// (N.175).
 class const ListingCompactTitle({required final Listing listing, super.key})
     extends StatelessWidget {
   @override
@@ -382,13 +383,14 @@ class const ListingCompactTitle({required final Listing listing, super.key})
       TextSpan(
         children: [
           TextSpan(text: listing.name, style: theme.textTheme.titleLarge),
-          TextSpan(
-            text: '\n${compactTitleLine(listing, language: context.language)}',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontFeatures: AppTheme.tabularFigures,
+          if (listing.year case final year?)
+            TextSpan(
+              text: '\n$year',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
             ),
-          ),
         ],
       ),
       maxLines: 2,

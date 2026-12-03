@@ -1,3 +1,4 @@
+import '../../../../core/formatting/place_name.dart';
 import '../../domain/entities/bike_care_sheet.dart';
 import '../../domain/entities/bike_maintenance.dart';
 import '../../domain/entities/bike_specs.dart';
@@ -110,7 +111,7 @@ class const ListingModel({
       scoreBreakdown: breakdown,
       sellerType: sellerTypeOf(json['seller_type'] as String?),
       sellerName: json['seller_name'] as String?,
-      location: json['location'] as String?,
+      location: placeName(json['location'] as String?),
       description: json['description'] as String?,
       variant: json['variant'] as String?,
       images: List<String>.from(json['images'] as List? ?? const []),

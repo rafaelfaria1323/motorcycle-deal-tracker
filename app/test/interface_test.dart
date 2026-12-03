@@ -26,6 +26,7 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/listing_c
 import 'package:motorcycle_deal_tracker/features/listings/presentation/pages/listing_detail_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_viewer_args.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/deal_score_badge.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_bottom_bar.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_card.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_header.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/photo_gallery.dart';
@@ -1877,7 +1878,27 @@ void main() {
         location: AppRoutes.listingDetail(interfaceListing(0).id),
       );
       final photo = tester.getRect(find.byType(PhotoGallery));
-      // The bar below names the bike too.
+      // The bar below: the price and where it sits against the market,
+      // not the bike's name nor the Deal Score (N.175).
+      final bottomBar = find.byType(ListingBottomBar);
+      expect(
+        find.descendant(
+          of: bottomBar,
+          matching: find.text('11,4 % abaixo da mediana'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: bottomBar, matching: find.text('Yamaha MT-07')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: bottomBar,
+          matching: find.textContaining('DEAL SCORE'),
+        ),
+        findsNothing,
+      );
       final headline = tester.getRect(
         find
             .descendant(
@@ -1913,6 +1934,19 @@ void main() {
         'Mercado',
         'Negociar',
       ]);
+      // The tab itself in reach, not just the bar's top edge: drag the
+      // ad's own list until the tap would land on it.
+      await tester.dragUntilVisible(
+        find.text('Detalhes'),
+        find
+            .ancestor(
+              of: find.byType(TabBar),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+        const Offset(0, -100),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Detalhes'));
       await tester.pumpAndSettle();
       expect(find.text('A mota'), findsOneWidget);
@@ -1963,10 +1997,11 @@ void main() {
       of: find.byType(ListingDetailPage),
       matching: find.byType(AppBar),
     );
-    final plain = find.descendant(of: bar, matching: find.text('O anúncio'));
+    // No title of its own while the heading shows (N.175).
+    final plain = find.descendant(of: bar, matching: find.byType(Text));
     final compact = find.descendant(
       of: bar,
-      matching: find.textContaining('Yamaha MT-07\n2023 · '),
+      matching: find.text('Yamaha MT-07\n2023'),
     );
     final list = find.byType(Scrollable).first;
     // Negociar is long enough to scroll the heading well away.
@@ -1975,7 +2010,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(list, const Offset(0, 2000));
     await tester.pumpAndSettle();
-    expect(plain, findsOneWidget);
+    expect(plain, findsNothing);
     expect(compact, findsNothing);
 
     final page = find.byType(ListView).first;
@@ -1994,7 +2029,6 @@ void main() {
     await tester.drag(list, Offset(0, -(past + 40)));
     await tester.pumpAndSettle();
     expect(compact, findsOneWidget);
-    expect(plain, findsNothing);
 
     // A long jump lets go of the heading's item: still named.
     position.jumpTo(position.maxScrollExtent);
@@ -2003,7 +2037,7 @@ void main() {
 
     await tester.drag(list, const Offset(0, 2000));
     await tester.pumpAndSettle();
-    expect(plain, findsOneWidget);
+    expect(plain, findsNothing);
     expect(compact, findsNothing);
 
     // The page remembers the part: leave it on Avaliação.
@@ -2042,6 +2076,37 @@ void main() {
     expect(copied, contains('Anúncio original: ${listing.url}'));
     expect(copied, endsWith('/#${AppRoutes.listingDetail(listing.id)}'));
     expect(find.text('Link copiado. Cole-o numa mensagem.'), findsOneWidget);
+  });
+
+  testWidgets('the ad compares through a labelled button (N.175)', (
+    tester,
+  ) async {
+    final fixture = InterfaceFixture();
+    await _open(
+      tester,
+      fixture,
+      location: AppRoutes.listingDetail(interfaceListing(0).id),
+    );
+    final bar = find.descendant(
+      of: find.byType(ListingDetailPage),
+      matching: find.byType(AppBar),
+    );
+    expect(
+      find.descendant(of: bar, matching: find.byIcon(Icons.compare_arrows)),
+      findsNothing,
+    );
+    // The summary's, above the cards of the same bike elsewhere.
+    final compare = find.text('Comparar').first;
+    await _reveal(tester, compare);
+    await tester.tap(compare);
+    await tester.pumpAndSettle();
+    expect(fixture.compare.state, [interfaceListing(0).id]);
+    final remove = find.text('Retirar da comparação').first;
+    expect(remove, findsOneWidget);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(fixture.compare.state, isEmpty);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('an ad opened from a list opens on the part last read (F.4)', (

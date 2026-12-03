@@ -8,11 +8,13 @@ import '../../../../core/platform/open_ad.dart';
 import '../../../../core/widgets/share_or_copy.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../domain/entities/listing.dart';
+import '../listing_card_text.dart';
 import '../listing_detail_text.dart';
 import '../listing_labels.dart';
 
 /// The bar fixed below the ad, always in reach: the next step after
-/// reading is the seller's ad, beside the price and the Deal Score.
+/// reading is the seller's ad, beside the price and where it sits
+/// against the market.
 class const ListingBottomBar({required final Listing listing, super.key})
     extends StatelessWidget {
   Future<void> _openOriginal(BuildContext context) async {
@@ -86,56 +88,46 @@ class const ListingBottomBar({required final Listing listing, super.key})
   }
 }
 
-/// The bar's left side: the price with the Deal Score beside it, and the
-/// bike under them.
+/// The bar's left side: the price, and under it where the price sits
+/// against the market, coloured as the summary's box ("8,2 % abaixo da
+/// mediana"), so it still says whether to look once the summary has
+/// scrolled away. Not the bike's name (the top bar has it) nor the Deal
+/// Score (the summary's tile has it), N.175.
 class const _PriceSummary({required final Listing listing})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final score = listing.dealScore;
+    final language = context.language;
+    final position = cardMarketPositionText(listing, language: language);
+    final pct = listing.marketPosition ?? 0;
+    final colors = AppColors.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              listing.priceLabel(language: context.language),
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontFeatures: AppTheme.tabularFigures,
-              ),
-            ),
-            if (score != null)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.of(context).score(score),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  child: Text(
-                    '${context.strings.dealScore} $score'.toUpperCase(),
-                    style: AppTheme.scoreBand,
-                  ),
-                ),
-              ),
-          ],
-        ),
         Text(
-          listing.name,
+          listing.priceLabel(language: language),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontFeatures: AppTheme.tabularFigures,
           ),
         ),
+        if (position != null)
+          Text(
+            position,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: pct >= 0.05
+                  ? colors.positive
+                  : pct <= -0.05
+                  ? colors.negative
+                  : theme.colorScheme.onSurfaceVariant,
+              fontFeatures: AppTheme.tabularFigures,
+            ),
+          ),
       ],
     );
   }

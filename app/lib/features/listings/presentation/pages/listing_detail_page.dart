@@ -93,7 +93,9 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                   key: const ValueKey('compact'),
                   listing: listing,
                 ),
-                _ => Text(context.strings.theListing),
+                // No title while the heading is in view: it would only
+                // repeat it ("O anúncio" also read as "0 anúncio", N.175).
+                _ => const SizedBox.shrink(),
               },
             ),
           ),
@@ -113,7 +115,6 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               null => const SizedBox.shrink(),
             },
           ),
-          CompareButton(listingId: listingId),
         ],
       ),
       body: BlocBuilder<ListingDetailCubit, ListingDetailState>(
@@ -296,10 +297,9 @@ class _ContentState extends State<_Content> {
         OwnershipCostCard(listing: listing),
       ],
       _Section.details => [
-        FactsCard(
-          title: context.strings.bike,
-          facts: bikeFacts(listing, language: context.language),
-        ),
+        if (bikeFacts(listing, language: context.language) case final facts
+            when facts.isNotEmpty)
+          FactsCard(title: context.strings.bike, facts: facts),
         if (specFacts(
               listing.specs,
               listing.maintenance,
@@ -367,7 +367,18 @@ class _ContentState extends State<_Content> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           ListingHeader(listing: listing, nameKey: _nameKey),
-                          const SizedBox(height: 16),
+                          // Labelled under the summary, not a third icon
+                          // in the bar beside share and the star (N.175).
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: CompareButton(
+                                listingId: listing.id,
+                                labelled: true,
+                              ),
+                            ),
+                          ),
                           ListingStatusCards(listing: listing),
                           if (favouriteChangesText(
                                 _seenBefore,
