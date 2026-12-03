@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/accuracy/domain/estimate_accuracy.dart';
 import 'package:motorcycle_deal_tracker/features/accuracy/presentation/accuracy_text.dart';
 
