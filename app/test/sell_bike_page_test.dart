@@ -123,25 +123,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Vender a minha mota'), findsOneWidget);
+      // The page's own list, not the ad text's (SelectableText scrolls too).
+      final page = find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       final floor = find.text(
         'Não aceite menos de ${Formatters.price(6400)}: um quarto das motas '
         'comparáveis já pede menos do que isso.',
       );
-      await tester.scrollUntilVisible(floor, 200);
+      await tester.scrollUntilVisible(floor, 200, scrollable: page);
       expect(floor, findsOneWidget);
 
       final month = find.textContaining('O melhor mês para anunciar é maio');
-      await tester.scrollUntilVisible(month, 200);
+      await tester.scrollUntilVisible(month, 200, scrollable: page);
       expect(month, findsOneWidget);
 
       final ad = find.textContaining('Vendo a minha Honda CB650R de 2021');
-      await tester.scrollUntilVisible(ad, 200);
+      await tester.scrollUntilVisible(ad, 200, scrollable: page);
       expect(ad, findsOneWidget);
 
       final upgrade = find.text(
         'Ver motas de 2021 ou mais novas até ${Formatters.price(9000)}',
       );
-      await tester.scrollUntilVisible(upgrade, 200);
+      await tester.scrollUntilVisible(upgrade, 200, scrollable: page);
       expect(upgrade, findsOneWidget);
       expect(tester.takeException(), isNull);
     });
