@@ -150,7 +150,6 @@ void main() {
       expect(count.center.dy, closeTo(filters.center.dy, 1));
       expect(count.left, greaterThan(filters.right));
       // Nothing above the toolbar: the ads start at once.
-      expect(find.text('A próxima mota começa aqui.'), findsNothing);
       expect(find.text('Cartões'), findsNothing);
       expect(find.text('Guardar pesquisa'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -240,7 +239,6 @@ void main() {
           size: Size(width, 1000),
           dark: dark,
         );
-        expect(find.text('A próxima mota começa aqui.'), findsNothing);
         expect(find.text('6 anúncios'), findsOneWidget);
         expect(find.byType(ListingCard), findsWidgets);
         expect(tester.takeException(), isNull);
@@ -1018,11 +1016,20 @@ void main() {
     expect(find.byType(ListingCard), findsWidgets);
   });
 
-  testWidgets('empty offers retain model onboarding', (tester) async {
+  testWidgets('empty offers say what to do, without controls (N.176)', (
+    tester,
+  ) async {
     await _open(tester, InterfaceFixture(total: 0));
-    expect(find.text('A próxima mota começa aqui.'), findsOneWidget);
-    expect(find.text('Ainda não há ofertas'), findsOneWidget);
+    expect(find.text('Ainda não há anúncios'), findsOneWidget);
+    expect(
+      find.text(
+        'Siga um modelo e os anúncios aparecem aqui depois da próxima recolha.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Escolher modelos'), findsOneWidget);
+    expect(find.textContaining('Próxima recolha:'), findsOneWidget);
+    expect(find.text('Filtros'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
