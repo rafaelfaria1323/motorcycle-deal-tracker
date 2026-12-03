@@ -511,10 +511,14 @@ class _ContentState extends State<_Content> {
             expandedHeight: expanded,
             toolbarHeight: barHeight,
             foregroundColor: over ? AppColors.onPhoto : null,
-            // Light status bar icons on the photo; the status bar's own
-            // colour stays the page's (the web's theme-color).
+            // Over the photo the status bar is black with light icons, as
+            // in the photo viewer: on the web this is theme-color, which
+            // paints Safari's bars and its tint strip over the page's top
+            // edge (web/index.html), so they run on into the photo's
+            // shade instead of cutting a band of the page's colour.
             systemOverlayStyle: over
                 ? overlay?.copyWith(
+                    statusBarColor: AppColors.photoBackdrop,
                     statusBarIconBrightness: Brightness.light,
                     statusBarBrightness: Brightness.dark,
                   )
