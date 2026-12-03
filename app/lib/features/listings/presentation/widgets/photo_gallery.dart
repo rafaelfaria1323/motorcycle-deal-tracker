@@ -27,13 +27,24 @@ class const PhotoGallery({
   required final List<String> images,
   final List<String> tags = const [],
 
-  /// Edge to edge on a phone, under the page's bar (N.179): square
-  /// corners, the thumbnails inset as the rest of the page, the tags
-  /// below the bar's buttons ([topInset], the bar's bottom).
+  /// Edge to edge at the top of the ad's page on a phone, under its
+  /// collapsing bar (N.179): [photoHeight] tall with square corners, a
+  /// dark shade [topShade] tall under the bar's buttons, the tags and the
+  /// counter at the bottom, no arrows nor enlarge button (a swipe turns
+  /// the photo, a tap enlarges it), the thumbnails inset as the page.
   final bool fullBleed = false,
-  final double topInset = 0,
+  final double? photoHeight,
+  final double topShade = 0,
   super.key,
 }) extends StatefulWidget {
+  /// The thumbnails' strip under the photo, with its gaps.
+  static const thumbnailsHeight = 8 + _ThumbnailsState._size + 8;
+
+  /// How tall the gallery is when edge to edge: the photo, and the strip
+  /// when there is more than one photo.
+  static double fullBleedHeight(double photoHeight, int photos) =>
+      photoHeight + (photos > 1 ? thumbnailsHeight : 0);
+
   @override
   State<PhotoGallery> createState() => _PhotoGalleryState();
 }
@@ -67,62 +78,92 @@ class _PhotoGalleryState extends State<PhotoGallery> {
     final images = widget.images;
     final tags = widget.tags;
 
-    final photo = ClipRRect(
-      borderRadius: BorderRadius.circular(widget.fullBleed ? 0 : 16),
-      child: AspectRatio(
-        aspectRatio: 4 / 3,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (images.isEmpty)
-              const ListingPhoto()
-            else ...[
-              GestureDetector(
-                onTap: _openFullScreen,
-                child: PageView.builder(
-                  controller: _controller,
-                  itemCount: images.length,
-                  onPageChanged: (index) => setState(() => _index = index),
-                  itemBuilder: (_, index) => ListingPhoto(url: images[index]),
-                ),
+    final fullBleed = widget.fullBleed;
+    final tagRow = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final (i, tag) in tags.indexed) PhotoTag(tag, strong: i == 0),
+      ],
+    );
+    final stack = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (images.isEmpty)
+          const ListingPhoto()
+        else ...[
+          Semantics(
+            button: fullBleed,
+            label: fullBleed ? context.strings.enlargePhotos : null,
+            child: GestureDetector(
+              onTap: _openFullScreen,
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: images.length,
+                onPageChanged: (index) => setState(() => _index = index),
+                itemBuilder: (_, index) => ListingPhoto(url: images[index]),
               ),
-              Positioned(
-                left: 8,
-                bottom: 8,
-                child: _RoundButton(
-                  icon: Icons.fullscreen,
-                  tooltip: context.strings.enlargePhotos,
-                  onPressed: _openFullScreen,
-                ),
+            ),
+          ),
+          if (!fullBleed)
+            Positioned(
+              left: 8,
+              bottom: 8,
+              child: _RoundButton(
+                icon: Icons.fullscreen,
+                tooltip: context.strings.enlargePhotos,
+                onPressed: _openFullScreen,
               ),
-              if (images.length > 1)
-                _GalleryControls(
-                  index: _index,
-                  count: images.length,
-                  onShow: _show,
-                ),
-            ],
-            if (tags.isNotEmpty)
-              Positioned(
-                top: 12 + widget.topInset,
-                left: 12,
-                right: 12,
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (final (i, tag) in tags.indexed)
-                        PhotoTag(tag, strong: i == 0),
+            ),
+        ],
+        if (widget.topShade > 0)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: widget.topShade,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.photoTopShade,
+                      AppColors.photoTopShade.withValues(alpha: 0),
                     ],
                   ),
                 ),
               ),
-          ],
-        ),
-      ),
+            ),
+          ),
+        if (images.length > 1)
+          _GalleryControls(
+            index: _index,
+            count: images.length,
+            onShow: _show,
+            arrows: !fullBleed,
+          ),
+        if (tags.isNotEmpty)
+          Positioned(
+            top: fullBleed ? null : 12,
+            bottom: fullBleed ? 8 : null,
+            left: 12,
+            // Clear of the counter at the bottom right.
+            right: fullBleed ? 72 : 12,
+            child: Align(
+              alignment: fullBleed ? Alignment.bottomLeft : Alignment.topLeft,
+              child: tagRow,
+            ),
+          ),
+      ],
     );
+    final photo = fullBleed
+        ? SizedBox(height: widget.photoHeight, child: stack)
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(aspectRatio: 4 / 3, child: stack),
+          );
     if (images.length < 2) return photo;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,7 +171,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
         photo,
         const SizedBox(height: 8),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: widget.fullBleed ? 20 : 0),
+          padding: EdgeInsets.symmetric(horizontal: fullBleed ? 20 : 0),
           child: _Thumbnails(images: images, selected: _index, onShow: _show),
         ),
       ],
@@ -237,17 +278,19 @@ class _ThumbnailsState extends State<_Thumbnails> {
 }
 
 /// Arrows on the sides and the "3 / 12" counter. The arrows matter on a
-/// computer, where a mouse can't swipe.
+/// computer, where a mouse can't swipe; on a phone's edge-to-edge photo
+/// only the counter ([arrows] false).
 class const _GalleryControls({
   required final int index,
   required final int count,
   required final ValueChanged<int> onShow,
+  final bool arrows = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        if (index > 0)
+        if (arrows && index > 0)
           Align(
             alignment: Alignment.centerLeft,
             child: _RoundButton(
@@ -256,7 +299,7 @@ class const _GalleryControls({
               onPressed: () => onShow(index - 1),
             ),
           ),
-        if (index < count - 1)
+        if (arrows && index < count - 1)
           Align(
             alignment: Alignment.centerRight,
             child: _RoundButton(

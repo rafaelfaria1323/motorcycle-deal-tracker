@@ -1997,7 +1997,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('on a phone the photo runs under a clear bar (N.179)', (
+  testWidgets('on a phone the bar collapses over the photo (N.179)', (
     tester,
   ) async {
     await _open(
@@ -2011,15 +2011,19 @@ void main() {
         matching: find.byType(AppBar),
       ),
     );
-    // Edge to edge from the top of the screen, the bar's buttons on it.
+    expect(find.byType(SliverAppBar), findsOneWidget);
+    // Edge to edge from the top of the screen, light buttons on it.
     final photo = tester.getRect(find.byType(PhotoGallery));
     expect(photo.top, 0);
     expect(photo.left, 0);
     expect(photo.width, 390);
-    expect(bar().backgroundColor, AppColors.overPhotoBar);
+    expect(bar().foregroundColor, AppColors.onPhoto);
     final back = tester.getRect(find.byType(BackButton));
     expect(photo.contains(back.center), isTrue);
     expect(find.byTooltip('Partilhar o anúncio'), findsOneWidget);
+    // A swipe turns the photo and a tap enlarges it: no round buttons.
+    expect(find.byTooltip('Ampliar fotografias'), findsNothing);
+    expect(find.byTooltip('Foto seguinte'), findsNothing);
     // The heading and the tabs keep the page's margins.
     final heading = tester.getRect(
       find
@@ -2030,14 +2034,16 @@ void main() {
           .first,
     );
     expect(heading.left, greaterThanOrEqualTo(20));
+    expect(heading.top, greaterThan(photo.bottom));
 
-    // Past the photo the bar is solid again.
+    // Past the photo the bar is the usual one, pinned at the top.
     await tester.drag(
       find.byType(Scrollable).first,
       Offset(0, -(photo.bottom + 40)),
     );
     await tester.pumpAndSettle();
-    expect(bar().backgroundColor, isNull);
+    expect(bar().foregroundColor, isNull);
+    expect(tester.getRect(find.byType(BackButton)).top, greaterThan(0));
     expect(tester.takeException(), isNull);
   });
 
@@ -2089,7 +2095,8 @@ void main() {
     expect(plain, findsNothing);
     expect(compact, findsNothing);
 
-    final page = find.byType(ListView).first;
+    // The ad's own scroll view (the thumbnails' strip is a list too).
+    final page = list;
     final heading = find
         .descendant(of: page, matching: find.text('Yamaha MT-07'))
         .first;

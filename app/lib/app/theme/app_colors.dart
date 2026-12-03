@@ -25,9 +25,9 @@ class const AppColors({
   static const photoControlScrim = Color(0x73000000);
   static const photoPillScrim = Color(0xB3000000);
 
-  /// The ad page's bar while it lies over the photo: no colour of its
-  /// own, only its round buttons (N.179).
-  static const overPhotoBar = Color(0x00000000);
+  /// The top of the ad's edge-to-edge photo, fading down to clear, so
+  /// the bar's light buttons read on any photo (N.179).
+  static const photoTopShade = Color(0x8C000000);
 
   static const light = AppColors(
     positive: Color(0xFF0A7F57),
