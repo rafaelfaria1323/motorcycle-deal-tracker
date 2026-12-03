@@ -57,7 +57,6 @@ class const MaintenanceBar({
             color: tone,
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
             semanticsLabel: name,
-            semanticsValue: left,
           ),
           const SizedBox(height: 4),
           Text(
