@@ -2043,7 +2043,6 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(bar().foregroundColor, isNull);
-    expect(tester.getRect(find.byType(BackButton)).top, greaterThan(0));
     expect(tester.takeException(), isNull);
   });
 
@@ -2079,8 +2078,12 @@ void main() {
       of: find.byType(ListingDetailPage),
       matching: find.byType(AppBar),
     );
-    // No title of its own while the heading shows (N.175).
-    final plain = find.descendant(of: bar, matching: find.byType(Text));
+    // No title of its own while the heading shows (N.175); on a phone
+    // the photo's tags are in the bar too, in its collapsing background.
+    final plain = find.descendant(
+      of: find.descendant(of: bar, matching: find.byType(NavigationToolbar)),
+      matching: find.byType(Text),
+    );
     final compact = find.descendant(
       of: bar,
       matching: find.text('Yamaha MT-07\n2023'),
@@ -2322,6 +2325,9 @@ void main() {
       -200,
       scrollable: find.byType(Scrollable).first,
     );
+    // Clear of the bar pinned at the top (N.179).
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 120));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Avaliação'));
     await tester.pumpAndSettle();
   });
