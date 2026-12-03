@@ -117,7 +117,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   so it is its own tab again; Alertas carries the unread badge). Account, "Modelos acompanhados" and collection status live in Mais,
   in sections (Recolha de dados first, then Conta, Pessoal, Ferramentas,
   Notificações, A app; UI.6: each icon in a `SettingsIcon` square, names
-  in sentence case in `AppTheme.sectionLabel`, N.178; the headline "A sua garagem" has no eyebrow, `PageIntro`'s is optional) plus "Administração" for admins only (`AdminTiles`; `MorePage`
+  in sentence case in `AppTheme.sectionLabel`, N.178; the headline "A sua garagem" has no eyebrow) plus "Administração" for admins only (`AdminTiles`; `MorePage`
   asks `isAdmin()` once per account). Recolha de dados is one line for
   everyone (`CollectionLineTile`, `collectionLine`: the last run and the
   next, tinted when the last failed, was blocked or is 12 h old; only the
@@ -384,12 +384,15 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   tints) and `app_colors.dart` (`AppColors.of(context)`: positive/negative
   and Deal Score band colours, light and dark). Never hard-code colours in
   widgets. Shared text styles live in `AppTheme` too (`tabularFigures`
-  for prices and scores, `eyebrow`, `groupLabel`, `tagLabel`, `sectionLabel`,
+  for prices and scores, `groupLabel`, `tagLabel`, `sectionLabel`,
   `figureLabel`, `onPhotoLabel`, `errorText`): use them rather than setting
-  weights and sizes in a widget. Capitals only for a page's one eyebrow
-  (`PageIntro`) and for tags (`tagLabel`: the score tiles' names, photo
+  weights and sizes in a widget. Capitals only for tags (`tagLabel`: the score tiles' names, photo
   tags, an alert's kind); every other label is in sentence case
-  (`groupLabel`, N.180). `theme_contrast_test.dart` checks the WCAG contrast of the
+  (`groupLabel`, N.180). Pages have no eyebrows (N.182): `PageIntro` is
+  a large heading only where the bar doesn't name the page (Avaliar um
+  anúncio, Quanto vale a minha mota, Atalho do iPhone, Mais), then a muted
+  line on what the page does; Pesquisas, A minha mota and the guides keep
+  only that line, the guides with the bike they are for above it. `theme_contrast_test.dart` checks the WCAG contrast of the
   colours (text 4.5:1, score badges 3:1): keep it green when changing them. Fonts are bundled (`assets/fonts`, Latin subset plus arrows,
   `tool/font_arrows.py`): Barlow for text, Barlow Semi Condensed
   (`AppTheme.displayFont`) for titles, prices and scores; prices use

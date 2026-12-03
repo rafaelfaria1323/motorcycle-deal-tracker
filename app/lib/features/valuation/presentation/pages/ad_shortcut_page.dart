@@ -127,7 +127,6 @@ class _AdShortcutPageState extends State<AdShortcutPage> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           PageIntro(
-            eyebrow: strings.bikeValueTools,
             title: strings.adShortcutTitle,
             description: strings.adShortcutIntro,
           ),

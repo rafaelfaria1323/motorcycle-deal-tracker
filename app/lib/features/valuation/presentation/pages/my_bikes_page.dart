@@ -115,11 +115,8 @@ class _MyBikesPageState extends State<MyBikesPage> {
               _ => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
-                  PageIntro(
-                    eyebrow: context.strings.personal,
-                    title: context.strings.myBike,
-                    description: context.strings.myBikeIntro,
-                  ),
+                  // The bar names the page (N.182).
+                  PageIntro(description: context.strings.myBikeIntro),
                   const SizedBox(height: 16),
                   // Not a StateMessage: it scrolls itself, and can't sit
                   // in this list.

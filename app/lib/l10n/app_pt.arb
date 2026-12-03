@@ -6623,10 +6623,6 @@
   "@alertKindTarget": {
     "description": "Interface text in alerts_text, alertKindLabel: the coloured tag on an alert's card, shown in capitals (a favourite reached the price the person set)."
   },
-  "bikeValueTools": "Ferramentas de avaliação",
-  "@bikeValueTools": {
-    "description": "Interface text in bike_value_page: the small heading above the page's title."
-  },
   "bikeValueMarketEstimate": "Estimativa de mercado",
   "@bikeValueMarketEstimate": {
     "description": "Interface text in bike_value_card (Quanto vale a minha mota): the result card's title."
