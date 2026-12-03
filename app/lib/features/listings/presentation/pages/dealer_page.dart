@@ -1,8 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../app/router/app_routes.dart';
+import '../../../../core/widgets/collapsible_section.dart';
 import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/state_message.dart';
@@ -12,7 +15,9 @@ import '../../domain/repositories/dealer_repository.dart';
 import '../cubit/listing_card_preferences_cubit.dart';
 import '../dealer_text.dart';
 import '../widgets/dealer_card.dart';
+import '../photo_url.dart';
 import '../widgets/deals_list_item.dart';
+import '../widgets/listing_photo.dart';
 
 /// A dealer's page (N.72, `/dealer?name=…`, pushed from the ad's "O
 /// stand"): its figures, then every ad of it we have seen on both sites,
@@ -120,15 +125,50 @@ class const _DealerAds({
                   heading(context.strings.dealerLiveAds(count: live.length)),
                   for (final ad in live) item(ad),
                 ],
+                // What already sold is history, not a choice: one closed
+                // line of compact rows rather than full cards (N.190).
                 if (gone.isNotEmpty) ...[
-                  heading(context.strings.dealerGoneAds(count: gone.length)),
-                  for (final ad in gone) item(ad),
+                  const SizedBox(height: 16),
+                  CollapsibleSection(
+                    title: context.strings.dealerGoneAds(count: gone.length),
+                    summary: context.strings.dealerGoneAdsSummary,
+                    tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+                    children: [for (final ad in gone) _GoneAdRow(ad: ad)],
+                  ),
                 ],
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// A gone ad in one line: its photo, name and year, last price and days
+/// on sale; a tap opens it (N.190).
+class const _GoneAdRow({required final Listing ad}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final line = goneAdLine(ad, language: context.language);
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      leading: SizedBox.square(
+        dimension: 48,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: ListingPhoto(
+            url: ad.images.firstOrNull,
+            box: cardPhotoSteps.first,
+          ),
+        ),
+      ),
+      title: Text(ad.nameAndYear, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: line.isEmpty ? null : Text(line),
+      onTap: () => context.push(
+        AppRoutes.listingDetail(ad.id),
+        extra: AppRoutes.fromList,
+      ),
     );
   }
 }

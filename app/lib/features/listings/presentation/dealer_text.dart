@@ -29,6 +29,22 @@ String? dealerLookupName(Listing listing) {
   ],
 );
 
+/// A gone ad's row on the dealer's page: its last price and how long we
+/// saw it on sale, "6 400 € · 34 dias à venda" (N.190). Either part is
+/// left out when unknown; a placeholder price is no price.
+String goneAdLine(Listing ad, {AppLanguage language = .portuguese}) {
+  final first = ad.firstSeenAt;
+  final last = ad.lastSeenAt;
+  final days = first == null || last == null
+      ? null
+      : last.difference(first).inDays;
+  return [
+    if (ad.askingPrice case final price?)
+      Formatters.price(price, language: language),
+    if (days != null && days >= 0) language.messages.daysOnSale(count: days),
+  ].join(' · ');
+}
+
 /// "Motos Lda: 12 motas vistas desde 21/08/2026 (5 à venda)".
 String dealerHeadline(
   DealerReliability d, {

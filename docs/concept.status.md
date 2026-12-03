@@ -210,6 +210,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ "Mercado por modelo" says what its prices are before the cards and where recalls come from once, at the end; the weekly summary's footnote is plainer (N.187).
 ➕ ✅ "Quanto vale a minha mota", "Avaliar um anúncio" and "Comprar no estrangeiro" fold the form into one line after "Calcular" and scroll to the value (N.188).
 ➕ ✅ The comparison shows the Deal Score badges, the risk as a level, and names once the rows no ad has a value for (N.189).
+➕ ✅ The dealer's page lists the ads that already left as compact rows (photo, last price, days on sale) under one closed heading (N.190).
 ➕ ✅ The bike's model is found by typing it in a search box, and a model picked from the sites' lists can be given its exact name ("CB650R" for the site's "CB" + 650) (N.171).
 ➕ ✅ A bike of one's own is picked from the whole catalog, followed or not, and editing it can change its model, which starts its monthly values again (N.170).
 ➕ ✅ A bike of one's own can have Honda's E-Clutch (the CB650R and CBR650R from 2024 on, every later year): a switch in the purchase form, on when the bike comes from an ad that names it; its value adds the model's E-Clutch premium, and its care sheet and guides follow the E-Clutch manual (clutch play with the ignition off, tyres, sprockets, pulling away in first) (N.168).
