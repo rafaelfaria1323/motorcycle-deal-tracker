@@ -120,6 +120,15 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   sent to API Ninjas, Gemini and YouTube this month and last (N.101, N.164: each client's
   `requests`, stored by `record_api_usage` per Lisbon day in `api_usage`,
   RLS, no API access; read by `api_usage()`, admins; `apiUsageText`).
+- What is used (16.6, N.193): `feature_usage` (account, Lisbon day,
+  feature, uses; RLS, no API access) is written only by
+  `record_feature_usage(jsonb)` (authenticated, the caller's own counts:
+  names `^[a-z][a-z0-9_]{1,39}$`, at most 40 a batch, 500 uses each,
+  100 000 a day, 60 features an account a day; the caller's rows older
+  than 90 days go) and read only
+  by `usage_report()` (admins, `require_admin`): accounts (not anonymous),
+  active in the last 7 and 30 days, anonymous visitors in 30, sessions per
+  day over 30 days and each feature's uses (7 and 30 days) and accounts.
 - Schedules live in Supabase, not in the workflows (GitHub's scheduler never
   started `collect.yml`): pg_cron jobs `collect-listings` (`0 * * * *`,
   `dispatch_collection()`: only at the Lisbon hours 0, 8, 10, 12, 14, 16,

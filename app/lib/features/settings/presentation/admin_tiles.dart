@@ -10,7 +10,8 @@ import '../../../core/localization/localizations.dart';
 import '../../../core/widgets/settings_icon.dart';
 
 /// "Administração" in Mais, shown to admins only: the accounts and
-/// invites, the "Estado da recolha" page and starting the collection now.
+/// invites, the "Estado da recolha" page, what is used ("Utilização",
+/// N.193) and starting the collection now.
 class const AdminTiles({super.key}) extends StatefulWidget {
   @override
   State<AdminTiles> createState() => _AdminTilesState();
@@ -75,6 +76,14 @@ class _AdminTilesState extends State<AdminTiles> {
           subtitle: Text(context.strings.collectionStatusSubtitle),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.collectionStatus),
+        ),
+        const Divider(height: 1),
+        ListTile(
+          leading: const SettingsIcon(Icons.insights_outlined),
+          title: Text(context.strings.usage),
+          subtitle: Text(context.strings.usageSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(AppRoutes.usage),
         ),
         const Divider(height: 1),
         ListTile(

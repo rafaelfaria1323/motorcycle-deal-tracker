@@ -14,6 +14,7 @@ abstract final class AppRoutes {
   static const accounts = '/accounts';
   static const join = '/join';
   static const collectionStatus = '/collection-status';
+  static const usage = '/usage';
   static const summary = '/summary';
   static const myBike = '/my-bike';
   static const dealerPath = '/dealer';

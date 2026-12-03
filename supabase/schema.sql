@@ -5719,6 +5719,50 @@ end;
 $$;
 
 --
+-- Name: record_feature_usage(jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.record_feature_usage(p_uses jsonb) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+declare
+  v_uid uuid := auth.uid();
+  v_today date := (now() at time zone 'Europe/Lisbon')::date;
+  v_room integer;
+begin
+  if v_uid is null or p_uses is null or jsonb_typeof(p_uses) <> 'object' then
+    return;
+  end if;
+  v_room := 60 - (select count(*) from public.feature_usage f
+                  where f.user_id = v_uid and f.day = v_today);
+  insert into public.feature_usage (user_id, day, feature, uses)
+  select v_uid, v_today, e.key, least((e.value)::integer, 500)
+  from (
+    select b.key, b.value,
+           b.known, row_number() over (partition by b.known order by b.key) as n
+    from (
+      select j.key, j.value,
+             exists (select 1 from public.feature_usage f
+                     where f.user_id = v_uid and f.day = v_today
+                       and f.feature = j.key) as known
+      from jsonb_each_text(p_uses) j
+      where j.key ~ '^[a-z][a-z0-9_]{1,39}$'
+        and j.value ~ '^[0-9]{1,6}$'
+        and (j.value)::integer > 0
+      order by j.key
+      limit 40
+    ) b
+  ) e
+  where e.known or e.n <= v_room
+  on conflict (user_id, day, feature) do update
+    set uses = least(public.feature_usage.uses + excluded.uses, 100000);
+  delete from public.feature_usage
+  where user_id = v_uid and day < v_today - 90;
+end;
+$_$;
+
+--
 -- Name: record_initial_price(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8450,6 +8494,64 @@ CREATE FUNCTION public.unmatched_title_sample(p_since timestamp with time zone, 
 $$;
 
 --
+-- Name: usage_report(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.usage_report() RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_today date := (now() at time zone 'Europe/Lisbon')::date;
+begin
+  perform public.require_admin();
+  return jsonb_build_object(
+    'accounts', (select count(*) from auth.users u
+                 where not coalesce(u.is_anonymous, false)),
+    'active_7', (select count(distinct f.user_id)
+                 from public.feature_usage f
+                 join auth.users u on u.id = f.user_id
+                 where not coalesce(u.is_anonymous, false)
+                   and f.day > v_today - 7),
+    'active_30', (select count(distinct f.user_id)
+                  from public.feature_usage f
+                  join auth.users u on u.id = f.user_id
+                  where not coalesce(u.is_anonymous, false)
+                    and f.day > v_today - 30),
+    'visitors_30', (select count(distinct f.user_id)
+                    from public.feature_usage f
+                    join auth.users u on u.id = f.user_id
+                    where coalesce(u.is_anonymous, false)
+                      and f.day > v_today - 30),
+    'daily', (select jsonb_agg(jsonb_build_object('day', d.day, 'accounts', d.accounts)
+                               order by d.day)
+              from (
+                select g.day::date as day,
+                       (select count(distinct f.user_id)
+                        from public.feature_usage f
+                        where f.day = g.day::date) as accounts
+                from pg_catalog.generate_series(v_today - 29, v_today, interval '1 day') g(day)
+              ) d),
+    'features', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'feature', s.feature, 'uses_7', s.uses_7,
+               'uses_30', s.uses_30, 'accounts_30', s.accounts_30)
+             order by s.uses_30 desc, s.feature)
+      from (
+        select f.feature,
+               coalesce(sum(f.uses) filter (where f.day > v_today - 7), 0) as uses_7,
+               sum(f.uses) as uses_30,
+               count(distinct f.user_id) as accounts_30
+        from public.feature_usage f
+        where f.day > v_today - 30
+        group by f.feature
+      ) s
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+
+--
 -- Name: user_tracks(uuid, uuid, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8768,6 +8870,25 @@ CREATE TABLE public.favourite_shares (
 --
 
 COMMENT ON TABLE public.favourite_shares IS 'One account''s favourites shown to one more account, read only (16.11). No API access: through the functions below.';
+
+--
+-- Name: feature_usage; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.feature_usage (
+    user_id uuid NOT NULL,
+    day date NOT NULL,
+    feature text NOT NULL,
+    uses integer NOT NULL,
+    CONSTRAINT feature_usage_feature_check CHECK ((feature ~ '^[a-z][a-z0-9_]{1,39}$'::text)),
+    CONSTRAINT feature_usage_uses_check CHECK ((uses > 0))
+);
+
+--
+-- Name: TABLE feature_usage; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.feature_usage IS 'Uses of each app feature per account and Lisbon day (16.6, N.193). No API access: record_feature_usage (the app), usage_report (admins).';
 
 --
 -- Name: fuel_prices; Type: TABLE; Schema: public; Owner: -
@@ -9747,6 +9868,13 @@ ALTER TABLE ONLY public.favourite_shares
     ADD CONSTRAINT favourite_shares_pkey PRIMARY KEY (owner_id);
 
 --
+-- Name: feature_usage feature_usage_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.feature_usage
+    ADD CONSTRAINT feature_usage_pkey PRIMARY KEY (user_id, day, feature);
+
+--
 -- Name: fuel_prices fuel_prices_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10525,6 +10653,13 @@ ALTER TABLE ONLY public.favourite_shares
     ADD CONSTRAINT favourite_shares_viewer_id_fkey FOREIGN KEY (viewer_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
+-- Name: feature_usage feature_usage_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.feature_usage
+    ADD CONSTRAINT feature_usage_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
 -- Name: invites invites_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11011,6 +11146,12 @@ ALTER TABLE public.database_sizes ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.favourite_shares ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: feature_usage; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.feature_usage ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: fuel_prices; Type: ROW SECURITY; Schema: public; Owner: -
@@ -12683,6 +12824,14 @@ REVOKE ALL ON FUNCTION public.record_api_usage(p_service text, p_requests intege
 GRANT ALL ON FUNCTION public.record_api_usage(p_service text, p_requests integer) TO service_role;
 
 --
+-- Name: FUNCTION record_feature_usage(p_uses jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.record_feature_usage(p_uses jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.record_feature_usage(p_uses jsonb) TO authenticated;
+GRANT ALL ON FUNCTION public.record_feature_usage(p_uses jsonb) TO service_role;
+
+--
 -- Name: FUNCTION record_initial_price(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -13255,6 +13404,14 @@ REVOKE ALL ON FUNCTION public.unmatched_title_sample(p_since timestamp with time
 GRANT ALL ON FUNCTION public.unmatched_title_sample(p_since timestamp with time zone, p_limit integer) TO service_role;
 
 --
+-- Name: FUNCTION usage_report(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.usage_report() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.usage_report() TO authenticated;
+GRANT ALL ON FUNCTION public.usage_report() TO service_role;
+
+--
 -- Name: FUNCTION user_tracks(p_user uuid, p_motorcycle_id uuid, p_year integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -13400,6 +13557,12 @@ GRANT ALL ON TABLE public.dealer_reliability TO service_role;
 --
 
 GRANT ALL ON TABLE public.favourite_shares TO service_role;
+
+--
+-- Name: TABLE feature_usage; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.feature_usage TO service_role;
 
 --
 -- Name: TABLE fuel_prices; Type: ACL; Schema: public; Owner: -

@@ -7,6 +7,8 @@ import '../../../../core/platform/app_build.dart';
 import '../../../../core/platform/open_ad.dart';
 import '../../../../core/widgets/share_or_copy.dart';
 import '../../../../core/widgets/show_message.dart';
+import '../../../usage/domain/usage_feature.dart';
+import '../../../usage/presentation/count_use.dart';
 import '../../domain/entities/listing.dart';
 import '../listing_card_text.dart';
 import '../listing_detail_text.dart';
@@ -20,6 +22,7 @@ class const ListingBottomBar({required final Listing listing, super.key})
   Future<void> _openOriginal(BuildContext context) async {
     final messageStrings = context.strings;
 
+    countUse(UsageFeature.adOriginal);
     final uri = adAddress(listing);
     final opened = uri != null && await openAd(uri);
 
