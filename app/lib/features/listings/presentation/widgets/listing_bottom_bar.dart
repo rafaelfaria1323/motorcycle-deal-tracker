@@ -86,56 +86,39 @@ class const ListingBottomBar({required final Listing listing, super.key})
   }
 }
 
-/// The bar's left side: the price with the Deal Score beside it, and the
-/// bike under them.
+/// The bar's left side: the price with the Deal Score beside it. Not the
+/// bike's name: the heading, then the top bar, has it (N.175).
 class const _PriceSummary({required final Listing listing})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final score = listing.dealScore;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              listing.priceLabel(language: context.language),
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontFeatures: AppTheme.tabularFigures,
-              ),
-            ),
-            if (score != null)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.of(context).score(score),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  child: Text(
-                    '${context.strings.dealScore} $score'.toUpperCase(),
-                    style: AppTheme.scoreBand,
-                  ),
-                ),
-              ),
-          ],
-        ),
         Text(
-          listing.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          listing.priceLabel(language: context.language),
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontFeatures: AppTheme.tabularFigures,
           ),
         ),
+        if (score != null)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.of(context).score(score),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              child: Text(
+                '${context.strings.dealScore} $score'.toUpperCase(),
+                style: AppTheme.scoreBand,
+              ),
+            ),
+          ),
       ],
     );
   }

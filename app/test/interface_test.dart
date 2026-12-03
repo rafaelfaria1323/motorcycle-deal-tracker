@@ -1967,7 +1967,7 @@ void main() {
     final plain = find.descendant(of: bar, matching: find.byType(Text));
     final compact = find.descendant(
       of: bar,
-      matching: find.textContaining('Yamaha MT-07\n2023 · '),
+      matching: find.text('Yamaha MT-07\n2023'),
     );
     final list = find.byType(Scrollable).first;
     // Negociar is long enough to scroll the heading well away.

@@ -137,13 +137,12 @@ Screen names below use the Portuguese labels; English provides the same screens.
   your note when it is a favourite. Photos and summary sit side by side
   on wide screens and stack on phones, with a visible fullscreen control.
   The title bar has no title while the model's name is in view; once it
-  scrolls away, it names the bike, with its year and price below.
+  scrolls away, it names the bike, with its year below.
   "Comparar" is a labelled button under the summary ("Retirar da
   comparação" once added). The title bar has a share button (the app's link to the ad, with
   the bike, its km, its price and the seller's ad; copied where the
   device has no share sheet) beside the star. The original-listing
-  button stays at the bottom, beside the price, the Deal Score and the
-  bike's name.
+  button stays at the bottom, beside the price and the Deal Score.
   Below, four parts picked using scrollable tabs (an ad opened from
   Ofertas, Favoritos, the comparison or another ad opens on the part
   last read; from a notification, an alert or a shared link, on

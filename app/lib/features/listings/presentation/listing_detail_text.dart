@@ -87,16 +87,6 @@ Uri? adAddress(Listing listing) {
       : null;
 }
 
-/// The second line of the page's bar once its own heading has scrolled
-/// away, under the bike's name: "2023 · 6 400 €".
-String compactTitleLine(
-  Listing listing, {
-  AppLanguage language = .portuguese,
-}) => [
-  if (listing.year != null) '${listing.year}',
-  if (listing.price != null) listing.priceLabel(language: language),
-].join(' · ');
-
 /// The app's page of the listing [id] at [origin], as notifications open it.
 String listingLink(String origin, String id) =>
     '$origin/#${AppRoutes.listingDetail(id)}';

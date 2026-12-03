@@ -227,23 +227,6 @@ void main() {
       expect(listing(year: 2021).nameAndYear, 'Yamaha MT-07 · 2021');
     });
 
-    test('the title bar\'s second line: year and price', () {
-      expect(
-        compactTitleLine(listing(year: 2021, price: 6400)),
-        '2021 · ${Formatters.price(6400)}',
-      );
-      expect(compactTitleLine(listing(price: 6400)), Formatters.price(6400));
-      expect(compactTitleLine(listing(year: 2021)), '2021');
-      expect(
-        compactTitleLine(listing(year: 2021, price: 1)),
-        '2021 · Preço por consultar',
-      );
-      expect(
-        compactTitleLine(listing(price: 1), language: .english),
-        'Price on request',
-      );
-    });
-
     test('only a web address is the original ad', () {
       expect(adAddress(listing())?.host, 'www.olx.pt');
       expect(adAddress(listing(url: 'http://example.pt/a'))?.scheme, 'http');
