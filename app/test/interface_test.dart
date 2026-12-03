@@ -1757,7 +1757,9 @@ void main() {
           find.textContaining('metade das 120 motas que provavelmente'),
           findsOneWidget,
         );
-        expect(find.textContaining('(até agora)'), findsOneWidget);
+        // The list is lazy: on a small screen the months are further down.
+      await _reveal(tester, find.textContaining('(até agora)'));
+      expect(find.textContaining('(até agora)'), findsOneWidget);
         await _reveal(tester, find.text('O que este número não diz'));
         expect(tester.takeException(), isNull);
       },
