@@ -136,8 +136,10 @@ Screen names below use the Portuguese labels; English provides the same screens.
   Score and Risk Score tiles; removed / duplicate / relisted notices;
   your note when it is a favourite. Photos and summary sit side by side
   on wide screens and stack on phones, with a visible fullscreen control.
-  Once the model's name scrolls away, the title bar names the bike, with
-  its year and price below. The title bar has a share button (the app's link to the ad, with
+  The title bar has no title while the model's name is in view; once it
+  scrolls away, it names the bike, with its year and price below.
+  "Comparar" is a labelled button under the summary ("Retirar da
+  comparação" once added). The title bar has a share button (the app's link to the ad, with
   the bike, its km, its price and the seller's ad; copied where the
   device has no share sheet) beside the star. The original-listing
   button stays at the bottom, beside the price, the Deal Score and the
@@ -166,7 +168,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
     torque, weight, seat height, tank, consumption and range on a full
     tank), "Cabe-me?" (signed-in accounts: the seat height against your
     height, saved to your account), the seller's description, the ad's
-    facts.
+    facts (only those the ad gives, no dashes; places as "Queluz e
+    Belas").
   - **Mercado:** the model's EU recalls of other years, market
     behaviour for the model (with where the asking
     price sits among the model's live listings, what the model's ads
