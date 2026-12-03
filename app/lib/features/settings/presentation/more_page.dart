@@ -70,7 +70,6 @@ class _MoreBodyState extends State<_MoreBody> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
                   child: PageIntro(
-                    eyebrow: context.strings.more,
                     title: context.strings.yourGarage,
                     description:
                         context.strings.yourAccountModelsYouFollowAndToolsTo,
@@ -229,7 +228,7 @@ class const _Header(final String text) extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
       child: Semantics(
         header: true,
-        child: Text(text.toUpperCase(), style: AppTheme.groupLabel(context)),
+        child: Text(text, style: AppTheme.sectionLabel(context)),
       ),
     );
   }

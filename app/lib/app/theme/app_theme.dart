@@ -54,6 +54,16 @@ abstract final class AppTheme {
     );
   }
 
+  /// A heading in sentence case over a group of settings rows ("Conta",
+  /// "Ferramentas" in Mais): quieter than capitals (N.178).
+  static TextStyle? sectionLabel(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.textTheme.titleSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+    );
+  }
+
   /// Small text on a dark pill over a photo (the card's place, the
   /// badge's "Deal Score").
   static const onPhotoLabel = TextStyle(
