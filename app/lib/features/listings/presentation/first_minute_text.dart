@@ -16,6 +16,6 @@ String budgetLabel(int? budget, {required AppLanguage language}) {
   return budget == null
       ? strings.any
       : strings.firstMinuteBudgetUpTo(
-          Formatters.price(budget.toDouble(), language: language),
+          price: Formatters.price(budget.toDouble(), language: language),
         );
 }
