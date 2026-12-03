@@ -315,6 +315,16 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   the fair value, the shares within 10 % and 20 % and the share asking
   above. App: "Quão certas são as estimativas" (`accuracy_text.dart`; a
   headline from 20 likely sales in the last month ended). Never a score.
+- Best month to sell (N.198): `sale_months`, one row per calendar month
+  (Lisbon) across every model: the ads put up that month (published, or
+  first seen) over the last three years and at least 30 days ago, with a
+  real price, a model and no duplicate, and the share that likely sold
+  (`exit_kind` `sold_in_text` or `likely_sold`) within 30 days.
+  `refresh_sale_months()`, daily by pg_cron. App: "Quando anunciar" on
+  "Vender a minha mota" (`sale_text.dart`: the best month from 30 ads,
+  against the counted months' average; the price to ask is Quanto vale's,
+  the least to accept the cheaper quarter of the comparables or the
+  trade-in, whichever is more). Never a score.
 - Good deals that went fast (N.68): `gone_deals(model, days)` (readable
   by everyone): the model's gone ads that likely sold in the last 90 days
   (as `exit_price`, not adjusted), with `last_deal_score` and the days on

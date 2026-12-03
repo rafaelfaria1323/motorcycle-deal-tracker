@@ -337,17 +337,30 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
             },
           ),
           const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              onPressed: () => unawaited(
-                context.push(
-                  AppRoutes.maintenanceGuides(bike: bike.name, owned: bike.id),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => unawaited(
+                  context.push(
+                    AppRoutes.maintenanceGuides(
+                      bike: bike.name,
+                      owned: bike.id,
+                    ),
+                  ),
                 ),
+                icon: const Icon(Icons.build_outlined),
+                label: Text(context.strings.maintenanceGuides),
               ),
-              icon: const Icon(Icons.build_outlined),
-              label: Text(context.strings.maintenanceGuides),
-            ),
+              // The sale, step by step (N.198).
+              OutlinedButton.icon(
+                onPressed: () =>
+                    unawaited(context.push(AppRoutes.sellBike(bike.id))),
+                icon: const Icon(Icons.sell_outlined),
+                label: Text(context.strings.sellAction),
+              ),
+            ],
           ),
           // The figures from its owner's manual (N.163).
           CareSheetSection(sheet: bike.careSheet),

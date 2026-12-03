@@ -18,6 +18,7 @@ abstract final class AppRoutes {
   static const accuracy = '/accuracy';
   static const summary = '/summary';
   static const myBike = '/my-bike';
+  static const sellBikePath = '/sell';
   static const dealerPath = '/dealer';
   static const maintenanceGuidesPath = '/maintenance';
   static const maintenanceGuidePath = '/maintenance-guide';
@@ -62,6 +63,11 @@ abstract final class AppRoutes {
     final query = {'bike': ?bike, 'owned': ?owned};
     return query.isEmpty ? null : query;
   }
+
+  /// "Vender a minha mota" (N.198) for the account's bike [owned] (its
+  /// `owned_bikes` id).
+  static String sellBike(String owned) =>
+      '$sellBikePath?owned=${Uri.encodeQueryComponent(owned)}';
 
   /// Another account's favourites shown to this one (16.11).
   static String sharedFavourites(String owner) =>

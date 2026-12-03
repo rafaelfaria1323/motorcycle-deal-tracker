@@ -218,6 +218,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ "Avaliar um anúncio" is in Ofertas' top bar, a checked ad opens with its report ready to send, and a visitor who came by a shared ad is offered to check another (N.195).
 ➕ ✅ "Utilização" shows each feature's total uses, its accounts and the average per account (N.196).
 ➕ ✅ "Quão certas são as estimativas", for everyone: each month, how far the last asking prices of likely sales sat from our estimates, with the figure's limits (N.197).
+➕ ✅ "Vender a minha mota" from each owned bike: the price to ask and the least to accept, the best month to advertise, photo and paper checklists, the ad's text to paste and what the bike's value buys with a little more (N.198).
 ➕ ✅ The bike's model is found by typing it in a search box, and a model picked from the sites' lists can be given its exact name ("CB650R" for the site's "CB" + 650) (N.171).
 ➕ ✅ A bike of one's own is picked from the whole catalog, followed or not, and editing it can change its model, which starts its monthly values again (N.170).
 ➕ ✅ A bike of one's own can have Honda's E-Clutch (the CB650R and CBR650R from 2024 on, every later year): a switch in the purchase form, on when the bike comes from an ad that names it; its value adds the model's E-Clutch premium, and its care sheet and guides follow the E-Clutch manual (clutch play with the ignition off, tyres, sprockets, pulling away in first) (N.168).

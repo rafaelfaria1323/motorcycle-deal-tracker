@@ -6147,6 +6147,46 @@ CREATE FUNCTION public.refresh_photo_hints(p_listings uuid[]) RETURNS void
 $$;
 
 --
+-- Name: refresh_sale_months(date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.refresh_sale_months(p_today date DEFAULT NULL::date) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_today date := coalesce(p_today, (pg_catalog.now() at time zone 'Europe/Lisbon')::date);
+  v_until timestamptz := ((v_today - 30)::timestamp at time zone 'Europe/Lisbon');
+  v_from timestamptz := (((v_today - interval '3 years')::date)::timestamp at time zone 'Europe/Lisbon');
+  v_rows integer;
+begin
+  delete from public.sale_months where true;
+  insert into public.sale_months (month, ads, sold_within_30, sold_pct)
+  select g.month,
+         count(*)::integer,
+         count(*) filter (where g.sold)::integer,
+         round(100.0 * count(*) filter (where g.sold) / count(*), 1)
+  from (
+    select extract(month from coalesce(l.published_at, l.first_seen_at)
+                              at time zone 'Europe/Lisbon')::smallint as month,
+           l.status in ('removed', 'sold')
+             and l.last_seen_at - coalesce(l.published_at, l.first_seen_at)
+                 <= interval '30 days'
+             and public.exit_kind(l) in ('sold_in_text', 'likely_sold') as sold
+    from public.listings l
+    where coalesce(l.published_at, l.first_seen_at) >= v_from
+      and coalesce(l.published_at, l.first_seen_at) < v_until
+      and l.duplicate_of is null
+      and l.motorcycle_id is not null
+      and l.price >= 300
+  ) g
+  group by g.month;
+  get diagnostics v_rows = row_count;
+  return v_rows;
+end;
+$$;
+
+--
 -- Name: refresh_stock_photos(uuid[]); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9635,6 +9675,27 @@ CREATE TABLE public.safety_gate_state (
 );
 
 --
+-- Name: sale_months; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sale_months (
+    month smallint NOT NULL,
+    ads integer NOT NULL,
+    sold_within_30 integer NOT NULL,
+    sold_pct numeric(4,1),
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT sale_months_ads_check CHECK ((ads >= 0)),
+    CONSTRAINT sale_months_month_check CHECK (((month >= 1) AND (month <= 12))),
+    CONSTRAINT sale_months_sold_within_30_check CHECK ((sold_within_30 >= 0))
+);
+
+--
+-- Name: TABLE sale_months; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.sale_months IS 'Per calendar month (Lisbon), the ads put up in the last three years and the share that likely sold within 30 days (N.198). Readable by accounts; written only by refresh_sale_months().';
+
+--
 -- Name: saved_searches; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -10154,6 +10215,13 @@ ALTER TABLE ONLY public.safety_gate_reports
 
 ALTER TABLE ONLY public.safety_gate_state
     ADD CONSTRAINT safety_gate_state_pkey PRIMARY KEY (id);
+
+--
+-- Name: sale_months sale_months_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sale_months
+    ADD CONSTRAINT sale_months_pkey PRIMARY KEY (month);
 
 --
 -- Name: saved_searches saved_searches_extras_count; Type: CHECK CONSTRAINT; Schema: public; Owner: -
@@ -11082,6 +11150,12 @@ CREATE POLICY "Places are readable by everyone" ON public.places FOR SELECT TO a
 CREATE POLICY "Price history is readable by everyone" ON public.listing_price_history FOR SELECT TO anon, authenticated USING (true);
 
 --
+-- Name: sale_months Sale months are readable by accounts; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Sale months are readable by accounts" ON public.sale_months FOR SELECT TO authenticated USING (true);
+
+--
 -- Name: site_models Site models are readable by everyone; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -11398,6 +11472,12 @@ ALTER TABLE public.safety_gate_reports ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.safety_gate_state ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: sale_months; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sale_months ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: saved_searches; Type: ROW SECURITY; Schema: public; Owner: -
@@ -12988,6 +13068,13 @@ REVOKE ALL ON FUNCTION public.refresh_photo_hints(p_listings uuid[]) FROM PUBLIC
 GRANT ALL ON FUNCTION public.refresh_photo_hints(p_listings uuid[]) TO service_role;
 
 --
+-- Name: FUNCTION refresh_sale_months(p_today date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.refresh_sale_months(p_today date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.refresh_sale_months(p_today date) TO service_role;
+
+--
 -- Name: FUNCTION refresh_stock_photos(p_ids uuid[]); Type: ACL; Schema: public; Owner: -
 --
 
@@ -13879,6 +13966,14 @@ GRANT ALL ON TABLE public.safety_gate_reports TO service_role;
 --
 
 GRANT ALL ON TABLE public.safety_gate_state TO service_role;
+
+--
+-- Name: TABLE sale_months; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.sale_months TO anon;
+GRANT SELECT ON TABLE public.sale_months TO authenticated;
+GRANT ALL ON TABLE public.sale_months TO service_role;
 
 --
 -- Name: TABLE saved_searches; Type: ACL; Schema: public; Owner: -

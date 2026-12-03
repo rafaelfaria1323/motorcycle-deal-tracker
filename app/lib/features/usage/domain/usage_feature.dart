@@ -25,7 +25,8 @@ enum UsageFeature {
   guides('guides'),
   sharedList('shared_list'),
   firstMinute('first_minute'),
-  accuracy('accuracy');
+  accuracy('accuracy'),
+  sellBike('sell_bike');
 
   const UsageFeature(this.wire);
 
@@ -66,6 +67,7 @@ UsageFeature? usageFeatureForPath(String path) {
     ['maintenance'] || ['maintenance-guide'] => .guides,
     ['share'] || ['shared-favourites'] => .sharedList,
     ['accuracy'] => .accuracy,
+    ['sell'] => .sellBike,
     _ => null,
   };
 }
