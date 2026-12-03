@@ -2767,15 +2767,7 @@
   "@createSearchAndWeWillLetYouKnow": {
     "description": "Interface text in saved_searches_page, build."
   },
-  "savedSearches": "Pesquisas guardadas",
-  "@savedSearches": {
-    "description": "Interface text in saved_searches_page, build."
-  },
-  "yourSearches": "As suas pesquisas",
-  "@yourSearches": {
-    "description": "Interface text in saved_searches_page, build."
-  },
-  "searchesIntro": "Os seus critérios, sempre à mão. Acompanhe os novos anúncios e as alterações de preço. Deslize para a direita para editar ou para a esquerda para eliminar.",
+  "searchesIntro": "Novos anúncios e descidas de preço que correspondem aos seus critérios.",
   "@searchesIntro": {
     "description": "Interface text in saved_searches_page, build."
   },

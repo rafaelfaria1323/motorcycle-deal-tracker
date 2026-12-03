@@ -1647,7 +1647,12 @@ void main() {
           .last,
     );
     await tester.pumpAndSettle();
-    expect(find.text('As suas pesquisas'), findsOneWidget);
+    expect(
+      find.text(
+        'Novos anúncios e descidas de preço que correspondem aos seus critérios.',
+      ),
+      findsOneWidget,
+    );
     expect(router.routeInformationProvider.value.uri.path, AppRoutes.searches);
 
     tester.view.physicalSize = const Size(900, 1000);
@@ -1662,7 +1667,12 @@ void main() {
       tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
       isTrue,
     );
-    expect(find.text('As suas pesquisas'), findsOneWidget);
+    expect(
+      find.text(
+        'Novos anúncios e descidas de preço que correspondem aos seus critérios.',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
