@@ -24,6 +24,7 @@ import '../../domain/repositories/shared_ads_repository.dart';
 import '../ad_link.dart';
 import '../ad_link_model.dart';
 import '../bike_value_queries.dart';
+import '../bike_value_text.dart';
 import '../comparable_years.dart';
 import '../shared_ad_text.dart';
 import '../typed_ad_history.dart';
@@ -142,6 +143,13 @@ class _BikeValuePageState extends State<BikeValuePage> {
   Future<BikeValueOutcome?>? _outcome;
   String? _shownRequest;
 
+  /// The bike the shown value is for: while set, the form is folded into
+  /// one line with "Alterar" and the result comes first (N.188).
+  ({String name, int year, int? mileage})? _asked;
+
+  /// The result, scrolled to once it is asked for (N.188).
+  final _resultKey = GlobalKey();
+
   Future<List<ModelMarket>> _loadModels() async {
     final models = await _repository.getTrackedModels();
     return [...models]..sort((a, b) => a.name.compareTo(b.name));
@@ -251,6 +259,7 @@ class _BikeValuePageState extends State<BikeValuePage> {
       _motorcycleId = null;
       _guessedModel = null;
       _outcome = null;
+      _asked = null;
     });
     showMessage(ScaffoldMessenger.of(context), context.strings.sharedAdUsed);
     unawaited(_dismissSharedAd(ad, shown: false));
@@ -407,6 +416,36 @@ class _BikeValuePageState extends State<BikeValuePage> {
         ad: request.isAd,
       );
     });
+    _foldOnto(request.name, request.year, request.mileage);
+  }
+
+  /// Folds the form into the asked bike's line and scrolls to the result
+  /// (N.188); an ad that opened instead (no outcome) unfolds it again.
+  void _foldOnto(String name, int year, int? mileage) {
+    final outcome = _outcome;
+    setState(() => _asked = (name: name, year: year, mileage: mileage));
+    if (outcome != null) {
+      unawaited(
+        outcome.then<void>((value) {
+          if (value == null && mounted && identical(outcome, _outcome)) {
+            setState(() => _asked = null);
+          }
+        }, onError: (Object _) {}),
+      );
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final result = _resultKey.currentContext;
+      if (result == null || !result.mounted) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          result,
+          duration: MediaQuery.disableAnimationsOf(result)
+              ? Duration.zero
+              : const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        ),
+      );
+    });
   }
 
   Future<BikeValueOutcome> _ask(
@@ -491,7 +530,8 @@ class _BikeValuePageState extends State<BikeValuePage> {
   }
 
   void _calculate(Map<String, String> choices) {
-    if (!_form.currentState!.validate()) return;
+    // Folded, the form was checked when it was sent ("Tentar de novo").
+    if (_form.currentState case final form? when !form.validate()) return;
     final id = _motorcycleId!;
     final year = int.parse(_year.text.trim());
     final mileage = _mileage.text.trim().isEmpty ? null : _mileageValue();
@@ -520,6 +560,7 @@ class _BikeValuePageState extends State<BikeValuePage> {
           years: years,
         );
       });
+      _foldOnto(choices[id]!, year, mileage);
       return;
     }
     if (_checkingAd) {
@@ -534,6 +575,7 @@ class _BikeValuePageState extends State<BikeValuePage> {
           mileage: mileage,
         );
       });
+      _foldOnto(choices[id]!, year, mileage);
       return;
     }
     setState(() {
@@ -546,6 +588,7 @@ class _BikeValuePageState extends State<BikeValuePage> {
         years: years,
       );
     });
+    _foldOnto(choices[id]!, year, mileage);
   }
 
   /// "Outra marca ou modelo…": the make and model form, then the catalog
@@ -615,18 +658,30 @@ class _BikeValuePageState extends State<BikeValuePage> {
                 ),
                 const SizedBox(height: 16),
               ],
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: _formFields(context, choices),
+              if (_asked case final asked?)
+                _AskedBike(
+                  line: askedBikeLine(
+                    asked.name,
+                    asked.year,
+                    asked.mileage,
+                    language: context.language,
+                  ),
+                  onChange: () => setState(() => _asked = null),
+                )
+              else
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: _formFields(context, choices),
+                  ),
                 ),
-              ),
               const SizedBox(height: 16),
               if (_outcome case final outcome?)
                 BikeValueResult(
-                  // Kept as the list's other children come and go.
-                  key: const ValueKey('result'),
+                  // Kept as the list's other children come and go, and
+                  // scrolled to when asked for (N.188).
+                  key: _resultKey,
                   outcome: outcome,
                   condition: _condition,
                   importing: _importing,
@@ -769,4 +824,28 @@ class _BikeValuePageState extends State<BikeValuePage> {
       ),
     );
   }
+}
+
+/// The folded form (N.188): the bike the value is for, and "Alterar" to
+/// open the form again with what was typed.
+class const _AskedBike({
+  required final String line,
+  required final VoidCallback onChange,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(line, style: Theme.of(context).textTheme.titleSmall),
+          ),
+          const SizedBox(width: 8),
+          TextButton(onPressed: onChange, child: Text(context.strings.change)),
+        ],
+      ),
+    ),
+  );
 }

@@ -261,3 +261,17 @@ String bikeValueRequestLine(
     },
   ].join(' · ');
 }
+
+/// The bike that was asked about, on the folded form after "Calcular"
+/// (N.188): "Honda CB650R · 2021 · 18 000 km" (the mileage left out
+/// when not given).
+String askedBikeLine(
+  String name,
+  int year,
+  int? mileage, {
+  AppLanguage language = .portuguese,
+}) => [
+  name,
+  '$year',
+  if (mileage != null) Formatters.mileage(mileage, language: language),
+].join(' · ');
