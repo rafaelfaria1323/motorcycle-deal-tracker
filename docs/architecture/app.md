@@ -119,7 +119,14 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   in sections (Recolha de dados first, then Conta, Pessoal, Ferramentas,
   Notificações, A app; UI.6: each icon in a `SettingsIcon` square, names
   in sentence case in `AppTheme.sectionLabel`, N.178; the headline "A sua garagem" has no eyebrow) plus "Administração" for admins only (`AdminTiles`; `MorePage`
-  asks `isAdmin()` once per account). Recolha de dados is one line for
+  asks `isAdmin()` once per account), whose "Utilização" (`/usage`,
+  `features/usage/`, N.193) reads `usage_report()`. What is used is
+  counted without trackers: `AppShell` counts the app opening and, from
+  the router, each screen shown (`usageFeatureForPath`; admins' pages and
+  invites not), the ad page counts opening the seller's ad and sharing the
+  report (`countUse`), and `UsageTracker` sends the counts to
+  `record_feature_usage` a minute at most after a use and when the app
+  leaves the screen; never an ad, a search or an address. Recolha de dados is one line for
   everyone (`CollectionLineTile`, `collectionLine`: the last run and the
   next, tinted when the last failed, was blocked or is 12 h old; only the
   next for an anonymous session); admins tap it for "Estado da recolha"

@@ -1654,5 +1654,21 @@
   "dealerGoneAdsSummary": "Their last price and how long they were on sale",
   "leaveSharedListTitle": "Stop seeing this list?",
   "leaveSharedListMessage": "To see it again, you will need a new link.",
-  "shareLinkConfirmMessage": "Whoever sent you the link will then see your account's email."
+  "shareLinkConfirmMessage": "Whoever sent you the link will then see your account's email.",
+  "usage": "Usage",
+  "usageSubtitle": "Which screens and tools are used, without trackers",
+  "usageIntro": "Only numbers per account and day, never which ad, search or address; kept for 13 months. No third-party scripts or cookies.",
+  "usageAccounts": "Accounts",
+  "usageActive7": "Active in the last 7 days",
+  "usageActive30": "Active in the last 30 days",
+  "usageVisitors30": "Visitors without an account, last 30 days",
+  "usageDaily": "Sessions per day, last 30 days",
+  "usageDailySummary": "Today {today}; at most {most} in a day",
+  "usageFeatures": "Screens and tools, last 30 days",
+  "usageFeatureLine": "Uses: {uses30} (last 7 days: {uses7}); accounts: {accounts}",
+  "usageEmpty": "No usage recorded yet.",
+  "usageAppOpen": "App opens",
+  "usageAdPage": "Ad page",
+  "usageAdPhotos": "Ad photos",
+  "usageAdOriginal": "Ad on the site"
 }

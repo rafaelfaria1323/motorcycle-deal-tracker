@@ -14,6 +14,8 @@ import '../../../../core/widgets/share_or_copy.dart';
 import '../../../favourites/domain/entities/favourite.dart';
 import '../../../favourites/presentation/cubit/favourites_cubit.dart';
 import '../../../favourites/presentation/cubit/favourites_state.dart';
+import '../../../usage/domain/usage_feature.dart';
+import '../../../usage/presentation/count_use.dart';
 import '../../domain/entities/listing.dart';
 import '../listing_detail_text.dart';
 import '../listing_report_pdf.dart' deferred as report_pdf;
@@ -145,6 +147,7 @@ class _ListingReportCardState extends State<ListingReportCard> {
   }
 
   Future<void> _sharePdf() async {
+    countUse(UsageFeature.adReport);
     final messenger = ScaffoldMessenger.of(context);
     final strings = context.strings;
     final language = context.language;
@@ -181,6 +184,7 @@ class _ListingReportCardState extends State<ListingReportCard> {
   }
 
   void _shareText() {
+    countUse(UsageFeature.adReport);
     final listing = widget.listing;
     final (market, cheaper) = _loaded ?? (null, const <Listing>[]);
     shareOrCopy(

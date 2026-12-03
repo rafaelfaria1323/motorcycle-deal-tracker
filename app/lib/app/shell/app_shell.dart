@@ -8,6 +8,8 @@ import '../../features/alerts/presentation/cubit/alerts_state.dart';
 import '../../features/favourites/presentation/cubit/favourites_cubit.dart';
 import '../../features/listings/presentation/cubit/listings_cubit.dart';
 import '../../features/settings/presentation/home_place_cubit.dart';
+import '../../features/usage/domain/usage_feature.dart';
+import '../../features/usage/presentation/count_use.dart';
 import '../di/injection.dart';
 import '../../core/localization/localizations.dart';
 
@@ -33,13 +35,26 @@ class _AppShellState extends State<AppShell> {
   // once its list is a while old, counts the ads found since (F.7).
   late final AppLifecycleListener _lifecycle;
 
+  // What is used (16.6, N.193): the app opening and each screen shown,
+  // sent in small batches and when the app leaves the screen.
+  GoRouter? _router;
+
+  void _countScreen() {
+    final router = _router;
+    if (router != null) {
+      countPath(router.routerDelegate.currentConfiguration.uri.path);
+    }
+  }
+
   StatefulNavigationShell get navigationShell => widget.navigationShell;
 
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
+      onHide: flushUses,
       onResume: () {
+        countUse(UsageFeature.appOpen);
         _alerts.load();
         _listings.checkForNew();
         // Checklist marks kept while there was no connection (N.66).
@@ -51,11 +66,22 @@ class _AppShellState extends State<AppShell> {
       _favourites.load();
     }
     if (_home.state.status == .initial) _home.load();
+    countUse(UsageFeature.appOpen);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_router != null) return;
+    final router = _router = GoRouter.of(context);
+    router.routerDelegate.addListener(_countScreen);
+    _countScreen();
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _router?.routerDelegate.removeListener(_countScreen);
     super.dispose();
   }
 

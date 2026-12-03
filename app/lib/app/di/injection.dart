@@ -62,6 +62,9 @@ import '../../features/settings/domain/push_repository.dart';
 import '../../features/settings/domain/workflows_repository.dart';
 import '../../features/settings/presentation/home_place_cubit.dart';
 import '../../features/settings/presentation/language_cubit.dart';
+import '../../features/usage/data/supabase_usage_repository.dart';
+import '../../features/usage/domain/usage_repository.dart';
+import '../../features/usage/domain/usage_tracker.dart';
 
 final getIt = GetIt.instance;
 
@@ -141,6 +144,13 @@ void configureDependencies(SharedPreferences preferences) {
     )
     ..registerLazySingleton<DatabaseUsageRepository>(
       () => SupabaseDatabaseUsageRepository(getIt<SupabaseClient>()),
+    )
+    ..registerLazySingleton<UsageRepository>(
+      () => SupabaseUsageRepository(getIt<SupabaseClient>()),
+    )
+    ..registerLazySingleton(
+      () => UsageTracker(getIt<UsageRepository>()),
+      dispose: (tracker) => tracker.dispose(),
     )
     ..registerLazySingleton<GithubTokenRepository>(
       () => SupabaseGithubTokenRepository(getIt<SupabaseClient>()),

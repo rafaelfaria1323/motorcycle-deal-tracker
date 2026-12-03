@@ -238,7 +238,7 @@ The steps are in the roadmap's Sprint 16, in this order:
 4. Open sign-up (16.3).
 5. The "Planos" page (16.4).
 6. Legal pages (16.5).
-7. Metrics without trackers (16.6).
+7. Metrics without trackers (16.6; built for today's counts in N.193, trials and payments still to add).
 8. Infrastructure (16.7).
 9. The new paid features (16.8–16.12).
 

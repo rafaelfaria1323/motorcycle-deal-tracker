@@ -9357,5 +9357,88 @@
   "shareLinkConfirmMessage": "Quem lhe enviou a ligação passa a ver o email da sua conta.",
   "@shareLinkConfirmMessage": {
     "description": "Interface text for shared favourites: under the question asked before a shared list's link is accepted, what accepting shows its owner (N.192)."
+  },
+  "usage": "Utilização",
+  "@usage": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageSubtitle": "Que ecrãs e ferramentas são usados, sem rastreadores",
+  "@usageSubtitle": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageIntro": "Só números por conta e dia, nunca que anúncio, pesquisa ou endereço; guardados 13 meses. Sem scripts de terceiros nem cookies.",
+  "@usageIntro": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageAccounts": "Contas",
+  "@usageAccounts": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageActive7": "Ativas nos últimos 7 dias",
+  "@usageActive7": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageActive30": "Ativas nos últimos 30 dias",
+  "@usageActive30": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageVisitors30": "Visitantes sem conta, últimos 30 dias",
+  "@usageVisitors30": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageDaily": "Sessões por dia, últimos 30 dias",
+  "@usageDaily": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageDailySummary": "Hoje {today}; no máximo {most} num dia",
+  "@usageDailySummary": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193).",
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "usageFeatures": "Ecrãs e ferramentas, últimos 30 dias",
+  "@usageFeatures": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageFeatureLine": "Utilizações: {uses30} (últimos 7 dias: {uses7}); contas: {accounts}",
+  "@usageFeatureLine": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193).",
+    "placeholders": {
+      "uses30": {
+        "type": "int"
+      },
+      "uses7": {
+        "type": "int"
+      },
+      "accounts": {
+        "type": "int"
+      }
+    }
+  },
+  "usageEmpty": "Ainda não há utilização registada.",
+  "@usageEmpty": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageAppOpen": "Aberturas da app",
+  "@usageAppOpen": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageAdPage": "Página do anúncio",
+  "@usageAdPage": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageAdPhotos": "Fotos do anúncio",
+  "@usageAdPhotos": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "usageAdOriginal": "Anúncio no site",
+  "@usageAdOriginal": {
+    "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
   }
 }

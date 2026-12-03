@@ -185,3 +185,12 @@ function_search_path_mutable_public_comparable_prices_991aabad32373df2e82eaf92ed
 # The database's size per day (N.144): no API access, only
 # check_database_growth (pg_cron) reads and writes it.
 rls_enabled_no_policy_public_database_sizes
+
+# The app's usage counts (16.6, N.193): no API access; each account adds
+# only its own counts through record_feature_usage (auth.uid(), bounded
+# batch), and only admins read the totals through usage_report.
+rls_enabled_no_policy_public_feature_usage
+authenticated_security_definer_function_executable_public_record_feature_usage_p_uses jsonb
+# usage_report calls require_admin() first (else 42501) and says only
+# counts: accounts, active accounts and each feature's uses.
+authenticated_security_definer_function_executable_public_usage_report_

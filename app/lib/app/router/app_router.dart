@@ -30,6 +30,7 @@ import '../../features/alerts/presentation/pages/weekly_summary_page.dart';
 import '../../features/listings/presentation/photo_viewer_args.dart';
 import '../../features/listings/presentation/widgets/photo_gallery.dart';
 import '../../features/settings/presentation/accounts_page.dart';
+import '../../features/usage/presentation/usage_page.dart';
 import '../../features/settings/presentation/join_page.dart';
 import '../../features/settings/presentation/more_page.dart';
 import '../../core/platform/notification_link.dart';
@@ -198,6 +199,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.collectionStatus,
       builder: (context, state) => const CollectionStatusPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.usage,
+      builder: (context, state) => const UsagePage(),
     ),
     // Also opened by a tap on the Monday notification (`/#/summary`).
     GoRoute(
