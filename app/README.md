@@ -254,7 +254,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   takes it out of the list, while no other account follows it), "Mercado por modelo"
   (your models side by side, every collected model while you follow none,
   N.159: typical asking
-  price and its spread, the typical bike, time until leaving the market,
+  price, large, with its spread under it and the trend chart beside it, N.185, the typical bike, time until leaving the market,
   price drops, depreciation, the price trend of the last weeks adjusted for
   year and km, with a small chart; cheapest first; above them "Comparar
   dois modelos": two of them picked side by side; each model's EU recalls, with what each of the

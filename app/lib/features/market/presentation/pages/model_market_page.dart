@@ -83,6 +83,7 @@ class const _ModelCard({required final ModelMarket model})
           children: [
             Text(model.name, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
+            _PriceHeadline(model: model, trend: trend),
             for (final line in priceSpreadLines(
               model.prices,
               language: context.language,
@@ -92,11 +93,6 @@ class const _ModelCard({required final ModelMarket model})
               icon: Icons.show_chart,
               text: priceTrendLine(model.trend, language: context.language),
             ),
-            if (trend.length >= 2)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(26, 4, 0, 6),
-                child: PriceTrendSparkline(weeks: trend),
-              ),
             if (behaviour != null)
               for (final line in marketLines(
                 behaviour,
@@ -120,6 +116,81 @@ class const _ModelCard({required final ModelMarket model})
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The figure a market card leads with (N.185): the median asking price,
+/// large, the middle half and the range under it, and the weekly trend
+/// beside it (under it on a narrow screen or with large text).
+class const _PriceHeadline({
+  required final ModelMarket model,
+  required final List<PriceTrendWeek> trend,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final headline = priceHeadline(model.prices, language: context.language);
+    final sparkline = trend.length >= 2
+        ? PriceTrendSparkline(weeks: trend)
+        : null;
+    if (headline == null) {
+      return sparkline == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: sparkline,
+            );
+    }
+    final figures = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.strings.typicalAskingPriceLabel,
+          style: AppTheme.groupLabel(context),
+        ),
+        Text(
+          headline.median,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontFeatures: AppTheme.tabularFigures,
+          ),
+        ),
+        Text(
+          headline.spread,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontFeatures: AppTheme.tabularFigures,
+          ),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final beside =
+              sparkline != null &&
+              constraints.maxWidth >= 300 &&
+              MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+          if (beside) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: figures),
+                const SizedBox(width: 12),
+                SizedBox(width: 120, child: sparkline),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              figures,
+              if (sparkline != null) ...[const SizedBox(height: 8), sparkline],
+            ],
+          );
+        },
       ),
     );
   }
