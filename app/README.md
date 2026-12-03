@@ -124,7 +124,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   Ofertas, long press the card, or "Comparar" on a listing's page), the best
   value of each row marked; the models' power, weight, seat height, tank,
   consumption and range once any of them has a figure.
-- **Listing page:** photo gallery (full screen on a tap; there pinch, the
+- **Listing page:** photo gallery (on a phone edge to edge from the top, under a bar that collapses over it, its back, share and star buttons light on a top shade, solid past the photo; full screen on a tap; there pinch, the
   mouse wheel or a double tap zooms; admins also mark each of the first 3
   photos "Problema" or "Bem", which the collector learns from, P.3); in
   Avaliação, what the photos may show and "Examinar todas as fotos" (every

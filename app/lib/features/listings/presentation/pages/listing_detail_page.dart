@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/section_card.dart';
@@ -65,87 +68,107 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   /// names it (F.4).
   final _nameHidden = ValueNotifier(false);
 
+  /// Whether the bar still lies over the photo (a phone only): its
+  /// buttons are then light, on the photo's top shade (N.179).
+  final _overPhoto = ValueNotifier(true);
+
+  /// Below this width the photo runs edge to edge under a bar that
+  /// collapses over it; the photo and the summary sit side by side from
+  /// it (800 + the margins).
+  static const _sideBySideWidth = 840.0;
+
   @override
   void dispose() {
     _nameHidden.dispose();
+    _overPhoto.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final listingId = widget.listingId;
-    return Scaffold(
-      appBar: AppBar(
-        leading: BackButton(
-          onPressed: () => goBack(context, fallback: AppRoutes.deals),
-        ),
-        title: BlocBuilder<ListingDetailCubit, ListingDetailState>(
-          builder: (context, state) => ValueListenableBuilder(
-            valueListenable: _nameHidden,
-            builder: (context, hidden, _) => AnimatedSwitcher(
-              duration: const Duration(milliseconds: 150),
-              layoutBuilder: (current, previous) => Stack(
-                alignment: AlignmentDirectional.centerStart,
-                children: [...previous, ?current],
-              ),
-              child: switch (state.listing) {
-                final listing? when hidden => ListingCompactTitle(
-                  key: const ValueKey('compact'),
-                  listing: listing,
+    final fullBleed = MediaQuery.sizeOf(context).width < _sideBySideWidth;
+    return BlocBuilder<ListingDetailCubit, ListingDetailState>(
+      builder: (context, state) {
+        final listing = state.status == .success ? state.listing : null;
+        return Scaffold(
+          // On a phone the ad's own scroll view holds its bar, which
+          // collapses over the photo (N.179).
+          appBar: fullBleed && listing != null
+              ? null
+              : AppBar(
+                  leading: const _BarBack(),
+                  title: _BarTitle(listing: listing, nameHidden: _nameHidden),
+                  actions: _barActions(listing),
                 ),
-                // No title while the heading is in view: it would only
-                // repeat it ("O anúncio" also read as "0 anúncio", N.175).
-                _ => const SizedBox.shrink(),
-              },
+          body: switch (state.status) {
+            .loading => const Center(child: CircularProgressIndicator()),
+            .notFound => StateMessage(
+              icon: Icons.search_off,
+              title: context.strings.listingNotFound,
+              message: context.strings.itMayHaveBeenRemovedOrLinkIs,
+              actionLabel: context.strings.viewDeals,
+              onAction: () => context.go(AppRoutes.deals),
             ),
-          ),
+            .failure => StateMessage(
+              icon: Icons.cloud_off,
+              title: context.strings.couldNotLoadListing,
+              message: context.strings.checkYourConnectionAndTryAgain,
+              actionLabel: context.strings.retry,
+              onAction: () =>
+                  context.read<ListingDetailCubit>().load(listingId),
+            ),
+            .success => _Content(
+              listing: state.listing!,
+              keepSection: widget.keepSection,
+              fullBleed: fullBleed,
+              nameHidden: _nameHidden,
+              overPhoto: _overPhoto,
+            ),
+          },
+        );
+      },
+    );
+  }
+}
+
+class const _BarBack() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) =>
+      BackButton(onPressed: () => goBack(context, fallback: AppRoutes.deals));
+}
+
+/// Sharing and the star need the listing (the favourites page shows it).
+List<Widget> _barActions(Listing? listing) => [
+  if (listing != null) ...[
+    ShareListingButton(listing: listing),
+    FavouriteButton(listing: listing),
+  ],
+];
+
+/// No title while the bike's heading is in view: it would only repeat it
+/// ("O anúncio" also read as "0 anúncio", N.175). Once it has gone, the
+/// bike's name and year.
+class const _BarTitle({
+  required final Listing? listing,
+  required final ValueNotifier<bool> nameHidden,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: nameHidden,
+      builder: (context, hidden, _) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 150),
+        layoutBuilder: (current, previous) => Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [...previous, ?current],
         ),
-        actions: [
-          // Sharing and the star need the listing (the favourites page
-          // shows it).
-          BlocBuilder<ListingDetailCubit, ListingDetailState>(
-            builder: (context, state) => switch (state.listing) {
-              final listing? => Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ShareListingButton(listing: listing),
-                  FavouriteButton(listing: listing),
-                ],
-              ),
-              null => const SizedBox.shrink(),
-            },
+        child: switch (listing) {
+          final listing? when hidden => ListingCompactTitle(
+            key: const ValueKey('compact'),
+            listing: listing,
           ),
-        ],
-      ),
-      body: BlocBuilder<ListingDetailCubit, ListingDetailState>(
-        builder: (context, state) {
-          switch (state.status) {
-            case .loading:
-              return const Center(child: CircularProgressIndicator());
-            case .notFound:
-              return StateMessage(
-                icon: Icons.search_off,
-                title: context.strings.listingNotFound,
-                message: context.strings.itMayHaveBeenRemovedOrLinkIs,
-                actionLabel: context.strings.viewDeals,
-                onAction: () => context.go(AppRoutes.deals),
-              );
-            case .failure:
-              return StateMessage(
-                icon: Icons.cloud_off,
-                title: context.strings.couldNotLoadListing,
-                message: context.strings.checkYourConnectionAndTryAgain,
-                actionLabel: context.strings.retry,
-                onAction: () =>
-                    context.read<ListingDetailCubit>().load(listingId),
-              );
-            case .success:
-              return _Content(
-                listing: state.listing!,
-                keepSection: widget.keepSection,
-                nameHidden: _nameHidden,
-              );
-          }
+          _ => const SizedBox.shrink(),
         },
       ),
     );
@@ -171,7 +194,9 @@ enum _Section {
 class const _Content({
   required final Listing listing,
   required final bool keepSection,
+  required final bool fullBleed,
   required final ValueNotifier<bool> nameHidden,
+  required final ValueNotifier<bool> overPhoto,
 }) extends StatefulWidget {
   @override
   State<_Content> createState() => _ContentState();
@@ -191,6 +216,12 @@ class _ContentState extends State<_Content> {
   final _nameKey = GlobalKey();
   final _listKey = GlobalKey();
 
+  /// On a phone: where the pinned bar ends on the screen, and the scroll
+  /// offset from which it no longer lies over the photo (half way
+  /// through the photo's fade). Set by each build.
+  var _barBottom = 0.0;
+  var _overPhotoUntil = double.infinity;
+
   Listing get listing => widget.listing;
 
   /// How the ad was when last opened as a favourite, kept before this
@@ -208,6 +239,8 @@ class _ContentState extends State<_Content> {
     );
     _lastSection = _section;
     _scroll.addListener(_scheduleCheck);
+    // Another ad opened in place starts with its photo under the bar.
+    _scheduleCheck();
   }
 
   @override
@@ -225,26 +258,27 @@ class _ContentState extends State<_Content> {
     _checkPending = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkPending = false;
-      if (mounted) _checkName();
+      if (mounted) _checkBar();
     });
   }
 
-  /// Tells the bar whether the bike's name is above the top of the list.
-  void _checkName() {
+  /// Tells the bar whether it still lies over the photo and whether the
+  /// bike's name has gone under it.
+  void _checkBar() {
     final list = _listKey.currentContext?.findRenderObject();
     if (list is! RenderBox) return;
-    final name = _nameKey.currentContext?.findRenderObject();
-    // The heading is in the list's first item, which the list lets go
-    // once it is far above the screen (a long jump or a fast fling).
-    if (name is! RenderBox) {
-      widget.nameHidden.value = true;
-      return;
-    }
-    final bottom = name.localToGlobal(
-      Offset(0, name.size.height),
-      ancestor: list,
-    );
-    widget.nameHidden.value = bottom.dy < 0;
+    final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+    widget.overPhoto.value = offset < _overPhotoUntil;
+    widget.nameHidden.value = _bottomOf(_nameKey, list) < _barBottom;
+  }
+
+  /// The bottom of [key]'s widget in [list]'s coordinates. The heading is
+  /// in an item the list lets go once it is far above the screen (a long
+  /// jump or a fast fling): then as good as minus infinity.
+  double _bottomOf(GlobalKey key, RenderBox list) {
+    final box = key.currentContext?.findRenderObject();
+    if (box is! RenderBox) return double.negativeInfinity;
+    return box.localToGlobal(Offset(0, box.size.height), ancestor: list).dy;
   }
 
   void _select(_Section section) => setState(() {
@@ -334,114 +368,171 @@ class _ContentState extends State<_Content> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final fullBleed = widget.fullBleed;
+    final tags = [
+      sourceLabel(listing.source, language: context.language),
+      if (listing.publishedAt case final published?)
+        listingAgeText(published, language: context.language),
+    ];
+    final summary = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1040),
-              child: ListView(
-                key: _listKey,
-                controller: _scroll,
-                padding: const EdgeInsets.all(20),
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final photo = PhotoGallery(
-                        listingId: listing.id,
-                        images: listing.images,
-                        tags: [
-                          sourceLabel(
-                            listing.source,
-                            language: context.language,
-                          ),
-                          if (listing.publishedAt case final published?)
-                            listingAgeText(
-                              published,
-                              language: context.language,
-                            ),
-                        ],
-                      );
-                      final summary = Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ListingHeader(listing: listing, nameKey: _nameKey),
-                          // Labelled under the summary, not a third icon
-                          // in the bar beside share and the star (N.175).
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: CompareButton(
-                                listingId: listing.id,
-                                labelled: true,
-                              ),
-                            ),
-                          ),
-                          ListingStatusCards(listing: listing),
-                          if (favouriteChangesText(
-                                _seenBefore,
-                                listing,
-                                language: context.language,
-                              )
-                              case final changes?)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: FavouriteChangesLine(text: changes),
-                            ),
-                          FavouriteNoteCard(listingId: listing.id),
-                        ],
-                      );
-                      if (constraints.maxWidth >= 800) {
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(flex: 5, child: photo),
-                            const SizedBox(width: 28),
-                            Expanded(flex: 4, child: summary),
-                          ],
-                        );
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [photo, const SizedBox(height: 24), summary],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  DefaultTabController(
-                    length: _Section.values.length,
-                    initialIndex: _section.index,
-                    child: TabBar(
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      tabs: [
-                        for (final section in _Section.values)
-                          Tab(text: section.label(language: context.language)),
-                      ],
-                      onTap: (index) => _select(_Section.values[index]),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  for (final section in _Section.values)
-                    if (_opened.contains(section))
-                      Offstage(
-                        offstage: section != _section,
-                        child: TickerMode(
-                          enabled: section == _section,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: _cards(section),
-                          ),
-                        ),
-                      ),
-                ],
+        ListingHeader(listing: listing, nameKey: _nameKey),
+        // Labelled under the summary, not a third icon in the bar beside
+        // share and the star (N.175).
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: CompareButton(listingId: listing.id, labelled: true),
+          ),
+        ),
+        ListingStatusCards(listing: listing),
+        if (favouriteChangesText(
+              _seenBefore,
+              listing,
+              language: context.language,
+            )
+            case final changes?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: FavouriteChangesLine(text: changes),
+          ),
+        FavouriteNoteCard(listingId: listing.id),
+      ],
+    );
+    final rest = [
+      const SizedBox(height: 20),
+      DefaultTabController(
+        length: _Section.values.length,
+        initialIndex: _section.index,
+        child: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          tabs: [
+            for (final section in _Section.values)
+              Tab(text: section.label(language: context.language)),
+          ],
+          onTap: (index) => _select(_Section.values[index]),
+        ),
+      ),
+      const SizedBox(height: 20),
+      for (final section in _Section.values)
+        if (_opened.contains(section))
+          Offstage(
+            offstage: section != _section,
+            child: TickerMode(
+              enabled: section == _section,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _cards(section),
               ),
             ),
           ),
+    ];
+    return Column(
+      children: [
+        Expanded(
+          child: fullBleed
+              ? _phone(context, tags, summary, rest)
+              : Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1040),
+                    child: ListView(
+                      key: _listKey,
+                      controller: _scroll,
+                      padding: const EdgeInsets.all(20),
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 5,
+                              child: PhotoGallery(
+                                listingId: listing.id,
+                                images: listing.images,
+                                tags: tags,
+                              ),
+                            ),
+                            const SizedBox(width: 28),
+                            Expanded(flex: 4, child: summary),
+                          ],
+                        ),
+                        ...rest,
+                      ],
+                    ),
+                  ),
+                ),
         ),
         ListingBottomBar(listing: listing),
+      ],
+    );
+  }
+
+  /// A phone's page: the photo edge to edge from the top of the screen,
+  /// under a bar that collapses over it as the page scrolls, its buttons
+  /// light on the photo's top shade, then the usual solid bar (N.179).
+  Widget _phone(
+    BuildContext context,
+    List<String> tags,
+    Widget summary,
+    List<Widget> rest,
+  ) {
+    final theme = Theme.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final top = MediaQuery.paddingOf(context).top;
+    final barHeight = theme.appBarTheme.toolbarHeight ?? kToolbarHeight;
+    // 4:3, as the photos, but never more than about half the screen.
+    final photoHeight = math.min(size.width * 3 / 4, size.height * 0.55);
+    final expanded = math.max(
+      PhotoGallery.fullBleedHeight(photoHeight, listing.images.length),
+      top + barHeight,
+    );
+    _barBottom = top + barHeight;
+    _overPhotoUntil = expanded - _barBottom - barHeight / 2;
+    final photo = PhotoGallery(
+      listingId: listing.id,
+      images: listing.images,
+      tags: tags,
+      fullBleed: true,
+      photoHeight: photoHeight,
+      topShade: _barBottom + 24,
+    );
+    final overlay = theme.appBarTheme.systemOverlayStyle;
+    return CustomScrollView(
+      key: _listKey,
+      controller: _scroll,
+      slivers: [
+        ValueListenableBuilder(
+          valueListenable: widget.overPhoto,
+          builder: (context, over, _) => SliverAppBar(
+            pinned: true,
+            expandedHeight: expanded,
+            toolbarHeight: barHeight,
+            foregroundColor: over ? AppColors.onPhoto : null,
+            // Over the photo the status bar is black with light icons, as
+            // in the photo viewer: on the web this is theme-color, which
+            // paints Safari's bars and its tint strip over the page's top
+            // edge (web/index.html), so they run on into the photo's
+            // shade instead of cutting a band of the page's colour.
+            systemOverlayStyle: over
+                ? overlay?.copyWith(
+                    statusBarColor: AppColors.photoBackdrop,
+                    statusBarIconBrightness: Brightness.light,
+                    statusBarBrightness: Brightness.dark,
+                  )
+                : null,
+            leading: const _BarBack(),
+            title: _BarTitle(listing: listing, nameHidden: widget.nameHidden),
+            actions: [..._barActions(listing), const SizedBox(width: 8)],
+            flexibleSpace: FlexibleSpaceBar(background: photo),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          sliver: SliverList.list(children: [summary, ...rest]),
+        ),
       ],
     );
   }

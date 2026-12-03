@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motorcycle_deal_tracker/app/di/injection.dart';
 import 'package:motorcycle_deal_tracker/app/router/app_routes.dart';
+import 'package:motorcycle_deal_tracker/app/theme/app_colors.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/widgets/section_card.dart';
 import 'package:motorcycle_deal_tracker/core/widgets/state_message.dart';
@@ -1984,6 +1985,8 @@ void main() {
       -200,
       scrollable: find.byType(Scrollable).first,
     );
+    // Clear of the bar, which the page now runs under (N.179).
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 120));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Avaliação'));
     await tester.pumpAndSettle();
@@ -1992,6 +1995,77 @@ void main() {
     expect(find.text('Mostrar menos'), findsOneWidget);
     await tester.tap(find.text('Avaliação'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('on a phone the bar collapses over the photo (N.179)', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      InterfaceFixture(),
+      location: AppRoutes.listingDetail(interfaceListing(0).id),
+    );
+    AppBar bar() => tester.widget<AppBar>(
+      find.descendant(
+        of: find.byType(ListingDetailPage),
+        matching: find.byType(AppBar),
+      ),
+    );
+    expect(find.byType(SliverAppBar), findsOneWidget);
+    // Edge to edge from the top of the screen, light buttons on it.
+    final photo = tester.getRect(find.byType(PhotoGallery));
+    expect(photo.top, 0);
+    expect(photo.left, 0);
+    expect(photo.width, 390);
+    expect(bar().foregroundColor, AppColors.onPhoto);
+    // A black status bar running on into the photo's shade.
+    expect(bar().systemOverlayStyle?.statusBarColor, AppColors.photoBackdrop);
+    final back = tester.getRect(find.byType(BackButton));
+    expect(photo.contains(back.center), isTrue);
+    expect(find.byTooltip('Partilhar o anúncio'), findsOneWidget);
+    // A swipe turns the photo and a tap enlarges it: no round buttons.
+    expect(find.byTooltip('Ampliar fotografias'), findsNothing);
+    expect(find.byTooltip('Foto seguinte'), findsNothing);
+    // The heading and the tabs keep the page's margins.
+    final heading = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(ListingHeader),
+            matching: find.text('Yamaha MT-07'),
+          )
+          .first,
+    );
+    expect(heading.left, greaterThanOrEqualTo(20));
+    expect(heading.top, greaterThan(photo.bottom));
+
+    // Past the photo the bar is the usual one, pinned at the top.
+    await tester.drag(
+      find.byType(Scrollable).first,
+      Offset(0, -(photo.bottom + 40)),
+    );
+    await tester.pumpAndSettle();
+    expect(bar().foregroundColor, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('beside the summary on a computer, under a solid bar', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      InterfaceFixture(),
+      size: const Size(1440, 1000),
+      location: AppRoutes.listingDetail(interfaceListing(0).id),
+    );
+    final bar = find.descendant(
+      of: find.byType(ListingDetailPage),
+      matching: find.byType(AppBar),
+    );
+    expect(tester.widget<AppBar>(bar).backgroundColor, isNull);
+    expect(
+      tester.getRect(find.byType(PhotoGallery)).top,
+      greaterThanOrEqualTo(tester.getRect(bar).bottom),
+    );
   });
 
   testWidgets('the bar names the bike once its heading scrolls away (F.4)', (
@@ -2006,8 +2080,12 @@ void main() {
       of: find.byType(ListingDetailPage),
       matching: find.byType(AppBar),
     );
-    // No title of its own while the heading shows (N.175).
-    final plain = find.descendant(of: bar, matching: find.byType(Text));
+    // No title of its own while the heading shows (N.175); on a phone
+    // the photo's tags are in the bar too, in its collapsing background.
+    final plain = find.descendant(
+      of: find.descendant(of: bar, matching: find.byType(NavigationToolbar)),
+      matching: find.byType(Text),
+    );
     final compact = find.descendant(
       of: bar,
       matching: find.text('Yamaha MT-07\n2023'),
@@ -2022,7 +2100,8 @@ void main() {
     expect(plain, findsNothing);
     expect(compact, findsNothing);
 
-    final page = find.byType(ListView).first;
+    // The ad's own scroll view (the thumbnails' strip is a list too).
+    final page = list;
     final heading = find
         .descendant(of: page, matching: find.text('Yamaha MT-07'))
         .first;
@@ -2248,6 +2327,9 @@ void main() {
       -200,
       scrollable: find.byType(Scrollable).first,
     );
+    // Clear of the bar pinned at the top (N.179).
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 120));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Avaliação'));
     await tester.pumpAndSettle();
   });
