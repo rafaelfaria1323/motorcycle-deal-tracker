@@ -26,6 +26,7 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/listing_c
 import 'package:motorcycle_deal_tracker/features/listings/presentation/pages/listing_detail_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_viewer_args.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/deal_score_badge.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_bottom_bar.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_card.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_header.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/photo_gallery.dart';
@@ -1877,7 +1878,27 @@ void main() {
         location: AppRoutes.listingDetail(interfaceListing(0).id),
       );
       final photo = tester.getRect(find.byType(PhotoGallery));
-      // The bar below names the bike too.
+      // The bar below: the price and where it sits against the market,
+      // not the bike's name nor the Deal Score (N.175).
+      final bottomBar = find.byType(ListingBottomBar);
+      expect(
+        find.descendant(
+          of: bottomBar,
+          matching: find.text('11,4 % abaixo da mediana'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: bottomBar, matching: find.text('Yamaha MT-07')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: bottomBar,
+          matching: find.textContaining('DEAL SCORE'),
+        ),
+        findsNothing,
+      );
       final headline = tester.getRect(
         find
             .descendant(

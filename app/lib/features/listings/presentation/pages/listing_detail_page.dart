@@ -372,7 +372,7 @@ class _ContentState extends State<_Content> {
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              padding: const EdgeInsets.only(top: 8),
                               child: CompareButton(
                                 listingId: listing.id,
                                 labelled: true,

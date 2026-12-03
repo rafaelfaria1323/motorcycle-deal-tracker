@@ -142,7 +142,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
   comparação" once added). The title bar has a share button (the app's link to the ad, with
   the bike, its km, its price and the seller's ad; copied where the
   device has no share sheet) beside the star. The original-listing
-  button stays at the bottom, beside the price and the Deal Score.
+  button stays at the bottom, beside the price and, under it, where the
+  price sits against the market ("8,2 % abaixo da mediana").
   Below, four parts picked using scrollable tabs (an ad opened from
   Ofertas, Favoritos, the comparison or another ad opens on the part
   last read; from a notification, an alert or a shared link, on
