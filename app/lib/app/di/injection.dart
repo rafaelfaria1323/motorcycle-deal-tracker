@@ -17,6 +17,7 @@ import '../../features/listings/data/repositories/supabase_photo_exams_repositor
 import '../../features/listings/data/repositories/supabase_photo_marks_repository.dart';
 import '../../features/favourites/data/repositories/supabase_favourite_shares_repository.dart';
 import '../../features/favourites/data/repositories/supabase_favourites_repository.dart';
+import '../../features/listings/data/repositories/preferences_first_minute_store.dart';
 import '../../features/listings/data/repositories/supabase_listing_card_preferences_repository.dart';
 import '../../features/listings/data/repositories/supabase_listings_repository.dart';
 import '../../features/market/data/repositories/supabase_market_behaviour_repository.dart';
@@ -35,6 +36,7 @@ import '../../features/listings/domain/repositories/photo_exams_repository.dart'
 import '../../features/listings/domain/repositories/photo_marks_repository.dart';
 import '../../features/favourites/domain/repositories/favourite_shares_repository.dart';
 import '../../features/favourites/domain/repositories/favourites_repository.dart';
+import '../../features/listings/domain/repositories/first_minute_store.dart';
 import '../../features/listings/domain/repositories/listing_card_preferences_repository.dart';
 import '../../features/listings/domain/repositories/listings_repository.dart';
 import '../../features/market/domain/repositories/market_behaviour_repository.dart';
@@ -46,6 +48,7 @@ import '../../features/alerts/domain/repositories/weekly_summary_repository.dart
 import '../../features/alerts/presentation/cubit/alerts_cubit.dart';
 import '../../features/compare/presentation/cubit/compare_cubit.dart';
 import '../../features/favourites/presentation/cubit/favourites_cubit.dart';
+import '../../features/listings/presentation/cubit/first_minute_cubit.dart';
 import '../../features/listings/presentation/cubit/listing_card_preferences_cubit.dart';
 import '../../features/listings/presentation/cubit/listing_detail_cubit.dart';
 import '../../features/listings/presentation/cubit/listings_cubit.dart';
@@ -216,5 +219,17 @@ void configureDependencies(SharedPreferences preferences) {
     )
     ..registerLazySingleton<WeeklySummaryRepository>(
       () => SupabaseWeeklySummaryRepository(getIt<SupabaseClient>()),
+    )
+    ..registerLazySingleton<FirstMinuteStore>(
+      () => PreferencesFirstMinuteStore(preferences),
+    )
+    ..registerLazySingleton<FirstMinuteCubit>(
+      () => FirstMinuteCubit(
+        getIt<FirstMinuteStore>(),
+        getIt<CatalogRepository>(),
+        getIt<ListingsCubit>(),
+        getIt<SessionCubit>(),
+      ),
+      dispose: (cubit) => cubit.close(),
     );
 }

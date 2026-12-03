@@ -33,6 +33,10 @@ import 'package:motorcycle_deal_tracker/features/favourites/domain/repositories/
 import 'package:motorcycle_deal_tracker/features/favourites/domain/repositories/favourites_repository.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/presentation/cubit/favourites_cubit.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/presentation/pages/favourites_page.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/entities/catalog_model.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/catalog_repository.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/first_minute_store.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/cubit/first_minute_cubit.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing_card_preferences.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing_filters.dart';
@@ -128,11 +132,17 @@ class InterfaceFixture {
     this.latestRun,
     this.language = AppLanguage.portuguese,
     this.userChanges = const Stream.empty(),
-  }) : repository = InterfaceListings(total),
+
+    /// Ask the first minute's questions on Ofertas (N.194); off for every
+    /// other test, as for an account that answered them.
+    bool firstMinute = false,
+  }) : firstMinuteStore = InterfaceFirstMinute(settled: !firstMinute),
+       repository = InterfaceListings(total),
        searchesRepository = InterfaceSearches(empty: emptySearches);
 
   final InterfaceListings repository;
   final InterfaceSearches searchesRepository;
+  final InterfaceFirstMinute firstMinuteStore;
   final bool signedIn;
   final bool admin;
 
@@ -172,6 +182,12 @@ class InterfaceFixture {
     ..cache['interface-user'] = language;
   late final languages = LanguageCubit(languageRepository, session);
   final home = InterfaceHome();
+  late final firstMinute = FirstMinuteCubit(
+    firstMinuteStore,
+    InterfaceCatalog(),
+    listings,
+    session,
+  );
 
   Future<void> initialize() async {
     await getIt.reset();
@@ -215,8 +231,13 @@ class InterfaceFixture {
     );
     getIt.registerSingleton<PushRepository>(_Push());
     getIt.registerSingleton<AccountsRepository>(_Accounts(admin));
+    getIt.registerSingleton<FirstMinuteCubit>(
+      firstMinute,
+      dispose: (c) => c.close(),
+    );
     await Future.wait([
       listings.load(),
+      firstMinute.load(),
       searches.load(),
       alerts.load(),
       favourites.load(),
@@ -713,4 +734,50 @@ class _Accounts implements AccountsRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The first minute's flag in memory (N.194).
+class InterfaceFirstMinute implements FirstMinuteStore {
+  InterfaceFirstMinute({required this.settled});
+
+  bool settled;
+
+  @override
+  bool isSettled(String? userId) => settled;
+
+  @override
+  Future<void> settle(String? userId) async => settled = true;
+}
+
+/// The catalog the first minute reads (N.194): two collected models, none
+/// followed, one of them a 125.
+class InterfaceCatalog implements CatalogRepository {
+  // Only getModels is asked for here.
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+
+  @override
+  Future<List<CatalogModel>> getModels() async => const [
+    CatalogModel(
+      id: 'm-1',
+      brand: 'Honda',
+      model: 'NC750X',
+      minYear: 2018,
+      isTracked: false,
+      isCollected: true,
+      engineCcMin: 745,
+      engineCcMax: 745,
+    ),
+    CatalogModel(
+      id: 'm-125',
+      brand: 'Honda',
+      model: 'CB125R',
+      minYear: 2018,
+      isTracked: false,
+      isCollected: true,
+      engineCcMin: 125,
+      engineCcMax: 125,
+    ),
+  ];
 }

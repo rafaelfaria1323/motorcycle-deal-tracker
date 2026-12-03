@@ -30,6 +30,7 @@ String usageFeatureLabel(String wire, {required AppLanguage language}) {
     .dealer => strings.dealerListingLabels,
     .guides => strings.maintenanceGuides,
     .sharedList => strings.sharedListTitle,
+    .firstMinute => strings.usageFirstMinute,
   };
 }
 
