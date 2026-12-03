@@ -244,6 +244,11 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
 - Shared ads (N.110c): pg_cron job `prune-shared-ads` (`51 3 * * *`) runs
   `prune_shared_ads()`: deletes the iPhone shortcut's ads dismissed a day
   ago and every one 7+ days old (dismissing already wiped the content).
+- Estimate accuracy (N.197): pg_cron job `refresh-estimate-accuracy`
+  (`23 4 * * *`) runs `refresh_estimate_accuracy()` (service role only):
+  rewrites this month's and last month's rows of `estimate_accuracy`
+  (readable by everyone, so the public page reads a few numbers and never
+  a function over many ads; details in `scoring.md`).
 - The app's next-run time (`collection_text.dart`, `collectionHours` and
   the EU summer-time rule) mirrors `collection_due`: change both together
   (`database_mirror_test.dart` compares the hours).

@@ -119,7 +119,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   in sections (Recolha de dados first, then Conta, Pessoal, Ferramentas,
   Notificações, A app; UI.6: each icon in a `SettingsIcon` square, names
   in sentence case in `AppTheme.sectionLabel`, N.178; the headline "A sua garagem" has no eyebrow) plus "Administração" for admins only (`AdminTiles`; `MorePage`
-  asks `isAdmin()` once per account), whose "Utilização" (`/usage`,
+  asks `isAdmin()` once per account). A app also holds "Quão certas são
+  as estimativas" (`/accuracy`, `features/accuracy/`, N.197: reads the
+  table `estimate_accuracy`, with or without an account). "Administração"'s
+  "Utilização" (`/usage`,
   `features/usage/`, N.193) reads `usage_report()`; each screen or tool shows its total uses, its accounts and the average per account (`usageFeatureLine`, N.196). What is used is
   counted without trackers: `AppShell` counts the app opening and, from
   the router, each screen shown (`usageFeatureForPath`; admins' pages and

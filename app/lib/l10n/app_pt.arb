@@ -9504,5 +9504,117 @@
   "checkAdAnotherBody": "Cole o link de um anúncio do OLX ou do Standvirtual: dizemos se é bom negócio e quanto oferecer.",
   "@checkAdAnotherBody": {
     "description": "Interface text in CheckAnotherAdCard: an ad opened by a shared link offers to check another (N.195)."
+  },
+  "accuracyTitle": "Quão certas são as estimativas",
+  "@accuracyTitle": {
+    "description": "The accuracy page's title and its row in Mais (N.197)"
+  },
+  "accuracySubtitle": "As estimativas comparadas com as vendas de cada mês",
+  "@accuracySubtitle": {
+    "description": "The accuracy row's subtitle in Mais"
+  },
+  "accuracyIntro": "Todos os meses comparamos as nossas estimativas com o último preço pedido pelas motas que provavelmente se venderam. Os números são atualizados todos os dias.",
+  "@accuracyIntro": {
+    "description": "What the accuracy page shows"
+  },
+  "accuracyHeadline": "Em {month}, metade das {ads} motas que provavelmente se venderam pedia, no fim, até {gap} acima ou abaixo da nossa estimativa.",
+  "@accuracyHeadline": {
+    "description": "The accuracy page's main figure: the median gap",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "gap": {
+        "type": "String"
+      },
+      "ads": {
+        "type": "int"
+      }
+    }
+  },
+  "accuracyWithin": "{within10} ficaram a menos de 10 % e {within20} a menos de 20 %.",
+  "@accuracyWithin": {
+    "description": "Shares of likely sales close to our estimate",
+    "placeholders": {
+      "within10": {
+        "type": "String"
+      },
+      "within20": {
+        "type": "String"
+      }
+    }
+  },
+  "accuracyAbove": "{above} pediam mais do que a nossa estimativa; as restantes, o mesmo ou menos.",
+  "@accuracyAbove": {
+    "description": "Share of likely sales asking above our estimate",
+    "placeholders": {
+      "above": {
+        "type": "String"
+      }
+    }
+  },
+  "accuracyTooFew": "Em {month}, {ads, plural, =0{nenhuma mota se vendeu} =1{só 1 mota se vendeu} other{só {ads} motas se venderam}}, provavelmente: ainda poucas para um número fiável.",
+  "@accuracyTooFew": {
+    "description": "A month with too few likely sales for a figure",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "ads": {
+        "type": "int"
+      }
+    }
+  },
+  "accuracyEmpty": "Ainda não há um mês completo de vendas prováveis. Volte no início do próximo mês.",
+  "@accuracyEmpty": {
+    "description": "No month has ended with likely sales yet"
+  },
+  "accuracyHistory": "Mês a mês",
+  "@accuracyHistory": {
+    "description": "Heading of the accuracy page's month list"
+  },
+  "accuracyMonthLine": "{month}: metade a menos de {gap}; {ads, plural, =1{1 mota} other{{ads} motas}}",
+  "@accuracyMonthLine": {
+    "description": "One month of the accuracy page's list",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "gap": {
+        "type": "String"
+      },
+      "ads": {
+        "type": "int"
+      }
+    }
+  },
+  "accuracyMonthSoFar": "{month} (até agora)",
+  "@accuracyMonthSoFar": {
+    "description": "The current month, still filling",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "accuracyLimitsTitle": "O que este número não diz",
+  "@accuracyLimitsTitle": {
+    "description": "Heading of the accuracy page's limits"
+  },
+  "accuracyLimitAsking": "Compara com o último preço pedido, não com o preço pago: ainda se negocia, e o que se paga fica entre quem compra e quem vende.",
+  "@accuracyLimitAsking": {
+    "description": "Limit: asking price, not sale price"
+  },
+  "accuracyLimitSale": "Uma venda é uma suposição nossa: o anúncio disse vendida, ou saiu sem voltar a aparecer, sem cópia ainda à venda e antes do fim do prazo do site.",
+  "@accuracyLimitSale": {
+    "description": "Limit: the sale is inferred"
+  },
+  "accuracyLimitLeftOut": "Ficam de fora as motas com sinais de acidente, reparação ou documentos por tratar, os duplicados e os preços simbólicos.",
+  "@accuracyLimitLeftOut": {
+    "description": "Limit: what is excluded"
+  },
+  "accuracyLimitDay": "A estimativa é a do dia em que o anúncio saiu, com o ano e os quilómetros que ele dava.",
+  "@accuracyLimitDay": {
+    "description": "Limit: which estimate"
   }
 }

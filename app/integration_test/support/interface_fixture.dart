@@ -8,6 +8,9 @@ import 'package:motorcycle_deal_tracker/app/shell/app_shell.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/auth/session_cubit.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/features/accuracy/domain/estimate_accuracy.dart';
+import 'package:motorcycle_deal_tracker/features/accuracy/domain/estimate_accuracy_repository.dart';
+import 'package:motorcycle_deal_tracker/features/accuracy/presentation/accuracy_page.dart';
 import 'package:motorcycle_deal_tracker/features/alerts/domain/entities/listing_alert.dart';
 import 'package:motorcycle_deal_tracker/features/alerts/domain/repositories/alerts_repository.dart';
 import 'package:motorcycle_deal_tracker/features/alerts/presentation/cubit/alerts_cubit.dart';
@@ -224,6 +227,7 @@ class InterfaceFixture {
     getIt.registerSingleton<GithubTokenRepository>(_Token());
     getIt.registerSingleton<DatabaseUsageRepository>(_Usage());
     getIt.registerSingleton<ApiUsageRepository>(_ApiUsage());
+    getIt.registerSingleton<EstimateAccuracyRepository>(_Accuracy());
     getIt.registerSingleton<HomeRepository>(home);
     getIt.registerSingleton<HomePlaceCubit>(
       HomePlaceCubit(home, session),
@@ -304,6 +308,10 @@ class InterfaceFixture {
       GoRoute(
         path: AppRoutes.collectionStatus,
         builder: (_, _) => const CollectionStatusPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.accuracy,
+        builder: (_, _) => const AccuracyPage(),
       ),
       GoRoute(
         path: '/deals/:id',
@@ -688,6 +696,31 @@ class _Usage implements DatabaseUsageRepository {
   @override
   Future<DatabaseUsage> get() async =>
       const DatabaseUsage(bytes: 120 * 1024 * 1024, tables: []);
+}
+
+/// Two months of the accuracy page (N.197): October ended, November filling.
+class _Accuracy implements EstimateAccuracyRepository {
+  @override
+  Future<List<EstimateAccuracy>> months() async => [
+    EstimateAccuracy(
+      month: DateTime(DateTime.now().year, DateTime.now().month),
+      ads: 12,
+      models: 5,
+      medianGapPct: 9.0,
+      within10Pct: 55,
+      within20Pct: 80,
+      abovePct: 40,
+    ),
+    EstimateAccuracy(
+      month: DateTime(DateTime.now().year, DateTime.now().month - 1),
+      ads: 120,
+      models: 18,
+      medianGapPct: 8.5,
+      within10Pct: 58,
+      within20Pct: 84,
+      abovePct: 45,
+    ),
+  ];
 }
 
 class _ApiUsage implements ApiUsageRepository {
