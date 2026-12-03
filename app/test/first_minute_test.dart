@@ -145,9 +145,26 @@ void main() {
     });
 
     test('an account that follows a model is not asked', () async {
+      final account = SessionCubit(
+        const SessionState(userId: 'u1', signedIn: true),
+        const Stream.empty(),
+      );
+      final accountCubit = FirstMinuteCubit(store, catalog, listings, account);
       catalog.models = [_model('nc750', cc: 745, tracked: true)];
+      await accountCubit.load();
+      expect(accountCubit.state.asking, isFalse);
+      await accountCubit.close();
+      await account.close();
+    });
+
+    test('an anonymous visitor is asked though every model reads as '
+        'tracked', () async {
+      catalog.models = [
+        _model('nc750', cc: 745, tracked: true),
+        _model('cb125', cc: 125, tracked: true),
+      ];
       await cubit.load();
-      expect(cubit.state.asking, isFalse);
+      expect(cubit.state.asking, isTrue);
     });
 
     test('quiet when the catalog fails', () async {

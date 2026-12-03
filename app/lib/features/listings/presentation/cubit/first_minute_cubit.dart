@@ -69,7 +69,11 @@ class FirstMinuteCubit extends AccountScopedCubit<FirstMinuteState> {
       _a1Models = a1ModelIds(models);
       emit(
         FirstMinuteState(
-          asking: !models.any((model) => model.isTracked),
+          // An anonymous session's `tracked_by_me` is every collected
+          // model, so only a signed-in account's own list counts here.
+          asking:
+              !_session.state.signedIn ||
+              !models.any((model) => model.isTracked),
           hasA1Models: _a1Models.isNotEmpty,
         ),
       );
