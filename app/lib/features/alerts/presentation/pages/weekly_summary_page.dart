@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../../../core/auth/session_cubit.dart';
 import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../../../core/widgets/state_message.dart';
+import '../../../listings/presentation/widgets/deal_score_badge.dart';
 import '../../../settings/domain/workflows_repository.dart';
 import '../../../settings/presentation/start_workflow.dart';
 import '../../../settings/presentation/workflows_text.dart';
@@ -151,13 +153,7 @@ class const _SummaryView({required final WeeklySummary summary})
           SectionCard(
             title: context.strings.bestDeals,
             footnote: context.strings.activeListingsWithRiskBelow50OrderedBy,
-            children: [
-              for (final d in summary.bestDeals)
-                _DealTile(
-                  deal: d,
-                  subtitle: bestDealText(d, language: context.language),
-                ),
-            ],
+            children: [for (final d in summary.bestDeals) _DealTile(deal: d)],
           ),
         ],
         if (summary.biggestDrops.isNotEmpty) ...[
@@ -165,11 +161,7 @@ class const _SummaryView({required final WeeklySummary summary})
           SectionCard(
             title: context.strings.largestDrops,
             children: [
-              for (final d in summary.biggestDrops)
-                _DealTile(
-                  deal: d,
-                  subtitle: priceDropText(d, language: context.language),
-                ),
+              for (final d in summary.biggestDrops) _DealTile(deal: d),
             ],
           ),
         ],
@@ -178,18 +170,79 @@ class const _SummaryView({required final WeeklySummary summary})
   }
 }
 
-class const _DealTile({
-  required final SummaryDeal deal,
-  required final String subtitle,
-}) extends StatelessWidget {
+/// A deal or a drop as the app shows a listing (N.184): its name and
+/// facts, the price in the display font (the old one struck through), and
+/// its Deal Score as the badge.
+class const _DealTile({required final SummaryDeal deal})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      title: Text(summaryDealTitle(deal)),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final language = context.language;
+    final prices = summaryDealPrices(deal, language: language);
+    final facts = summaryDealFacts(deal, language: language);
+    final score = deal.dealScore;
+    return InkWell(
       onTap: () => context.push(AppRoutes.listingDetail(deal.listingId)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    summaryDealTitle(deal),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  if (facts.isNotEmpty)
+                    Text(
+                      facts,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
+                  if (prices.now case final now?) ...[
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.end,
+                      children: [
+                        if (prices.before case final before?)
+                          Text(
+                            before,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              decoration: TextDecoration.lineThrough,
+                              fontFeatures: AppTheme.tabularFigures,
+                            ),
+                          ),
+                        Text(
+                          now,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontFamily: AppTheme.displayFont,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (score != null) ...[
+              const SizedBox(width: 8),
+              DealScoreBadge(score: score),
+            ],
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+          ],
+        ),
+      ),
     );
   }
 }

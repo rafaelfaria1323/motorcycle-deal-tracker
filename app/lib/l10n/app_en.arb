@@ -645,7 +645,6 @@
   "everythingCheckedNoProblems": "Everything checked, no problems",
   "everythingChecked": "Everything checked · {issuesText}",
   "ofChecked": "{length} of {total} checked",
-  "scoreValue": "Score {dealScore}",
   "weeklySummaryCreated": "Created on {date} at {time}, using your followed models. Arrives every Monday morning on devices with notifications enabled.",
   "couldNotLoadMakesYouCanEnterMake": "Could not load makes. You can enter the make and model manually.",
   "couldNotLoadModelsYouCanEnterModel": "Could not load models. You can enter the model manually.",
