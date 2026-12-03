@@ -205,6 +205,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ No page has a caps eyebrow any more; a page names itself once, in its bar or its heading (N.182).
 ➕ ✅ Modelos acompanhados is shorter: one sentence, a "Como funciona" expander, one line per model; the sites are on the model's sheet (N.183).
 ➕ ✅ The weekly summary's deals and drops show the Deal Score badge and the price, the old one struck through (N.184).
+➕ ✅ Each model's market card leads with the typical asking price, large, the middle half and range under it and the trend chart beside it (N.185).
 ➕ ✅ The bike's model is found by typing it in a search box, and a model picked from the sites' lists can be given its exact name ("CB650R" for the site's "CB" + 650) (N.171).
 ➕ ✅ A bike of one's own is picked from the whole catalog, followed or not, and editing it can change its model, which starts its monthly values again (N.170).
 ➕ ✅ A bike of one's own can have Honda's E-Clutch (the CB650R and CBR650R from 2024 on, every later year): a switch in the purchase form, on when the bike comes from an ad that names it; its value adds the model's E-Clutch premium, and its care sheet and guides follow the E-Clutch manual (clutch play with the ignition off, tyres, sprockets, pulling away in first) (N.168).

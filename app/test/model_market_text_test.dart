@@ -115,27 +115,46 @@ void main() {
     });
   });
 
+  group('priceHeadline', () {
+    test('the median, then the middle half and the range (N.185)', () {
+      expect(priceHeadline(spread()), (
+        median: Formatters.price(7000),
+        spread:
+            'Metade entre ${Formatters.price(6000)} e '
+            '${Formatters.price(8000)} · de ${Formatters.price(5000)} a '
+            '${Formatters.price(9500)}',
+      ));
+      expect(
+        priceHeadline(spread(), language: AppLanguage.english)?.spread,
+        'Half between ${Formatters.price(6000, language: AppLanguage.english)} '
+        'and ${Formatters.price(8000, language: AppLanguage.english)} · from '
+        '${Formatters.price(5000, language: AppLanguage.english)} to '
+        '${Formatters.price(9500, language: AppLanguage.english)}',
+      );
+    });
+
+    test('no headline with too few listings or none', () {
+      expect(priceHeadline(spread(count: 4)), isNull);
+      expect(priceHeadline(null), isNull);
+      expect(priceHeadline(spread(count: 5)), isNotNull);
+    });
+  });
+
   group('priceSpreadLines', () {
-    test('typical price, middle half, range and the typical bike', () {
+    test('the typical bike under the headline', () {
       expect(priceSpreadLines(spread()), [
-        'Preço pedido típico ${Formatters.price(7000)} '
-            '(metade entre ${Formatters.price(6000)} e '
-            '${Formatters.price(8000)})',
-        'De ${Formatters.price(5000)} a ${Formatters.price(9500)}',
         'A mota típica é de 2020, com ${Formatters.mileage(15000)}',
       ]);
     });
 
     test('the typical bike leaves out what is unknown', () {
-      expect(
-        priceSpreadLines(spread(mileage: null)).last,
+      expect(priceSpreadLines(spread(mileage: null)), [
         'A mota típica é de 2020',
-      );
-      expect(
-        priceSpreadLines(spread(year: null)).last,
+      ]);
+      expect(priceSpreadLines(spread(year: null)), [
         'A mota típica tem ${Formatters.mileage(15000)}',
-      );
-      expect(priceSpreadLines(spread(year: null, mileage: null)), hasLength(2));
+      ]);
+      expect(priceSpreadLines(spread(year: null, mileage: null)), isEmpty);
     });
 
     test('few listings are not presented as a typical price', () {
@@ -145,7 +164,6 @@ void main() {
       expect(priceSpreadLines(spread(count: 1)), [
         'Preços pedidos: ainda poucos dados (1 anúncio)',
       ]);
-      expect(priceSpreadLines(spread(count: 5)), hasLength(3));
     });
 
     test('no live listing with a price', () {

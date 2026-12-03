@@ -19,7 +19,28 @@ List<ModelMarket> byMedianPrice(List<ModelMarket> models) {
   return sorted;
 }
 
-/// The asking-price lines of a model in the comparison.
+/// The figure a market card leads with (N.185): the median asking price,
+/// large, and under it the middle half and the range. Null with too few
+/// listings, when [priceSpreadLines] says so instead.
+({String median, String spread})? priceHeadline(
+  PriceSpread? p, {
+  AppLanguage language = .portuguese,
+}) {
+  if (p == null || p.count < minMarketData) return null;
+  String price(double value) => Formatters.price(value, language: language);
+  return (
+    median: price(p.median),
+    spread: language.messages.middleHalfAndRange(
+      p25: price(p.p25),
+      p75: price(p.p75),
+      min: price(p.min),
+      max: price(p.max),
+    ),
+  );
+}
+
+/// The asking-price lines under a card's [priceHeadline]: the typical
+/// bike, or why there is no headline (no prices, too few listings).
 List<String> priceSpreadLines(
   PriceSpread? p, {
   AppLanguage language = .portuguese,
@@ -29,7 +50,6 @@ List<String> priceSpreadLines(
     return [language.messages.askingPricesFewData(count: p.count)];
   }
 
-  String price(double value) => Formatters.price(value, language: language);
   final year = p.medianYear;
   final km = p.medianMileage == null
       ? null
@@ -45,15 +65,7 @@ List<String> priceSpreadLines(
       km: km,
     ),
   };
-  return [
-    language.messages.typicalAskingPrice(
-      median: price(p.median),
-      p25: price(p.p25),
-      p75: price(p.p75),
-    ),
-    language.messages.fromTo(from: price(p.min), to: price(p.max)),
-    ?typical,
-  ];
+  return [?typical];
 }
 
 /// How many weeks back a price trend is measured, at most.

@@ -1560,17 +1560,24 @@
       }
     }
   },
-  "typicalAskingPrice": "Preço pedido típico {median} (metade entre {p25} e {p75})",
-  "@typicalAskingPrice": {
-    "description": "Interface text in model_market_text, priceSpreadLines.",
+  "typicalAskingPriceLabel": "Preço pedido típico",
+  "@typicalAskingPriceLabel": {
+    "description": "Over the median asking price that leads a market card (N.185)."
+  },
+  "middleHalfAndRange": "Metade entre {p25} e {p75} · de {min} a {max}",
+  "@middleHalfAndRange": {
+    "description": "Under the median asking price on a market card: the middle half, then the range (N.185).",
     "placeholders": {
-      "median": {
-        "type": "String"
-      },
       "p25": {
         "type": "String"
       },
       "p75": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
         "type": "String"
       }
     }
