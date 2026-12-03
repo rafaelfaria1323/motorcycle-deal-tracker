@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/usage/domain/usage_feature.dart';
@@ -98,6 +100,25 @@ void main() {
         {'compare': 2},
       ]);
       tracker.dispose();
+    });
+
+    test('an account change drops the counts not sent', () async {
+      final repository = _Repository();
+      final changes = StreamController<void>();
+      final tracker = UsageTracker(
+        repository,
+        interval: const Duration(hours: 1),
+        accountChanges: changes.stream,
+      )..count(UsageFeature.deals);
+      changes.add(null);
+      await Future<void>.delayed(Duration.zero);
+      tracker.count(UsageFeature.alerts);
+      await tracker.flush();
+      expect(repository.batches, [
+        {'alerts': 1},
+      ]);
+      tracker.dispose();
+      await changes.close();
     });
 
     test('a return to the same address counts again after another', () async {

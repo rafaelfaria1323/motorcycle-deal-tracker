@@ -149,7 +149,12 @@ void configureDependencies(SharedPreferences preferences) {
       () => SupabaseUsageRepository(getIt<SupabaseClient>()),
     )
     ..registerLazySingleton(
-      () => UsageTracker(getIt<UsageRepository>()),
+      () => UsageTracker(
+        getIt<UsageRepository>(),
+        accountChanges: getIt<SessionCubit>().stream
+            .map((session) => session.userId)
+            .distinct(),
+      ),
       dispose: (tracker) => tracker.dispose(),
     )
     ..registerLazySingleton<GithubTokenRepository>(

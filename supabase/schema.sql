@@ -5729,25 +5729,36 @@ CREATE FUNCTION public.record_feature_usage(p_uses jsonb) RETURNS void
 declare
   v_uid uuid := auth.uid();
   v_today date := (now() at time zone 'Europe/Lisbon')::date;
+  v_room integer;
 begin
   if v_uid is null or p_uses is null or jsonb_typeof(p_uses) <> 'object' then
     return;
   end if;
+  v_room := 60 - (select count(*) from public.feature_usage f
+                  where f.user_id = v_uid and f.day = v_today);
   insert into public.feature_usage (user_id, day, feature, uses)
   select v_uid, v_today, e.key, least((e.value)::integer, 500)
   from (
-    select j.key, j.value
-    from jsonb_each_text(p_uses) j
-    where j.key ~ '^[a-z][a-z0-9_]{1,39}$'
-      and j.value ~ '^[0-9]{1,6}$'
-      and (j.value)::integer > 0
-    order by j.key
-    limit 40
+    select b.key, b.value,
+           b.known, row_number() over (partition by b.known order by b.key) as n
+    from (
+      select j.key, j.value,
+             exists (select 1 from public.feature_usage f
+                     where f.user_id = v_uid and f.day = v_today
+                       and f.feature = j.key) as known
+      from jsonb_each_text(p_uses) j
+      where j.key ~ '^[a-z][a-z0-9_]{1,39}$'
+        and j.value ~ '^[0-9]{1,6}$'
+        and (j.value)::integer > 0
+      order by j.key
+      limit 40
+    ) b
   ) e
+  where e.known or e.n <= v_room
   on conflict (user_id, day, feature) do update
     set uses = least(public.feature_usage.uses + excluded.uses, 100000);
   delete from public.feature_usage
-  where user_id = v_uid and day < v_today - interval '13 months';
+  where user_id = v_uid and day < v_today - 90;
 end;
 $_$;
 

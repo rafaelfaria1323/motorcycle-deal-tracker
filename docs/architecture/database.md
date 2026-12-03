@@ -124,7 +124,8 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   feature, uses; RLS, no API access) is written only by
   `record_feature_usage(jsonb)` (authenticated, the caller's own counts:
   names `^[a-z][a-z0-9_]{1,39}$`, at most 40 a batch, 500 uses each,
-  100 000 a day; the caller's rows older than 13 months go) and read only
+  100 000 a day, 60 features an account a day; the caller's rows older
+  than 90 days go) and read only
   by `usage_report()` (admins, `require_admin`): accounts (not anonymous),
   active in the last 7 and 30 days, anonymous visitors in 30, sessions per
   day over 30 days and each feature's uses (7 and 30 days) and accounts.

@@ -7,13 +7,13 @@ insert into auth.users (id, email, is_anonymous) values
   ('00000000-0000-0000-0000-0000000000c1', null, true);
 insert into public.app_admins (user_id) values ('00000000-0000-0000-0000-0000000000a1');
 
--- Older rows: the friend a week ago, the owner 20 months ago (pruned on
+-- Older rows: the friend 10 days ago, the owner 100 days ago (pruned on
 -- the owner's next batch).
 insert into public.feature_usage (user_id, day, feature, uses) values
   ('00000000-0000-0000-0000-0000000000b1',
    (now() at time zone 'Europe/Lisbon')::date - 10, 'ad_offer', 4),
   ('00000000-0000-0000-0000-0000000000a1',
-   (now() at time zone 'Europe/Lisbon')::date - interval '20 months', 'ad_offer', 9);
+   (now() at time zone 'Europe/Lisbon')::date - 100, 'ad_offer', 9);
 
 set local role authenticated;
 set local test.jwt = '{"is_anonymous": false}';
@@ -81,9 +81,34 @@ begin
           where user_id = '00000000-0000-0000-0000-0000000000b1'
             and feature = 'app_open') = 3, 'batches add up';
   assert not exists (select 1 from public.feature_usage
-                     where day < (now() at time zone 'Europe/Lisbon')::date - interval '13 months'),
-    'the caller''s rows older than 13 months go';
+                     where day < (now() at time zone 'Europe/Lisbon')::date - 90),
+    'the caller''s rows older than 90 days go';
   assert not has_table_privilege('authenticated', 'public.feature_usage', 'select');
   assert not has_function_privilege('anon', 'public.record_feature_usage(jsonb)', 'execute');
   assert not has_function_privilege('anon', 'public.usage_report()', 'execute');
+end $$;
+
+-- An account keeps at most 60 features a day: more new names are
+-- dropped, the ones it already has still add up.
+set local role authenticated;
+set local test.jwt = '{"is_anonymous": true}';
+set local test.uid = '00000000-0000-0000-0000-0000000000c1';
+do $$
+begin
+  for i in 1..3 loop
+    perform public.record_feature_usage(
+      (select jsonb_object_agg('made_up_' || (i * 100 + g), 1)
+       from generate_series(1, 40) g));
+  end loop;
+  perform public.record_feature_usage('{"app_open": 4}');
+end $$;
+reset role;
+do $$
+begin
+  assert (select count(*) from public.feature_usage
+          where user_id = '00000000-0000-0000-0000-0000000000c1') = 60,
+    'at most 60 features a day';
+  assert (select uses from public.feature_usage
+          where user_id = '00000000-0000-0000-0000-0000000000c1'
+            and feature = 'app_open') = 5, 'a known feature still adds up';
 end $$;

@@ -6,11 +6,19 @@ import 'usage_repository.dart';
 /// Counts the screens and tools used in this session and sends the counts
 /// in small batches (16.6, N.193): at most once a [interval], and when the
 /// app leaves the screen. Nothing else is sent: no ad, no address, no
-/// device, no third-party script or cookie.
+/// device, no third-party script or cookie. Each event of
+/// [accountChanges] (the session's account changed) drops the counts not
+/// sent yet: they would otherwise be filed under the next account.
 class UsageTracker(
   final UsageRepository _repository, {
   final Duration interval = const Duration(minutes: 1),
+  Stream<void>? accountChanges,
 }) {
+  this {
+    _accounts = accountChanges?.listen((_) => _pending.clear());
+  }
+
+  StreamSubscription<void>? _accounts;
   final _pending = <String, int>{};
   Timer? _timer;
   Future<void>? _sending;
@@ -63,5 +71,8 @@ class UsageTracker(
     }
   }
 
-  void dispose() => _timer?.cancel();
+  void dispose() {
+    _timer?.cancel();
+    unawaited(_accounts?.cancel());
+  }
 }

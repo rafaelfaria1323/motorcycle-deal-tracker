@@ -1657,7 +1657,7 @@
   "shareLinkConfirmMessage": "Whoever sent you the link will then see your account's email.",
   "usage": "Usage",
   "usageSubtitle": "Which screens and tools are used, without trackers",
-  "usageIntro": "Only numbers per account and day, never which ad, search or address; kept for 13 months. No third-party scripts or cookies.",
+  "usageIntro": "Only numbers per account and day, never which ad, search or address; kept for 90 days. No third-party scripts or cookies.",
   "usageAccounts": "Accounts",
   "usageActive7": "Active in the last 7 days",
   "usageActive30": "Active in the last 30 days",
