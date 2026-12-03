@@ -471,7 +471,7 @@
   "weeklySummaryNoneYet": "The first arrives on Monday morning. You can request one now.",
   "newByModel": "New: {byModel}",
   "bestDeals": "Best deals",
-  "activeListingsWithRiskBelow50OrderedBy": "Active listings with risk below 50, ordered by score.",
+  "lowestRiskActiveListingsByScore": "The active listings with the lowest risk, by score.",
   "largestDrops": "Largest drops",
   "siteDropLine": "According to {site}, the price was previously {price} (down {pct} so far), before we started tracking this listing.",
   "firstSeenOn": "First seen on {date}",

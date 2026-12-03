@@ -2943,8 +2943,8 @@
   "@bestDeals": {
     "description": "Interface text in weekly_summary_page, build."
   },
-  "activeListingsWithRiskBelow50OrderedBy": "Anúncios ativos com risco abaixo de 50, pela Pontuação.",
-  "@activeListingsWithRiskBelow50OrderedBy": {
+  "lowestRiskActiveListingsByScore": "Os anúncios ativos de menor risco, pela Pontuação.",
+  "@lowestRiskActiveListingsByScore": {
     "description": "Interface text in weekly_summary_page, build."
   },
   "largestDrops": "Maiores baixas",
