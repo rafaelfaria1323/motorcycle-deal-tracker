@@ -133,10 +133,10 @@ class const _Table({
               ],
               // What nobody's ad says, named once instead of rows of dashes
               // (N.189).
-              if (unknown.isNotEmpty) ...[
+              if (unknownRowsText(unknown) case final rows?) ...[
                 const Divider(height: 16),
                 Text(
-                  context.strings.compareNoData(unknown.join(', ')),
+                  context.strings.compareNoData(rows: rows),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

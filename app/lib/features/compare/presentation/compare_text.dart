@@ -42,6 +42,11 @@ const unknownValue = '—';
   ],
 );
 
+/// The unknown rows' labels as one list to name ("Pontuação, Extras"),
+/// or null when every row has a value somewhere (N.189).
+String? unknownRowsText(List<String> labels) =>
+    labels.isEmpty ? null : labels.join(', ');
+
 bool _allUnknown(CompareRow row) => row.values.every((v) => v == unknownValue);
 
 /// The risk as its level and figure: "Baixo (18)" (N.189).
@@ -68,9 +73,9 @@ double? belowMarketPct(Listing l) =>
     (l.scoreBreakdown?['pct_below_market'] as num?)?.toDouble();
 
 String _marketText(Listing l, {AppLanguage language = .portuguese}) =>
-    marketPositionText(belowMarketPct(l), language: language) ?? '—';
+    marketPositionText(belowMarketPct(l), language: language) ?? unknownValue;
 
-String _or(Object? value) => value == null ? '—' : '$value';
+String _or(Object? value) => value == null ? unknownValue : '$value';
 
 /// The rows of the comparison, in reading order: what decides first.
 List<CompareRow> compareRows(
@@ -134,7 +139,7 @@ List<CompareRow> compareRows(
       language.messages.priceDrop,
       (l) => l.hasPriceChanged && l.priceChange! < 0
           ? '−${Formatters.price(-l.priceChange!, language: language)}'
-          : '—',
+          : unknownValue,
     ),
     row(
       language.messages.registeredOwners,
@@ -146,7 +151,7 @@ List<CompareRow> compareRows(
       (l) => switch (l.serviceBook) {
         true => language.messages.complete,
         false => language.messages.no,
-        null => '—',
+        null => unknownValue,
       },
       score: (l) => switch (l.serviceBook) {
         true => 1,
@@ -157,12 +162,12 @@ List<CompareRow> compareRows(
     ),
     row(
       language.messages.extras,
-      (l) => extrasText(l.scoreBreakdown, language: language) ?? '—',
+      (l) => extrasText(l.scoreBreakdown, language: language) ?? unknownValue,
       score: (l) => (l.scoreBreakdown?['extras'] as List?)?.length,
       higherIsBetter: true,
     ),
     ..._specRows(listings, row, language),
-    row(language.messages.locationLabel, (l) => l.location ?? '—'),
+    row(language.messages.locationLabel, (l) => l.location ?? unknownValue),
     row(
       language.messages.seller,
       (l) => l.sellerType.label(language: language),
@@ -174,7 +179,7 @@ List<CompareRow> compareRows(
     row(
       language.messages.firstSeen,
       (l) => l.firstSeenAt == null
-          ? '—'
+          ? unknownValue
           : Formatters.daysAgo(l.firstSeenAt!, now: now, language: language),
     ),
   ];
@@ -198,7 +203,7 @@ List<CompareRow> _specRows(
 ) {
   final m = language.messages;
   String decimal(num? value, String unit) => value == null
-      ? '—'
+      ? unknownValue
       : '${Formatters.decimal(value.toDouble(), decimals: value % 1 == 0 ? 0 : 1, language: language)} $unit';
   double? fuel(Listing l) => l.maintenance?.fuelPer100Km;
   int? range(Listing l) => rangeKm(l.specs?.tankLitres, fuel(l));
@@ -209,7 +214,7 @@ List<CompareRow> _specRows(
           (l) => l.specs?.powerKw,
           (l) => switch (l.specs?.powerKw) {
             final kw? => powerText(kw, language: language),
-            null => '—',
+            null => unknownValue,
           },
           true,
         ),
@@ -237,7 +242,7 @@ List<CompareRow> _specRows(
           range,
           (l) => switch (range(l)) {
             final km? => Formatters.mileage(km, language: language),
-            null => '—',
+            null => unknownValue,
           },
           true,
         ),

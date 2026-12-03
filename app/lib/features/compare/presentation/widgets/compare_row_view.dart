@@ -33,7 +33,14 @@ class const CompareRowView(final CompareRow row, {super.key})
                 child: Row(
                   children: [
                     if (row.dealScores.elementAtOrNull(i) case final score?)
-                      DealScoreBadge(score: score)
+                      // Scaled down rather than overflowing three narrow
+                      // columns with enlarged text.
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: DealScoreBadge(score: score),
+                        ),
+                      )
                     else
                       Flexible(
                         child: Text(

@@ -204,5 +204,7 @@ void main() {
     expect(unknown, containsAll(['Pontuação', 'Face ao mercado']));
     expect(unknown, isNot(contains('Ano')));
     expect(known.length + unknown.length, rows.length);
+    expect(unknownRowsText(['Pontuação', 'Extras']), 'Pontuação, Extras');
+    expect(unknownRowsText([]), isNull);
   });
 }
