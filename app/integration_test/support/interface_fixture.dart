@@ -314,9 +314,16 @@ class InterfaceFixture {
             child: ListingDetailPage(
               listingId: id,
               keepSection: state.extra == AppRoutes.fromList,
+              fromCheckAd: state.extra == AppRoutes.fromCheckAd,
             ),
           );
         },
+      ),
+      // "Avaliar um anúncio" needs the valuation's repositories: the tests
+      // only follow the way in (N.195).
+      GoRoute(
+        path: AppRoutes.checkAd,
+        builder: (_, _) => const Scaffold(body: Text(AppRoutes.checkAd)),
       ),
       GoRoute(
         path: AppRoutes.comparePath,

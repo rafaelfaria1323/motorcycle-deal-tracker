@@ -54,7 +54,7 @@ migration; an unavailable table is reported as a preference load/save error.
 Screen names below use the Portuguese labels; English provides the same screens.
 
 - **Ofertas:** listings of your models (from your years; every collected model while
-  you follow none, N.159; a newcomer first answers licence, budget and district and sees the best deals at once, N.194), sorted by Deal Score (or
+  you follow none, N.159; a newcomer first answers licence, budget and district and sees the best deals at once, N.194; otherwise it opens with "Avaliar um anúncio", whose ad opens with its report ready to send, N.195), sorted by Deal Score (or
   newest, cheapest, most expensive, nearest), with filters shown as chips
   (including several models at once, picked by brand, e.g. two of the
   Hondas; year and price from and to; the district, picked from the

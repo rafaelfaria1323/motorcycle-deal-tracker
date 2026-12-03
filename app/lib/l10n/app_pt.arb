@@ -9489,5 +9489,13 @@
   "usageFirstMinute": "Primeiras perguntas",
   "@usageFirstMinute": {
     "description": "Interface text in usage_text / UsagePage: the admins' usage counts without trackers (16.6, N.193)."
+  },
+  "checkAdAnotherTitle": "Tem outro anúncio em vista?",
+  "@checkAdAnotherTitle": {
+    "description": "Interface text in CheckAnotherAdCard: an ad opened by a shared link offers to check another (N.195)."
+  },
+  "checkAdAnotherBody": "Cole o link de um anúncio do OLX ou do Standvirtual: dizemos se é bom negócio e quanto oferecer.",
+  "@checkAdAnotherBody": {
+    "description": "Interface text in CheckAnotherAdCard: an ad opened by a shared link offers to check another (N.195)."
   }
 }
