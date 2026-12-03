@@ -7,7 +7,7 @@ Future<bool> confirmDelete(
   required String title,
   required String message,
 
-  /// The red button's label; "Apagar" unless the action is another one
+  /// The red button's label; "Eliminar" unless the action is another one
   /// that can't be undone, such as leaving a shared list (N.191).
   String? confirmLabel,
 }) async {

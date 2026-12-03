@@ -19,7 +19,7 @@ import '../widgets/favourite_widgets.dart';
 /// `/shared-favourites?owner=…`, pushed): each ad with its owner's note,
 /// visit and checklist. The star on a card is this account's own, as on
 /// every list of ads. The bar says "Lista partilhada" with the owner's
-/// email on a line under it; "Deixar de ver", in the ⋯ menu, stops seeing
+/// email on a line under it; "Deixar de ver", in its menu, stops seeing
 /// the list once confirmed, since only a new link brings it back (N.191).
 class const SharedFavouritesPage({required final String ownerId, super.key})
     extends StatefulWidget {
@@ -107,7 +107,12 @@ class _SharedFavouritesPageState extends State<SharedFavouritesPage> {
           title: Text(context.strings.sharedListTitle),
           // The owner's email is often too long for the title: its own
           // line under the bar (N.191).
-          bottom: email == null ? null : _OwnerLine(email: email),
+          bottom: email == null
+              ? null
+              : _OwnerLine(
+                  email: email,
+                  scaler: MediaQuery.textScalerOf(context),
+                ),
           actions: [
             if (data != null && email != null) ...[
               if (data.favourites.isNotEmpty)
@@ -169,11 +174,14 @@ class const _SharedList({required final List<Favourite> favourites})
 }
 
 /// "Favoritos de ana@exemplo.pt" under the bar, muted (N.191).
-class const _OwnerLine({required final String email})
-    extends StatelessWidget
-    implements PreferredSizeWidget {
+class const _OwnerLine({
+  required final String email,
+
+  /// The page's text scale: the bar makes room for the line at any size.
+  required final TextScaler scaler,
+}) extends StatelessWidget implements PreferredSizeWidget {
   @override
-  Size get preferredSize => const Size.fromHeight(28);
+  Size get preferredSize => Size.fromHeight(8 + scaler.scale(24));
 
   @override
   Widget build(BuildContext context) {
