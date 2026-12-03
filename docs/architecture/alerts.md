@@ -151,6 +151,7 @@ Shared list (16.11): Favoritos' menu (`FavouritesMenu`,
 `favourite_sharing.dart`) "Partilhar a lista" makes a link
 (`share_favourites`, `/#/share?code=…`, `AcceptSharePage`, which asks
 before accepting, since the owner then sees the viewer's email, N.153;
+a short question with the email as its message, N.192;
 14 days, once)
 for one more account (`favourite_shares`, one row per owner, RLS without
 policies, no API access; `accept_favourite_share`, `my_favourite_share`,

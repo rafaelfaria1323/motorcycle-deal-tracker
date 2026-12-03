@@ -1407,7 +1407,7 @@
   "couldNotLoadSharedList": "Couldn't load the list.",
   "sharedListTitle": "Shared list",
   "signInToSeeSharedList": "Sign in to your account to see this list (More › Account).",
-  "shareLinkConfirm": "Do you want to see this list? Whoever sent you the link will then see your account's email.",
+  "shareLinkConfirm": "See this shared list?",
   "showSharedList": "See the list",
   "shareLinkUnavailable": "This link has been used, has expired or doesn't exist. Ask for a new one.",
   "shareLinkOwn": "This is your own list.",
@@ -1653,5 +1653,6 @@
   "daysOnSale": "{count, plural, =1{1 day on sale} other{{count} days on sale}}",
   "dealerGoneAdsSummary": "Their last price and how long they were on sale",
   "leaveSharedListTitle": "Stop seeing this list?",
-  "leaveSharedListMessage": "To see it again, you will need a new link."
+  "leaveSharedListMessage": "To see it again, you will need a new link.",
+  "shareLinkConfirmMessage": "Whoever sent you the link will then see your account's email."
 }

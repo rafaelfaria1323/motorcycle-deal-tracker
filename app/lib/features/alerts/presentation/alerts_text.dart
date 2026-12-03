@@ -98,6 +98,33 @@ String alertFactsLine(Listing listing, {AppLanguage language = .portuguese}) =>
       if (listing.engineCc case final cc?) '$cc cc',
     ].join(' · ');
 
+/// How much a reduction or a rise moved the price, as a share of the old
+/// one ("−8 %", "+15 %"), shown after the prices in the positive or
+/// negative colour ([drop]); the euros are in the alert's tag (N.192).
+/// Null for other alerts, a missing or placeholder price, or no move.
+({String text, bool drop})? alertPriceChange(
+  ListingAlert alert, {
+  AppLanguage language = .portuguese,
+}) {
+  final (old, current) = (alert.oldPrice, alert.newPrice);
+  if (alert.type != AlertType.priceReduction &&
+      alert.type != AlertType.priceIncrease) {
+    return null;
+  }
+  if (old == null || current == null) return null;
+  if (old < minRealPrice || current < minRealPrice || old == current) {
+    return null;
+  }
+  final pct = (current - old).abs() / old * 100;
+  final drop = current < old;
+  final text = Formatters.percent(
+    pct,
+    decimals: pct < 1 ? 1 : 0,
+    language: language,
+  );
+  return (text: '${drop ? '−' : '+'}$text', drop: drop);
+}
+
 /// The card's prices: [before] struck out for a reduction ("7 000 €"),
 /// then the price now, with the earlier ad's price or the person's target
 /// beside it when the alert is about one of them.

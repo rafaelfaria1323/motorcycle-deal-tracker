@@ -164,7 +164,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
     the reasons say how the dealer scored; "Ver os anúncios do stand"
     opens its page: every ad of it we have seen, for sale first, then
     the ones gone as compact rows with their last price and days on sale
-    under one closed heading), and "O que as fotos podem
+    under one closed heading; with none, "Ver ofertas", N.192), and "O que as fotos podem
     mostrar": a free image model's hints of damage in the photos, and
     "Parecida com fotos marcadas como problema" once the admins' marks
     trained a classifier (a tap opens the photo; never part of a score).
@@ -232,7 +232,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
   them (empty, "Ver pesquisas" and when the next collection runs, N.180); the tab also shows the unread count. Each alert is a card (UI.4):
   the ad's photo with its site and an unread dot, the kind in its colour
   ("BAIXA DE PREÇO (-600 €)") and the time, the bike, its place, mileage
-  and engine size, the prices (the earlier one struck out) with the Deal
+  and engine size, the prices (the earlier one struck out) and, for a drop
+  or a rise, its share in green or red ("−8 %", N.192) with the Deal
   Score, and the saved search that sent it; a removed ad is greyed out. Swipe left to confirm deletion, or
   right to edit the saved search that created the alert; the same actions
   are in its options menu. Without a source search, only deletion is

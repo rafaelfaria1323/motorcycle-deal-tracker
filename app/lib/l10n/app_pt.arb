@@ -8109,7 +8109,7 @@
   "@signInToSeeSharedList": {
     "description": "Interface text for shared favourites and their export (16.11)."
   },
-  "shareLinkConfirm": "Quer ver esta lista? Quem lhe enviou a ligação passa a ver o email da sua conta.",
+  "shareLinkConfirm": "Ver esta lista partilhada?",
   "@shareLinkConfirm": {
     "description": "Interface text for shared favourites: asked before a shared list's link is accepted (N.153)."
   },
@@ -9353,5 +9353,9 @@
   "leaveSharedListMessage": "Para voltar a vê-la, precisa de uma ligação nova.",
   "@leaveSharedListMessage": {
     "description": "The confirmation before leaving a shared favourites list: what it takes to see it again (N.191)."
+  },
+  "shareLinkConfirmMessage": "Quem lhe enviou a ligação passa a ver o email da sua conta.",
+  "@shareLinkConfirmMessage": {
+    "description": "Interface text for shared favourites: under the question asked before a shared list's link is accepted, what accepting shows its owner (N.192)."
   }
 }

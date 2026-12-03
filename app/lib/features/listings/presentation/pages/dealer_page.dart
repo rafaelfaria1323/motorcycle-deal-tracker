@@ -72,6 +72,9 @@ class _DealerPageState extends State<DealerPage> {
             return StateMessage(
               icon: Icons.storefront_outlined,
               title: context.strings.noAdsOfThisDealer,
+              // Somewhere to go from an empty page (N.192).
+              actionLabel: context.strings.viewDeals,
+              onAction: () => context.go(AppRoutes.deals),
             );
           }
           return _DealerAds(figures: data.figures, ads: data.ads);
