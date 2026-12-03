@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_brand.dart';
 import '../../../../core/widgets/state_message.dart';
 import '../../../collector_status/presentation/collection_text.dart';
 import '../../../compare/presentation/widgets/compare_fab.dart';
+import '../../../valuation/presentation/widgets/check_ad_entry.dart';
 import '../../domain/entities/listing_card_preferences.dart';
 import '../../domain/entities/listing_filters.dart';
 import '../cubit/first_minute_cubit.dart';
@@ -38,6 +39,9 @@ class const DashboardPage({super.key}) extends StatelessWidget {
                 ),
               )
             : Text(context.strings.deals),
+        // "Avaliar um anúncio", Ofertas' first action (N.195): in the bar,
+        // so the first ad keeps its place near the top.
+        actions: const [CheckAdEntry(), SizedBox(width: 8)],
       ),
       body: _OffersScroll(
         builder: (context, scroll) => BlocBuilder<ListingsCubit, ListingsState>(

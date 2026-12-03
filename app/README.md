@@ -54,7 +54,7 @@ migration; an unavailable table is reported as a preference load/save error.
 Screen names below use the Portuguese labels; English provides the same screens.
 
 - **Ofertas:** listings of your models (from your years; every collected model while
-  you follow none, N.159; a newcomer first answers licence, budget and district and sees the best deals at once, N.194), sorted by Deal Score (or
+  you follow none, N.159; a newcomer first answers licence, budget and district and sees the best deals at once, N.194; its top bar carries "Avaliar anúncio", whose ad opens with its report ready to send, N.195), sorted by Deal Score (or
   newest, cheapest, most expensive, nearest), with filters shown as chips
   (including several models at once, picked by brand, e.g. two of the
   Hondas; year and price from and to; the district, picked from the
@@ -150,8 +150,10 @@ Screen names below use the Portuguese labels; English provides the same screens.
   Below, four parts picked using scrollable tabs (an ad opened from
   Ofertas, Favoritos, the comparison or another ad opens on the part
   last read; from a notification, an alert or a shared link, on
-  Avaliação):
-  - **Avaliação:** why this score (the reasons and the risk), how it
+  Avaliação; by a link, a visitor without an account also gets "Tem outro
+  anúncio em vista?" at its end, N.195):
+  - **Avaliação:** opened from "Avaliar um anúncio", first the ad's
+    report ready to send (then not on Negociar, N.195); then why this score (the reasons and the risk), how it
     was worked out ("Cálculo da pontuação": each part's score, weight
     and points, the weighted average, the equipment bonus, any cap), the EU
     recalls of the model that may cover this bike's year ("Recolhas na

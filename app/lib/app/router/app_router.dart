@@ -90,6 +90,7 @@ final appRouter = GoRouter(
                       child: ListingDetailPage(
                         listingId: id,
                         keepSection: state.extra == AppRoutes.fromList,
+                        fromCheckAd: state.extra == AppRoutes.fromCheckAd,
                       ),
                     );
                   },

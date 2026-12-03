@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/auth/session_cubit.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/section_card.dart';
@@ -40,6 +41,7 @@ import '../widgets/listing_status_cards.dart';
 import '../widgets/new_price_card.dart';
 import '../widgets/offer_card.dart';
 import '../../../valuation/presentation/widgets/bought_this_card.dart';
+import '../../../valuation/presentation/widgets/check_ad_entry.dart';
 import '../widgets/photo_gallery.dart';
 import '../widgets/photo_hints_card.dart';
 import '../widgets/recalls_card.dart';
@@ -57,6 +59,10 @@ class const ListingDetailPage({
   /// part last read. Otherwise (a notification, an alert, a shared link)
   /// on Avaliação, about this bike.
   final bool keepSection = false,
+
+  /// Opened by "Avaliar um anúncio" ([AppRoutes.fromCheckAd], N.195): the
+  /// ad's report comes first on Avaliação, ready to send.
+  final bool fromCheckAd = false,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -121,6 +127,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
             .success => _Content(
               listing: state.listing!,
               keepSection: widget.keepSection,
+              fromCheckAd: widget.fromCheckAd,
               fullBleed: fullBleed,
               nameHidden: _nameHidden,
               overPhoto: _overPhoto,
@@ -194,6 +201,7 @@ enum _Section {
 class const _Content({
   required final Listing listing,
   required final bool keepSection,
+  required final bool fromCheckAd,
   required final bool fullBleed,
   required final ValueNotifier<bool> nameHidden,
   required final ValueNotifier<bool> overPhoto,
@@ -208,6 +216,13 @@ class _ContentState extends State<_Content> {
   static var _lastSection = _Section.verdict;
 
   late var _section = widget.keepSection ? _lastSection : _Section.verdict;
+
+  /// A visitor without an account who came by a link (not a list, not
+  /// "Avaliar um anúncio") is offered to check another ad (N.195).
+  late final _offerAnother =
+      !widget.keepSection &&
+      !widget.fromCheckAd &&
+      !getIt<SessionCubit>().state.signedIn;
   // Parts are built when first opened and then kept (offstage), so a
   // counter-offer being typed or a loaded chart survives switching.
   late final _opened = {_section};
@@ -291,6 +306,7 @@ class _ContentState extends State<_Content> {
     final description = listing.description;
     return switch (section) {
       _Section.verdict => [
+        if (widget.fromCheckAd) ListingReportCard(listing: listing),
         if (listing.dealScore == null)
           SectionCard(
             title: context.strings.whyThisScore,
@@ -303,6 +319,7 @@ class _ContentState extends State<_Content> {
         PhotoHintsCard(listing: listing),
         AlsoListedSection(listing: listing),
         DealerCard(listing: listing),
+        if (_offerAnother) const CheckAnotherAdCard(),
       ],
       _Section.negotiate => [
         OfferCard(listing: listing),
@@ -310,7 +327,7 @@ class _ContentState extends State<_Content> {
         FinancingCard(key: ValueKey(listing.id), listing: listing),
         SellerMessageCard(listing: listing),
         ViewingChecklistCard(listing: listing),
-        ListingReportCard(listing: listing),
+        if (!widget.fromCheckAd) ListingReportCard(listing: listing),
         BoughtThisCard(listing: listing),
       ],
       _Section.market => [

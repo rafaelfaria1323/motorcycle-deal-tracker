@@ -215,6 +215,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ Accepting a shared list asks a short question with the email consequence under it; an alert's drop or rise shows its share after the prices in green or red; an empty dealer page offers "Ver ofertas" (N.192).
 ➕ ✅ What is used, without trackers: each account's screens and tools counted per day as numbers only, and admins' "Utilização" page with accounts, active accounts, visitors, sessions per day and each feature's uses (16.6, N.193).
 ➕ ✅ The first minute: a new visitor answers licence, budget and district and sees the best deals at once, from the ads already collected (N.194).
+➕ ✅ "Avaliar um anúncio" is in Ofertas' top bar, a checked ad opens with its report ready to send, and a visitor who came by a shared ad is offered to check another (N.195).
 ➕ ✅ The bike's model is found by typing it in a search box, and a model picked from the sites' lists can be given its exact name ("CB650R" for the site's "CB" + 650) (N.171).
 ➕ ✅ A bike of one's own is picked from the whole catalog, followed or not, and editing it can change its model, which starts its monthly values again (N.170).
 ➕ ✅ A bike of one's own can have Honda's E-Clutch (the CB650R and CBR650R from 2024 on, every later year): a switch in the purchase form, on when the bike comes from an ad that names it; its value adds the model's E-Clutch premium, and its care sheet and guides follow the E-Clutch manual (clutch play with the ignition off, tyres, sprockets, pulling away in first) (N.168).

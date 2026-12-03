@@ -396,7 +396,12 @@ class _BikeValuePageState extends State<BikeValuePage> {
   /// an ad check whose ad was found opens the ad.
   void _show(BikeValueRequest request) {
     if (request.adListingId case final listing? when !request.waiting) {
-      unawaited(context.push(AppRoutes.listingDetail(listing)));
+      unawaited(
+        context.push(
+          AppRoutes.listingDetail(listing),
+          extra: AppRoutes.fromCheckAd,
+        ),
+      );
       return;
     }
     if (request.adUrl case final url?) _link.text = url;
@@ -513,7 +518,14 @@ class _BikeValuePageState extends State<BikeValuePage> {
       waiting = false;
     }
     if (listing != null) {
-      if (mounted) unawaited(context.push(AppRoutes.listingDetail(listing)));
+      if (mounted) {
+        unawaited(
+          context.push(
+            AppRoutes.listingDetail(listing),
+            extra: AppRoutes.fromCheckAd,
+          ),
+        );
+      }
       return null;
     }
     return await loadBikeValue(

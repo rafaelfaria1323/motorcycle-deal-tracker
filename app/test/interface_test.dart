@@ -27,9 +27,12 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/listing_c
 import 'package:motorcycle_deal_tracker/features/listings/presentation/pages/listing_detail_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_viewer_args.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/deal_score_badge.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/dealer_card.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/first_minute_card.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_bottom_bar.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_card.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_header.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_report_card.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/photo_gallery.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/price_change_tag.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/price_history_section.dart';
@@ -37,6 +40,7 @@ import 'package:motorcycle_deal_tracker/features/settings/presentation/listing_c
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/pages/maintenance_guides_page.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/widgets/check_ad_entry.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../integration_test/support/interface_fixture.dart';
@@ -2284,6 +2288,90 @@ void main() {
     await tester.pumpAndSettle();
     await _reveal(tester, find.byType(TabBar));
     expect(section(), 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ofertas\' bar opens "Avaliar um anúncio" (N.195)', (
+    tester,
+  ) async {
+    final router = await _open(tester, InterfaceFixture(firstMinute: true));
+    final entry = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.widgetWithText(TextButton, 'Avaliar anúncio'),
+    );
+    expect(entry, findsOneWidget);
+    // Beside the newcomer's questions, not instead of them.
+    expect(find.byType(FirstMinuteCard), findsOneWidget);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRoutes.checkAd);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a narrow bar keeps the ad check as an icon (N.195)', (
+    tester,
+  ) async {
+    await _open(tester, InterfaceFixture(), size: const Size(320, 720));
+    expect(find.text('Avaliar anúncio'), findsNothing);
+    expect(find.byTooltip('Avaliar um anúncio'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a checked ad opens with its report, once (N.195)', (
+    tester,
+  ) async {
+    final router = await _open(tester, InterfaceFixture());
+    router.go(AppRoutes.checkAd);
+    await tester.pumpAndSettle();
+    unawaited(
+      router.push(
+        AppRoutes.listingDetail(interfaceListing(0).id),
+        extra: AppRoutes.fromCheckAd,
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Negociar is built only when opened: the report is on Avaliação.
+    await _reveal(tester, find.byType(TabBar));
+    final report = find.byType(ListingReportCard, skipOffstage: false);
+    expect(report, findsOneWidget);
+    expect(find.byType(CheckAnotherAdCard), findsNothing);
+    await tester.tap(find.text('Negociar'));
+    await tester.pumpAndSettle();
+    expect(report, findsOneWidget, reason: 'not built twice');
+    // The part last read outlives the page: leave it on Avaliação.
+    await tester.tap(find.text('Avaliação'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a shared ad offers a visitor to check another (N.195)', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      InterfaceFixture(),
+      location: AppRoutes.listingDetail(interfaceListing(0).id),
+    );
+    final another = find.byType(CheckAnotherAdCard);
+    await _reveal(tester, another);
+    await tester.tap(
+      find.descendant(of: another, matching: find.text('Avaliar um anúncio')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(AppRoutes.checkAd), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a signed-in account is not offered another ad check (N.195)', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      InterfaceFixture(signedIn: true),
+      location: AppRoutes.listingDetail(interfaceListing(0).id),
+    );
+    await _reveal(tester, find.byType(DealerCard));
+    expect(find.byType(CheckAnotherAdCard), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

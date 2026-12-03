@@ -31,6 +31,10 @@ abstract final class AppRoutes {
   /// notification, an alert, a shared link) it starts on Avaliação.
   static const fromList = 'list';
 
+  /// The `extra` of an ad opened by "Avaliar um anúncio" (N.195): its
+  /// report comes first, ready to send.
+  static const fromCheckAd = 'check-ad';
+
   /// A dealer's page (N.72), by the name its ads give.
   static String dealer(String name) =>
       '$dealerPath?name=${Uri.encodeQueryComponent(name)}';
