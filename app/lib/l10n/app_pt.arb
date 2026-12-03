@@ -2533,18 +2533,6 @@
   "@favourites": {
     "description": "Interface text in dashboard_page, build."
   },
-  "yourMotorcycleRadar": "O seu radar de motas",
-  "@yourMotorcycleRadar": {
-    "description": "Interface text in dashboard_page, build."
-  },
-  "yourNextBikeStartsHere": "A próxima mota começa aqui.",
-  "@yourNextBikeStartsHere": {
-    "description": "Interface text in dashboard_page, build."
-  },
-  "dealsIntro": "Compare o preço, conheça o histórico e escolha com confiança.",
-  "@dealsIntro": {
-    "description": "Interface text in dashboard_page, build."
-  },
   "removeFilter": "Remover filtro",
   "@removeFilter": {
     "description": "Interface text in dashboard_page, build."
@@ -2561,7 +2549,7 @@
   "@noListingsMatchTheseFilters": {
     "description": "Interface text in dashboard_page, build."
   },
-  "noListingsYet": "Ainda não há ofertas",
+  "noListingsYet": "Ainda não há anúncios",
   "@noListingsYet": {
     "description": "Interface text in dashboard_page, build."
   },
@@ -2569,8 +2557,8 @@
   "@tryWideningYourSearchCriteria": {
     "description": "Interface text in dashboard_page, build."
   },
-  "chooseModelsYouWantToFollowOrCome": "Escolha os modelos que quer acompanhar, ou volte depois da próxima recolha.",
-  "@chooseModelsYouWantToFollowOrCome": {
+  "followAModelAndItsAdsAppearHere": "Siga um modelo e os anúncios aparecem aqui depois da próxima recolha.",
+  "@followAModelAndItsAdsAppearHere": {
     "description": "Interface text in dashboard_page, build."
   },
   "clearFilters": "Limpar filtros",

@@ -9,6 +9,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/app_brand.dart';
 import '../../../../core/widgets/state_message.dart';
+import '../../../collector_status/presentation/collection_text.dart';
 import '../../../compare/presentation/widgets/compare_fab.dart';
 import '../../domain/entities/listing_card_preferences.dart';
 import '../../domain/entities/listing_filters.dart';
@@ -93,9 +94,7 @@ class const DashboardPage({super.key}) extends StatelessWidget {
                               : context.strings.noListingsYet,
                           message: state.filters.appliedCount > 0
                               ? context.strings.tryWideningYourSearchCriteria
-                              : context
-                                    .strings
-                                    .chooseModelsYouWantToFollowOrCome,
+                              : context.strings.followAModelAndItsAdsAppearHere,
                           actionLabel: state.filters.appliedCount > 0
                               ? context.strings.clearFilters
                               : context.strings.chooseModels,
@@ -108,6 +107,13 @@ class const DashboardPage({super.key}) extends StatelessWidget {
                                         .then((_) => cubit.load()),
                                   );
                                 },
+                          // When to look again (N.176).
+                          footnote: state.filters.appliedCount > 0
+                              ? null
+                              : nextCollectionText(
+                                  DateTime.now(),
+                                  language: context.language,
+                                ),
                         ),
                       )
                     else

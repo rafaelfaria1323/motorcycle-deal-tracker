@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/localization/localizations.dart';
-import '../../../../core/widgets/page_intro.dart';
 import '../../../saved_searches/domain/entities/saved_search.dart';
 import '../../../saved_searches/presentation/cubit/saved_searches_cubit.dart';
 import '../../../saved_searches/presentation/cubit/saved_searches_state.dart';
@@ -23,8 +22,10 @@ import '../dashboard_text.dart';
 import '../listing_labels.dart';
 import 'filters_sheet.dart';
 
-/// The top of Ofertas: the intro on an empty list, then Filtros, the sort
-/// and the count, then the chosen filters with "Guardar pesquisa".
+/// The top of Ofertas: Filtros, the sort and the count, then the chosen
+/// filters with "Guardar pesquisa". Nothing on an empty list without
+/// filters: there is nothing to sort, and the empty message below says
+/// what to do (N.176).
 class const DealsHeader({required final ListingsState state, super.key})
     extends StatelessWidget {
   Future<void> _openFilters(BuildContext context) async {
@@ -57,6 +58,11 @@ class const DealsHeader({required final ListingsState state, super.key})
 
   @override
   Widget build(BuildContext context) {
+    if (state.status == .success &&
+        state.listings.isEmpty &&
+        state.filters.appliedCount == 0) {
+      return const SizedBox.shrink();
+    }
     final cubit = context.read<ListingsCubit>();
     final chips = filterChips(
       state.filters,
@@ -66,18 +72,6 @@ class const DealsHeader({required final ListingsState state, super.key})
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Opened several times a day: the intro only welcomes an empty
-        // list, the ads start at once.
-        if (state.status == .success &&
-            state.listings.isEmpty &&
-            state.filters.appliedCount == 0) ...[
-          PageIntro(
-            eyebrow: context.strings.yourMotorcycleRadar,
-            title: context.strings.yourNextBikeStartsHere,
-            description: context.strings.dealsIntro,
-          ),
-          const SizedBox(height: 24),
-        ],
         _OffersToolbar(state: state, onFilters: () => _openFilters(context)),
         if (chips.isNotEmpty) ...[
           const SizedBox(height: 12),

@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Centered icon + title (+ message and action) for empty, error and
-/// not-found states.
+/// Centered icon + title (+ message, action and a small footnote under it)
+/// for empty, error and not-found states.
 class const StateMessage({
   required final IconData icon,
   required final String title,
   final String? message,
   final String? actionLabel,
   final VoidCallback? onAction,
+
+  /// A fact under the action, in small muted text: "Próxima recolha: hoje
+  /// às 14:00".
+  final String? footnote,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -72,6 +76,16 @@ class const StateMessage({
                       FilledButton(
                         onPressed: onAction,
                         child: Text(actionLabel!),
+                      ),
+                    ],
+                    if (footnote != null) ...[
+                      const SizedBox(height: 16),
+                      Text(
+                        footnote!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: muted,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
                     ],
                   ],

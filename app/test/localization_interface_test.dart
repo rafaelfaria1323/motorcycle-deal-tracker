@@ -58,7 +58,7 @@ void main() {
     tester,
   ) async {
     await _open(tester);
-    // Ofertas' toolbar, in English; the intro shows only on an empty list (F.3).
+    // Ofertas' toolbar, in English (F.3).
     expect(find.text('Filters'), findsOneWidget);
     expect(find.text('6 listings'), findsOneWidget);
     expect(find.text('Favourites'), findsWidgets);

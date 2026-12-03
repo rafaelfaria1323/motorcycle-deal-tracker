@@ -305,7 +305,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   **descending** unless told, so every `.order(` in the app and the
   collector says `ascending:` (`query_order_test.dart` in both).
 - Interface: shared wordmark (`core/widgets/app_brand.dart`) and editorial
-  page heading (`page_intro.dart`; Ofertas shows it only on an empty list);
+  page heading (`page_intro.dart`; not on Ofertas, whose empty list shows
+  only the empty message, with no Filtros or sort, and the next collection
+  under its button: `StateMessage.footnote`, N.176);
   labelled filter, sort, save and comparison actions. Ofertas' header is
   one row (Filtros, the sort, the count; F.3), and "Guardar pesquisa" sits
   with the filter chips, only once there is a criterion to save. Listing

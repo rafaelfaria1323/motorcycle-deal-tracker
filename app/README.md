@@ -68,8 +68,9 @@ Screen names below use the Portuguese labels; English provides the same screens.
   above the results (on most phones the count takes a short line below);
   while more pages remain, the count explicitly describes loaded ads.
   "Guardar pesquisa" sits with the filter chips once a criterion is
-  chosen, and the intro ("A próxima mota começa aqui.") greets only an
-  empty list, so the first ad starts in the top quarter of a phone.
+  chosen, so the first ad starts in the top quarter of a phone. An empty
+  list shows no controls, only "Ainda não há anúncios", what to do (follow
+  a model), "Escolher modelos" and when the next collection runs (N.176).
   Back in the app after 30 minutes or more, "3 anúncios novos" over the
   list counts the ads found since, with the same filters; a tap brings
   the list to the top and shows them.
