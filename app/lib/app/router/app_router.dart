@@ -16,6 +16,7 @@ import '../../features/valuation/presentation/pages/bike_value_page.dart';
 import '../../features/valuation/presentation/maintenance_guide_text.dart';
 import '../../features/valuation/presentation/pages/maintenance_guides_page.dart';
 import '../../features/valuation/presentation/pages/my_bikes_page.dart';
+import '../../features/valuation/presentation/pages/sell_bike_page.dart';
 import '../../features/valuation/presentation/widgets/owned_bike_guide.dart';
 import '../../features/compare/presentation/pages/compare_page.dart';
 import '../../features/listings/presentation/pages/dashboard_page.dart';
@@ -222,6 +223,11 @@ final appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.myBike,
       builder: (context, state) => const MyBikesPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.sellBikePath,
+      builder: (context, state) =>
+          SellBikePage(owned: state.uri.queryParameters['owned'] ?? ''),
     ),
     GoRoute(
       path: AppRoutes.maintenanceGuidesPath,

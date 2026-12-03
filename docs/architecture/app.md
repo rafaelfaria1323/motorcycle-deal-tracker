@@ -55,6 +55,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   per line; `videoSearchUrl`, a YouTube search for the bike and the job,
   opened with `openAd`), `maintenance_guides_page.dart`, routes
   `/maintenance?bike=&owned=` and `/maintenance-guide?guide=&bike=&owned=`,
+  "Vender esta mota" on each bike's card, N.198: `SellBikePage`,
+  `/sell?owned=`, `sale_text.dart` (`salePrices`, `saleMonthLines` from
+  `sale_months`, the checklists, `saleAdText` always in Portuguese,
+  `upgradeFilters` applied to Ofertas); the guides are
   linked from each bike's card and its next service and valve check (each a
   `MaintenanceBar`, N.177: `maintenanceProgress`, `maintenanceSoon` and
   the texts in `owned_bike_text.dart`; "Como fazer" under it), and

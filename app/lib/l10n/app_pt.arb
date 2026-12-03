@@ -9616,5 +9616,228 @@
   "accuracyLimitDay": "A estimativa é a do dia em que o anúncio saiu, com o ano e os quilómetros que ele dava.",
   "@accuracyLimitDay": {
     "description": "Limit: which estimate"
+  },
+  "sellTitle": "Vender a minha mota",
+  "@sellTitle": {
+    "description": "Sale page title (N.198)"
+  },
+  "sellAction": "Vender esta mota",
+  "@sellAction": {
+    "description": "Button on an owned bike's card opening the sale page"
+  },
+  "sellBikeNotFound": "Mota não encontrada",
+  "@sellBikeNotFound": {
+    "description": "Sale page: the owned bike is not in the account"
+  },
+  "sellBikeNotFoundMessage": "Esta mota já não está em A minha mota.",
+  "@sellBikeNotFoundMessage": {
+    "description": "Sale page: the owned bike is gone"
+  },
+  "sellPriceTitle": "Preço",
+  "@sellPriceTitle": {
+    "description": "Sale page: price section"
+  },
+  "sellFloor": "Não aceite menos de {price}: um quarto das motas comparáveis já pede menos do que isso.",
+  "@sellFloor": {
+    "description": "Sale page: the least to accept, from the cheaper quarter of comparables",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellFloorTradeIn": "Não aceite menos de {price}: é o que um stand daria na retoma.",
+  "@sellFloorTradeIn": {
+    "description": "Sale page: the least to accept, from the trade-in",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellWhenTitle": "Quando anunciar",
+  "@sellWhenTitle": {
+    "description": "Sale page: best month section"
+  },
+  "sellBestMonth": "O melhor mês para anunciar é {month}: {percent} das motas anunciadas nesse mês venderam-se no primeiro mês (média do ano: {average}).",
+  "@sellBestMonth": {
+    "description": "Sale page: the best calendar month, its share sold within 30 days and the average",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "sellBestMonthIsNow": "É o mês em que estamos: bom momento para anunciar.",
+  "@sellBestMonthIsNow": {
+    "description": "Sale page: the best month is the current one"
+  },
+  "sellMonthsSoFar": "Para já, só há anúncios suficientes de {count, plural, =1{1 mês} other{{count} meses}} do ano: a resposta pode mudar.",
+  "@sellMonthsSoFar": {
+    "description": "Sale page: how many calendar months the best month rests on",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellMonthFewData": "Ainda há poucos anúncios para dizer qual é o melhor mês para anunciar.",
+  "@sellMonthFewData": {
+    "description": "Sale page: no month has enough ads"
+  },
+  "monthName": "{month, select, jan{janeiro} feb{fevereiro} mar{março} apr{abril} may{maio} jun{junho} jul{julho} aug{agosto} sep{setembro} oct{outubro} nov{novembro} dec{dezembro} other{{month}}}",
+  "@monthName": {
+    "description": "A calendar month as jan to dec (English three-letter keys), inside a sentence",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "sellPhotosTitle": "Fotografias",
+  "@sellPhotosTitle": {
+    "description": "Sale page: photo checklist"
+  },
+  "sellPhotoLight": "Com luz de dia, a mota limpa e nada à frente dela",
+  "@sellPhotoLight": {
+    "description": "Photo checklist item"
+  },
+  "sellPhotoSides": "Os dois lados inteiros, a frente e a traseira",
+  "@sellPhotoSides": {
+    "description": "Photo checklist item"
+  },
+  "sellPhotoDash": "O painel ligado, com os quilómetros à vista",
+  "@sellPhotoDash": {
+    "description": "Photo checklist item"
+  },
+  "sellPhotoWear": "Os pneus, a corrente e os discos dos travões",
+  "@sellPhotoWear": {
+    "description": "Photo checklist item"
+  },
+  "sellPhotoMarks": "Riscos ou marcas de perto: quem vem ver não tem surpresas",
+  "@sellPhotoMarks": {
+    "description": "Photo checklist item"
+  },
+  "sellDocumentsTitle": "Documentos",
+  "@sellDocumentsTitle": {
+    "description": "Sale page: document checklist"
+  },
+  "sellDocRegistration": "Documento Único Automóvel ou certificado de matrícula",
+  "@sellDocRegistration": {
+    "description": "Document checklist item"
+  },
+  "sellDocService": "Livro de revisões e faturas das revisões e das peças",
+  "@sellDocService": {
+    "description": "Document checklist item"
+  },
+  "sellDocKeys": "As duas chaves e o manual",
+  "@sellDocKeys": {
+    "description": "Document checklist item"
+  },
+  "sellDocIuc": "Comprovativo do IUC deste ano pago",
+  "@sellDocIuc": {
+    "description": "Document checklist item"
+  },
+  "sellDocTransfer": "O pedido de registo em nome do comprador, assinado pelos dois (num balcão do registo automóvel ou online)",
+  "@sellDocTransfer": {
+    "description": "Document checklist item"
+  },
+  "sellDocInsurance": "Cancele o seguro só depois de a mota estar registada em nome do comprador",
+  "@sellDocInsurance": {
+    "description": "Document checklist item"
+  },
+  "sellAdTitle": "Texto do anúncio",
+  "@sellAdTitle": {
+    "description": "Sale page: ad text section"
+  },
+  "sellAdNote": "Acrescente o estado, os extras e as revisões, e confirme os quilómetros. Não escreva o seu telefone: os sites mostram o contacto.",
+  "@sellAdNote": {
+    "description": "Sale page: under the ad text"
+  },
+  "sellAdCopy": "Copiar o texto",
+  "@sellAdCopy": {
+    "description": "Sale page: copies the ad text"
+  },
+  "sellAdCopied": "Texto copiado. Cole-o no anúncio.",
+  "@sellAdCopied": {
+    "description": "Sale page: after copying the ad text"
+  },
+  "sellAdHeadline": "{bike} de {year}",
+  "@sellAdHeadline": {
+    "description": "The ad's title line",
+    "placeholders": {
+      "bike": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "sellAdBody": "Vendo a minha {bike} de {year}.",
+  "@sellAdBody": {
+    "description": "The ad's first sentence",
+    "placeholders": {
+      "bike": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "sellAdBodyMileage": "Vendo a minha {bike} de {year}, com {mileage}.",
+  "@sellAdBodyMileage": {
+    "description": "The ad's first sentence with the mileage",
+    "placeholders": {
+      "bike": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "mileage": {
+        "type": "String"
+      }
+    }
+  },
+  "sellAdPrice": "Preço: {price}.",
+  "@sellAdPrice": {
+    "description": "The ad's price line",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellUpgradeTitle": "Trocar por outra",
+  "@sellUpgradeTitle": {
+    "description": "Sale page: upgrade section"
+  },
+  "sellUpgradeIntro": "Com o valor da sua mota e mais:",
+  "@sellUpgradeIntro": {
+    "description": "Sale page: above the extra amounts"
+  },
+  "sellUpgradeSee": "Ver motas de {year} ou mais novas até {price}",
+  "@sellUpgradeSee": {
+    "description": "Sale page: opens Ofertas filtered to the upgrade",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellUpgradeNote": "Em Ofertas, as melhores primeiro. Pode mudar os filtros lá.",
+  "@sellUpgradeNote": {
+    "description": "Sale page: under the upgrade button"
   }
 }

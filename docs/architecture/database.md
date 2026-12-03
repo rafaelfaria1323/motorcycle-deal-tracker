@@ -249,6 +249,11 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   rewrites this month's and last month's rows of `estimate_accuracy`
   (readable by everyone, so the public page reads a few numbers and never
   a function over many ads; details in `scoring.md`).
+- Sale months (N.198): pg_cron job `refresh-sale-months` (`37 4 * * *`)
+  runs `refresh_sale_months()` (service role only): rewrites
+  `sale_months`, per calendar month the ads put up in the last three
+  years (at least 30 days ago) and the share that likely sold within 30
+  days (readable by accounts only; details in `scoring.md`).
 - The app's next-run time (`collection_text.dart`, `collectionHours` and
   the EU summer-time rule) mirrors `collection_due`: change both together
   (`database_mirror_test.dart` compares the hours).
