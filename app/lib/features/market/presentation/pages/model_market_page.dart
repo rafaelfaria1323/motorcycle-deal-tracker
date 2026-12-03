@@ -150,10 +150,16 @@ class const _PriceHeadline({
           context.strings.typicalAskingPriceLabel,
           style: AppTheme.groupLabel(context),
         ),
-        Text(
-          headline.median,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontFeatures: AppTheme.tabularFigures,
+        // One unbreakable figure: shrunk rather than split on a tight row.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            headline.median,
+            maxLines: 1,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontFeatures: AppTheme.tabularFigures,
+            ),
           ),
         ),
         Text(
