@@ -203,6 +203,13 @@ class _MoreBodyState extends State<_MoreBody> {
                 _Header(context.strings.theApp),
                 _Group(
                   children: [
+                    ListTile(
+                      leading: const SettingsIcon(Icons.fact_check_outlined),
+                      title: Text(context.strings.accuracyTitle),
+                      subtitle: Text(context.strings.accuracySubtitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(AppRoutes.accuracy),
+                    ),
                     ShareAppTile(admin: admin),
                     if (AndroidAppTile.shown) const AndroidAppTile(),
                   ],

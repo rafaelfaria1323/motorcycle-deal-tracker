@@ -1684,5 +1684,21 @@
   "usageFirstMinute": "First questions",
   "checkAdAction": "Check an ad",
   "checkAdAnotherTitle": "Got another ad in mind?",
-  "checkAdAnotherBody": "Paste the link of an OLX or Standvirtual ad: we tell you whether it's a good deal and what to offer."
+  "checkAdAnotherBody": "Paste the link of an OLX or Standvirtual ad: we tell you whether it's a good deal and what to offer.",
+  "accuracyTitle": "How accurate our estimates are",
+  "accuracySubtitle": "Our estimates against each month's likely sales",
+  "accuracyIntro": "Each month we compare our estimates with the last asking price of the bikes that likely sold. The figures are updated daily.",
+  "accuracyHeadline": "In {month}, half of the {ads} bikes that likely sold were last asking within {gap} of our estimate, above or below.",
+  "accuracyWithin": "{within10} were within 10% and {within20} within 20%.",
+  "accuracyAbove": "{above} were asking more than our estimate; the rest the same or less.",
+  "accuracyTooFew": "In {month}, {ads, plural, =0{no bikes} =1{only 1 bike} other{only {ads} bikes}} likely sold: too few for a reliable figure.",
+  "accuracyEmpty": "There isn't a full month of likely sales yet. Come back early next month.",
+  "accuracyHistory": "Month by month",
+  "accuracyMonthLine": "{month}: half within {gap}; {ads, plural, =1{1 bike} other{{ads} bikes}}",
+  "accuracyMonthSoFar": "{month} (so far)",
+  "accuracyLimitsTitle": "What this figure doesn't say",
+  "accuracyLimitAsking": "It compares with the last asking price, not the price paid: people still negotiate, and what is paid stays between buyer and seller.",
+  "accuracyLimitSale": "A sale is our inference: the ad said sold, or it left without coming back, with no copy still listed and before the site's time ran out.",
+  "accuracyLimitLeftOut": "Bikes with signs of an accident, repairs or papers not in order are left out, and so are duplicates and placeholder prices.",
+  "accuracyLimitDay": "The estimate is the one on the day the ad left, from the year and mileage it gave."
 }

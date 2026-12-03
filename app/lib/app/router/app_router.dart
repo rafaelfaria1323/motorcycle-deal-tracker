@@ -32,6 +32,7 @@ import '../../features/listings/presentation/photo_viewer_args.dart';
 import '../../features/listings/presentation/widgets/photo_gallery.dart';
 import '../../features/settings/presentation/accounts_page.dart';
 import '../../features/usage/presentation/usage_page.dart';
+import '../../features/accuracy/presentation/accuracy_page.dart';
 import '../../features/settings/presentation/join_page.dart';
 import '../../features/settings/presentation/more_page.dart';
 import '../../core/platform/notification_link.dart';
@@ -208,6 +209,10 @@ final appRouter = GoRouter(
     GoRoute(
       path: AppRoutes.usage,
       builder: (context, state) => const UsagePage(),
+    ),
+    GoRoute(
+      path: AppRoutes.accuracy,
+      builder: (context, state) => const AccuracyPage(),
     ),
     // Also opened by a tap on the Monday notification (`/#/summary`).
     GoRoute(

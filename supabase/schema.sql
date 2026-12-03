@@ -5970,6 +5970,53 @@ end;
 $$;
 
 --
+-- Name: refresh_estimate_accuracy(date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.refresh_estimate_accuracy(p_today date DEFAULT NULL::date) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_today date := coalesce(p_today, (pg_catalog.now() at time zone 'Europe/Lisbon')::date);
+  v_from date := (pg_catalog.date_trunc('month', v_today) - interval '1 month')::date;
+  v_rows integer;
+begin
+  delete from public.estimate_accuracy where month >= v_from;
+  insert into public.estimate_accuracy
+    (month, ads, models, median_gap_pct, within_10_pct, within_20_pct, above_pct)
+  select g.month,
+         count(*)::integer,
+         count(distinct g.motorcycle_id)::integer,
+         round((percentile_cont(0.5) within group (order by pg_catalog.abs(g.position)))::numeric, 1),
+         round(100.0 * count(*) filter (where pg_catalog.abs(g.position) <= 10) / count(*), 1),
+         round(100.0 * count(*) filter (where pg_catalog.abs(g.position) <= 20) / count(*), 1),
+         round(100.0 * count(*) filter (where g.position < 0) / count(*), 1)
+  from (
+    select pg_catalog.date_trunc('month', l.last_seen_at at time zone 'Europe/Lisbon')::date as month,
+           l.motorcycle_id,
+           l.last_pct_below_market as position
+    from public.listings l
+    where l.status in ('removed', 'sold')
+      and l.last_seen_at >= (v_from::timestamp at time zone 'Europe/Lisbon')
+      and l.duplicate_of is null
+      and l.motorcycle_id is not null
+      and l.price >= 300
+      and l.last_pct_below_market is not null
+      and not coalesce(l.text_signals,
+                       public.description_signals(l.variant, l.description))
+              && array['possible_accident', 'needs_repair',
+                       'not_legalised', 'not_legalised_outside_eu']
+      and public.exit_kind(l) in ('sold_in_text', 'likely_sold')
+  ) g
+  where g.month <= v_today
+  group by g.month;
+  get diagnostics v_rows = row_count;
+  return v_rows;
+end;
+$$;
+
+--
 -- Name: refresh_fuel_prices(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8852,6 +8899,30 @@ CREATE VIEW public.dealer_reliability WITH (security_invoker='true') AS
   GROUP BY d.dealer_key;
 
 --
+-- Name: estimate_accuracy; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.estimate_accuracy (
+    month date NOT NULL,
+    ads integer NOT NULL,
+    models integer NOT NULL,
+    median_gap_pct numeric(5,1),
+    within_10_pct numeric(4,1),
+    within_20_pct numeric(4,1),
+    above_pct numeric(4,1),
+    refreshed_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT estimate_accuracy_ads_check CHECK ((ads >= 0)),
+    CONSTRAINT estimate_accuracy_models_check CHECK ((models >= 0)),
+    CONSTRAINT estimate_accuracy_month_check CHECK ((EXTRACT(day FROM month) = (1)::numeric))
+);
+
+--
+-- Name: TABLE estimate_accuracy; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.estimate_accuracy IS 'Per Lisbon month, how far the last asking prices of likely-sold ads sat from our fair value (N.197). Readable by everyone; written only by refresh_estimate_accuracy().';
+
+--
 -- Name: favourite_shares; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -9852,6 +9923,13 @@ ALTER TABLE ONLY public.collector_runs
 
 ALTER TABLE ONLY public.database_sizes
     ADD CONSTRAINT database_sizes_pkey PRIMARY KEY (day);
+
+--
+-- Name: estimate_accuracy estimate_accuracy_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.estimate_accuracy
+    ADD CONSTRAINT estimate_accuracy_pkey PRIMARY KEY (month);
 
 --
 -- Name: favourite_shares favourite_shares_code_key; Type: CONSTRAINT; Schema: public; Owner: -
@@ -10962,6 +11040,12 @@ CREATE POLICY "Admins read invites" ON public.invites FOR SELECT TO authenticate
 CREATE POLICY "Catalog is readable by everyone" ON public.motorcycles FOR SELECT TO anon, authenticated USING (true);
 
 --
+-- Name: estimate_accuracy Estimate accuracy is readable by everyone; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Estimate accuracy is readable by everyone" ON public.estimate_accuracy FOR SELECT TO anon, authenticated USING (true);
+
+--
 -- Name: push_config Everyone reads the push key; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -11140,6 +11224,12 @@ ALTER TABLE public.collector_runs ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.database_sizes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: estimate_accuracy; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.estimate_accuracy ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: favourite_shares; Type: ROW SECURITY; Schema: public; Owner: -
@@ -12870,6 +12960,13 @@ REVOKE ALL ON FUNCTION public.refresh_collected_model(p_motorcycle_id uuid) FROM
 GRANT ALL ON FUNCTION public.refresh_collected_model(p_motorcycle_id uuid) TO service_role;
 
 --
+-- Name: FUNCTION refresh_estimate_accuracy(p_today date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.refresh_estimate_accuracy(p_today date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.refresh_estimate_accuracy(p_today date) TO service_role;
+
+--
 -- Name: FUNCTION refresh_fuel_prices(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -13551,6 +13648,14 @@ GRANT ALL ON TABLE public.listing_price_history TO service_role;
 GRANT SELECT ON TABLE public.dealer_reliability TO anon;
 GRANT SELECT ON TABLE public.dealer_reliability TO authenticated;
 GRANT ALL ON TABLE public.dealer_reliability TO service_role;
+
+--
+-- Name: TABLE estimate_accuracy; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.estimate_accuracy TO anon;
+GRANT SELECT ON TABLE public.estimate_accuracy TO authenticated;
+GRANT ALL ON TABLE public.estimate_accuracy TO service_role;
 
 --
 -- Name: TABLE favourite_shares; Type: ACL; Schema: public; Owner: -

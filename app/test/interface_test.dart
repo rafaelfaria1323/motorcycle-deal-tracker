@@ -1733,6 +1733,39 @@ void main() {
     });
   }
 
+  // Anyone may see how close the estimates came (N.197), at 2x text on a
+  // narrow phone too: the month ended leads, the one filling is marked.
+  for (final (size, textScale) in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 640), 2.0),
+  ]) {
+    testWidgets(
+      'Mais opens the estimates\' accuracy (${size.width}, ${textScale}x)',
+      (tester) async {
+        await _open(
+          tester,
+          InterfaceFixture(),
+          location: AppRoutes.more,
+          size: size,
+          textScale: textScale,
+        );
+        final row = find.text('Quão certas são as estimativas');
+        await _reveal(tester, row);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('metade das 120 motas que provavelmente'),
+          findsOneWidget,
+        );
+        // The list is lazy: on a small screen the months are further down.
+      await _reveal(tester, find.textContaining('(até agora)'));
+      expect(find.textContaining('(até agora)'), findsOneWidget);
+        await _reveal(tester, find.text('O que este número não diz'));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   CollectorRun runEnded(Duration ago, String status) {
     final finished = DateTime.now().subtract(ago);
     return CollectorRun(

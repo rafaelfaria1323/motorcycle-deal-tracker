@@ -306,6 +306,15 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   service role only; the bands only ads first seen since `p_since`, when
   last Deal Scores began to be kept) measures them against that blended
   estimate.
+- Accuracy in public (N.197): `estimate_accuracy`, one row per Lisbon
+  month (readable by everyone; `refresh_estimate_accuracy()`, daily by
+  pg_cron, redoes this month and the one before): the likely sales gone
+  that month (as the score check's: real price, no duplicate, a model, a
+  kept `last_pct_below_market`, no accident, repair or papers signal),
+  their models, the median absolute gap between the last asking price and
+  the fair value, the shares within 10 % and 20 % and the share asking
+  above. App: "Quão certas são as estimativas" (`accuracy_text.dart`; a
+  headline from 20 likely sales in the last month ended). Never a score.
 - Good deals that went fast (N.68): `gone_deals(model, days)` (readable
   by everyone): the model's gone ads that likely sold in the last 90 days
   (as `exit_price`, not adjusted), with `last_deal_score` and the days on

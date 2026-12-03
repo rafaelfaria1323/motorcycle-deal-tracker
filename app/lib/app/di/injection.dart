@@ -65,6 +65,8 @@ import '../../features/settings/domain/push_repository.dart';
 import '../../features/settings/domain/workflows_repository.dart';
 import '../../features/settings/presentation/home_place_cubit.dart';
 import '../../features/settings/presentation/language_cubit.dart';
+import '../../features/accuracy/data/supabase_estimate_accuracy_repository.dart';
+import '../../features/accuracy/domain/estimate_accuracy_repository.dart';
 import '../../features/usage/data/supabase_usage_repository.dart';
 import '../../features/usage/domain/usage_repository.dart';
 import '../../features/usage/domain/usage_tracker.dart';
@@ -150,6 +152,9 @@ void configureDependencies(SharedPreferences preferences) {
     )
     ..registerLazySingleton<UsageRepository>(
       () => SupabaseUsageRepository(getIt<SupabaseClient>()),
+    )
+    ..registerLazySingleton<EstimateAccuracyRepository>(
+      () => SupabaseEstimateAccuracyRepository(getIt<SupabaseClient>()),
     )
     ..registerLazySingleton(
       () => UsageTracker(

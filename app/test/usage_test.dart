@@ -30,6 +30,7 @@ void main() {
       expect(usageFeatureForPath('/deals/abc/photos'), UsageFeature.adPhotos);
       expect(usageFeatureForPath('/check-ad'), UsageFeature.checkAd);
       expect(usageFeatureForPath('/worth'), UsageFeature.bikeValue);
+      expect(usageFeatureForPath('/accuracy'), UsageFeature.accuracy);
       expect(usageFeatureForPath('/maintenance-guide'), UsageFeature.guides);
       expect(
         usageFeatureForPath('/shared-favourites'),
