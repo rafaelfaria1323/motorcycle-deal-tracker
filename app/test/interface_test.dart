@@ -1913,6 +1913,12 @@ void main() {
         'Mercado',
         'Negociar',
       ]);
+      // The tab itself in reach, not just the bar's top edge.
+      await tester.scrollUntilVisible(
+        find.text('Detalhes'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Detalhes'));
       await tester.pumpAndSettle();
       expect(find.text('A mota'), findsOneWidget);
