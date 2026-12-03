@@ -1963,7 +1963,8 @@ void main() {
       of: find.byType(ListingDetailPage),
       matching: find.byType(AppBar),
     );
-    final plain = find.descendant(of: bar, matching: find.text('O anúncio'));
+    // No title of its own while the heading shows (N.175).
+    final plain = find.descendant(of: bar, matching: find.byType(Text));
     final compact = find.descendant(
       of: bar,
       matching: find.textContaining('Yamaha MT-07\n2023 · '),
@@ -1975,7 +1976,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(list, const Offset(0, 2000));
     await tester.pumpAndSettle();
-    expect(plain, findsOneWidget);
+    expect(plain, findsNothing);
     expect(compact, findsNothing);
 
     final page = find.byType(ListView).first;
@@ -1994,7 +1995,6 @@ void main() {
     await tester.drag(list, Offset(0, -(past + 40)));
     await tester.pumpAndSettle();
     expect(compact, findsOneWidget);
-    expect(plain, findsNothing);
 
     // A long jump lets go of the heading's item: still named.
     position.jumpTo(position.maxScrollExtent);
@@ -2003,7 +2003,7 @@ void main() {
 
     await tester.drag(list, const Offset(0, 2000));
     await tester.pumpAndSettle();
-    expect(plain, findsOneWidget);
+    expect(plain, findsNothing);
     expect(compact, findsNothing);
 
     // The page remembers the part: leave it on Avaliação.
@@ -2042,6 +2042,37 @@ void main() {
     expect(copied, contains('Anúncio original: ${listing.url}'));
     expect(copied, endsWith('/#${AppRoutes.listingDetail(listing.id)}'));
     expect(find.text('Link copiado. Cole-o numa mensagem.'), findsOneWidget);
+  });
+
+  testWidgets('the ad compares through a labelled button (N.175)', (
+    tester,
+  ) async {
+    final fixture = InterfaceFixture();
+    await _open(
+      tester,
+      fixture,
+      location: AppRoutes.listingDetail(interfaceListing(0).id),
+    );
+    final bar = find.descendant(
+      of: find.byType(ListingDetailPage),
+      matching: find.byType(AppBar),
+    );
+    expect(
+      find.descendant(of: bar, matching: find.byIcon(Icons.compare_arrows)),
+      findsNothing,
+    );
+    // The summary's, above the cards of the same bike elsewhere.
+    final compare = find.text('Comparar').first;
+    await _reveal(tester, compare);
+    await tester.tap(compare);
+    await tester.pumpAndSettle();
+    expect(fixture.compare.state, [interfaceListing(0).id]);
+    final remove = find.text('Retirar da comparação').first;
+    expect(remove, findsOneWidget);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(fixture.compare.state, isEmpty);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('an ad opened from a list opens on the part last read (F.4)', (

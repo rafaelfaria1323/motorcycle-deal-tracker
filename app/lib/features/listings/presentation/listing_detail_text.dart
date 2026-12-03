@@ -121,19 +121,20 @@ String listingShareText(
 /// One row of a facts card: a label and its value.
 typedef Fact = (String label, String value);
 
-/// "A mota": year and mileage always (a dash when unknown), the rest only
-/// when the ad says. A mileage read from the description says so, and a
-/// colour among the person's favourites.
+/// "A mota": only what the ad says, no row of dashes (N.175). A mileage
+/// read from the description says so, and a colour among the person's
+/// favourites.
 List<Fact> bikeFacts(Listing listing, {AppLanguage language = .portuguese}) => [
-  (language.messages.yearLabel, listing.year?.toString() ?? '—'),
-  (
-    language.messages.mileage,
-    listing.mileageFromText
-        ? language.messages.readFromDescription(
-            mileage: Formatters.mileage(listing.mileage, language: language),
-          )
-        : Formatters.mileage(listing.mileage, language: language),
-  ),
+  if (listing.year case final year?) (language.messages.yearLabel, '$year'),
+  if (listing.mileage case final km?)
+    (
+      language.messages.mileage,
+      listing.mileageFromText
+          ? language.messages.readFromDescription(
+              mileage: Formatters.mileage(km, language: language),
+            )
+          : Formatters.mileage(km, language: language),
+    ),
   if (colourLabel(listing.colour, language: language) case final colour?)
     (
       language.messages.colourLabel,
@@ -164,17 +165,17 @@ List<Fact> bikeFacts(Listing listing, {AppLanguage language = .portuguese}) => [
     ),
 ];
 
-/// "O anúncio": where and who, the site, its dates and the status.
+/// "O anúncio": where and who, the site, its dates and the status; the
+/// place and the seller's name only when the ad gives them (N.175).
 List<Fact> adFacts(
   Listing listing, {
   DateTime? now,
   AppLanguage language = .portuguese,
 }) => [
-  (
-    language.messages.locationLabel,
-    placeText(listing, language: language) ?? '—',
-  ),
-  (language.messages.seller, listing.sellerName ?? '—'),
+  if (placeText(listing, language: language) case final place?)
+    (language.messages.locationLabel, place),
+  if (listing.sellerName?.trim() case final name? when name.isNotEmpty)
+    (language.messages.seller, name),
   (language.messages.sellerType, listing.sellerType.label(language: language)),
   (language.messages.source, sourceLabel(listing.source, language: language)),
   if (listing.publishedAt case final published?)

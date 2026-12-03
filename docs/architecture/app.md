@@ -137,8 +137,14 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   (Ofertas, Favoritos, the comparison, another ad) is pushed with
   `extra: AppRoutes.fromList` and opens on the part last read; any other
   way in (a notification, an alert, a shared link) opens on Avaliação
-  (F.4). Its bar names the bike once the heading scrolls away and
-  carries the share button (UI.2; `ShareListingButton`) (`shareOrCopy`, `core/widgets/share_or_copy.dart`, also
+  (F.4). Its bar has no title while the heading shows and names the bike
+  once it scrolls away (N.175: "O anúncio" read as "0 anúncio"); it
+  carries the star and the share button (UI.2; `ShareListingButton`), and
+  "Comparar" is a labelled button under the summary
+  (`CompareButton(labelled: true)`, N.175). Its facts cards list only
+  rows with a value (`bikeFacts`, `adFacts`), and places read as
+  Portuguese writes them ("Queluz e Belas", `placeName`, applied in
+  `ListingModel.fromJson`). The share button (`shareOrCopy`, `core/widgets/share_or_copy.dart`, also
   the invites' and "Partilhar a app") sends `listingLink` with
   `listingShareText`. Android's back on a tab
   other than Ofertas goes to Ofertas (`AppShell`'s `PopScope`). Every
