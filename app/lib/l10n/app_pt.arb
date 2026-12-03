@@ -8383,9 +8383,25 @@
   "@adShortcutSubtitle": {
     "description": "Interface text for the iPhone shortcut that sends an ad (N.110)."
   },
-  "adShortcutIntro": "Num anúncio do Facebook Marketplace, do CustoJusto ou de outro site aberto no Safari, toque em Partilhar › Avaliar no Deal Tracker. O atalho lê só o que o Safari já mostra (o endereço, o título, a descrição, as linhas com preço, ano, km ou há quanto tempo está publicado, e as fotos; nunca o nome do vendedor) e envia-o com a sua chave pessoal. O anúncio fica à espera em «Avaliar um anúncio» durante 7 dias.",
-  "@adShortcutIntro": {
-    "description": "Interface text for the iPhone shortcut that sends an ad (N.110)."
+  "adShortcutLead": "Avalie anúncios de sites que a app não recolhe, sem sair do Safari.",
+  "@adShortcutLead": {
+    "description": "The line under the iPhone shortcut page's title (N.186)."
+  },
+  "adShortcutUse1": "Abra o anúncio no Safari: Facebook Marketplace, CustoJusto ou outro site.",
+  "@adShortcutUse1": {
+    "description": "First of the three steps to use the iPhone shortcut (N.186)."
+  },
+  "adShortcutUse2": "Toque em Partilhar › Avaliar no Deal Tracker.",
+  "@adShortcutUse2": {
+    "description": "Second of the three steps to use the iPhone shortcut (N.186)."
+  },
+  "adShortcutUse3": "Abra «Avaliar um anúncio»: o anúncio fica lá à espera durante 7 dias.",
+  "@adShortcutUse3": {
+    "description": "Third of the three steps to use the iPhone shortcut (N.186)."
+  },
+  "adShortcutReads": "O atalho lê só o que o Safari já mostra: o endereço, o título, a descrição, o preço, o ano, os km, há quanto tempo está publicado e as fotos. Nunca lê o nome do vendedor. Envia tudo com a sua chave pessoal.",
+  "@adShortcutReads": {
+    "description": "Under the iPhone shortcut's steps: what it reads and never reads (N.186)."
   },
   "adShortcutKeyTitle": "A sua chave",
   "@adShortcutKeyTitle": {
