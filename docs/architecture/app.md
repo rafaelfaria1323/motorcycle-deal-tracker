@@ -406,7 +406,11 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `figureLabel`, `onPhotoLabel`, `errorText`): use them rather than setting
   weights and sizes in a widget. Capitals only for tags (`tagLabel`: the score tiles' names, photo
   tags, an alert's kind); every other label is in sentence case
-  (`groupLabel`, N.180). Pages have no eyebrows (N.182): `PageIntro` is
+  (`groupLabel`, N.180). No dialogs (N.199): a question, form or
+  confirmation is an `AppSheet` opened by `showAppSheet`
+  (`core/widgets/app_sheet.dart`; title and close button, scrolling
+  content, actions pinned at the bottom), checked by `app_sheet_test.dart`.
+  Pages have no eyebrows (N.182): `PageIntro` is
   a large heading only where the bar doesn't name the page (Avaliar um
   anúncio, Quanto vale a minha mota, Atalho do iPhone, Mais), then a muted
   line on what the page does; Pesquisas, A minha mota and the guides keep

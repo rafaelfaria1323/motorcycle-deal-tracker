@@ -41,7 +41,7 @@ is unknown). Existing single-source models are backfilled too. The form
 never asks for search URLs; aliases sit under "Outros nomes do modelo".
 A model can be corrected or removed (N.154) while no other account
 follows it (`followed_by_others(motorcycles)`, a computed field; an admin
-may correct any): the model's dialog, "Dados do modelo", sets its engine
+may correct any): the model's sheet, "Dados do modelo", sets its engine
 size (a size becomes its +-10 % range, as when added; an untouched field
 keeps the stored range) and its other names (`set_model_details`; the
 next run's `rematch_listings` applies them), and "Remover modelo"

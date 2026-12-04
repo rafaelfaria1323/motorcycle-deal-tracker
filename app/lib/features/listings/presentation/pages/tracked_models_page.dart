@@ -19,6 +19,7 @@ import '../model_picker_text.dart';
 import '../tracked_models_text.dart';
 import '../widgets/add_model_sheet.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// Lets the account choose which catalog models it follows, from which
 /// year, and add new ones. The collector runs the searches of the models
@@ -107,7 +108,7 @@ class _TrackedModelsPageState extends State<TrackedModelsPage> {
   Future<void> _edit(CatalogModel model) async {
     final admin = await _admin;
     if (!mounted) return;
-    final edited = await showDialog<_ModelEdit>(
+    final edited = await showAppSheet<_ModelEdit>(
       context: context,
       builder: (_) => _ModelDialog(
         model: model,
@@ -177,9 +178,9 @@ class _TrackedModelsPageState extends State<TrackedModelsPage> {
   Future<void> _remove(CatalogModel model) async {
     final strings = context.strings;
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppSheet(
         title: Text(
           strings.removeModelQuestion(brand: model.brand, model: model.model),
         ),
@@ -504,7 +505,7 @@ class _ModelDialogState extends State<_ModelDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
+    return AppSheet(
       title: Text('${widget.model.brand} ${widget.model.model}'),
       content: SingleChildScrollView(
         child: Column(

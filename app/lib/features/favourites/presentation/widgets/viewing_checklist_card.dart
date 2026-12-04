@@ -12,6 +12,7 @@ import '../viewing_checklist.dart';
 import 'favourite_widgets.dart';
 import 'visit_tile.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// "Para a visita" on the listing page, shown while it is a favourite: how
 /// much of the viewing checklist is done; opens the list. Below it, the
@@ -174,7 +175,7 @@ class const _ChecklistTile({
   );
 
   Future<void> _editNote(BuildContext context) async {
-    final text = await showDialog<String>(
+    final text = await showAppSheet<String>(
       context: context,
       builder: (localizationContext) => NoteDialog(
         title: item.title,

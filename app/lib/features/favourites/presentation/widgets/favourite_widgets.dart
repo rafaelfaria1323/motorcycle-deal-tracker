@@ -10,6 +10,7 @@ import '../viewing_checklist.dart';
 import '../cubit/favourites_cubit.dart';
 import '../cubit/favourites_state.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// Adds [listing] to the favourites or takes it out (asking first when
 /// that deletes a note), and says how it went: the listing page's star and
@@ -33,9 +34,9 @@ Future<void> toggleFavourite(BuildContext context, Listing listing) async {
 }
 
 Future<bool> _confirmRemove(BuildContext context) async {
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showAppSheet<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => AppSheet(
       title: Text(context.strings.removeFromFavourites),
       content: Text(context.strings.yourNoteAboutThisListingWillAlsoBe),
       actions: [
@@ -86,7 +87,7 @@ class const FavouriteNoteCard({required final String listingId, super.key})
     final messageStrings = context.strings;
 
     final messenger = ScaffoldMessenger.of(context);
-    final text = await showDialog<String>(
+    final text = await showAppSheet<String>(
       context: context,
       builder: (localizationContext) => NoteDialog(
         title: localizationContext.strings.yourNotes,
@@ -197,7 +198,7 @@ class _NoteDialogState extends State<NoteDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppSheet(
       title: Text(widget.title),
       content: SizedBox(
         width: 480,

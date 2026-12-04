@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
+import 'package:motorcycle_deal_tracker/core/widgets/app_sheet.dart';
 import 'package:motorcycle_deal_tracker/core/widgets/searchable_picker.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/site_model.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/catalog_repository.dart';
@@ -183,7 +184,7 @@ void main() {
     await tester.tap(find.byType(SearchablePickerField<SiteMake>));
     await tester.pumpAndSettle();
 
-    final dialog = find.byType(AlertDialog);
+    final dialog = find.byType(AppSheet);
     final names = find.descendant(of: dialog, matching: find.byType(ListTile));
     expect(
       [

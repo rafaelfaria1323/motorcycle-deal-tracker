@@ -5,6 +5,7 @@ import '../../../app/di/injection.dart';
 import '../../../core/localization/localizations.dart';
 import 'language_cubit.dart';
 import '../../../core/widgets/settings_icon.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 String _languageName(AppLanguage language, AppLocalizations strings) =>
     switch (language) {
@@ -41,7 +42,7 @@ class const LanguageTile({super.key}) extends StatelessWidget {
                   )
                 : const Icon(Icons.chevron_right),
             enabled: !state.loading && !state.saving,
-            onTap: () => showDialog<void>(
+            onTap: () => showAppSheet<void>(
               context: context,
               builder: (_) => const _LanguageDialog(),
             ),
@@ -58,44 +59,43 @@ class const _LanguageDialog() extends StatelessWidget {
         builder: (context, state) {
           final strings = context.strings;
           final busy = state.loading || state.saving;
-          return SimpleDialog(
+          return AppSheet(
             title: Text(strings.languageTitle),
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(strings.languageHelp),
-              ),
-              RadioGroup<AppLanguage>(
-                groupValue: state.language,
-                onChanged: (language) async {
-                  if (language == null || busy) return;
-                  final saved = await getIt<LanguageCubit>().select(language);
-                  if (saved && context.mounted) Navigator.of(context).pop();
-                },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final language in AppLanguage.values)
-                      RadioListTile<AppLanguage>(
-                        value: language,
-                        enabled: !busy,
-                        title: Text(_languageName(language, strings)),
-                      ),
-                  ],
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(strings.languageHelp),
+                RadioGroup<AppLanguage>(
+                  groupValue: state.language,
+                  onChanged: (language) async {
+                    if (language == null || busy) return;
+                    final saved = await getIt<LanguageCubit>().select(language);
+                    if (saved && context.mounted) Navigator.of(context).pop();
+                  },
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final language in AppLanguage.values)
+                        RadioListTile<AppLanguage>(
+                          value: language,
+                          enabled: !busy,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(_languageName(language, strings)),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              if (busy) const Center(child: CircularProgressIndicator()),
-              if (state.failure == .save)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
+                if (busy) const Center(child: CircularProgressIndicator()),
+                if (state.failure == .save)
+                  Text(
                     strings.languageSaveFailed,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           );
         },
       );

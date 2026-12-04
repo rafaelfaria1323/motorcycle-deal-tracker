@@ -10,6 +10,7 @@ import '../../../../app/di/injection.dart';
 import '../../domain/entities/owned_bike.dart';
 import '../../domain/repositories/owned_bikes_repository.dart';
 import '../owned_bike_text.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// A model the purchase form can name: an ad's, a kept bike's, or one to
 /// choose from the whole catalog or any other (N.170).
@@ -31,7 +32,7 @@ Future<OwnedBikeDraft?> showOwnedBikeForm(
   String? listingId,
   Map<String, int> eClutchFrom = const {},
   String? title,
-}) => showDialog<OwnedBikeDraft>(
+}) => showAppSheet<OwnedBikeDraft>(
   context: context,
   builder: (_) => _OwnedBikeForm(
     title: title,
@@ -178,7 +179,7 @@ class _OwnedBikeFormState extends State<_OwnedBikeForm> {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final fixed = widget.model;
-    return AlertDialog(
+    return AppSheet(
       title: Text(widget.title ?? fixed?.name ?? strings.myBikeAddTitle),
       content: SizedBox(
         width: 400,

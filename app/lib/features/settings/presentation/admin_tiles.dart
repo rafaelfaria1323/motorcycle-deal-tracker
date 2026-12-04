@@ -8,6 +8,7 @@ import 'start_workflow.dart';
 import 'workflows_text.dart';
 import '../../../core/localization/localizations.dart';
 import '../../../core/widgets/settings_icon.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// "Administração" in Mais, shown to admins only: the accounts and
 /// invites, the "Estado da recolha" page, what is used ("Utilização",
@@ -26,9 +27,9 @@ class _AdminTilesState extends State<AdminTiles> {
     const workflow = AppWorkflow.collect;
     final text = workflowText(workflow, language: messageLanguage);
     final ok =
-        await showDialog<bool>(
+        await showAppSheet<bool>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
+          builder: (dialogContext) => AppSheet(
             title: Text('${text.title}?'),
             content: Text('${text.subtitle}.'),
             actions: [

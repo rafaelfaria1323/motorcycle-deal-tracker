@@ -10,6 +10,7 @@ import '../../../core/widgets/state_message.dart';
 import '../domain/accounts_repository.dart';
 import 'accounts_text.dart';
 import '../../../core/localization/localizations.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// "Contas e convites" (admins): invite someone with a link, see the
 /// accounts, make other admins, remove an account.
@@ -51,7 +52,7 @@ class _AccountsPageState extends State<AccountsPage> {
   Future<void> _newInvite() async {
     final messageStrings = context.strings;
 
-    final note = await showDialog<String>(
+    final note = await showAppSheet<String>(
       context: context,
       builder: (_) => const _NoteDialog(),
     );
@@ -73,9 +74,9 @@ class _AccountsPageState extends State<AccountsPage> {
 
   Future<void> _showLink(String code) {
     final link = inviteLink(webOrigin, code);
-    return showDialog<void>(
+    return showAppSheet<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AppSheet(
         title: Text(dialogContext.strings.inviteReady),
         content: Text(
           dialogContext.strings.sendThisLinkToPersonYouWantTo(link: link),
@@ -102,9 +103,9 @@ class _AccountsPageState extends State<AccountsPage> {
   }
 
   Future<bool> _confirm(String title, String message, String action) async =>
-      await showDialog<bool>(
+      await showAppSheet<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        builder: (dialogContext) => AppSheet(
           title: Text(title),
           content: Text(message),
           actions: [
@@ -311,7 +312,7 @@ class _NoteDialogState extends State<_NoteDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppSheet(
       title: Text(context.strings.newInvite),
       content: TextField(
         controller: _note,

@@ -10,6 +10,7 @@ import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../../valuation/domain/repositories/ownership_settings_repository.dart';
 import '../bike_specs_text.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// "Cabe-me?" (N.75): the model's seat height against the signed-in
 /// person's height (`ownership_settings.rider_height_cm`), or a button to
@@ -35,7 +36,7 @@ class _SeatFitCardState extends State<SeatFitCard> {
 
   Future<void> _edit(int? current) async {
     final strings = context.strings;
-    final height = await showDialog<int>(
+    final height = await showAppSheet<int>(
       context: context,
       builder: (_) => _HeightDialog(initial: current),
     );
@@ -121,7 +122,7 @@ class _HeightDialogState extends State<_HeightDialog> {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    return AlertDialog(
+    return AppSheet(
       title: Text(strings.riderHeightTitle),
       content: SizedBox(
         width: 320,

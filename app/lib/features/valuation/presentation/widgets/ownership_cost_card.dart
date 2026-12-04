@@ -13,6 +13,7 @@ import '../../domain/repositories/fuel_price_repository.dart';
 import '../../domain/repositories/ownership_settings_repository.dart';
 import '../ownership_cost.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// "Custo de ter esta mota": the yearly cost (depreciation, IUC, the
 /// owner's insurance or its estimate, tyres, services, chain, valves and,
@@ -55,7 +56,7 @@ class _OwnershipCostCardState extends State<OwnershipCostCard> {
   Future<void> _edit(OwnershipSettings current) async {
     final messageStrings = context.strings;
 
-    final result = await showDialog<OwnershipSettings>(
+    final result = await showAppSheet<OwnershipSettings>(
       context: context,
       builder: (_) => _SettingsDialog(initial: current),
     );
@@ -186,7 +187,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppSheet(
       title: Text(context.strings.yourFigures),
       content: SizedBox(
         width: 400,

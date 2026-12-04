@@ -7,6 +7,7 @@ import '../../../../core/widgets/show_message.dart';
 import '../../../listings/presentation/offer_text.dart';
 import '../../domain/entities/favourite.dart';
 import '../cubit/favourites_cubit.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// A favourite's target price, set from "Quanto oferecer": the listing
 /// alerts its owner once it costs that or less. A tap sets or changes it,
@@ -20,7 +21,7 @@ class const TargetPriceTile({
     final messageStrings = context.strings;
 
     final messenger = ScaffoldMessenger.of(context);
-    final result = await showDialog<_TargetResult>(
+    final result = await showAppSheet<_TargetResult>(
       context: context,
       builder: (_) => _TargetDialog(
         initial: favourite.targetPrice ?? suggested,
@@ -94,7 +95,7 @@ class _TargetDialogState extends State<_TargetDialog> {
       _controller.text,
       language: context.language,
     );
-    return AlertDialog(
+    return AppSheet(
       title: Text(context.strings.yourTargetPrice),
       content: TextField(
         controller: _controller,

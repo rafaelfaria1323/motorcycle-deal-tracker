@@ -12,6 +12,7 @@ import '../domain/place.dart';
 import 'home_place_cubit.dart';
 import '../../../core/localization/localizations.dart';
 import '../../../core/widgets/settings_icon.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// Opens the town search and saves the chosen place as the account's
 /// home. True once a home was saved. Mais, the sort menu and the filters
@@ -19,7 +20,7 @@ import '../../../core/widgets/settings_icon.dart';
 Future<bool> pickHomePlace(BuildContext context) async {
   final messageStrings = context.strings;
   final messenger = ScaffoldMessenger.of(context);
-  final place = await showDialog<Place>(
+  final place = await showAppSheet<Place>(
     context: context,
     builder: (_) => const _PlaceSearchDialog(),
   );
@@ -130,11 +131,11 @@ class _PlaceSearchDialogState extends State<_PlaceSearchDialog> {
         _controller.text.trim().isNotEmpty &&
         _resultsFor == _controller.text &&
         _results.isEmpty;
-    return AlertDialog(
+    return AppSheet(
       title: Text(context.strings.yourHomeLocation),
+      scrollable: false,
       content: SizedBox(
-        width: 400,
-        height: 360,
+        height: 420,
         child: Column(
           children: [
             TextField(
@@ -174,12 +175,6 @@ class _PlaceSearchDialogState extends State<_PlaceSearchDialog> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.strings.cancel),
-        ),
-      ],
     );
   }
 }

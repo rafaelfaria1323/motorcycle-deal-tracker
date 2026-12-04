@@ -16,6 +16,7 @@ import '../../../../core/widgets/show_message.dart';
 import '../../../../core/widgets/state_message.dart';
 import '../../domain/repositories/shared_ads_repository.dart';
 import '../shortcut_script.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// Mais › "Atalho do iPhone" (N.110): the account's key for the shortcut
 /// "Avaliar no Deal Tracker", the three values the shortcut needs, and how
@@ -56,9 +57,9 @@ class _AdShortcutPageState extends State<AdShortcutPage> {
   Future<void> _removeKey() async {
     final strings = context.strings;
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppSheet(
         content: Text(strings.adShortcutRemoveConfirm),
         actions: [
           TextButton(
