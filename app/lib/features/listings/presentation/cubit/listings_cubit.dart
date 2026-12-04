@@ -119,7 +119,7 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
   /// Shows the list saved on the device while load [generation] is still
   /// waiting or has failed; whether it did.
   Future<bool> _showSaved(int account, int generation, ListingSort sort) async {
-    FirstPage? saved;
+    final FirstPage? saved;
     try {
       saved = await _saved?.read(account: accountId, sort: sort);
     } on Object {
@@ -131,6 +131,7 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
         state.status == .success && state.savedAt == null) {
       return false;
     }
+    final savedAt = saved.savedAt;
     emit(
       state.copyWith(
         status: ListingsStatus.success,
@@ -138,7 +139,7 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
         motorcycles: state.motorcycles.isEmpty ? saved.motorcycles : null,
         hasMore: false,
         loadingMore: false,
-        savedAt: () => saved.savedAt,
+        savedAt: () => savedAt,
       ),
     );
     return true;
