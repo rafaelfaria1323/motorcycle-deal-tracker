@@ -314,6 +314,17 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   it was asked for, with its filters (`countNewSince`, a count without
   rows), and shows "N anúncios novos" over the list; a tap goes to the
   top and reloads (F.7).
+- Kept on the device (N.201): Ofertas' first unfiltered page and the
+  model list, as the rows last returned, with the account, the order and
+  the time (`PreferencesSavedFirstPage`, `shared_preferences`; written by
+  `SupabaseListingsRepository`, read through `SavedFirstPage`). In the
+  default view `ListingsCubit` shows it when the database fails or hasn't
+  answered after 1.5 s with nothing fresher on screen, only for the same
+  account and order, with no next pages and a dated note ("A mostrar a
+  lista guardada a ..." and "Atualizar", `ListingsState.savedAt`). The
+  20 ads opened lately stay in memory (`ListingDetailCache`, emptied on
+  a change of account): one opened again shows at once while
+  `ListingDetailCubit` asks for its fresh copy.
 - Placeholder prices: an asking price under 300 € ("1 €", "consultar";
   `minRealPrice`) is no price. `Listing.askingPrice` is null for it
   (`hasPlaceholderPrice`), and every comparison, offer, strip and best
@@ -445,7 +456,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   page of listings and the model list and starts the first photos while
   the app downloads (for an account with its stored token, only while it
   has 2+ minutes left; `Startup` takes the answer only for the account it
-  starts with, N.100), and on a phone (under 840 px) draws them as plain
+  starts with, N.100; also kept on the device as the last list, N.201),
+  and on a phone (under 840 px) draws them as plain
   cards under the spinner (`#preview`, N.99; gone with the splash; the
   page's own viewport tag, which Flutter replaces)
   (`window.dealTrackerFirstPage`, taken by `Startup`

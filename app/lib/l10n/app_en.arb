@@ -1738,5 +1738,6 @@
   "sellUpgradeTitle": "Trade up",
   "sellUpgradeIntro": "With your bike's value plus:",
   "sellUpgradeSee": "See bikes from {year} or newer up to {price}",
-  "sellUpgradeNote": "In Deals, the best first. You can change the filters there."
+  "sellUpgradeNote": "In Deals, the best first. You can change the filters there.",
+  "showingSavedList": "Showing the list saved on {date} at {time}: the database isn't answering."
 }

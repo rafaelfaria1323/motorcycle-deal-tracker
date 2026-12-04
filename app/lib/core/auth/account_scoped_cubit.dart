@@ -26,6 +26,9 @@ abstract class AccountScopedCubit<State> extends Cubit<State> {
   String? _accountId;
   int _accountGeneration = 0;
 
+  /// The signed-in account the state is for; null for none or anonymous.
+  String? get accountId => _accountId;
+
   static String? _accountOf(SessionState session) =>
       session.signedIn ? session.userId : null;
 

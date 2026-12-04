@@ -9839,5 +9839,17 @@
   "sellUpgradeNote": "Em Ofertas, as melhores primeiro. Pode mudar os filtros lá.",
   "@sellUpgradeNote": {
     "description": "Sale page: under the upgrade button"
+  },
+  "showingSavedList": "A mostrar a lista guardada a {date} às {time}: sem resposta da base de dados.",
+  "@showingSavedList": {
+    "description": "Interface text in dashboard_page, _SavedListNote.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

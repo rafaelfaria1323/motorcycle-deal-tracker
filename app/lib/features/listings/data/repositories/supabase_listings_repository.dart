@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -10,9 +11,22 @@ import '../../domain/entities/price_point.dart';
 import '../../domain/repositories/listings_repository.dart';
 import '../models/first_page_model.dart';
 import '../models/listing_model.dart';
+import 'preferences_saved_first_page.dart';
 
-class SupabaseListingsRepository(final SupabaseClient _client)
-    implements ListingsRepository {
+/// [_saved]: where Ofertas' first unfiltered page and the model list are
+/// kept on the device after each answer (N.201), for a start without a
+/// connection.
+class SupabaseListingsRepository(
+  final SupabaseClient _client, [
+  final PreferencesSavedFirstPage? _saved,
+]) implements ListingsRepository {
+  /// The account the answers are for, as the start asks (null: none or
+  /// an anonymous session), read before asking.
+  String? get _account {
+    final user = _client.auth.currentUser;
+    return user == null || user.isAnonymous ? null : user.id;
+  }
+
   @override
   Future<List<Listing>> getListings({
     ListingFilters filters = ListingFilters.empty,
@@ -26,6 +40,7 @@ class SupabaseListingsRepository(final SupabaseClient _client)
     // web/index.html asks for the first page with the default filters
     // and order before the app starts: keep it in step
     // (test/first_page_test.dart).
+    final account = _account;
     final query = _filtered(
       _client.from('listings').select(ListingModel.summaryColumns),
       filters,
@@ -59,6 +74,9 @@ class SupabaseListingsRepository(final SupabaseClient _client)
     final rows = await ordered
         .order('id', ascending: false)
         .range(offset, offset + limit - 1);
+    if (offset == 0 && filters == ListingFilters.empty) {
+      unawaited(_saved?.saveListings(account: account, sort: sort, rows: rows));
+    }
     return rows.map(ListingModel.fromJson).toList();
   }
 
@@ -166,6 +184,7 @@ class SupabaseListingsRepository(final SupabaseClient _client)
     // The models the list shows (in_my_lists, as in_my_models): the
     // account's own, or every collected one while it follows none. Also
     // asked by web/index.html (test/first_page_test.dart).
+    final account = _account;
     final rows = await _client
         .from('motorcycles')
         .select('id, brand, model')
@@ -173,6 +192,7 @@ class SupabaseListingsRepository(final SupabaseClient _client)
         .order('brand', ascending: true)
         .order('model', ascending: true);
 
+    unawaited(_saved?.saveMotorcycles(account: account, rows: rows));
     return rows.map(motorcycleOptionFromJson).toList();
   }
 

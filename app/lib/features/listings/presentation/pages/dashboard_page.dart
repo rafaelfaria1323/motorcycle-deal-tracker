@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/app_brand.dart';
 import '../../../../core/widgets/state_message.dart';
@@ -74,6 +75,13 @@ class const DashboardPage({super.key}) extends StatelessWidget {
                         child: DealsHeader(state: state),
                       ),
                     ),
+                    if (!loading && state.savedAt != null)
+                      SliverToBoxAdapter(
+                        child: _SavedListNote(
+                          savedAt: state.savedAt!,
+                          onRefresh: cubit.load,
+                        ),
+                      ),
                     if (loading)
                       SliverPadding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -199,6 +207,51 @@ class const _FirstMinute() extends StatelessWidget {
           : const SizedBox.shrink(),
     );
   }
+}
+
+/// Says the list on screen is the one saved on the device, from when,
+/// while the database doesn't answer (N.201); a tap asks again.
+class const _SavedListNote({
+  required final DateTime savedAt,
+  required final VoidCallback onRefresh,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+    child: Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.cloud_off, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    context.strings.showingSavedList(
+                      date: Formatters.date(savedAt),
+                      time: Formatters.time(savedAt),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: onRefresh,
+                child: Text(context.strings.refresh),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Keeps Ofertas' scroll position in one controller across the list's

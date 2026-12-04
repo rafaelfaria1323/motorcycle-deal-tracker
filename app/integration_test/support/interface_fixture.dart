@@ -37,6 +37,7 @@ import 'package:motorcycle_deal_tracker/features/favourites/domain/repositories/
 import 'package:motorcycle_deal_tracker/features/favourites/presentation/cubit/favourites_cubit.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/presentation/pages/favourites_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/catalog_model.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/entities/first_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/catalog_repository.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/first_minute_store.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/cubit/first_minute_cubit.dart';
@@ -48,6 +49,7 @@ import 'package:motorcycle_deal_tracker/features/listings/domain/entities/motorc
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/price_point.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/listing_card_preferences_repository.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/listings_repository.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/saved_first_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/cubit/listing_card_preferences_cubit.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/cubit/listing_detail_cubit.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/cubit/listings_cubit.dart';
@@ -139,6 +141,10 @@ class InterfaceFixture {
     /// Ask the first minute's questions on Ofertas (N.194); off for every
     /// other test, as for an account that answered them.
     bool firstMinute = false,
+
+    /// The list saved on the device (N.201), shown when the database
+    /// fails; none by default.
+    this.savedPage,
   }) : firstMinuteStore = InterfaceFirstMinute(settled: !firstMinute),
        repository = InterfaceListings(total),
        searchesRepository = InterfaceSearches(empty: emptySearches);
@@ -148,6 +154,7 @@ class InterfaceFixture {
   final InterfaceFirstMinute firstMinuteStore;
   final bool signedIn;
   final bool admin;
+  final FirstPage? savedPage;
 
   /// The last collection run, as the session may read it (none for an
   /// anonymous one).
@@ -169,7 +176,15 @@ class InterfaceFixture {
 
   /// The listings' clock: tests move it to make the list old (F.7).
   DateTime now = DateTime.utc(2026, 10, 23, 12);
-  late final listings = ListingsCubit(repository, session, now: () => now);
+  late final listings = ListingsCubit(
+    repository,
+    session,
+    now: () => now,
+    saved: switch (savedPage) {
+      final page? => InterfaceSavedPage(page),
+      null => null,
+    },
+  );
   late final searches = SavedSearchesCubit(
     searchesRepository,
     repository,
@@ -369,6 +384,15 @@ Widget interfaceApp(
           bloc: languageCubit,
           builder: (context, state) => app(state.language),
         );
+}
+
+/// The list kept on the device (N.201): [page] for every account.
+class InterfaceSavedPage(final FirstPage page) implements SavedFirstPage {
+  @override
+  Future<FirstPage?> read({
+    required String? account,
+    required ListingSort sort,
+  }) async => page;
 }
 
 class InterfaceListings implements ListingsRepository {

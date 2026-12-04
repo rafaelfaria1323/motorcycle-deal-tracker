@@ -7,6 +7,7 @@ import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listin
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing_sort.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/motorcycle_option.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/listings_repository.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/repositories/saved_first_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/cubit/listings_cubit.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/cubit/listings_state.dart';
 
@@ -17,7 +18,42 @@ late SessionFixture _session;
 ListingsCubit _cubit(
   ListingsRepository repository, {
   DateTime Function() now = DateTime.now,
-}) => _session.track(ListingsCubit(repository, _session.cubit, now: now));
+  SavedFirstPage? saved,
+}) => _session.track(
+  ListingsCubit(
+    repository,
+    _session.cubit,
+    now: now,
+    saved: saved,
+    savedAfter: Duration.zero,
+  ),
+);
+
+/// The list kept on the device (N.201), and who asked for it.
+class _Saved implements SavedFirstPage {
+  _Saved([this.page]);
+
+  final FirstPage? page;
+  final asked = <(String?, ListingSort)>[];
+
+  @override
+  Future<FirstPage?> read({
+    required String? account,
+    required ListingSort sort,
+  }) async {
+    asked.add((account, sort));
+    return page;
+  }
+}
+
+final _savedAt = DateTime.utc(2026, 12, 3, 18, 5);
+final _savedPage = FirstPage(
+  listings: [_listing(100), _listing(101)],
+  motorcycles: const [
+    MotorcycleOption(id: 's', brand: 'Honda', model: 'CB650R'),
+  ],
+  savedAt: _savedAt,
+);
 
 Listing _listing(int n) => Listing(
   id: 'l$n',
@@ -413,4 +449,80 @@ class _SlowCount extends _PagedListings {
     DateTime since, {
     ListingFilters filters = ListingFilters.empty,
   }) => count.future;
+
+  group('the list saved on the device (N.201)', () {
+    test('shows when the database fails, until a load succeeds', () async {
+      final repository = _PagedListings(5)..failLoad = true;
+      final saved = _Saved(_savedPage);
+      final cubit = _cubit(repository, saved: saved);
+
+      await cubit.load();
+      expect(cubit.state.status, ListingsStatus.success);
+      expect(cubit.state.listings.map((l) => l.id), ['l100', 'l101']);
+      expect(cubit.state.motorcycles.single.id, 's');
+      expect(cubit.state.savedAt, _savedAt);
+      expect(cubit.state.hasMore, isFalse);
+      expect(saved.asked.last, ('owner', ListingSort.dealScoreDesc));
+
+      // Nothing fresh to count against a saved list.
+      await cubit.checkForNew();
+      expect(repository.countedSince, isEmpty);
+
+      repository.failLoad = false;
+      await cubit.load();
+      expect(cubit.state.savedAt, isNull);
+      expect(cubit.state.listings, hasLength(5));
+    });
+
+    test('shows while the database is slow, then the fresh list', () async {
+      final repository = _SlowFirst();
+      final cubit = _cubit(repository, saved: _Saved(_savedPage));
+
+      final loading = cubit.load();
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.savedAt, _savedAt);
+      expect(cubit.state.listings, hasLength(2));
+
+      repository.first.complete([_listing(1)]);
+      await loading;
+      expect(cubit.state.savedAt, isNull);
+      expect(cubit.state.listings.single.id, 'l1');
+    });
+
+    test('a failure without one stays a failure', () async {
+      final repository = _PagedListings(5)..failLoad = true;
+      final cubit = _cubit(repository, saved: _Saved());
+
+      await cubit.load();
+      expect(cubit.state.status, ListingsStatus.failure);
+    });
+
+    test('not for other filters or another order', () async {
+      final repository = _PagedListings(5)..failLoad = true;
+      final saved = _Saved(_savedPage);
+      final cubit = _cubit(repository, saved: saved);
+
+      await cubit.applyFilters(const ListingFilters(maxPrice: 7000));
+      expect(cubit.state.status, ListingsStatus.failure);
+      await cubit.applyFilters(
+        ListingFilters.empty,
+        sort: ListingSort.newest,
+      );
+      expect(cubit.state.status, ListingsStatus.failure);
+      expect(saved.asked, isEmpty);
+    });
+
+    test('a reload that fails shows it too', () async {
+      final repository = _PagedListings(5);
+      final cubit = _cubit(repository, saved: _Saved(_savedPage));
+      await cubit.load();
+      expect(cubit.state.savedAt, isNull);
+
+      repository.failLoad = true;
+      await cubit.load();
+      expect(cubit.state.status, ListingsStatus.success);
+      expect(cubit.state.savedAt, _savedAt);
+    });
+  });
 }
