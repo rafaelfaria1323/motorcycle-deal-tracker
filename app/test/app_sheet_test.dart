@@ -200,7 +200,10 @@ void main() {
 
   testWidgets('a sheet is no wider than the common width', (tester) async {
     await open(tester, onResult: (_) {}, size: const Size(1200, 800));
-    expect(tester.getSize(find.byType(BottomSheet)).width, appSheetMaxWidth);
+    // The BottomSheet's own box spans the screen and centres the sheet.
+    final sheet = tester.getRect(find.byType(AppSheet));
+    expect(sheet.width, appSheetMaxWidth);
+    expect(sheet.center.dx, 600);
   });
 
   test('the app opens no dialogs: questions are bottom sheets', () {
