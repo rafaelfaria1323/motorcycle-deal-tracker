@@ -10,6 +10,7 @@ import '../../listings/presentation/cubit/listing_card_preferences_cubit.dart';
 import '../../listings/presentation/listing_labels.dart';
 import '../../../core/localization/localizations.dart';
 import '../../../core/widgets/settings_icon.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 Future<void> showListingCardPreferences(BuildContext context) async {
   final messageStrings = context.strings;
@@ -21,7 +22,7 @@ Future<void> showListingCardPreferences(BuildContext context) async {
     );
     return;
   }
-  final saved = await showDialog<bool>(
+  final saved = await showAppSheet<bool>(
     context: context,
     builder: (_) =>
         _CardPreferencesDialog(cubit: getIt<ListingCardPreferencesCubit>()),
@@ -106,8 +107,7 @@ class _CardPreferencesDialogState extends State<_CardPreferencesDialog> {
     builder: (context, state) {
       final preferences = _draft ?? state.preferences;
       final ready = state.status == .success;
-      return AlertDialog(
-        scrollable: true,
+      return AppSheet(
         title: Text(context.strings.listingCards),
         content: SizedBox(
           width: 440,

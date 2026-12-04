@@ -11,6 +11,7 @@ import 'start_workflow.dart';
 import 'workflows_text.dart';
 import '../../../core/localization/localizations.dart';
 import '../../../core/widgets/settings_icon.dart';
+import '../../../core/widgets/app_sheet.dart';
 
 /// "Notificações neste aparelho" in Mais: the account's alerts as
 /// notifications on this phone or computer (Web Push). When they are on,
@@ -60,7 +61,7 @@ class _PushTileState extends State<PushTile> {
   Future<void> _editQuiet(QuietHours current) async {
     final messageStrings = context.strings;
     final messenger = ScaffoldMessenger.of(context);
-    final hours = await showDialog<QuietHours>(
+    final hours = await showAppSheet<QuietHours>(
       context: context,
       builder: (_) => _QuietHoursDialog(current),
     );
@@ -282,7 +283,7 @@ class _QuietHoursDialogState extends State<_QuietHoursDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppSheet(
       title: Text(context.strings.quietHours),
       content: SingleChildScrollView(
         child: Column(

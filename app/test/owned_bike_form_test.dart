@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/core/widgets/app_sheet.dart';
 import 'package:motorcycle_deal_tracker/core/widgets/searchable_picker.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/owned_bike.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/widgets/owned_bike_form.dart';
@@ -124,7 +125,7 @@ void main() {
 
     await tester.tap(find.byType(SearchablePickerField<OwnedBikeModel>));
     await tester.pumpAndSettle();
-    final dialog = find.byType(AlertDialog).last;
+    final dialog = find.byType(AppSheet).last;
     await tester.enterText(
       find.descendant(of: dialog, matching: find.byType(TextField)),
       'cb650',

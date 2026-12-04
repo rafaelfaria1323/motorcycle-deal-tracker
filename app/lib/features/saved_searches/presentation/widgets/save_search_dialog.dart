@@ -7,6 +7,7 @@ import '../../../listings/domain/entities/listing_filters.dart';
 import '../../domain/entities/saved_search.dart';
 import '../cubit/saved_searches_cubit.dart';
 import '../saved_search_summary.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// Saves [filters] as a search after asking for its name ([suggestion]
 /// first), unless one like it is saved already; says how it went. Shared
@@ -48,7 +49,7 @@ Future<String?> showSaveSearchDialog(
   BuildContext context, {
   String suggestion = '',
 }) {
-  return showDialog<String>(
+  return showAppSheet<String>(
     context: context,
     builder: (_) => _SaveSearchDialog(suggestion: suggestion),
   );
@@ -78,7 +79,7 @@ class _SaveSearchDialogState extends State<_SaveSearchDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return AppSheet(
       title: Text(context.strings.saveSearch),
       content: Form(
         key: _formKey,

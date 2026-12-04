@@ -1,0 +1,161 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
+import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/core/widgets/app_sheet.dart';
+
+import '../integration_test/support/interface_fixture.dart';
+
+// The app asks and confirms in bottom sheets, not dialogs (N.199): the
+// title with a close button, the content scrolling, the actions pinned at
+// the bottom.
+void main() {
+  setUpAll(loadInterfaceFonts);
+
+  Future<void> open(
+    WidgetTester tester, {
+    required ValueChanged<String?> onResult,
+    List<String> actions = const ['Cancelar', 'Guardar'],
+    int lines = 3,
+    Size size = const Size(390, 844),
+    double textScale = 1,
+  }) async {
+    tester.view.physicalSize = size * textScale;
+    tester.view.devicePixelRatio = textScale;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: AppLanguage.portuguese.locale,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: appLocales,
+        theme: AppTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => onResult(
+                await showAppSheet<String>(
+                  context: context,
+                  builder: (context) => AppSheet(
+                    title: const Text('Horas de silêncio'),
+                    content: Column(
+                      children: [
+                        for (var i = 0; i < lines; i++)
+                          Text('Linha $i com algum texto para ler'),
+                      ],
+                    ),
+                    actions: [
+                      for (final label in actions)
+                        label == actions.last
+                            ? FilledButton(
+                                onPressed: () =>
+                                    Navigator.of(context).pop(label),
+                                child: Text(label),
+                              )
+                            : TextButton(
+                                onPressed: () =>
+                                    Navigator.of(context).pop(label),
+                                child: Text(label),
+                              ),
+                    ],
+                  ),
+                ),
+              ),
+              child: const Text('Abrir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Abrir'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('an action returns its value', (tester) async {
+    String? result;
+    await open(tester, onResult: (value) => result = value);
+    expect(find.text('Horas de silêncio'), findsOneWidget);
+    await tester.tap(find.text('Guardar'));
+    await tester.pumpAndSettle();
+    expect(result, 'Guardar');
+    expect(find.byType(AppSheet), findsNothing);
+  });
+
+  testWidgets('the close button returns nothing', (tester) async {
+    String? result = 'not closed';
+    await open(tester, onResult: (value) => result = value);
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pumpAndSettle();
+    expect(result, isNull);
+    expect(find.byType(AppSheet), findsNothing);
+  });
+
+  testWidgets('two actions share a row, the main one on the right', (
+    tester,
+  ) async {
+    await open(tester, onResult: (_) {});
+    final cancel = tester.getRect(find.text('Cancelar'));
+    final save = tester.getRect(find.text('Guardar'));
+    expect(cancel.center.dy, save.center.dy);
+    expect(cancel.left, lessThan(save.left));
+    expect(
+      tester.getSize(find.widgetWithText(FilledButton, 'Guardar')).height,
+      greaterThanOrEqualTo(48),
+    );
+  });
+
+  testWidgets('more actions stack, the main one first', (tester) async {
+    await open(
+      tester,
+      onResult: (_) {},
+      actions: ['Cancelar', 'Remover', 'Guardar'],
+    );
+    final top = [
+      for (final label in ['Guardar', 'Remover', 'Cancelar'])
+        tester.getRect(find.text(label)).top,
+    ];
+    expect(top[0], lessThan(top[1]));
+    expect(top[1], lessThan(top[2]));
+  });
+
+  for (final (size, scale) in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 640), 2.0),
+  ]) {
+    testWidgets('long content scrolls and the actions stay in view at '
+        '${size.width} wide, text x$scale', (tester) async {
+      await open(
+        tester,
+        onResult: (_) {},
+        lines: 60,
+        size: size,
+        textScale: scale,
+      );
+      expect(tester.takeException(), isNull);
+      final save = tester.getRect(find.text('Guardar'));
+      expect(save.bottom, lessThanOrEqualTo(size.height));
+      expect(save.top, greaterThan(0));
+    });
+  }
+
+  test('the app opens no dialogs: questions are bottom sheets', () {
+    final dialogs = RegExp(
+      r'\bshowDialog\s*[<(]|\bshowAdaptiveDialog\s*[<(]|'
+      r'\b(AlertDialog|SimpleDialog)\s*(\.adaptive)?\(',
+    );
+    final found = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File && file.path.endsWith('.dart'))
+          for (final match in dialogs.allMatches(file.readAsStringSync()))
+            '${file.path}: ${match[0]}',
+    ];
+    expect(found, isEmpty);
+  });
+}

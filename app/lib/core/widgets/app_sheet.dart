@@ -1,0 +1,163 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../localization/localizations.dart';
+
+/// Opens [builder]'s [AppSheet] from the bottom of the screen, over the
+/// navigation bar, and returns what it pops, like `showDialog` did (N.199).
+/// Swiping it down, tapping outside or its close button returns null.
+Future<T?> showAppSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool dismissible = true,
+}) => showModalBottomSheet<T>(
+  context: context,
+  builder: builder,
+  isScrollControlled: true,
+  isDismissible: dismissible,
+  enableDrag: dismissible,
+  showDragHandle: true,
+  useSafeArea: true,
+  useRootNavigator: true,
+);
+
+/// The app's bottom sheet in place of a dialog (N.199): the title on the
+/// left with a close button, the content scrolling under it, and the
+/// actions pinned at the bottom, full width and within the thumb's reach,
+/// above the keyboard while one types. With one or two actions they share
+/// a row, the last (the main one) on the right; more go one under another,
+/// the main one first.
+class const AppSheet({
+  final Widget? title,
+  final Widget? content,
+  final List<Widget> actions = const [],
+
+  /// False when [content] scrolls itself or fills a fixed height (a list
+  /// to search).
+  final bool scrollable = true,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final body = content;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Header(title: title),
+          if (body != null)
+            Flexible(
+              child: scrollable
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                      child: DefaultTextStyle.merge(
+                        style: theme.textTheme.bodyLarge,
+                        child: body,
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                      child: body,
+                    ),
+            ),
+          if (actions.isNotEmpty) _Actions(actions: actions),
+        ],
+      ),
+    );
+  }
+}
+
+class const _Header({required final Widget? title}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final heading = title;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 8, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: heading == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Semantics(
+                      header: true,
+                      child: DefaultTextStyle.merge(
+                        style: theme.textTheme.headlineSmall,
+                        child: heading,
+                      ),
+                    ),
+                  ),
+          ),
+          IconButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            tooltip: context.strings.close,
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class const _Actions({required final List<Widget> actions})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final row = actions.length <= 2;
+    // A text button ("Cancelar") gets an outline here, so it reads as a
+    // button beside the filled one at full width.
+    final outlined = theme.copyWith(
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(side: BorderSide(color: scheme.outline))
+            .merge(theme.textButtonTheme.style),
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        child: Theme(
+          data: outlined,
+          child: row
+              ? Row(
+                  children: [
+                    for (final (i, action) in actions.indexed) ...[
+                      if (i > 0) const SizedBox(width: 12),
+                      Expanded(child: _Sized(action)),
+                    ],
+                  ],
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, action) in actions.reversed.indexed) ...[
+                      if (i > 0) const SizedBox(height: 8),
+                      _Sized(action),
+                    ],
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A sheet's button at least 48 high, a comfortable thumb target.
+class const _Sized(final Widget child) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 48),
+    child: child,
+  );
+}

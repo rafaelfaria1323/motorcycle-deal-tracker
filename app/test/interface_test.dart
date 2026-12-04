@@ -9,6 +9,7 @@ import 'package:motorcycle_deal_tracker/app/di/injection.dart';
 import 'package:motorcycle_deal_tracker/app/router/app_routes.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_colors.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
+import 'package:motorcycle_deal_tracker/core/widgets/app_sheet.dart';
 import 'package:motorcycle_deal_tracker/core/widgets/section_card.dart';
 import 'package:motorcycle_deal_tracker/core/widgets/state_message.dart';
 import 'package:motorcycle_deal_tracker/features/alerts/domain/entities/listing_alert.dart';
@@ -665,14 +666,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.byType(AlertDialog),
+          of: find.byType(AppSheet),
           matching: find.text(loadError),
         ),
         findsOneWidget,
       );
       fixture.cardPreferencesRepository.failReads = false;
       final retry = find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(AppSheet),
         matching: find.text('Tentar novamente'),
       );
       await tester.ensureVisible(retry);
@@ -697,7 +698,7 @@ void main() {
       fixture.cardPreferencesRepository.failWrites = false;
       await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(AppSheet), findsNothing);
       expect(fixture.cardPreferencesRepository.saves, 1);
     },
   );
@@ -722,7 +723,7 @@ void main() {
         find.text('Inicie sessão para personalizar os cartões dos anúncios.'),
         findsOneWidget,
       );
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(AppSheet), findsNothing);
       expect(fixture.cardPreferencesRepository.saves, 0);
     },
   );
@@ -737,7 +738,7 @@ void main() {
     await _toggleCardField(tester, 'Risk Score');
     users.add(null);
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AppSheet), findsNothing);
     expect(getIt<ListingCardPreferencesCubit>().state.userId, isNull);
     expect(
       getIt<ListingCardPreferencesCubit>().state.preferences,
@@ -789,7 +790,7 @@ void main() {
           );
         }
         await tester.pumpAndSettle();
-        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byType(AppSheet), findsNothing);
         expect(find.byType(FavouritesPage), findsOneWidget);
         // Favoritos is a tab since F.9: the page stays where it was.
         expect(
@@ -975,7 +976,7 @@ void main() {
     // A second tap finds it saved and says so.
     await tester.tap(similar);
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AppSheet), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -1315,7 +1316,7 @@ void main() {
         delete: true,
         fraction: 0.15,
       );
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(AppSheet), findsNothing);
       expect(find.byType(TextFormField), findsNothing);
       expect(fixture.alertsRepository.dismissed, isEmpty);
       expect(fixture.searchesRepository.values, hasLength(1));
@@ -1758,8 +1759,8 @@ void main() {
           findsOneWidget,
         );
         // The list is lazy: on a small screen the months are further down.
-      await _reveal(tester, find.textContaining('(até agora)'));
-      expect(find.textContaining('(até agora)'), findsOneWidget);
+        await _reveal(tester, find.textContaining('(até agora)'));
+        expect(find.textContaining('(até agora)'), findsOneWidget);
         await _reveal(tester, find.text('O que este número não diz'));
         expect(tester.takeException(), isNull);
       },
@@ -1864,7 +1865,14 @@ void main() {
 
     // Leaving the town search keeps the order.
     await chooseNearest();
-    await tester.tap(find.widgetWithText(TextButton, 'Cancelar'));
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AppSheet),
+            matching: find.byTooltip('Fechar'),
+          )
+          .last,
+    );
     await tester.pumpAndSettle();
     expect(fixture.listings.state.sort, isNot(ListingSort.nearest));
 
@@ -1888,7 +1896,7 @@ void main() {
     await chooseNearest();
     await tester.enterText(
       find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(AppSheet),
         matching: find.byType(TextField),
       ),
       'por',

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../formatting/name_search.dart';
 import '../localization/localizations.dart';
+import 'app_sheet.dart';
 
 /// A form field for one choice out of a long list (a brand, a model):
 /// it shows the choice, and a tap opens the list with a search box on
@@ -18,7 +19,7 @@ class const SearchablePickerField<T>({
   super.key,
 }) extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
-    final chosen = await showDialog<_Chosen<T>>(
+    final chosen = await showAppSheet<_Chosen<T>>(
       context: context,
       builder: (_) => _PickerDialog<T>(
         title: label,
@@ -84,11 +85,11 @@ class _PickerDialogState<T> extends State<_PickerDialog<T>> {
   Widget build(BuildContext context) {
     final shown = searchByName(widget.items, widget.itemLabel, _search.text);
     final theme = Theme.of(context);
-    return AlertDialog(
+    return AppSheet(
       title: Text(widget.title),
+      scrollable: false,
       content: SizedBox(
-        width: 400,
-        height: 360,
+        height: 420,
         child: Column(
           children: [
             TextField(
@@ -127,12 +128,6 @@ class _PickerDialogState<T> extends State<_PickerDialog<T>> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.strings.cancel),
-        ),
-      ],
     );
   }
 }

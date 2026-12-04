@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/localizations.dart';
+import 'app_sheet.dart';
 
 Future<bool> confirmDelete(
   BuildContext context, {
@@ -11,9 +12,9 @@ Future<bool> confirmDelete(
   /// that can't be undone, such as leaving a shared list (N.191).
   String? confirmLabel,
 }) async {
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showAppSheet<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => AppSheet(
       title: Text(title),
       content: Text(message),
       actions: [
