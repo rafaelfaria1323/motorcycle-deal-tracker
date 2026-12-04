@@ -2,6 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../localization/localizations.dart';
 
+/// Every sheet's greatest height, as a share of the screen's, so they all
+/// end at the same line whatever they hold (N.200): a longer one scrolls,
+/// and a list to search ([AppSheet.fill]) is always this tall.
+const appSheetMaxHeight = 0.85;
+
+/// Every sheet's greatest width, centred on a wide screen (N.200).
+const appSheetMaxWidth = 640.0;
+
 /// Opens [builder]'s [AppSheet] from the bottom of the screen, over the
 /// navigation bar, and returns what it pops, like `showDialog` did (N.199).
 /// Swiping it down, tapping outside or its close button returns null.
@@ -11,14 +19,34 @@ Future<T?> showAppSheet<T>({
   bool dismissible = true,
 }) => showModalBottomSheet<T>(
   context: context,
-  builder: builder,
   isScrollControlled: true,
   isDismissible: dismissible,
   enableDrag: dismissible,
   showDragHandle: true,
   useSafeArea: true,
   useRootNavigator: true,
+  constraints: const BoxConstraints(maxWidth: appSheetMaxWidth),
+  builder: (context) => _Capped(child: builder(context)),
 );
+
+/// Holds a sheet to [appSheetMaxHeight] of the space above the keyboard
+/// (the whole screen when it is closed), drag handle included, so the part
+/// one sees keeps the same proportion while one types.
+class const _Capped({required final Widget child}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context).height;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final height =
+        (screen - keyboard) * appSheetMaxHeight +
+        keyboard -
+        kMinInteractiveDimension;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: height),
+      child: child,
+    );
+  }
+}
 
 /// The app's bottom sheet in place of a dialog (N.199): the title on the
 /// left with a close button, the content scrolling under it, and the
@@ -31,9 +59,10 @@ class const AppSheet({
   final Widget? content,
   final List<Widget> actions = const [],
 
-  /// False when [content] scrolls itself or fills a fixed height (a list
-  /// to search).
-  final bool scrollable = true,
+  /// True when [content] scrolls itself (a list to search): the sheet then
+  /// takes the whole common height ([appSheetMaxHeight]) and [content] what
+  /// is left of it.
+  final bool fill = false,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -44,25 +73,27 @@ class const AppSheet({
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(title: title),
           if (body != null)
-            Flexible(
-              child: scrollable
-                  ? SingleChildScrollView(
+            fill
+                ? Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                      child: _AtLeast(child: body),
+                    ),
+                  )
+                : Flexible(
+                    child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
                       child: DefaultTextStyle.merge(
                         style: theme.textTheme.bodyLarge,
                         child: body,
                       ),
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
-                      child: body,
                     ),
-            ),
+                  ),
           if (actions.isNotEmpty) _Actions(actions: actions),
         ],
       ),
@@ -151,6 +182,22 @@ class const _Actions({required final List<Widget> actions})
       ),
     );
   }
+}
+
+/// A list to search ([AppSheet.fill]) at least [_minFill] high: on a small
+/// screen with large text and the keyboard open it scrolls as a whole
+/// rather than overflowing.
+const _minFill = 240.0;
+
+class const _AtLeast({required final Widget child}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => constraints.maxHeight >= _minFill
+        ? child
+        : SingleChildScrollView(
+            child: SizedBox(height: _minFill, child: child),
+          ),
+  );
 }
 
 /// A sheet's button at least 48 high, a comfortable thumb target.

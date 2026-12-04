@@ -87,46 +87,43 @@ class _PickerDialogState<T> extends State<_PickerDialog<T>> {
     final theme = Theme.of(context);
     return AppSheet(
       title: Text(widget.title),
-      scrollable: false,
-      content: SizedBox(
-        height: 420,
-        child: Column(
-          children: [
-            TextField(
-              controller: _search,
-              autofocus: true,
-              decoration: InputDecoration(
-                hintText: widget.searchHint,
-                prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: (_) => setState(() {}),
+      fill: true,
+      content: Column(
+        children: [
+          TextField(
+            controller: _search,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: widget.searchHint,
+              prefixIcon: const Icon(Icons.search),
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: shown.isEmpty
-                  ? Center(child: Text(context.strings.nothingFound))
-                  : ListView.builder(
-                      itemCount: shown.length,
-                      itemBuilder: (context, index) {
-                        final item = shown[index];
-                        final isSelected = item == widget.selected;
-                        return ListTile(
-                          title: Text(widget.itemLabel(item)),
-                          selected: isSelected,
-                          trailing: isSelected
-                              ? Icon(
-                                  Icons.check,
-                                  color: theme.colorScheme.primary,
-                                )
-                              : null,
-                          onTap: () => Navigator.of(context).pop(_Chosen(item)),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: shown.isEmpty
+                ? Center(child: Text(context.strings.nothingFound))
+                : ListView.builder(
+                    itemCount: shown.length,
+                    itemBuilder: (context, index) {
+                      final item = shown[index];
+                      final isSelected = item == widget.selected;
+                      return ListTile(
+                        title: Text(widget.itemLabel(item)),
+                        selected: isSelected,
+                        trailing: isSelected
+                            ? Icon(
+                                Icons.check,
+                                color: theme.colorScheme.primary,
+                              )
+                            : null,
+                        onTap: () => Navigator.of(context).pop(_Chosen(item)),
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }

@@ -409,7 +409,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   (`groupLabel`, N.180). No dialogs (N.199): a question, form or
   confirmation is an `AppSheet` opened by `showAppSheet`
   (`core/widgets/app_sheet.dart`; title and close button, scrolling
-  content, actions pinned at the bottom), checked by `app_sheet_test.dart`.
+  content, actions pinned at the bottom; at most 85 % of the screen high (of the space
+  above the keyboard while it is open)
+  and 640 wide for every sheet, N.200, and a list to search, `fill: true`,
+  exactly that high), checked by `app_sheet_test.dart`.
   Pages have no eyebrows (N.182): `PageIntro` is
   a large heading only where the bar doesn't name the page (Avaliar um
   anúncio, Quanto vale a minha mota, Atalho do iPhone, Mais), then a muted
