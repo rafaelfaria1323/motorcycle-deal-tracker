@@ -54,7 +54,7 @@ migration; an unavailable table is reported as a preference load/save error.
 Screen names below use the Portuguese labels; English provides the same screens.
 
 - **Ofertas:** listings of your models (from your years; every collected model while
-  you follow none, N.159; a newcomer first answers licence, budget and district and sees the best deals at once, N.194; its top bar carries "Avaliar anúncio", whose ad opens with its report ready to send, N.195), sorted by Deal Score (or
+  you follow none, N.159; a newcomer first answers licence, budget and district and sees the best deals at once, N.194; its top bar carries "Avaliar anúncio", whose ad opens with its report ready to send, N.195; without an answer from the database, or none after 1.5 s, it shows the last list saved on the device, dated, with "Atualizar" and no next pages, N.201), sorted by Deal Score (or
   newest, cheapest, most expensive, nearest), with filters shown as chips
   (including several models at once, picked by brand, e.g. two of the
   Hondas; year and price from and to; the district, picked from the
@@ -126,7 +126,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   value of each row marked; the models' power, weight, seat height, tank,
   consumption and range once any of them has a figure. The bikes' names
   stay pinned under the bar as the rows scroll.
-- **Listing page:** photo gallery (on a phone edge to edge from the top, under a bar that collapses over it, its back, share and star buttons light on a top shade, solid past the photo; full screen on a tap; there pinch, the
+- **Listing page:** one of the 20 ads opened lately shows at once while its fresh copy loads (N.201); photo gallery (on a phone edge to edge from the top, under a bar that collapses over it, its back, share and star buttons light on a top shade, solid past the photo; full screen on a tap; there pinch, the
   mouse wheel or a double tap zooms; admins also mark each of the first 3
   photos "Problema" or "Bem", which the collector learns from, P.3); in
   Avaliação, what the photos may show and "Examinar todas as fotos" (every
