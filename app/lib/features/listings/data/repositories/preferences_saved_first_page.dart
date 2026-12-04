@@ -83,7 +83,7 @@ class PreferencesSavedFirstPage(
           'motorcycles':
               motorcycles != null && motorcycles['user'] == listings['user']
               ? motorcycles['motorcycles']
-              : const [],
+              : const <Object?>[],
         }),
         account: account,
       );

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 
 import '../../../../core/auth/session_cubit.dart';
 import '../../domain/entities/listing.dart';
@@ -20,7 +19,7 @@ class ListingDetailCache {
 
   /// How many ads are kept; the least recently opened goes first.
   final int capacity;
-  final _listings = LinkedHashMap<String, Listing>();
+  final _listings = <String, Listing>{};
   String? _account;
   late final StreamSubscription<SessionState> _subscription;
 

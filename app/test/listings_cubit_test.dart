@@ -436,19 +436,6 @@ void main() {
       expect(cubit.state.newCount, 0);
     });
   });
-}
-
-/// [countNewSince] waits for [count].
-class _SlowCount extends _PagedListings {
-  _SlowCount() : super(5);
-
-  final count = Completer<int>();
-
-  @override
-  Future<int> countNewSince(
-    DateTime since, {
-    ListingFilters filters = ListingFilters.empty,
-  }) => count.future;
 
   group('the list saved on the device (N.201)', () {
     test('shows when the database fails, until a load succeeds', () async {
@@ -505,10 +492,7 @@ class _SlowCount extends _PagedListings {
 
       await cubit.applyFilters(const ListingFilters(maxPrice: 7000));
       expect(cubit.state.status, ListingsStatus.failure);
-      await cubit.applyFilters(
-        ListingFilters.empty,
-        sort: ListingSort.newest,
-      );
+      await cubit.applyFilters(ListingFilters.empty, sort: ListingSort.newest);
       expect(cubit.state.status, ListingsStatus.failure);
       expect(saved.asked, isEmpty);
     });
@@ -525,4 +509,17 @@ class _SlowCount extends _PagedListings {
       expect(cubit.state.savedAt, _savedAt);
     });
   });
+}
+
+/// [countNewSince] waits for [count].
+class _SlowCount extends _PagedListings {
+  _SlowCount() : super(5);
+
+  final count = Completer<int>();
+
+  @override
+  Future<int> countNewSince(
+    DateTime since, {
+    ListingFilters filters = ListingFilters.empty,
+  }) => count.future;
 }
