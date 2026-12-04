@@ -20,6 +20,7 @@ void main() {
     List<String> actions = const ['Cancelar', 'Guardar'],
     int lines = 3,
     bool fill = false,
+    double keyboard = 0,
     Size size = const Size(390, 844),
     double textScale = 1,
   }) async {
@@ -27,6 +28,8 @@ void main() {
     tester.view.devicePixelRatio = textScale;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.viewInsets = FakeViewPadding(bottom: keyboard * textScale);
+    addTearDown(tester.view.resetViewInsets);
     await tester.pumpWidget(
       MaterialApp(
         locale: AppLanguage.portuguese.locale,
@@ -172,6 +175,27 @@ void main() {
     expect(long, moreOrLessEquals(size.height * appSheetMaxHeight));
     expect(list, moreOrLessEquals(long));
     expect(short, lessThan(long / 2));
+  });
+
+  // With the keyboard open on a small screen and large text, a list to
+  // search scrolls rather than overflowing (N.200).
+  testWidgets('a list to search fits above the keyboard', (tester) async {
+    await open(
+      tester,
+      onResult: (_) {},
+      lines: 30,
+      fill: true,
+      keyboard: 260,
+      size: const Size(320, 640),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
+    final sheet = tester.getRect(find.byType(BottomSheet));
+    // The part above the keyboard keeps the common proportion.
+    expect(
+      640 - 260 - sheet.top,
+      moreOrLessEquals((640 - 260) * appSheetMaxHeight, epsilon: 1),
+    );
   });
 
   testWidgets('a sheet is no wider than the common width', (tester) async {

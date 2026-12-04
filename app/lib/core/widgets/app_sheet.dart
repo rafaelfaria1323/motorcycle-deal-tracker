@@ -19,18 +19,34 @@ Future<T?> showAppSheet<T>({
   bool dismissible = true,
 }) => showModalBottomSheet<T>(
   context: context,
-  builder: builder,
   isScrollControlled: true,
   isDismissible: dismissible,
   enableDrag: dismissible,
   showDragHandle: true,
   useSafeArea: true,
   useRootNavigator: true,
-  constraints: BoxConstraints(
-    maxWidth: appSheetMaxWidth,
-    maxHeight: MediaQuery.sizeOf(context).height * appSheetMaxHeight,
-  ),
+  constraints: const BoxConstraints(maxWidth: appSheetMaxWidth),
+  builder: (context) => _Capped(child: builder(context)),
 );
+
+/// Holds a sheet to [appSheetMaxHeight] of the space above the keyboard
+/// (the whole screen when it is closed), drag handle included, so the part
+/// one sees keeps the same proportion while one types.
+class const _Capped({required final Widget child}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context).height;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final height =
+        (screen - keyboard) * appSheetMaxHeight +
+        keyboard -
+        kMinInteractiveDimension;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: height),
+      child: child,
+    );
+  }
+}
 
 /// The app's bottom sheet in place of a dialog (N.199): the title on the
 /// left with a close button, the content scrolling under it, and the
@@ -66,7 +82,7 @@ class const AppSheet({
                 ? Expanded(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
-                      child: body,
+                      child: _AtLeast(child: body),
                     ),
                   )
                 : Flexible(
@@ -166,6 +182,22 @@ class const _Actions({required final List<Widget> actions})
       ),
     );
   }
+}
+
+/// A list to search ([AppSheet.fill]) at least [_minFill] high: on a small
+/// screen with large text and the keyboard open it scrolls as a whole
+/// rather than overflowing.
+const _minFill = 240.0;
+
+class const _AtLeast({required final Widget child}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => constraints.maxHeight >= _minFill
+        ? child
+        : SingleChildScrollView(
+            child: SizedBox(height: _minFill, child: child),
+          ),
+  );
 }
 
 /// A sheet's button at least 48 high, a comfortable thumb target.
