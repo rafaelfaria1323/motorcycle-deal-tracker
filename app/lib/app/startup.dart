@@ -14,6 +14,7 @@ import '../core/platform/session_storage.dart';
 import '../core/platform/shared_text.dart';
 import '../core/widgets/state_message.dart';
 import '../features/listings/data/models/first_page_model.dart';
+import '../features/listings/data/repositories/preferences_saved_first_page.dart';
 import '../features/listings/presentation/cubit/listings_cubit.dart';
 import '../features/settings/data/supabase_language_repository.dart';
 import '../features/settings/presentation/language_cubit.dart';
@@ -79,9 +80,19 @@ class _StartupState extends State<Startup> {
       final account = user == null || user.isAnonymous ? null : user.id;
       unawaited(
         listings.load(
-          early: takeFirstPage().then(
-            (text) => firstPageFromJson(text, account: account),
-          ),
+          early: takeFirstPage().then((text) {
+            final page = firstPageFromJson(text, account: account);
+            // Kept on the device as if the app had asked (N.201).
+            if (page != null) {
+              unawaited(
+                getIt<PreferencesSavedFirstPage>().saveEarly(
+                  text,
+                  sort: listings.state.sort,
+                ),
+              );
+            }
+            return page;
+          }),
         ),
       );
     }

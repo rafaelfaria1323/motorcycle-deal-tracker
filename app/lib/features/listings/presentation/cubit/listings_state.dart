@@ -23,6 +23,10 @@ class const ListingsState({
   /// Ads first seen since [listings] loaded, matching the same filters
   /// (counted on return to the app after a while; 0 until then).
   final int newCount = 0,
+
+  /// When the list shown was saved on the device: the database didn't
+  /// answer (yet) on opening the app (N.201); null for a fresh one.
+  final DateTime? savedAt,
 }) extends Equatable {
   ListingsState copyWith({
     ListingsStatus? status,
@@ -33,6 +37,9 @@ class const ListingsState({
     bool? hasMore,
     bool? loadingMore,
     int? newCount,
+
+    /// Replaces [savedAt] (with null too) when given.
+    DateTime? Function()? savedAt,
   }) {
     return ListingsState(
       status: status ?? this.status,
@@ -43,6 +50,7 @@ class const ListingsState({
       hasMore: hasMore ?? this.hasMore,
       loadingMore: loadingMore ?? this.loadingMore,
       newCount: newCount ?? this.newCount,
+      savedAt: savedAt == null ? this.savedAt : savedAt(),
     );
   }
 
@@ -56,5 +64,6 @@ class const ListingsState({
     hasMore,
     loadingMore,
     newCount,
+    savedAt,
   ];
 }

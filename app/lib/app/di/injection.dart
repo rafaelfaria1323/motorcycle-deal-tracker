@@ -18,6 +18,7 @@ import '../../features/listings/data/repositories/supabase_photo_marks_repositor
 import '../../features/favourites/data/repositories/supabase_favourite_shares_repository.dart';
 import '../../features/favourites/data/repositories/supabase_favourites_repository.dart';
 import '../../features/listings/data/repositories/preferences_first_minute_store.dart';
+import '../../features/listings/data/repositories/preferences_saved_first_page.dart';
 import '../../features/listings/data/repositories/supabase_listing_card_preferences_repository.dart';
 import '../../features/listings/data/repositories/supabase_listings_repository.dart';
 import '../../features/market/data/repositories/supabase_market_behaviour_repository.dart';
@@ -52,6 +53,7 @@ import '../../features/compare/presentation/cubit/compare_cubit.dart';
 import '../../features/favourites/presentation/cubit/favourites_cubit.dart';
 import '../../features/listings/presentation/cubit/first_minute_cubit.dart';
 import '../../features/listings/presentation/cubit/listing_card_preferences_cubit.dart';
+import '../../features/listings/presentation/cubit/listing_detail_cache.dart';
 import '../../features/listings/presentation/cubit/listing_detail_cubit.dart';
 import '../../features/listings/presentation/cubit/listings_cubit.dart';
 import '../../features/saved_searches/presentation/cubit/saved_searches_cubit.dart';
@@ -80,14 +82,31 @@ void configureDependencies(SharedPreferences preferences) {
   getIt
     ..registerLazySingleton<SupabaseClient>(() => Supabase.instance.client)
     ..registerLazySingleton<ListingsRepository>(
-      () => SupabaseListingsRepository(getIt<SupabaseClient>()),
+      () => SupabaseListingsRepository(
+        getIt<SupabaseClient>(),
+        getIt<PreferencesSavedFirstPage>(),
+      ),
+    )
+    ..registerLazySingleton<PreferencesSavedFirstPage>(
+      () => PreferencesSavedFirstPage(preferences),
     )
     ..registerLazySingleton<ListingsCubit>(
-      () => ListingsCubit(getIt<ListingsRepository>(), getIt<SessionCubit>()),
+      () => ListingsCubit(
+        getIt<ListingsRepository>(),
+        getIt<SessionCubit>(),
+        saved: getIt<PreferencesSavedFirstPage>(),
+      ),
       dispose: (cubit) => cubit.close(),
     )
+    ..registerLazySingleton<ListingDetailCache>(
+      () => ListingDetailCache(getIt<SessionCubit>()),
+      dispose: (cache) => cache.close(),
+    )
     ..registerFactory<ListingDetailCubit>(
-      () => ListingDetailCubit(getIt<ListingsRepository>()),
+      () => ListingDetailCubit(
+        getIt<ListingsRepository>(),
+        getIt<ListingDetailCache>(),
+      ),
     )
     ..registerLazySingleton<SavedSearchesRepository>(
       () => SupabaseSavedSearchesRepository(getIt<SupabaseClient>()),

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import '../../../../core/auth/account_scoped_cubit.dart';
 import '../../../../core/auth/session_cubit.dart';
 import '../../domain/entities/first_page.dart';
 import '../../domain/entities/listing_filters.dart';
 import '../../domain/entities/listing_sort.dart';
 import '../../domain/repositories/listings_repository.dart';
+import '../../domain/repositories/saved_first_page.dart';
 import 'listings_state.dart';
 
 class ListingsCubit extends AccountScopedCubit<ListingsState> {
@@ -11,10 +14,19 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
     this._repository,
     SessionCubit session, {
     this._now = DateTime.now,
+    this._saved,
+    this.savedAfter = const Duration(milliseconds: 1500),
   }) : super(session, const ListingsState());
 
   final ListingsRepository _repository;
   final DateTime Function() _now;
+
+  /// The list kept on the device (N.201), shown in the default view when
+  /// the database fails, or hasn't answered after [savedAfter] while
+  /// nothing fresher is on screen.
+  final SavedFirstPage? _saved;
+  final Duration savedAfter;
+  Timer? _savedTimer;
 
   /// When the list shown was asked for; null before a load succeeded.
   DateTime? _loadedAt;
@@ -31,6 +43,7 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
 
   @override
   void resetForAccount() {
+    _savedTimer?.cancel();
     _loadedAt = null;
     emit(ListingsState(filters: state.filters, sort: state.sort));
   }
@@ -46,6 +59,19 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
     if (!isCurrentAccount(account)) return;
     final generation = ++_generation;
     final askedAt = _now();
+    final filters = state.filters;
+    final sort = state.sort;
+    final defaults =
+        filters == ListingFilters.empty && sort == const ListingsState().sort;
+    _savedTimer?.cancel();
+    if (_saved != null &&
+        defaults &&
+        (state.listings.isEmpty || state.savedAt != null)) {
+      _savedTimer = Timer(
+        savedAfter,
+        () => unawaited(_showSaved(account, generation, sort)),
+      );
+    }
     emit(
       state.copyWith(
         status: ListingsStatus.loading,
@@ -53,15 +79,8 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
         newCount: 0,
       ),
     );
-    final filters = state.filters;
-    final sort = state.sort;
     try {
-      final first =
-          early != null &&
-              filters == ListingFilters.empty &&
-              sort == const ListingsState().sort
-          ? await early
-          : null;
+      final first = early != null && defaults ? await early : null;
       final (motorcycles, listings) = first != null
           ? (first.motorcycles, first.listings)
           : await (
@@ -77,6 +96,7 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
       // Filters changed or a reload started while loading: that newer
       // load wins.
       if (!isCurrentAccount(account) || generation != _generation) return;
+      _savedTimer?.cancel();
       _loadedAt = askedAt;
       emit(
         state.copyWith(
@@ -84,12 +104,51 @@ class ListingsCubit extends AccountScopedCubit<ListingsState> {
           listings: listings,
           motorcycles: motorcycles,
           hasMore: listings.length == pageSize,
+          savedAt: () => null,
         ),
       );
     } catch (_) {
       if (!isCurrentAccount(account) || generation != _generation) return;
-      emit(state.copyWith(status: ListingsStatus.failure));
+      _savedTimer?.cancel();
+      if (defaults && await _showSaved(account, generation, sort)) return;
+      if (!isCurrentAccount(account) || generation != _generation) return;
+      emit(state.copyWith(status: ListingsStatus.failure, savedAt: () => null));
     }
+  }
+
+  /// Shows the list saved on the device while load [generation] is still
+  /// waiting or has failed; whether it did.
+  Future<bool> _showSaved(int account, int generation, ListingSort sort) async {
+    final FirstPage? saved;
+    try {
+      saved = await _saved?.read(account: accountId, sort: sort);
+    } on Object {
+      return false;
+    }
+    if (saved == null ||
+        !isCurrentAccount(account) ||
+        generation != _generation ||
+        state.status == .success && state.savedAt == null) {
+      return false;
+    }
+    final savedAt = saved.savedAt;
+    emit(
+      state.copyWith(
+        status: ListingsStatus.success,
+        listings: saved.listings,
+        motorcycles: state.motorcycles.isEmpty ? saved.motorcycles : null,
+        hasMore: false,
+        loadingMore: false,
+        savedAt: () => savedAt,
+      ),
+    );
+    return true;
+  }
+
+  @override
+  Future<void> close() {
+    _savedTimer?.cancel();
+    return super.close();
   }
 
   /// Appends the next page; does nothing while one is loading or when

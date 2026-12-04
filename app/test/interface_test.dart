@@ -18,6 +18,7 @@ import 'package:motorcycle_deal_tracker/features/collector_status/domain/collect
 import 'package:motorcycle_deal_tracker/features/favourites/domain/entities/favourite.dart';
 import 'package:motorcycle_deal_tracker/features/favourites/presentation/pages/favourites_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/bike_care_sheet.dart';
+import 'package:motorcycle_deal_tracker/features/listings/domain/entities/first_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing_card_preferences.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing_filters.dart';
@@ -1068,6 +1069,37 @@ void main() {
     await _reveal(tester, retry);
     await tester.tap(retry);
     await tester.pumpAndSettle();
+    expect(find.byType(ListingCard), findsWidgets);
+  });
+
+  testWidgets('without the database, Ofertas shows the saved list, '
+      'dated, and fits narrow with large text (N.201)', (tester) async {
+    final fixture = InterfaceFixture(
+      savedPage: FirstPage(
+        listings: [interfaceListing(0), interfaceListing(1)],
+        motorcycles: const [],
+        savedAt: DateTime(2026, 12, 3, 18, 5),
+      ),
+    );
+    fixture.repository.fail = true;
+    await _open(tester, fixture, size: const Size(320, 720), textScale: 2);
+
+    expect(
+      find.text(
+        'A mostrar a lista guardada a 03/12/2026 às 18:05: '
+        'sem resposta da base de dados.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Não foi possível carregar as ofertas'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    fixture.repository.fail = false;
+    final refresh = find.widgetWithText(TextButton, 'Atualizar');
+    await _reveal(tester, refresh);
+    await tester.tap(refresh);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('lista guardada'), findsNothing);
     expect(find.byType(ListingCard), findsWidgets);
   });
 
