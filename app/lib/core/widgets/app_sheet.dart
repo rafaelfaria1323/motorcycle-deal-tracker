@@ -2,6 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../localization/localizations.dart';
 
+/// Every sheet's greatest height, as a share of the screen's, so they all
+/// end at the same line whatever they hold (N.200): a longer one scrolls,
+/// and a list to search ([AppSheet.fill]) is always this tall.
+const appSheetMaxHeight = 0.85;
+
+/// Every sheet's greatest width, centred on a wide screen (N.200).
+const appSheetMaxWidth = 640.0;
+
 /// Opens [builder]'s [AppSheet] from the bottom of the screen, over the
 /// navigation bar, and returns what it pops, like `showDialog` did (N.199).
 /// Swiping it down, tapping outside or its close button returns null.
@@ -18,6 +26,10 @@ Future<T?> showAppSheet<T>({
   showDragHandle: true,
   useSafeArea: true,
   useRootNavigator: true,
+  constraints: BoxConstraints(
+    maxWidth: appSheetMaxWidth,
+    maxHeight: MediaQuery.sizeOf(context).height * appSheetMaxHeight,
+  ),
 );
 
 /// The app's bottom sheet in place of a dialog (N.199): the title on the
@@ -31,9 +43,10 @@ class const AppSheet({
   final Widget? content,
   final List<Widget> actions = const [],
 
-  /// False when [content] scrolls itself or fills a fixed height (a list
-  /// to search).
-  final bool scrollable = true,
+  /// True when [content] scrolls itself (a list to search): the sheet then
+  /// takes the whole common height ([appSheetMaxHeight]) and [content] what
+  /// is left of it.
+  final bool fill = false,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -44,25 +57,27 @@ class const AppSheet({
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(title: title),
           if (body != null)
-            Flexible(
-              child: scrollable
-                  ? SingleChildScrollView(
+            fill
+                ? Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                      child: body,
+                    ),
+                  )
+                : Flexible(
+                    child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
                       child: DefaultTextStyle.merge(
                         style: theme.textTheme.bodyLarge,
                         child: body,
                       ),
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
-                      child: body,
                     ),
-            ),
+                  ),
           if (actions.isNotEmpty) _Actions(actions: actions),
         ],
       ),

@@ -19,6 +19,7 @@ void main() {
     required ValueChanged<String?> onResult,
     List<String> actions = const ['Cancelar', 'Guardar'],
     int lines = 3,
+    bool fill = false,
     Size size = const Size(390, 844),
     double textScale = 1,
   }) async {
@@ -45,12 +46,20 @@ void main() {
                   context: context,
                   builder: (context) => AppSheet(
                     title: const Text('Horas de silêncio'),
-                    content: Column(
-                      children: [
-                        for (var i = 0; i < lines; i++)
-                          Text('Linha $i com algum texto para ler'),
-                      ],
-                    ),
+                    fill: fill,
+                    content: fill
+                        ? ListView(
+                            children: [
+                              for (var i = 0; i < lines; i++)
+                                Text('Linha $i com algum texto para ler'),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              for (var i = 0; i < lines; i++)
+                                Text('Linha $i com algum texto para ler'),
+                            ],
+                          ),
                     actions: [
                       for (final label in actions)
                         label == actions.last
@@ -144,6 +153,31 @@ void main() {
       expect(save.top, greaterThan(0));
     });
   }
+
+  // One common height (N.200): a long sheet and a list to search both end
+  // at the same line, 85 % of the screen; a short one stays short.
+  testWidgets('sheets share one greatest height', (tester) async {
+    const size = Size(390, 844);
+    Future<double> height({int lines = 3, bool fill = false}) async {
+      await open(tester, onResult: (_) {}, lines: lines, fill: fill);
+      final height = tester.getSize(find.byType(BottomSheet)).height;
+      await tester.tap(find.byTooltip('Fechar'));
+      await tester.pumpAndSettle();
+      return height;
+    }
+
+    final long = await height(lines: 60);
+    final list = await height(lines: 2, fill: true);
+    final short = await height();
+    expect(long, moreOrLessEquals(size.height * appSheetMaxHeight));
+    expect(list, moreOrLessEquals(long));
+    expect(short, lessThan(long / 2));
+  });
+
+  testWidgets('a sheet is no wider than the common width', (tester) async {
+    await open(tester, onResult: (_) {}, size: const Size(1200, 800));
+    expect(tester.getSize(find.byType(BottomSheet)).width, appSheetMaxWidth);
+  });
 
   test('the app opens no dialogs: questions are bottom sheets', () {
     final dialogs = RegExp(

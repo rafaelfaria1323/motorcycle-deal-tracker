@@ -133,47 +133,44 @@ class _PlaceSearchDialogState extends State<_PlaceSearchDialog> {
         _results.isEmpty;
     return AppSheet(
       title: Text(context.strings.yourHomeLocation),
-      scrollable: false,
-      content: SizedBox(
-        height: 420,
-        child: Column(
-          children: [
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                hintText: context.strings.enterCityOrTown,
-                prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: _onChanged,
+      fill: true,
+      content: Column(
+        children: [
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              hintText: context.strings.enterCityOrTown,
+              prefixIcon: const Icon(Icons.search),
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: _failed
-                  ? Center(child: Text(context.strings.couldNotSearchTryAgain))
-                  : noneFound
-                  ? Center(child: Text(context.strings.noPlacesFound))
-                  : ListView(
-                      children: [
-                        for (final place in _results)
-                          ListTile(
-                            title: Text(place.name),
-                            onTap: () => Navigator.of(context).pop(place),
-                          ),
-                      ],
-                    ),
+            onChanged: _onChanged,
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: _failed
+                ? Center(child: Text(context.strings.couldNotSearchTryAgain))
+                : noneFound
+                ? Center(child: Text(context.strings.noPlacesFound))
+                : ListView(
+                    children: [
+                      for (final place in _results)
+                        ListTile(
+                          title: Text(place.name),
+                          onTap: () => Navigator.of(context).pop(place),
+                        ),
+                    ],
+                  ),
+          ),
+          // GeoNames' licence (CC BY 4.0) asks for credit.
+          Text(
+            context.strings.placesGeoNamesGeonamesOrgCCBY40,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
-            // GeoNames' licence (CC BY 4.0) asks for credit.
-            Text(
-              context.strings.placesGeoNamesGeonamesOrgCCBY40,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

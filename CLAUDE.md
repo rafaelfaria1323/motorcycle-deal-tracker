@@ -269,7 +269,8 @@ App (details: `docs/architecture/app.md`):
 - Lists load `ListingModel.summaryColumns`, never `*`; computed fields
   (`distance_km`, `my_colour`, `recalls`, ...) are selected explicitly.
 - No dialogs: questions, forms and confirmations are bottom sheets
-  (`showAppSheet` / `AppSheet`, N.199; `app_sheet_test.dart`).
+  (`showAppSheet` / `AppSheet`, N.199, one common greatest height, N.200;
+  `app_sheet_test.dart`).
 - Every `.order(` in the app and the collector says `ascending:`
   (`query_order_test.dart`).
 - Placeholder prices (under 300 €, `minRealPrice`) are no price
