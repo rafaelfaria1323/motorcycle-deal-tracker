@@ -101,9 +101,13 @@ Future<({int noticed, int sent})> noticeRecalls(
   var noticed = 0;
   var sent = 0;
   for (final notice in notices) {
-    final result = await pushToUsers(store, push, [
-      notice.userId,
-    ], (_, language) => recallPush(notice, language: language));
+    final result = await pushToUsers(
+      store,
+      push,
+      [notice.userId],
+      (_, language) => recallPush(notice, language: language),
+      kind: 'recall',
+    );
     sent += result.sent;
     if (result.devices == 0 || result.sent > 0) {
       await store.markRecallNoticed(notice);

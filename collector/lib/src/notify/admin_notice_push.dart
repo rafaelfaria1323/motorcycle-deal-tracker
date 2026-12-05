@@ -100,6 +100,7 @@ Future<({int notices, int sent})> sendAdminNotices(
       push,
       admins,
       (_, language) => adminNoticePush(notice, language: language),
+      kind: 'admin_notice',
     );
     sent += result.sent;
     if (result.devices == 0 ||

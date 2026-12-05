@@ -120,7 +120,9 @@ double? _dropBehind(PendingAlert lead, List<PendingAlert> group) {
 /// failed is not tried again this run (its push service is down or asks
 /// us to slow down, and each try can wait 45 s), so its alerts wait.
 /// Alerts of accounts in their quiet hours at [now] are not read: they go
-/// with the first run after.
+/// with the first run after. Alerts of a type their account turned off
+/// (`notification_preferences`, N.207) are marked without a push; they
+/// stay in Alertas.
 Future<({int alerts, int pushes})> notifyPending(
   PushStore store, {
   WebPushSender? push,
@@ -134,18 +136,25 @@ Future<({int alerts, int pushes})> notifyPending(
   );
   if (pending.isEmpty) return (alerts: 0, pushes: 0);
   final devices = await store.pushTargets();
-  final languages = await store.accountLanguages(
-    pending.map((alert) => alert.userId).whereType<String>().toSet().toList(),
-  );
+  final users = pending
+      .map((alert) => alert.userId)
+      .whereType<String>()
+      .toSet()
+      .toList();
+  final languages = await store.accountLanguages(users);
+  final muted = await store.mutedNotifications(users);
 
-  bool isOld(PendingAlert alert) {
+  // Too old to push, or a type its account turned off (N.207): marked
+  // without a push, so turning it back on brings no backlog.
+  bool notPushed(PendingAlert alert) {
+    if (muted[alert.userId]?.contains(alert.type) ?? false) return true;
     final created = alert.createdAt;
     return created != null && at.difference(created) > pushRetryWindow;
   }
 
   final sent = [
     for (final alert in pending)
-      if (isOld(alert)) alert.alertId,
+      if (notPushed(alert)) alert.alertId,
   ];
   final reached = <String>{};
   final gone = <String>{};
@@ -153,7 +162,7 @@ Future<({int alerts, int pushes})> notifyPending(
   var pushes = 0;
   final planned = planAlertPushes([
     for (final alert in pending)
-      if (!isOld(alert)) alert,
+      if (!notPushed(alert)) alert,
   ], (user) => user == null ? .portuguese : languages[user]!);
   for (final notification in planned) {
     var failed = false;

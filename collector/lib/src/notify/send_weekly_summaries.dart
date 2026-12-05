@@ -72,6 +72,7 @@ Future<({int accounts, int devices, int sent})> sendWeeklySummaries(
     push,
     summaries.keys.toList(),
     (user, language) => weeklySummaryPush(summaries[user]!, language: language),
+    kind: 'weekly_summary',
   );
   return (
     accounts: summaries.length,

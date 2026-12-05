@@ -9550,6 +9550,23 @@ CREATE TABLE public.model_videos (
 );
 
 --
+-- Name: notification_preferences; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.notification_preferences (
+    user_id uuid DEFAULT auth.uid() NOT NULL,
+    muted text[] DEFAULT '{}'::text[] NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT notification_preferences_kinds CHECK ((muted <@ ARRAY['new_listing'::text, 'back_on_market'::text, 'price_reduction'::text, 'price_increase'::text, 'target_price_reached'::text, 'excellent_opportunity'::text, 'listing_removed'::text, 'weekly_summary'::text, 'bike_value_month'::text, 'recall'::text, 'visit_reminder'::text, 'run_health'::text, 'admin_notice'::text]))
+);
+
+--
+-- Name: TABLE notification_preferences; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.notification_preferences IS 'The kinds of notification each account turned off (N.207); none = all on.';
+
+--
 -- Name: owned_bike_values; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -10173,6 +10190,13 @@ ALTER TABLE ONLY public.motorcycles
 
 ALTER TABLE ONLY public.motorcycles
     ADD CONSTRAINT motorcycles_slug_key UNIQUE (slug);
+
+--
+-- Name: notification_preferences notification_preferences_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notification_preferences
+    ADD CONSTRAINT notification_preferences_pkey PRIMARY KEY (user_id);
 
 --
 -- Name: owned_bike_values owned_bike_values_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -10960,6 +10984,13 @@ ALTER TABLE ONLY public.model_videos
     ADD CONSTRAINT model_videos_motorcycle_id_fkey FOREIGN KEY (motorcycle_id) REFERENCES public.motorcycles(id) ON DELETE CASCADE;
 
 --
+-- Name: notification_preferences notification_preferences_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.notification_preferences
+    ADD CONSTRAINT notification_preferences_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
 -- Name: owned_bike_values owned_bike_values_bike_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11130,6 +11161,12 @@ CREATE POLICY "Accounts manage their own card preferences" ON public.listing_car
 --
 
 CREATE POLICY "Accounts manage their own language" ON public.account_languages TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, true)))) WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, true))));
+
+--
+-- Name: notification_preferences Accounts manage their own notification types; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Accounts manage their own notification types" ON public.notification_preferences TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, true)))) WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, true))));
 
 --
 -- Name: quiet_hours Accounts manage their own quiet hours; Type: POLICY; Schema: public; Owner: -
@@ -11444,6 +11481,12 @@ ALTER TABLE public.model_videos ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.motorcycles ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: notification_preferences; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.notification_preferences ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: owned_bike_values; Type: ROW SECURITY; Schema: public; Owner: -
@@ -13954,6 +13997,13 @@ GRANT ALL ON TABLE public.model_price_trend TO service_role;
 GRANT SELECT ON TABLE public.model_videos TO anon;
 GRANT SELECT ON TABLE public.model_videos TO authenticated;
 GRANT ALL ON TABLE public.model_videos TO service_role;
+
+--
+-- Name: TABLE notification_preferences; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.notification_preferences TO service_role;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.notification_preferences TO authenticated;
 
 --
 -- Name: TABLE owned_bike_values; Type: ACL; Schema: public; Owner: -

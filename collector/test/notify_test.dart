@@ -30,6 +30,14 @@ class _Store implements PushStore, SummaryStore {
   final languageLookups = <List<String>>[];
   bool failLanguages = false;
 
+  /// The kinds each account turned off (N.207).
+  final muted = <String, Set<String>>{};
+
+  @override
+  Future<Map<String, Set<String>>> mutedNotifications(
+    List<String> userIds,
+  ) async => {for (final user in userIds) user: ?muted[user]};
+
   @override
   Future<Map<String, NotificationLanguage>> accountLanguages(
     List<String> userIds,
@@ -153,6 +161,35 @@ void main() {
       _now,
     ], reason: "quiet hours are judged at the run's time");
   });
+
+  test(
+    'a type its account turned off is marked, never pushed (N.207)',
+    () async {
+      final store =
+          _Store([
+              _withId('rise', type: 'price_increase'),
+              _withId('new'),
+              _withId('other', user: 'u2', type: 'price_increase'),
+            ])
+            ..devices = {
+              'u1': [_device('https://p/1')],
+              'u2': [_device('https://p/2')],
+            }
+            ..muted['u1'] = {'price_increase'};
+      final push = _Push();
+
+      expect(await notifyPending(store, push: push, now: _now), (
+        alerts: 3,
+        pushes: 2,
+      ));
+      expect(store.notified, containsAll(['rise', 'new', 'other']));
+      expect(push.sent.map((sent) => sent.$1), [
+        'https://p/1',
+        'https://p/2',
+      ], reason: "u1's rise is left out; u2 still gets its own");
+      expect(push.sent.first.$2['title'], isNot(contains('📈')));
+    },
+  );
 
   test('without Web Push nothing is marked: the next run sends', () async {
     final store = _Store([_withId('a')]);

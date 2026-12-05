@@ -19,6 +19,14 @@ class _Store implements PushStore {
   Future<void> markRecallNoticed(RecallNotice notice) async =>
       marked.add(notice.caseNumber);
 
+  /// The kinds each account turned off (N.207).
+  final muted = <String, Set<String>>{};
+
+  @override
+  Future<Map<String, Set<String>>> mutedNotifications(
+    List<String> userIds,
+  ) async => {for (final user in userIds) user: ?muted[user]};
+
   @override
   Future<Map<String, NotificationLanguage>> accountLanguages(
     List<String> userIds,
