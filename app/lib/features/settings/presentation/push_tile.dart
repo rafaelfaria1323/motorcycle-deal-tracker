@@ -1,11 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/di/injection.dart';
 import '../../../core/platform/push.dart';
 import '../../../core/widgets/show_message.dart';
+import '../domain/notification_kind.dart';
 import '../domain/push_repository.dart';
 import '../domain/quiet_hours.dart';
 import '../domain/workflows_repository.dart';
+import 'notification_types_sheet.dart';
 import 'push_text.dart';
 import 'start_workflow.dart';
 import 'workflows_text.dart';
@@ -17,9 +20,13 @@ import '../../../core/widgets/app_sheet.dart';
 /// notifications on this phone or computer (Web Push). When they are on,
 /// a test notification or the weekly summary can be asked for now (sent by
 /// the collector, so it checks the whole path to the device). Signed-in
-/// accounts also set their quiet hours here (all their devices).
-class const PushTile({required final bool signedIn, super.key})
-    extends StatefulWidget {
+/// accounts also set their quiet hours and the kinds of notification they
+/// get here (all their devices; N.207: admins also see theirs).
+class const PushTile({
+  required final bool signedIn,
+  final bool admin = false,
+  super.key,
+}) extends StatefulWidget {
   @override
   State<PushTile> createState() => _PushTileState();
 }
@@ -34,6 +41,11 @@ class _PushTileState extends State<PushTile> {
   QuietHours? _quiet;
   bool _quietFailed = false;
 
+  /// The kinds of notification turned off; null while loading or when
+  /// they could not be read ([_mutedFailed]).
+  Set<NotificationKind>? _muted;
+  bool _mutedFailed = false;
+
   /// The workflow being started from here (test, weekly summary).
   AppWorkflow? _starting;
 
@@ -45,7 +57,38 @@ class _PushTileState extends State<PushTile> {
   void initState() {
     super.initState();
     _load();
-    if (widget.signedIn) _loadQuiet();
+    if (widget.signedIn) {
+      _loadQuiet();
+      _loadMuted();
+    }
+  }
+
+  Future<void> _loadMuted() async {
+    if (_mutedFailed) setState(() => _mutedFailed = false);
+    try {
+      final muted = await _repository.mutedNotifications();
+      if (mounted) setState(() => _muted = muted);
+    } on Object catch (_) {
+      if (mounted) setState(() => _mutedFailed = true);
+    }
+  }
+
+  Future<void> _editMuted(Set<NotificationKind> current) async {
+    final messageStrings = context.strings;
+    final messenger = ScaffoldMessenger.of(context);
+    final muted = await showNotificationTypesSheet(
+      context,
+      muted: current,
+      admin: widget.admin,
+    );
+    if (muted == null || setEquals(muted, current)) return;
+    try {
+      await _repository.saveMutedNotifications(muted);
+    } on Object catch (_) {
+      showMessage(messenger, messageStrings.couldNotSaveTryAgain);
+      return;
+    }
+    if (mounted) setState(() => _muted = muted);
   }
 
   Future<void> _loadQuiet() async {
@@ -224,6 +267,26 @@ class _PushTileState extends State<PushTile> {
             onTap: switch (_quiet) {
               final hours? => () => _editQuiet(hours),
               null => _loadQuiet,
+            },
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const SettingsIcon(Icons.tune_outlined),
+            title: Text(context.strings.notificationTypes),
+            subtitle: Text(switch (_muted) {
+              final muted? => notificationTypesSubtitle(
+                muted,
+                admin: widget.admin,
+                language: context.language,
+              ),
+              null when _mutedFailed => context.strings.couldNotLoad,
+              null => context.strings.checking,
+            }),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: _muted != null || _mutedFailed,
+            onTap: switch (_muted) {
+              final muted? => () => _editMuted(muted),
+              null => _loadMuted,
             },
           ),
         ],

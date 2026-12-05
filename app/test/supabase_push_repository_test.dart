@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
 import 'package:http/testing.dart';
 import 'package:motorcycle_deal_tracker/features/settings/data/supabase_push_repository.dart';
+import 'package:motorcycle_deal_tracker/features/settings/domain/notification_kind.dart';
 import 'package:motorcycle_deal_tracker/features/settings/domain/quiet_hours.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -76,5 +77,37 @@ void main() {
     expect(sent, containsPair('start_hour', 0));
     expect(sent, containsPair('end_hour', 9));
     expect(sent.containsKey('user_id'), isFalse);
+  });
+
+  group('notification types (N.207)', () {
+    test('no row: everything on', () async {
+      expect(await repository.mutedNotifications(), isEmpty);
+      expect(requests.single.url.path, '/rest/v1/notification_preferences');
+    });
+
+    test('the kinds turned off; one this app does not know is left out', () {
+      expect(
+        SupabasePushRepository.mutedFrom({
+          'muted': ['price_increase', 'something_new', 'weekly_summary'],
+        }),
+        {NotificationKind.priceIncrease, NotificationKind.weeklySummary},
+      );
+    });
+
+    test('saving upserts the codes, in a steady order', () async {
+      body = '';
+      status = 201;
+      await repository.saveMutedNotifications({
+        NotificationKind.recall,
+        NotificationKind.newListing,
+      });
+      final request = requests.single;
+      expect(request.method, 'POST');
+      expect(request.url.path, '/rest/v1/notification_preferences');
+      expect(request.url.queryParameters['on_conflict'], 'user_id');
+      final sent = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(sent['muted'], ['new_listing', 'recall']);
+      expect(sent.containsKey('user_id'), isFalse);
+    });
   });
 }

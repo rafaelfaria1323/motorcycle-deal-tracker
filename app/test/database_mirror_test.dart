@@ -10,6 +10,7 @@ import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listin
 import 'package:motorcycle_deal_tracker/features/listings/presentation/colour_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_hints_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/score_explanation.dart';
+import 'package:motorcycle_deal_tracker/features/settings/domain/notification_kind.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/care_sheet_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/import_cost.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
@@ -38,6 +39,18 @@ void main() {
         m.group(1),
     };
     expect({for (final g in MaintenanceGuide.values) g.name}, names);
+  });
+
+  test('the notification kinds are notification_preferences\' (N.207)', () {
+    final check = RegExp(
+      r'CONSTRAINT notification_preferences_kinds CHECK \(\(muted <@ ARRAY\[([^\]]*)\]',
+    ).firstMatch(_schema);
+    expect(check, isNotNull);
+    final codes = [
+      for (final m in RegExp(r"'([^']+)'::text").allMatches(check!.group(1)!))
+        m.group(1),
+    ];
+    expect([for (final kind in NotificationKind.values) kind.code], codes);
   });
 
   test("the manuals' sites are motorcycles_manual_url's (N.163, N.168)", () {

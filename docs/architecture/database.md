@@ -22,7 +22,8 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   tables (also tables made later: default privileges); authenticated writes
   only saved_searches, listing_favourites, user_home, ownership_settings,
   owned_bikes,
-  inserts/updates its own listing_card_preferences, account_languages and quiet_hours,
+  inserts/updates its own listing_card_preferences, account_languages, quiet_hours
+  and notification_preferences (N.207),
   deletes invites and push_subscriptions, and updates `alerts.read_at`;
   `favourite_shares` has no API access (its RPCs)
   (`20261024170000_tighten_api_grants.sql`, `api_grants_test.sql`). A new

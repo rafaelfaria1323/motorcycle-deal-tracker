@@ -1,4 +1,5 @@
 import '../../../core/platform/push.dart';
+import '../domain/notification_kind.dart';
 import '../domain/quiet_hours.dart';
 import '../../../core/localization/localizations.dart';
 
@@ -38,3 +39,73 @@ String quietHoursSubtitle(
 
 /// An hour of the day as a time: 8 -> "08:00".
 String quietHourText(int hour) => '${hour.toString().padLeft(2, '0')}:00';
+
+/// A kind of notification's name in "Tipos de notificação" (N.207).
+String notificationKindName(
+  NotificationKind kind, {
+  AppLanguage language = .portuguese,
+}) {
+  final messages = language.messages;
+  return switch (kind) {
+    .newListing => messages.notificationKindNewListing,
+    .backOnMarket => messages.notificationKindBackOnMarket,
+    .priceReduction => messages.notificationKindPriceReduction,
+    .priceIncrease => messages.notificationKindPriceIncrease,
+    .targetPriceReached => messages.notificationKindTargetPrice,
+    .excellentOpportunity => messages.notificationKindExcellent,
+    .listingRemoved => messages.notificationKindRemoved,
+    .weeklySummary => messages.weeklySummary,
+    .bikeValueMonth => messages.notificationKindBikeValue,
+    .recall => messages.notificationKindRecall,
+    .visitReminder => messages.notificationKindVisit,
+    .runHealth => messages.notificationKindRunHealth,
+    .adminNotice => messages.notificationKindAdminNotice,
+  };
+}
+
+/// What a kind covers, where its name alone doesn't say; null otherwise.
+String? notificationKindHint(
+  NotificationKind kind, {
+  AppLanguage language = .portuguese,
+}) {
+  final messages = language.messages;
+  return switch (kind) {
+    .newListing => messages.notificationKindNewListingHint,
+    .backOnMarket => messages.notificationKindBackOnMarketHint,
+    .targetPriceReached => messages.notificationKindTargetPriceHint,
+    .bikeValueMonth => messages.notificationKindBikeValueHint,
+    .recall => messages.notificationKindRecallHint,
+    .visitReminder => messages.notificationKindVisitHint,
+    .runHealth => messages.notificationKindRunHealthHint,
+    .adminNotice => messages.notificationKindAdminNoticeHint,
+    .priceReduction ||
+    .priceIncrease ||
+    .excellentOpportunity ||
+    .listingRemoved ||
+    .weeklySummary => null,
+  };
+}
+
+/// The subtitle of "Tipos de notificação": all on, the one or two turned
+/// off by name, or how many. Only the kinds the account can receive
+/// ([admin]) count.
+String notificationTypesSubtitle(
+  Set<NotificationKind> muted, {
+  required bool admin,
+  AppLanguage language = .portuguese,
+}) {
+  final messages = language.messages;
+  final off = [
+    for (final kind in NotificationKind.forAccount(admin: admin))
+      if (muted.contains(kind)) notificationKindName(kind, language: language),
+  ];
+  return switch (off) {
+    [] => messages.notificationTypesAllOn,
+    [final one] => messages.notificationTypesOffList(names: one),
+    [final first, final second] => messages.notificationTypesOffTwo(
+      first: first,
+      second: second,
+    ),
+    _ => messages.notificationTypesOffCount(count: off.length),
+  };
+}

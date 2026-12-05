@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/platform/push.dart';
+import '../domain/notification_kind.dart';
 import '../domain/push_repository.dart';
 import '../domain/quiet_hours.dart';
 
@@ -58,4 +59,33 @@ class SupabasePushRepository(final SupabaseClient _client)
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     }, onConflict: 'user_id');
   }
+
+  @override
+  Future<Set<NotificationKind>> mutedNotifications() async {
+    // Row-level security returns only the account's own row.
+    final row = await _client
+        .from('notification_preferences')
+        .select('muted')
+        .maybeSingle();
+    return mutedFrom(row);
+  }
+
+  @override
+  Future<void> saveMutedNotifications(Set<NotificationKind> muted) async {
+    // The user id defaults to the signed-in user.
+    await _client.from('notification_preferences').upsert({
+      'muted': [
+        for (final kind in NotificationKind.values)
+          if (muted.contains(kind)) kind.code,
+      ],
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, onConflict: 'user_id');
+  }
+
+  /// The kinds a `notification_preferences` row turned off; a code this
+  /// app doesn't know is left out.
+  static Set<NotificationKind> mutedFrom(Map<String, dynamic>? row) => {
+    for (final code in (row?['muted'] as List<dynamic>?) ?? const [])
+      ?NotificationKind.fromCode(code as String),
+  };
 }

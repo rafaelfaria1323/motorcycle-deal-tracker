@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motorcycle_deal_tracker/core/localization/app_language.dart';
 import 'package:motorcycle_deal_tracker/core/platform/push.dart';
+import 'package:motorcycle_deal_tracker/features/settings/domain/notification_kind.dart';
 import 'package:motorcycle_deal_tracker/features/settings/domain/quiet_hours.dart';
 import 'package:motorcycle_deal_tracker/features/settings/presentation/push_text.dart';
 
@@ -74,5 +75,63 @@ void main() {
     );
     expect(quietHourText(8), '08:00');
     expect(quietHourText(23), '23:00');
+  });
+
+  group('notification types (N.207)', () {
+    test('all on, one or two by name, or how many', () {
+      expect(
+        notificationTypesSubtitle(const {}, admin: false),
+        'Todas ligadas',
+      );
+      expect(
+        notificationTypesSubtitle(const {
+          NotificationKind.priceIncrease,
+        }, admin: false),
+        'Desligadas: Subidas de preço',
+      );
+      expect(
+        notificationTypesSubtitle(
+          const {
+            NotificationKind.priceIncrease,
+            NotificationKind.weeklySummary,
+          },
+          admin: false,
+          language: AppLanguage.english,
+        ),
+        'Off: Price rises and Weekly summary',
+      );
+      expect(
+        notificationTypesSubtitle(const {
+          NotificationKind.newListing,
+          NotificationKind.recall,
+          NotificationKind.visitReminder,
+        }, admin: false),
+        '3 desligadas',
+      );
+    });
+
+    test("an admin's kinds count only for admins", () {
+      const muted = {NotificationKind.runHealth};
+      expect(notificationTypesSubtitle(muted, admin: false), 'Todas ligadas');
+      expect(
+        notificationTypesSubtitle(muted, admin: true),
+        'Desligadas: Problemas na recolha de anúncios',
+      );
+      expect(
+        NotificationKind.forAccount(admin: false),
+        isNot(contains(NotificationKind.adminNotice)),
+      );
+      expect(NotificationKind.forAccount(admin: true), NotificationKind.values);
+    });
+
+    test('every kind has a name in both languages', () {
+      for (final language in AppLanguage.values) {
+        final names = {
+          for (final kind in NotificationKind.values)
+            notificationKindName(kind, language: language),
+        };
+        expect(names, hasLength(NotificationKind.values.length));
+      }
+    });
   });
 }

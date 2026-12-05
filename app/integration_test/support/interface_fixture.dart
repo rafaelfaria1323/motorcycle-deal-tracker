@@ -62,6 +62,7 @@ import 'package:motorcycle_deal_tracker/features/saved_searches/presentation/pag
 import 'package:motorcycle_deal_tracker/features/settings/domain/accounts_repository.dart';
 import 'package:motorcycle_deal_tracker/features/settings/domain/home_repository.dart';
 import 'package:motorcycle_deal_tracker/features/settings/domain/language_repository.dart';
+import 'package:motorcycle_deal_tracker/features/settings/domain/notification_kind.dart';
 import 'package:motorcycle_deal_tracker/features/settings/domain/place.dart';
 import 'package:motorcycle_deal_tracker/features/settings/domain/push_repository.dart';
 import 'package:motorcycle_deal_tracker/features/settings/domain/quiet_hours.dart';
@@ -783,6 +784,9 @@ class _Push implements PushRepository {
 
   @override
   Future<QuietHours> quietHours() async => QuietHours.standard;
+
+  @override
+  Future<Set<NotificationKind>> mutedNotifications() async => const {};
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
