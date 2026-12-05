@@ -16,7 +16,8 @@ enum GuideShop {
   /// A large European online parts shop with a Portuguese site.
   motea,
 
-  /// A large UK shop: taxes may be charged on delivery since Brexit.
+  /// A large UK shop: Portugal's VAT is charged at checkout (the EU's
+  /// import scheme, up to 150 €); over that, duty may be due on delivery.
   sportsBikeShop,
 
   /// Tradeinn's motorcycle shop: the price first.

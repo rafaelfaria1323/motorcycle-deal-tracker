@@ -55,11 +55,12 @@ void main() {
       );
     });
 
-    test('the UK shop warns about taxes on delivery', () {
-      expect(shopText(.sportsBikeShop).note, contains('impostos'));
+    test('the UK shop says the VAT is paid at checkout, duty over 150 €', () {
+      expect(shopText(.sportsBikeShop).note, contains('IVA'));
+      expect(shopText(.sportsBikeShop).note, contains('150 €'));
       expect(
         shopText(.sportsBikeShop, language: .english).note,
-        contains('taxes'),
+        contains('VAT paid at checkout'),
       );
     });
   });
