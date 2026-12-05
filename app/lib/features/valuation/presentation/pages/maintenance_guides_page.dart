@@ -231,7 +231,12 @@ class const _GuideShops({
   Future<void> _open(BuildContext context, GuideShop shop) async {
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.strings.guideShopCouldNotOpen;
-    final url = shopUrl(shop, bike: bike, language: context.language);
+    final url = shopUrl(
+      shop,
+      guide: guide,
+      bike: bike,
+      language: context.language,
+    );
     if (!await openAd(url)) showMessage(messenger, failed);
   }
 

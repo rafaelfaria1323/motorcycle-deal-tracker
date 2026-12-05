@@ -66,24 +66,77 @@ List<GuideShop> shopsFor(MaintenanceGuide guide) => switch (guide) {
   };
 }
 
+/// What [shop]'s own search looks for in [guide] (N.205): the part in
+/// the shop's language (Portuguese, but English on the UK shop), in the
+/// words its product names use; null where a guide needs no one part
+/// (the service) or the shop has no search (the dealer), which opens the
+/// shop's home page.
+String? shopQuery(GuideShop shop, MaintenanceGuide guide) {
+  if (shop == .dealer) return null;
+  final english = shop == .sportsBikeShop;
+  return switch (guide) {
+    .chain => english ? 'chain and sprocket kit' : 'kit transmissão',
+    .oil => english ? 'engine oil' : 'óleo motor',
+    .tyres => english ? 'tyres' : 'pneus',
+    .brakes => english ? 'brake pads' : 'pastilhas',
+    .coolant => english ? 'coolant' : 'anticongelante',
+    .battery => english ? 'battery' : 'bateria',
+    .airFilter => english ? 'air filter' : 'filtro de ar',
+    .service || .valves => null,
+  };
+}
+
 /// The page [shop] opens: for the dealer, a map search near the person
-/// for [bike]'s official dealer, in [language]'s words.
+/// for [bike]'s official dealer, in [language]'s words; for a shop, its
+/// own search for [guide]'s part (`shopQuery`, the search addresses
+/// Rafael copied from each site, 2026-12-05), or its home page.
 Uri shopUrl(
   GuideShop shop, {
+  MaintenanceGuide? guide,
   String? bike,
   AppLanguage language = .portuguese,
-}) => switch (shop) {
-  .dealer => Uri.https('www.google.com', '/maps/search/', {
-    'api': '1',
-    'query': switch (bike?.trim()) {
-      final name? when name.isNotEmpty =>
-        language.messages.guideShopDealerSearch(bike: name),
-      _ => language.messages.guideShopAnyDealerSearch,
-    },
-  }),
-  .louis => Uri.https('www.louis.pt', '/'),
-  .motea => Uri.https('www.motea.com', '/pt/'),
-  .motocard => Uri.https('www.motocard.com', '/pt/'),
-  .sportsBikeShop => Uri.https('www.sportsbikeshop.co.uk', '/'),
-  .motardinn => Uri.https('www.tradeinn.com', '/motardinn/pt'),
+}) => switch ((shop, guide == null ? null : shopQuery(shop, guide))) {
+  (GuideShop.louis, final q?) => Uri.https(
+    'www.louis.pt',
+    '/pt/pesquisar/produto',
+    {'q': q},
+  ),
+  (GuideShop.motea, final q?) => Uri.https(
+    'www.motea.com',
+    '/pt/catalogsearch/result/',
+    {'q': q},
+  ),
+  (GuideShop.motocard, final q?) => Uri.https(
+    'www.motocard.com',
+    '/pt/search',
+    {'q': q},
+  ),
+  (GuideShop.sportsBikeShop, final q?) => Uri.https(
+    'www.sportsbikeshop.co.uk',
+    '/motorcycle_parts/content_search',
+    {'s': q},
+  ),
+  (GuideShop.motardinn, final q?) => Uri.https(
+    'www.tradeinn.com',
+    '/motardinn/pt',
+    {'query': q},
+  ),
+  _ => _home(shop, bike: bike, language: language),
 };
+
+Uri _home(GuideShop shop, {String? bike, required AppLanguage language}) =>
+    switch (shop) {
+      .dealer => Uri.https('www.google.com', '/maps/search/', {
+        'api': '1',
+        'query': switch (bike?.trim()) {
+          final name? when name.isNotEmpty =>
+            language.messages.guideShopDealerSearch(bike: name),
+          _ => language.messages.guideShopAnyDealerSearch,
+        },
+      }),
+      .louis => Uri.https('www.louis.pt', '/'),
+      .motea => Uri.https('www.motea.com', '/pt/'),
+      .motocard => Uri.https('www.motocard.com', '/pt/'),
+      .sportsBikeShop => Uri.https('www.sportsbikeshop.co.uk', '/'),
+      .motardinn => Uri.https('www.tradeinn.com', '/motardinn/pt'),
+    };

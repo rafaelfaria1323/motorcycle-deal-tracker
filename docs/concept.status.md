@@ -224,6 +224,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ Each maintenance guide says where to buy what it needs, the most trusted first: the brand's dealer, then Louis, Motea, Motocard (N.204) and SportsBikeShop, Motardinn last for price (N.202).
 ➕ ✅ Every change to how the app looks is planned with the frontend-design skill first, and the pre-PR checks catch one that wasn't (N.203).
 ➕ ✅ Motocard joins the guides' shops, after Motea: Rafael has bought there without trouble and it has stores in Portugal (N.204).
+➕ ✅ Each shop in a guide opens its own search for that guide's part, such as brake pads for the brakes, not its home page (N.205).
 ➕ ✅ The bike's model is found by typing it in a search box, and a model picked from the sites' lists can be given its exact name ("CB650R" for the site's "CB" + 650) (N.171).
 ➕ ✅ A bike of one's own is picked from the whole catalog, followed or not, and editing it can change its model, which starts its monthly values again (N.170).
 ➕ ✅ A bike of one's own can have Honda's E-Clutch (the CB650R and CBR650R from 2024 on, every later year): a switch in the purchase form, on when the bike comes from an ad that names it; its value adds the model's E-Clutch premium, and its care sheet and guides follow the E-Clutch manual (clutch play with the ignition off, tyres, sprockets, pulling away in first) (N.168).
