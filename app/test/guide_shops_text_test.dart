@@ -96,6 +96,59 @@ void main() {
       }
     });
 
+    test("a shop opens its own search for the guide's part (N.205)", () {
+      final brakes = {
+        for (final shop in GuideShop.values)
+          shop: shopUrl(shop, guide: .brakes),
+      };
+      expect(
+        brakes[GuideShop.louis].toString(),
+        'https://www.louis.pt/pt/pesquisar/produto?q=pastilhas',
+      );
+      expect(
+        brakes[GuideShop.motocard].toString(),
+        'https://www.motocard.com/pt/',
+        reason: "its app shows the search's address as a missing page",
+      );
+      expect(
+        brakes[GuideShop.motardinn].toString(),
+        'https://www.tradeinn.com/motardinn/pt?query=pastilhas',
+      );
+      expect(
+        brakes[GuideShop.motea].toString(),
+        'https://www.motea.com/pt/catalogsearch/result/?q=pastilhas',
+      );
+      expect(
+        brakes[GuideShop.sportsBikeShop]!.queryParameters['s'],
+        'brake pads',
+      );
+      expect(brakes[GuideShop.dealer]!.path, '/maps/search/');
+      expect(shopUrl(.motea, guide: .oil).queryParameters['q'], 'óleo motor');
+    });
+
+    test('every guide a shop is listed in has a search, but the service, the dealer and Motocard', () {
+      for (final guide in MaintenanceGuide.values) {
+        for (final shop in shopsFor(guide)) {
+          final query = shopQuery(shop, guide);
+          if (shop == GuideShop.dealer ||
+              shop == GuideShop.motocard ||
+              guide == MaintenanceGuide.service) {
+            expect(query, isNull, reason: '$shop $guide');
+          } else {
+            expect(query, isNotEmpty, reason: '$shop $guide');
+          }
+        }
+      }
+    });
+
+    test('without a part, a shop opens its home page', () {
+      expect(
+        shopUrl(.louis, guide: .service).toString(),
+        'https://www.louis.pt/',
+      );
+      expect(shopUrl(.motocard).toString(), 'https://www.motocard.com/pt/');
+    });
+
     test('the dealer is a map search for the bike, or for any dealer', () {
       final mine = shopUrl(.dealer, bike: ' Yamaha MT-07 ');
       expect(mine.path, '/maps/search/');
