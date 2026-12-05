@@ -172,6 +172,7 @@ void main() {
   ) async {
     final bikes = await open(tester);
 
+    await tester.scrollUntilVisible(find.text('Registar manutenção'), 200);
     await tester.ensureVisible(find.text('Registar manutenção'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Registar manutenção'));
@@ -195,6 +196,7 @@ void main() {
   testWidgets('deletes a row after asking', (tester) async {
     final bikes = await open(tester);
 
+    await tester.scrollUntilVisible(find.byIcon(Icons.delete_outline), 200);
     await tester.ensureVisible(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.delete_outline));
@@ -213,6 +215,7 @@ void main() {
       await open(tester, width: width, textScale: 2);
       expect(tester.takeException(), isNull);
 
+      await tester.scrollUntilVisible(find.text('Registar manutenção'), 200);
       await tester.ensureVisible(find.text('Registar manutenção'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Registar manutenção'));

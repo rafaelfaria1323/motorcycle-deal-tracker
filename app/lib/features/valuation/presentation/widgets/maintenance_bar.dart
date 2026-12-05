@@ -41,12 +41,17 @@ class const MaintenanceBar({
             children: [
               Expanded(child: Text(name, style: theme.textTheme.titleSmall)),
               const SizedBox(width: 12),
-              Text(
-                left,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: soon ? tone : muted,
-                  fontWeight: soon ? FontWeight.w600 : null,
-                  fontFeatures: AppTheme.tabularFigures,
+              // At most half the row, wrapping, so enlarged text leaves
+              // the name room (N.208).
+              Flexible(
+                child: Text(
+                  left,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: soon ? tone : muted,
+                    fontWeight: soon ? FontWeight.w600 : null,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
                 ),
               ),
             ],
