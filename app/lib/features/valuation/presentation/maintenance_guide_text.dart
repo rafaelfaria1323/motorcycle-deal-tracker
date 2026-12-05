@@ -1,6 +1,6 @@
 import '../../../core/localization/localizations.dart';
 import '../domain/entities/guide_video.dart';
-import 'owned_bike_text.dart';
+import '../domain/entities/maintenance_kind.dart';
 
 /// The maintenance guides of "A minha mota" (N.162): written steps in the
 /// app's languages and a YouTube search for videos of the job.
@@ -111,6 +111,9 @@ GuideText guideText(
 MaintenanceGuide guideFor(MaintenanceKind kind) => switch (kind) {
   .service => .service,
   .valveCheck => .valves,
+  .brakeFluid => .brakes,
+  .tyres => .tyres,
+  .chain => .chain,
 };
 
 /// The guide named in a link (`?guide=oil`); null for any other name.

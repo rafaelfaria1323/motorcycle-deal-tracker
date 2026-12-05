@@ -2,8 +2,10 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/auth/account_scoped_cubit.dart';
 import '../../../../core/auth/session_cubit.dart';
+import '../../domain/entities/maintenance_kind.dart';
 import '../../domain/entities/owned_bike.dart';
 import '../../domain/repositories/owned_bikes_repository.dart';
+import '../maintenance_text.dart' show readingFromService;
 
 enum OwnedBikesStatus { initial, loading, success, failure }
 
@@ -77,6 +79,19 @@ class OwnedBikesCubit extends AccountScopedCubit<OwnedBikesState> {
       _write(() => _repository.setOdometer(id, km, on));
 
   Future<bool> remove(String id) => _write(() => _repository.delete(id));
+
+  /// Logs [job] as done on [bike] (N.208); its km also become the
+  /// odometer reading when they are the latest ([readingFromService]).
+  Future<bool> logService(OwnedBike bike, ServiceDraft job) => _write(() async {
+    await _repository.addService(bike.id, job);
+    if (readingFromService(bike, job) case final reading?) {
+      await _repository.setOdometer(bike.id, reading.km, reading.on);
+    }
+  });
+
+  /// Removes the logged job [id] (N.208).
+  Future<bool> removeService(String id) =>
+      _write(() => _repository.deleteService(id));
 
   /// Runs [write], then reads the list again (its model's names and
   /// figures come from the database).

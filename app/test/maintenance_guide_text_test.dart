@@ -3,7 +3,7 @@ import 'package:motorcycle_deal_tracker/app/router/app_routes.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
-import 'package:motorcycle_deal_tracker/features/valuation/presentation/owned_bike_text.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_text.dart';
 
 void main() {
   group('guideText', () {
@@ -47,6 +47,9 @@ void main() {
   test('guideFor: a due service or valve check opens its guide', () {
     expect(guideFor(MaintenanceKind.service), MaintenanceGuide.service);
     expect(guideFor(MaintenanceKind.valveCheck), MaintenanceGuide.valves);
+    expect(guideFor(MaintenanceKind.brakeFluid), MaintenanceGuide.brakes);
+    expect(guideFor(MaintenanceKind.tyres), MaintenanceGuide.tyres);
+    expect(guideFor(MaintenanceKind.chain), MaintenanceGuide.chain);
   });
 
   test('guideNamed: by the name in the link, null for any other', () {

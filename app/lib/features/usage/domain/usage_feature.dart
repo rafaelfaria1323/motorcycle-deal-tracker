@@ -62,7 +62,7 @@ UsageFeature? usageFeatureForPath(String path) {
     ['ad-shortcut'] => .adShortcut,
     ['compare'] => .compare,
     ['summary'] => .weeklySummary,
-    ['my-bike'] => .myBikes,
+    ['my-bike'] || ['my-bike', 'maintenance'] => .myBikes,
     ['dealer'] => .dealer,
     ['maintenance'] || ['maintenance-guide'] => .guides,
     ['share'] || ['shared-favourites'] => .sharedList,

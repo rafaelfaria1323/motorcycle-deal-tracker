@@ -1,3 +1,4 @@
+import '../entities/maintenance_kind.dart';
 import '../entities/owned_bike.dart';
 
 abstract interface class OwnedBikesRepository {
@@ -18,4 +19,10 @@ abstract interface class OwnedBikesRepository {
   Future<void> setOdometer(String id, int km, DateTime on);
 
   Future<void> delete(String id);
+
+  /// Logs [job] as done on bike [bikeId] (N.208).
+  Future<void> addService(String bikeId, ServiceDraft job);
+
+  /// Removes the logged job [id].
+  Future<void> deleteService(String id);
 }

@@ -6,7 +6,6 @@ import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/bike_
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/owned_bike.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/owned_bike_text.dart';
-import 'package:motorcycle_deal_tracker/features/valuation/presentation/ownership_cost.dart';
 
 OwnedBikeDraft _bike({int? km = 12000, int? paid = 5600, DateTime? on}) =>
     OwnedBikeDraft(
@@ -309,66 +308,6 @@ void main() {
         valueTodayText(const BikeValue(comparableCount: 1)),
         startsWith('Ainda sem anúncios'),
       );
-    });
-  });
-
-  group('nextMaintenance', () {
-    test('the next multiple of each interval, soonest first', () {
-      final due = nextMaintenance(14500, smallBikeCosts);
-      expect(due.map((d) => d.kind), [
-        MaintenanceKind.service,
-        MaintenanceKind.valveCheck,
-      ]);
-      expect(due.first.atKm, 18000);
-      expect(due.first.inKm, 3500);
-      expect(due.last.atKm, 24000);
-      expect(due.last.cost, smallBikeCosts.valveCheck);
-    });
-
-    test('right on an interval is due now, its bar full', () {
-      final due = nextMaintenance(24000, smallBikeCosts);
-      expect(due.every((d) => d.inKm == 0), isTrue);
-      expect(maintenanceLeftText(due.first), 'já');
-      expect(maintenanceProgress(due.first), 1);
-      expect(maintenanceSoon(due.first), isTrue);
-    });
-
-    test('names the job, the km left and when (N.177)', () {
-      final due = nextMaintenance(14500, smallBikeCosts).first;
-      expect(maintenanceName(due), 'Revisão');
-      expect(maintenanceLeftText(due), 'faltam ${_km(3500)}');
-      expect(
-        maintenanceDetailText(due),
-        'aos ${_km(18000)} · cerca de ${roughPrice(smallBikeCosts.service)}',
-      );
-      expect(
-        maintenanceLeftText(due, language: .english),
-        '${Formatters.mileage(3500, language: .english)} to go',
-      );
-    });
-
-    test('the bar: the interval ridden, amber in its last tenth', () {
-      final every = smallBikeCosts.serviceIntervalKm;
-      final fresh = nextMaintenance(
-        1,
-        smallBikeCosts,
-      ).firstWhere((d) => d.kind == MaintenanceKind.service);
-      expect(fresh.everyKm, every);
-      expect(maintenanceProgress(fresh), closeTo(1 / every, 1e-9));
-      expect(maintenanceSoon(fresh), isFalse);
-
-      final close = nextMaintenance(
-        every - every ~/ 10,
-        smallBikeCosts,
-      ).firstWhere((d) => d.kind == MaintenanceKind.service);
-      expect(maintenanceProgress(close), closeTo(0.9, 0.001));
-      expect(maintenanceSoon(close), isTrue);
-
-      final notYet = nextMaintenance(
-        every - every ~/ 10 - 1,
-        smallBikeCosts,
-      ).firstWhere((d) => d.kind == MaintenanceKind.service);
-      expect(maintenanceSoon(notYet), isFalse);
     });
   });
 

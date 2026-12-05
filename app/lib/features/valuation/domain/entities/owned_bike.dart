@@ -4,6 +4,7 @@ import '../../../listings/domain/entities/bike_care_sheet.dart';
 import '../../../listings/domain/entities/bike_maintenance.dart';
 import '../../../listings/domain/entities/vehicle_recall.dart';
 import 'guide_video.dart';
+import 'maintenance_kind.dart';
 
 /// What the owner tells about a bike they bought ("Comprei esta", N.67).
 class const OwnedBikeDraft({
@@ -65,6 +66,9 @@ class const OwnedBike({
   /// The values kept once a month, the latest first.
   final List<MonthlyValue> values = const [],
 
+  /// The jobs the owner logged (N.208), the latest first.
+  final List<ServiceRecord> services = const [],
+
   /// The EU recalls of its model (`owned_bikes.recalls`, N.87), `applies`
   /// for its year.
   final List<VehicleRecall> recalls = const [],
@@ -84,6 +88,7 @@ class const OwnedBike({
     videos,
     odometer,
     values,
+    services,
     recalls,
   ];
 }

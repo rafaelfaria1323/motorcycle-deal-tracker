@@ -19,6 +19,7 @@ abstract final class AppRoutes {
   static const summary = '/summary';
   static const myBike = '/my-bike';
   static const sellBikePath = '/sell';
+  static const bikeServicesPath = '/my-bike/maintenance';
   static const dealerPath = '/dealer';
   static const maintenanceGuidesPath = '/maintenance';
   static const maintenanceGuidePath = '/maintenance-guide';
@@ -68,6 +69,11 @@ abstract final class AppRoutes {
   /// `owned_bikes` id).
   static String sellBike(String owned) =>
       '$sellBikePath?owned=${Uri.encodeQueryComponent(owned)}';
+
+  /// A bike's maintenance and service log (N.208) for the account's bike
+  /// [owned].
+  static String bikeServices(String owned) =>
+      '$bikeServicesPath?owned=${Uri.encodeQueryComponent(owned)}';
 
   /// Another account's favourites shown to this one (16.11).
   static String sharedFavourites(String owner) =>
