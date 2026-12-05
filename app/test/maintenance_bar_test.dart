@@ -138,7 +138,9 @@ void main() {
       find.text('Última vez: 02/11/2026, aos ${Formatters.mileage(900)}'),
       findsOneWidget,
     );
-    expect(find.text('faltam ${Formatters.mileage(5900)}'), findsOneWidget);
+    // 100 of 6 000 km gone, but 33 of 365 days: the time comes first
+    // (332 days left).
+    expect(find.text('faltam 11 meses'), findsOneWidget);
   });
 
   testWidgets('the card shows neither', (tester) async {
