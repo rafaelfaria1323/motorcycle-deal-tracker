@@ -126,7 +126,7 @@ enum OdometerProblem {
   String text, {
   int? atPurchase,
 }) {
-  final km = _wholeNumber(text);
+  final km = wholeNumber(text);
   if (km == null || km < 0 || km > 500000) {
     return (km: null, problem: .invalid);
   }
@@ -148,7 +148,7 @@ String ownedBikeTitle(OwnedBike bike) => [
 /// never) and of the [year] typed may have it (N.168): every model year
 /// from the first on.
 bool eClutchOffered(int? from, String year) {
-  final y = _wholeNumber(year);
+  final y = wholeNumber(year);
   return from != null && y != null && y >= from;
 }
 
@@ -246,87 +246,9 @@ List<String> monthlyValueLines(
   return lines;
 }
 
-/// What the maker's schedule asks for by the odometer.
-enum MaintenanceKind { service, valveCheck }
-
-typedef MaintenanceDue = ({
-  MaintenanceKind kind,
-  int atKm,
-  int inKm,
-  double cost,
-
-  /// The interval it repeats at, for the bar (N.177).
-  int everyKm,
-});
-
-/// The next service and valve check after [mileage] (the model's own
-/// intervals, else its engine size's: [runningCostsFor]), soonest first.
-/// A reading right on an interval counts as due now (0 km left).
-List<MaintenanceDue> nextMaintenance(int mileage, RunningCostTable table) {
-  MaintenanceDue next(MaintenanceKind kind, int every, double cost) {
-    final atKm = mileage % every == 0
-        ? mileage
-        : (mileage ~/ every + 1) * every;
-    return (
-      kind: kind,
-      atKm: atKm,
-      inKm: atKm - mileage,
-      cost: cost,
-      everyKm: every,
-    );
-  }
-
-  return [
-    next(.service, table.serviceIntervalKm, table.service),
-    next(.valveCheck, table.valveCheckKm, table.valveCheck),
-  ]..sort((a, b) => a.inKm.compareTo(b.inKm));
-}
-
-/// How much of the interval has been ridden, 0 to 1: the bar (N.177).
-double maintenanceProgress(MaintenanceDue due) => due.everyKm <= 0
-    ? 1
-    : ((due.everyKm - due.inKm) / due.everyKm).clamp(0, 1).toDouble();
-
-/// Close enough to book it: the last tenth of the interval, or due now.
-bool maintenanceSoon(MaintenanceDue due) => due.inKm * 10 <= due.everyKm;
-
-/// "Revisão", "Afinação de válvulas".
-String maintenanceName(
-  MaintenanceDue due, {
-  AppLanguage language = .portuguese,
-}) {
-  final strings = language.messages;
-  return switch (due.kind) {
-    MaintenanceKind.service => strings.myBikeService,
-    MaintenanceKind.valveCheck => strings.myBikeValveCheck,
-  };
-}
-
-/// "faltam 6 700 km", or "já" when it is due now: beside the job's name.
-String maintenanceLeftText(
-  MaintenanceDue due, {
-  AppLanguage language = .portuguese,
-}) {
-  final strings = language.messages;
-  return due.inKm == 0
-      ? strings.myBikeMaintenanceDueNow
-      : strings.myBikeMaintenanceLeft(
-          left: Formatters.mileage(due.inKm, language: language),
-        );
-}
-
-/// "aos 20 000 km · cerca de 180 €": under the bar.
-String maintenanceDetailText(
-  MaintenanceDue due, {
-  AppLanguage language = .portuguese,
-}) => language.messages.myBikeMaintenanceAt(
-  at: Formatters.mileage(due.atKm, language: language),
-  cost: roughPrice(due.cost, language: language),
-);
-
 /// A whole number as typed, thousands separators (spaces, dots) allowed;
 /// null when blank; -1 when it is not a number.
-int? _wholeNumber(String text) {
+int? wholeNumber(String text) {
   final digits = text.replaceAll(RegExp(r'[\s.]'), '');
   if (digits.isEmpty) return null;
   return RegExp(r'^\d+$').hasMatch(digits) ? int.parse(digits) : -1;
@@ -344,9 +266,9 @@ OwnedBikeDraft? parseOwnedBike({
   String? listingId,
   bool eClutch = false,
 }) {
-  final y = _wholeNumber(year);
-  final p = _wholeNumber(price);
-  final km = _wholeNumber(mileage);
+  final y = wholeNumber(year);
+  final p = wholeNumber(price);
+  final km = wholeNumber(mileage);
   if (y == null || y < 1950 || y > boughtOn.year + 1) return null;
   if (p != null && (p < 0 || p > 200000)) return null;
   if (km != null && (km < 0 || km > 500000)) return null;

@@ -4,6 +4,7 @@ import 'package:motorcycle_deal_tracker/app/di/injection.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/maintenance_kind.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/owned_bike.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/repositories/owned_bikes_repository.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/cubit/owned_bikes_cubit.dart';
@@ -54,6 +55,12 @@ class _Bikes implements OwnedBikesRepository {
 
   @override
   Future<void> delete(String id) async {}
+
+  @override
+  Future<void> addService(String bikeId, ServiceDraft job) async {}
+
+  @override
+  Future<void> deleteService(String id) async {}
 
   @override
   Future<Map<String, int>> eClutchModels() async => const {};

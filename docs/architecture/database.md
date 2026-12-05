@@ -21,7 +21,7 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
 - Table privileges: anon and authenticated have only `select` on public's
   tables (also tables made later: default privileges); authenticated writes
   only saved_searches, listing_favourites, user_home, ownership_settings,
-  owned_bikes,
+  owned_bikes, owned_bike_services (N.208),
   inserts/updates its own listing_card_preferences, account_languages, quiet_hours
   and notification_preferences (N.207),
   deletes invites and push_subscriptions, and updates `alerts.read_at`;
@@ -180,6 +180,12 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   N.170: a bike whose `motorcycle_id` changes loses its
   `owned_bike_values` (trigger `owned_bikes_model_changed`): its history
   starts again with the new model.
+  N.208: `owned_bike_services`, the jobs done on a bike (one row each:
+  `job` among the app's `MaintenanceKind` codes, `done_on`, and
+  optionally `km` 0-500 000, `cost` 0-100 000, `workshop` ≤ 80 and
+  `note` ≤ 500 characters, phone numbers removed on the way in by
+  `owned_bike_services_strip_phone_numbers`); owner-only RLS that also
+  requires the bike to be the account's own; gone with the bike.
   N.206: `owned_bikes.odometer_km` / `odometer_read_on` hold the latest
   odometer reading the owner typed (both or neither, 0 to 500 000; the
   app writes them, RLS owner-only). `owned_bike_odometer(...)` (= the

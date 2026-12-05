@@ -66,10 +66,27 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   "Vender esta mota" on each bike's card, N.198: `SellBikePage`,
   `/sell?owned=`, `sale_text.dart` (`salePrices`, `saleMonthLines` from
   `sale_months`, the checklists, `saleAdText` always in Portuguese,
-  `upgradeFilters` applied to Ofertas); the guides are
-  linked from each bike's card and its next service and valve check (each a
+  `upgradeFilters` applied to Ofertas; both pages find their bike with
+  `OwnedBikeLookup`); the guides are
+  linked from each bike's card and its jobs (each a
   `MaintenanceBar`, N.177: `maintenanceProgress`, `maintenanceSoon` and
-  the texts in `owned_bike_text.dart`; "Como fazer" under it), and
+  the texts in `maintenance_text.dart`; "Como fazer" under it). The
+  service log, N.208: `MaintenanceKind` (service, valve check, brake
+  fluid, tyres, chain; the table's codes), `ServiceDraft` /
+  `ServiceRecord`, read with the bikes (`owned_bike_services`,
+  `servicesFrom`, latest first) and written through
+  `OwnedBikesCubit.logService` / `removeService` (a job logged with the
+  latest km is also the odometer reading, `readingFromService`);
+  `nextMaintenance` counts each job from its latest log (its km plus the
+  interval, else the next multiple of it) and by time where it has one
+  (`maintenanceMonths`: the service 12 months, brake fluid 24, tyres 60,
+  from the log or else the purchase), whichever comes first; the card
+  shows the two most urgent (`cardMaintenanceShown`) and "Manutenção e
+  histórico" opens `BikeServicesPage` (`/my-bike/maintenance?owned=`):
+  every bar with "Registar" (`showServiceSheet`, an `AppSheet`: the job,
+  the day, the km, and optionally the cost, workshop and note,
+  `parseService`) and the log, each row deleted after `confirmDelete`. The
+  guides are also reached
   from the page's own "Guias de manutenção" tile, the general guides,
   shown only with no bike or several (one bike's card is the way in to
   its own guides, N.167);
@@ -151,7 +168,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   title and Limpar/Aplicar fixed while the choices scroll.
   Switching tabs uses `context.go`; full pages outside the shell
   (`/models`, `/market`, `/worth`, `/import`, `/check-ad` (`?link=`), `/compare?ids=a,b,c`,
-  `/summary`, `/my-bike`, `/ad-shortcut`, `/dealer?name=…`, `/maintenance?bike=…`,
+  `/summary`, `/my-bike`, `/my-bike/maintenance?owned=…`, `/sell?owned=…`, `/ad-shortcut`, `/dealer?name=…`, `/maintenance?bike=…`,
   `/maintenance-guide?guide=…&bike=…`, `/shared-favourites?owner=…`)
   and an ad (`/deals/<id>`, from anywhere) are pushed, so back returns
   where the person was; pushed pages show their own address

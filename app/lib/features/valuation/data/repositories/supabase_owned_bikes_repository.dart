@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../listings/data/models/listing_model.dart';
 import '../../domain/entities/guide_video.dart';
+import '../../domain/entities/maintenance_kind.dart';
 import '../../domain/entities/owned_bike.dart';
 import '../../domain/repositories/owned_bikes_repository.dart';
 
@@ -16,6 +17,9 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
   static const videoColumns =
       'guide, language, video_id, title, channel, duration_seconds';
 
+  /// The columns of `owned_bike_services` [servicesFrom] reads (N.208).
+  static const serviceColumns = 'id, job, done_on, km, cost, workshop, note';
+
   static const columns =
       'id, motorcycle_id, listing_id, year, price_paid, '
       'mileage_at_purchase, bought_on, e_clutch, odometer_km, '
@@ -23,7 +27,8 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
       'engine_cc_min, engine_cc_max, e_clutch_from, '
       '${ListingModel.maintenanceColumns}, '
       '${ListingModel.careSheetColumns}, model_videos($videoColumns)), '
-      'owned_bike_values(month, value), recalls';
+      'owned_bike_values(month, value), '
+      'owned_bike_services($serviceColumns), recalls';
 
   @override
   Future<List<OwnedBike>> list() async {
@@ -70,7 +75,30 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
   Future<void> delete(String id) async {
     await _client.from(_table).delete().eq('id', id);
   }
+
+  @override
+  Future<void> addService(String bikeId, ServiceDraft job) async {
+    // The user id defaults to the signed-in account; the policy checks
+    // the bike is its own.
+    await _client.from('owned_bike_services').insert(serviceRow(bikeId, job));
+  }
+
+  @override
+  Future<void> deleteService(String id) async {
+    await _client.from('owned_bike_services').delete().eq('id', id);
+  }
 }
+
+/// The columns a logged job writes (N.208).
+Map<String, Object?> serviceRow(String bikeId, ServiceDraft job) => {
+  'bike_id': bikeId,
+  'job': job.job.code,
+  'done_on': _day(job.doneOn),
+  'km': job.km,
+  'cost': job.cost,
+  'workshop': job.workshop,
+  'note': job.note,
+};
 
 /// The columns an [OwnedBikeDraft] writes.
 Map<String, Object?> ownedBikeRow(OwnedBikeDraft bike) => {
@@ -133,6 +161,7 @@ OwnedBike ownedBikeFrom(Map<String, dynamic> row) {
       _ => null,
     },
     values: monthlyValuesFrom(row['owned_bike_values'] as List<dynamic>?),
+    services: servicesFrom(row['owned_bike_services'] as List<dynamic>?),
     recalls: ListingModel.recallsOf(row['recalls']),
   );
 }
@@ -165,3 +194,21 @@ List<MonthlyValue> monthlyValuesFrom(List<dynamic>? rows) => [
       value: (row['value'] as num).toDouble(),
     ),
 ]..sort((a, b) => b.month.compareTo(a.month));
+
+/// The embedded `owned_bike_services` rows (N.208), the latest first; a
+/// job this version doesn't know is left out.
+List<ServiceRecord> servicesFrom(List<dynamic>? rows) => [
+  for (final row in (rows ?? const []).cast<Map<String, dynamic>>())
+    if (MaintenanceKind.fromCode(row['job'] as String?) case final job?)
+      (
+        id: row['id'] as String,
+        done: ServiceDraft(
+          job: job,
+          doneOn: DateTime.parse(row['done_on'] as String),
+          km: (row['km'] as num?)?.toInt(),
+          cost: (row['cost'] as num?)?.toDouble(),
+          workshop: row['workshop'] as String?,
+          note: row['note'] as String?,
+        ),
+      ),
+]..sort((a, b) => b.done.doneOn.compareTo(a.done.doneOn));

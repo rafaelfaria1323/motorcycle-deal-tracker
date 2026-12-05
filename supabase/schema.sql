@@ -4656,6 +4656,21 @@ CREATE FUNCTION public.owned_bike_pace(p_mileage_at_purchase integer, p_bought_o
 $$;
 
 --
+-- Name: owned_bike_services_strip_phone_numbers(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.owned_bike_services_strip_phone_numbers() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  new.workshop := nullif(btrim(public.without_phone_numbers(new.workshop)), '');
+  new.note := nullif(btrim(public.without_phone_numbers(new.note)), '');
+  return new;
+end;
+$$;
+
+--
 -- Name: owned_bike_value_min_comparables(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9567,6 +9582,34 @@ CREATE TABLE public.notification_preferences (
 COMMENT ON TABLE public.notification_preferences IS 'The kinds of notification each account turned off (N.207); none = all on.';
 
 --
+-- Name: owned_bike_services; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owned_bike_services (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    bike_id uuid NOT NULL,
+    user_id uuid DEFAULT auth.uid() NOT NULL,
+    job text NOT NULL,
+    done_on date NOT NULL,
+    km integer,
+    cost numeric(8,2),
+    workshop text,
+    note text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT owned_bike_services_cost CHECK (((cost >= (0)::numeric) AND (cost <= (100000)::numeric))),
+    CONSTRAINT owned_bike_services_job CHECK ((job = ANY (ARRAY['service'::text, 'valve_check'::text, 'brake_fluid'::text, 'tyres'::text, 'chain'::text]))),
+    CONSTRAINT owned_bike_services_km CHECK (((km >= 0) AND (km <= 500000))),
+    CONSTRAINT owned_bike_services_note CHECK ((char_length(note) <= 500)),
+    CONSTRAINT owned_bike_services_workshop CHECK ((char_length(workshop) <= 80))
+);
+
+--
+-- Name: TABLE owned_bike_services; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.owned_bike_services IS 'The maintenance jobs done on a bike of one''s own (N.208).';
+
+--
 -- Name: owned_bike_values; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -10199,6 +10242,13 @@ ALTER TABLE ONLY public.notification_preferences
     ADD CONSTRAINT notification_preferences_pkey PRIMARY KEY (user_id);
 
 --
+-- Name: owned_bike_services owned_bike_services_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owned_bike_services
+    ADD CONSTRAINT owned_bike_services_pkey PRIMARY KEY (id);
+
+--
 -- Name: owned_bike_values owned_bike_values_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10580,6 +10630,18 @@ CREATE INDEX listings_status_idx ON public.listings USING btree (status);
 CREATE INDEX listings_year_idx ON public.listings USING btree (year);
 
 --
+-- Name: owned_bike_services_bike_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owned_bike_services_bike_id_idx ON public.owned_bike_services USING btree (bike_id, done_on DESC);
+
+--
+-- Name: owned_bike_services_user_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX owned_bike_services_user_id_idx ON public.owned_bike_services USING btree (user_id);
+
+--
 -- Name: owned_bikes_listing_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -10776,6 +10838,12 @@ CREATE TRIGGER motorcycles_refresh_a2_signals AFTER UPDATE OF power_kw, engine_c
 --
 
 CREATE TRIGGER motorcycles_similar_group BEFORE INSERT ON public.motorcycles FOR EACH ROW EXECUTE FUNCTION public.fill_similar_group();
+
+--
+-- Name: owned_bike_services owned_bike_services_strip_phone_numbers; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER owned_bike_services_strip_phone_numbers BEFORE INSERT OR UPDATE OF workshop, note ON public.owned_bike_services FOR EACH ROW EXECUTE FUNCTION public.owned_bike_services_strip_phone_numbers();
 
 --
 -- Name: owned_bikes owned_bikes_e_clutch_fits; Type: TRIGGER; Schema: public; Owner: -
@@ -10991,6 +11059,20 @@ ALTER TABLE ONLY public.notification_preferences
     ADD CONSTRAINT notification_preferences_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
+-- Name: owned_bike_services owned_bike_services_bike_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owned_bike_services
+    ADD CONSTRAINT owned_bike_services_bike_id_fkey FOREIGN KEY (bike_id) REFERENCES public.owned_bikes(id) ON DELETE CASCADE;
+
+--
+-- Name: owned_bike_services owned_bike_services_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owned_bike_services
+    ADD CONSTRAINT owned_bike_services_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
 -- Name: owned_bike_values owned_bike_values_bike_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11149,6 +11231,14 @@ ALTER TABLE ONLY public.weekly_summaries
 --
 
 CREATE POLICY "Accounts manage their own bikes" ON public.owned_bikes TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, true)))) WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, true))));
+
+--
+-- Name: owned_bike_services Accounts manage their own bikes' services; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Accounts manage their own bikes' services" ON public.owned_bike_services TO authenticated USING (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, true)))) WITH CHECK (((user_id = ( SELECT auth.uid() AS uid)) AND (NOT COALESCE(((( SELECT auth.jwt() AS jwt) ->> 'is_anonymous'::text))::boolean, true)) AND (EXISTS ( SELECT 1
+   FROM public.owned_bikes b
+  WHERE ((b.id = owned_bike_services.bike_id) AND (b.user_id = ( SELECT auth.uid() AS uid)))))));
 
 --
 -- Name: listing_card_preferences Accounts manage their own card preferences; Type: POLICY; Schema: public; Owner: -
@@ -11487,6 +11577,12 @@ ALTER TABLE public.motorcycles ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.notification_preferences ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owned_bike_services; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owned_bike_services ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: owned_bike_values; Type: ROW SECURITY; Schema: public; Owner: -
@@ -12848,6 +12944,13 @@ REVOKE ALL ON FUNCTION public.owned_bike_pace(p_mileage_at_purchase integer, p_b
 GRANT ALL ON FUNCTION public.owned_bike_pace(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer) TO service_role;
 
 --
+-- Name: FUNCTION owned_bike_services_strip_phone_numbers(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.owned_bike_services_strip_phone_numbers() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.owned_bike_services_strip_phone_numbers() TO service_role;
+
+--
 -- Name: FUNCTION owned_bike_value_min_comparables(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -14004,6 +14107,13 @@ GRANT ALL ON TABLE public.model_videos TO service_role;
 
 GRANT ALL ON TABLE public.notification_preferences TO service_role;
 GRANT SELECT,INSERT,UPDATE ON TABLE public.notification_preferences TO authenticated;
+
+--
+-- Name: TABLE owned_bike_services; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.owned_bike_services TO service_role;
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.owned_bike_services TO authenticated;
 
 --
 -- Name: TABLE owned_bike_values; Type: ACL; Schema: public; Owner: -

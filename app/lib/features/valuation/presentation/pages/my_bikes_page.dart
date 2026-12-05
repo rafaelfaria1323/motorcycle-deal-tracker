@@ -26,8 +26,8 @@ import '../../domain/entities/ownership_settings.dart';
 import '../../domain/repositories/ownership_settings_repository.dart';
 import '../cubit/owned_bikes_cubit.dart';
 import '../maintenance_guide_text.dart';
+import '../maintenance_text.dart';
 import '../owned_bike_text.dart';
-import '../ownership_cost.dart';
 import '../widgets/care_sheet_section.dart';
 import '../widgets/maintenance_bar.dart';
 import '../widgets/odometer_sheet.dart';
@@ -35,7 +35,7 @@ import '../widgets/owned_bike_form.dart';
 
 /// "A minha mota" (Mais, or "Comprei esta" on an ad; N.67): the account's
 /// own bikes, each with its value today against what was paid and the
-/// next service and valve check by the estimated odometer.
+/// maintenance jobs that are most urgent (all on its maintenance page).
 class const MyBikesPage({super.key}) extends StatefulWidget {
   @override
   State<MyBikesPage> createState() => _MyBikesPageState();
@@ -302,11 +302,8 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
               final change = value == null
                   ? null
                   : valueChange(value, bike.purchase.pricePaid);
-              final costs = runningCostsFor(
-                bike.engineCc,
-                sport: isSportBike(brand: bike.brand, model: bike.model),
-                maintenance: bike.maintenance,
-              );
+              final due = bikeMaintenance(bike, mileage: km, today: today);
+              final more = due.length - cardMaintenanceShown;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -370,21 +367,28 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
                     ))
                       Text(line, style: muted),
                   ],
-                  // A bar per job, the soonest first (N.177).
-                  if (km != null)
-                    for (final due in nextMaintenance(km, costs))
-                      MaintenanceBar(
-                        due: due,
-                        onHowTo: () => unawaited(
-                          context.push(
-                            AppRoutes.maintenanceGuide(
-                              guideFor(due.kind).name,
-                              bike: bike.name,
-                              owned: bike.id,
-                            ),
+                  // The two most urgent jobs (N.177, N.208); all of them,
+                  // with the log, on the maintenance page.
+                  for (final d in due.take(cardMaintenanceShown))
+                    MaintenanceBar(
+                      due: d,
+                      onHowTo: () => unawaited(
+                        context.push(
+                          AppRoutes.maintenanceGuide(
+                            guideFor(d.kind).name,
+                            bike: bike.name,
+                            owned: bike.id,
                           ),
                         ),
                       ),
+                    ),
+                  if (more > 0)
+                    Text(
+                      context.strings.maintenanceMore(count: more),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               );
             },
@@ -394,6 +398,13 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              // The jobs' bars and the service log (N.208).
+              OutlinedButton.icon(
+                onPressed: () =>
+                    unawaited(context.push(AppRoutes.bikeServices(bike.id))),
+                icon: const Icon(Icons.event_note_outlined),
+                label: Text(context.strings.maintenanceOpen),
+              ),
               OutlinedButton.icon(
                 onPressed: () => unawaited(
                   context.push(

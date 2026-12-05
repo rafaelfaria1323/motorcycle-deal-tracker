@@ -3,15 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/localization/localizations.dart';
-import '../owned_bike_text.dart';
+import '../maintenance_text.dart';
 
-/// One job of the maker's schedule in A minha mota (N.177): its name and
-/// the km left, a bar of the interval already ridden (amber in its last
-/// tenth, red when due), when it falls due and its rough cost, then
-/// "Como fazer" under it.
+/// One job in A minha mota (N.177, N.208): its name and what is left (km
+/// or time, whichever comes first), a bar of the interval already gone
+/// (amber in its last tenth, red when due), when it falls due and its
+/// rough cost, then "Como fazer" under it. With [onLog] (the maintenance
+/// page), also when it was last logged and "Registar".
 class const MaintenanceBar({
   required final MaintenanceDue due,
   required final VoidCallback onHowTo,
+  final VoidCallback? onLog,
   super.key,
 }) extends StatelessWidget {
   @override
@@ -21,7 +23,7 @@ class const MaintenanceBar({
     final language = context.language;
     final muted = theme.colorScheme.onSurfaceVariant;
     final soon = maintenanceSoon(due);
-    final tone = due.inKm == 0
+    final tone = maintenanceIsDue(due)
         ? colors.negative
         : soon
         ? colors.scoreInteresting
@@ -39,12 +41,17 @@ class const MaintenanceBar({
             children: [
               Expanded(child: Text(name, style: theme.textTheme.titleSmall)),
               const SizedBox(width: 12),
-              Text(
-                left,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: soon ? tone : muted,
-                  fontWeight: soon ? FontWeight.w600 : null,
-                  fontFeatures: AppTheme.tabularFigures,
+              // At most half the row, wrapping, so enlarged text leaves
+              // the name room (N.208).
+              Flexible(
+                child: Text(
+                  left,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: soon ? tone : muted,
+                    fontWeight: soon ? FontWeight.w600 : null,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
                 ),
               ),
             ],
@@ -66,17 +73,40 @@ class const MaintenanceBar({
               fontFeatures: AppTheme.tabularFigures,
             ),
           ),
-          TextButton(
-            onPressed: onHowTo,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-              minimumSize: const Size(0, 36),
-              tapTargetSize: MaterialTapTargetSize.padded,
+          if (onLog != null)
+            Text(
+              maintenanceLastText(due, language: language),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: muted,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
             ),
-            child: Text(context.strings.guideHowTo),
+          Wrap(
+            spacing: 16,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (onLog case final log?)
+                TextButton.icon(
+                  onPressed: log,
+                  style: _compact,
+                  icon: const Icon(Icons.check_circle_outline, size: 18),
+                  label: Text(context.strings.maintenanceLogIt),
+                ),
+              TextButton(
+                onPressed: onHowTo,
+                style: _compact,
+                child: Text(context.strings.guideHowTo),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 }
+
+final _compact = TextButton.styleFrom(
+  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+  minimumSize: const Size(0, 36),
+  tapTargetSize: MaterialTapTargetSize.padded,
+);

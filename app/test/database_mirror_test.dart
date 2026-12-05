@@ -14,6 +14,7 @@ import 'package:motorcycle_deal_tracker/features/settings/domain/notification_ki
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/care_sheet_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/import_cost.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/owned_bike_text.dart';
 
 final _schema = File('../supabase/schema.sql').readAsStringSync();
@@ -51,6 +52,45 @@ void main() {
         m.group(1),
     ];
     expect([for (final kind in NotificationKind.values) kind.code], codes);
+  });
+
+  test("the maintenance jobs are owned_bike_services' (N.208)", () {
+    final check = RegExp(
+      r'CONSTRAINT owned_bike_services_job CHECK \(\(job = ANY \(ARRAY\[([^\]]*)\]',
+    ).firstMatch(_schema);
+    expect(check, isNotNull);
+    final codes = [
+      for (final m in RegExp(r"'([^']+)'::text").allMatches(check!.group(1)!))
+        m.group(1),
+    ];
+    expect([for (final kind in MaintenanceKind.values) kind.code], codes);
+  });
+
+  test("the service log's limits are owned_bike_services' (N.208)", () {
+    for (final limit in [
+      'km >= 0) AND (km <= 500000)',
+      'cost >= (0)::numeric) AND (cost <= (100000)::numeric)',
+      'char_length(workshop) <= 80',
+      'char_length(note) <= 500',
+    ]) {
+      expect(_schema, contains(limit), reason: limit);
+    }
+    ServiceDraft? parse({String km = '', String cost = '', String text = ''}) =>
+        parseService(
+          job: .service,
+          doneOn: DateTime(2026, 12, 5),
+          km: km,
+          cost: cost,
+          workshop: text,
+          note: text,
+        );
+    expect(parse(km: '500000'), isNotNull);
+    expect(parse(km: '500001'), isNull);
+    expect(parse(cost: '100000'), isNotNull);
+    expect(parse(cost: '100001'), isNull);
+    final long = parse(text: 'x' * 600);
+    expect(long?.workshop, hasLength(80));
+    expect(long?.note, hasLength(500));
   });
 
   test("the manuals' sites are motorcycles_manual_url's (N.163, N.168)", () {

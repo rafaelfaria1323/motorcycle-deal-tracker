@@ -33,6 +33,8 @@ void main() {
       expect(usageFeatureForPath('/accuracy'), UsageFeature.accuracy);
       expect(usageFeatureForPath('/sell'), UsageFeature.sellBike);
       expect(usageFeatureForPath('/maintenance-guide'), UsageFeature.guides);
+      expect(usageFeatureForPath('/my-bike'), UsageFeature.myBikes);
+      expect(usageFeatureForPath('/my-bike/maintenance'), UsageFeature.myBikes);
       expect(
         usageFeatureForPath('/shared-favourites'),
         UsageFeature.sharedList,

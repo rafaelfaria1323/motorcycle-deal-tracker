@@ -297,10 +297,15 @@ Screen names below use the Portuguese labels; English provides the same screens.
   is worth today at its km against what you paid (the km you read on
   the odometer, "Atualizar km", carried on at your own pace, or else
   estimated from purchase, N.206), its value
-  month by month (also pushed once a month with the change), and the next
-  service and valve check, soonest first, each as a bar of its interval
-  (amber in its last tenth, red when due) with the km left, when and its
-  cost, N.177, and the EU recalls that may
+  month by month (also pushed once a month with the change), and its
+  two most urgent jobs, each as a bar of its interval (amber in its last
+  tenth, red when due) with what is left, when and its cost, N.177;
+  "Manutenção e histórico" lists every job (the service by km or every
+  12 months, the valve check, brake fluid every 2 years, tyres by km or
+  at 5 years, the chain kit) with "Registar" under each, and the jobs
+  you logged (day, km, cost, workshop, note; deleted from the list):
+  each bar counts from its last log, and a job logged with the latest
+  km updates the odometer, N.208; and the EU recalls that may
   cover it, also pushed when a new one is published; "Guias de
   manutenção": nine written guides, with "Como fazer" under the next
   service and valve check, and "Ver vídeos no YouTube", a search for the

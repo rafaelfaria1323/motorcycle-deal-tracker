@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +10,6 @@ import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/show_message.dart';
-import '../../../../core/widgets/state_message.dart';
 import '../../../listings/domain/entities/listing_sort.dart';
 import '../../../listings/presentation/cubit/listings_cubit.dart';
 import '../../../market/domain/entities/exit_price.dart';
@@ -27,6 +25,7 @@ import '../bike_value_text.dart';
 import '../cubit/owned_bikes_cubit.dart';
 import '../owned_bike_text.dart';
 import '../sale_text.dart';
+import '../widgets/owned_bike_lookup.dart';
 
 /// What the sale page reads for one bike; each part null when it could
 /// not be read, so the rest still shows.
@@ -111,20 +110,10 @@ class _SellBikePageState extends State<SellBikePage> {
         leading: const PageBackButton(),
         title: Text(strings.sellTitle),
       ),
-      body: BlocBuilder<OwnedBikesCubit, OwnedBikesState>(
-        bloc: _cubit,
-        builder: (context, state) {
-          final bike = state.byId(widget.owned);
-          if (bike == null) {
-            if (state.status == .initial || state.status == .loading) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return StateMessage(
-              icon: Icons.two_wheeler_outlined,
-              title: strings.sellBikeNotFound,
-              message: strings.sellBikeNotFoundMessage,
-            );
-          }
+      body: OwnedBikeLookup(
+        cubit: _cubit,
+        owned: widget.owned,
+        builder: (context, bike) {
           if (_loadedFor != bike) {
             _loadedFor = bike;
             _data = _load(bike);

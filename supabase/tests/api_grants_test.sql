@@ -16,6 +16,7 @@ declare
     'quiet_hours:insert', 'quiet_hours:update',
     'notification_preferences:insert', 'notification_preferences:update',
     'owned_bikes:insert', 'owned_bikes:update', 'owned_bikes:delete',
+    'owned_bike_services:insert', 'owned_bike_services:update', 'owned_bike_services:delete',
     'invites:delete', 'push_subscriptions:delete'];
 begin
   for v_table in

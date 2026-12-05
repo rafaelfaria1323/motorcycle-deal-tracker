@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/maintenance_kind.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/owned_bike.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/repositories/owned_bikes_repository.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/cubit/owned_bikes_cubit.dart';
@@ -53,6 +54,7 @@ class _Bikes implements OwnedBikesRepository {
       brand: b.brand,
       model: b.model,
       odometer: (km: km, on: on),
+      services: b.services,
     );
   }
 
@@ -60,6 +62,39 @@ class _Bikes implements OwnedBikesRepository {
   Future<void> delete(String id) async {
     if (writeError case final error?) throw error;
     stored.removeWhere((b) => b.id == id);
+  }
+
+  @override
+  Future<void> addService(String bikeId, ServiceDraft job) async {
+    if (writeError case final error?) throw error;
+    final i = stored.indexWhere((b) => b.id == bikeId);
+    final b = stored[i];
+    stored[i] = OwnedBike(
+      id: b.id,
+      purchase: b.purchase,
+      brand: b.brand,
+      model: b.model,
+      odometer: b.odometer,
+      services: [(id: 's${b.services.length}', done: job), ...b.services],
+    );
+  }
+
+  @override
+  Future<void> deleteService(String id) async {
+    if (writeError case final error?) throw error;
+    for (final (i, b) in stored.indexed) {
+      stored[i] = OwnedBike(
+        id: b.id,
+        purchase: b.purchase,
+        brand: b.brand,
+        model: b.model,
+        odometer: b.odometer,
+        services: [
+          for (final s in b.services)
+            if (s.id != id) s,
+        ],
+      );
+    }
   }
 
   @override
@@ -110,7 +145,43 @@ void main() {
     expect(await cubit.edit('b0', _draft), isFalse);
     expect(await cubit.setOdometer('b0', 1, DateTime(2026, 12, 5)), isFalse);
     expect(await cubit.remove('b0'), isFalse);
+    expect(await cubit.removeService('s0'), isFalse);
     expect(bikes.lists, 0);
+  });
+
+  // N.208: a job logged with the latest km also moves the odometer; one
+  // logged late, from before the latest reading, leaves it alone.
+  test('a logged job is kept and, the latest, updates the km', () async {
+    final session = SessionFixture();
+    final bikes = _Bikes();
+    final cubit = session.track(OwnedBikesCubit(bikes, session.cubit));
+    await cubit.add(_draft);
+    await cubit.setOdometer('b0', 15000, DateTime(2026, 11, 1));
+
+    final service = ServiceDraft(
+      job: .service,
+      doneOn: DateTime(2026, 12, 1),
+      km: 15500,
+      cost: 130,
+    );
+    expect(await cubit.logService(cubit.state.byId('b0')!, service), isTrue);
+    expect(cubit.state.byId('b0')?.services.single.done, service);
+    expect(cubit.state.byId('b0')?.odometer, (
+      km: 15500,
+      on: DateTime(2026, 12, 1),
+    ));
+
+    final late = ServiceDraft(
+      job: .chain,
+      doneOn: DateTime(2026, 6, 1),
+      km: 12000,
+    );
+    expect(await cubit.logService(cubit.state.byId('b0')!, late), isTrue);
+    expect(cubit.state.byId('b0')?.services, hasLength(2));
+    expect(cubit.state.byId('b0')?.odometer?.km, 15500);
+
+    expect(await cubit.removeService('s0'), isTrue);
+    expect(cubit.state.byId('b0')?.services.single.done, late);
   });
 
   test('a read that fails shows the failure', () async {

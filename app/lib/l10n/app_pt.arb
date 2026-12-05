@@ -7241,6 +7241,173 @@
       }
     }
   },
+  "myBikeBrakeFluid": "Líquido dos travões",
+  "@myBikeBrakeFluid": {
+    "description": "Maintenance name (N.208)."
+  },
+  "myBikeTyres": "Pneus",
+  "@myBikeTyres": {
+    "description": "Maintenance name (N.208)."
+  },
+  "myBikeChain": "Kit de transmissão",
+  "@myBikeChain": {
+    "description": "Maintenance name (N.208)."
+  },
+  "myBikeMaintenanceDaysLeft": "{count, plural, =1{falta 1 dia} other{faltam {count} dias}}",
+  "@myBikeMaintenanceDaysLeft": {
+    "description": "Beside a maintenance job due by a date: the days left (N.208).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myBikeMaintenanceMonthsLeft": "{count, plural, =1{falta 1 mês} other{faltam {count} meses}}",
+  "@myBikeMaintenanceMonthsLeft": {
+    "description": "Beside a maintenance job due by a date: the months left (N.208).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myBikeMaintenanceAtOrBy": "aos {at} ou até {by} · cerca de {cost}",
+  "@myBikeMaintenanceAtOrBy": {
+    "description": "Under a maintenance job's bar: the km or the month it is due at, whichever comes first, and about how much (N.208).",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "by": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "myBikeMaintenanceBy": "até {by} · cerca de {cost}",
+  "@myBikeMaintenanceBy": {
+    "description": "Under a maintenance job's bar: the month it is due by and about how much (N.208).",
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "myBikeServiceNotLogged": "Ainda sem registo",
+  "@myBikeServiceNotLogged": {
+    "description": "Under a maintenance job's bar: it was never logged (N.208)."
+  },
+  "myBikeServiceLast": "Última vez: {day}",
+  "@myBikeServiceLast": {
+    "description": "Under a maintenance job's bar: the day it was last logged (N.208).",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "myBikeServiceLastAt": "Última vez: {day}, aos {km}",
+  "@myBikeServiceLastAt": {
+    "description": "Under a maintenance job's bar: the day and km it was last logged (N.208).",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "maintenanceLogIt": "Registar",
+  "@maintenanceLogIt": {
+    "description": "Button under a maintenance job's bar: log it as done (N.208)."
+  },
+  "maintenanceOpen": "Manutenção e histórico",
+  "@maintenanceOpen": {
+    "description": "Button on a bike of one's own: its maintenance page (N.208)."
+  },
+  "maintenanceTitle": "Manutenção",
+  "@maintenanceTitle": {
+    "description": "Title of a bike's maintenance page (N.208)."
+  },
+  "maintenanceUpcoming": "Próximas",
+  "@maintenanceUpcoming": {
+    "description": "Section of the maintenance page: the jobs' bars (N.208)."
+  },
+  "maintenanceHistory": "Histórico",
+  "@maintenanceHistory": {
+    "description": "Section of the maintenance page: the jobs logged (N.208)."
+  },
+  "maintenanceHistoryEmpty": "Ainda não registou nenhuma manutenção. Toque em «Registar» num trabalho e a barra dele passa a contar a partir daí.",
+  "@maintenanceHistoryEmpty": {
+    "description": "Maintenance page, empty history (N.208)."
+  },
+  "maintenanceMore": "{count, plural, =1{Mais 1 trabalho na página de manutenção.} other{Mais {count} trabalhos na página de manutenção.}}",
+  "@maintenanceMore": {
+    "description": "Under a bike's two most urgent maintenance bars: how many more the maintenance page shows (N.208).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "maintenanceLogJob": "Registar manutenção",
+  "@maintenanceLogJob": {
+    "description": "Button and sheet title: log a maintenance job done (N.208)."
+  },
+  "maintenanceJobLabel": "O que foi feito",
+  "@maintenanceJobLabel": {
+    "description": "Log form: the job (N.208)."
+  },
+  "maintenanceDoneOnLabel": "Data",
+  "@maintenanceDoneOnLabel": {
+    "description": "Log form: the day it was done (N.208)."
+  },
+  "maintenanceKmLabel": "Quilómetros nesse dia",
+  "@maintenanceKmLabel": {
+    "description": "Log form: the odometer that day (N.208)."
+  },
+  "maintenanceCostLabel": "Custo (opcional)",
+  "@maintenanceCostLabel": {
+    "description": "Log form (N.208)."
+  },
+  "maintenanceWorkshopLabel": "Oficina (opcional)",
+  "@maintenanceWorkshopLabel": {
+    "description": "Log form (N.208)."
+  },
+  "maintenanceNoteLabel": "Nota (opcional)",
+  "@maintenanceNoteLabel": {
+    "description": "Log form (N.208)."
+  },
+  "maintenanceInvalid": "Verifique os quilómetros (até 500 000) e o custo (até 100 000 €).",
+  "@maintenanceInvalid": {
+    "description": "Log form: a value out of range (N.208)."
+  },
+  "maintenanceLogged": "Manutenção registada.",
+  "@maintenanceLogged": {
+    "description": "Message after logging a job (N.208)."
+  },
+  "maintenanceDeleteQuestion": "Eliminar este registo?",
+  "@maintenanceDeleteQuestion": {
+    "description": "Sheet title before deleting a logged job (N.208)."
+  },
+  "maintenanceDeleteMessage": "{job} de {day} deixa de contar para a barra. Não é possível desfazer.",
+  "@maintenanceDeleteMessage": {
+    "description": "Sheet before deleting a logged job (N.208).",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "goneDealsLine": "As boas oportunidades deste modelo (Deal Score {minScore} ou mais) que saíram nos últimos 90 dias e provavelmente foram vendidas estiveram à venda {days, plural, =0{menos de 1 dia} =1{1 dia} other{{days} dias}} (mediana de {count}).",
   "@goneDealsLine": {
     "description": "Mercado: the median days on sale of the model's gone ads that likely sold with a Deal Score of minScore or more (N.68, gone_deals).",
