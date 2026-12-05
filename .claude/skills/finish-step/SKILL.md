@@ -54,6 +54,13 @@ Run what each area needs, and fix every failure before going on:
 
   After a migration, run `make schema` first and commit
   `supabase/schema.sql`.
+- **app=true** with a change to how the app looks (a widget under
+  `presentation/`, a page, a sheet, a theme or a UI string's layout): it
+  must have been planned and checked with `/frontend-design` (CLAUDE.md,
+  N.203). If it wasn't, run it now on the changed screens, apply what it
+  finds, and say so in the roadmap entry ("reviewed with the
+  frontend-design skill"). Skip only when the session lacks the plugin,
+  and say so in the PR body.
 - **app=true**: Flutter isn't in the sandbox and must not be downloaded.
   Test pure Dart logic with plain Dart on copies of the files (CLAUDE.md).
   The PR body says that `flutter analyze`, `flutter test`, `make dead-code`
