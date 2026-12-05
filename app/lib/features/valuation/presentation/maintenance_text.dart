@@ -273,7 +273,7 @@ String? serviceExtraText(
 }) {
   final parts = [
     if (done.cost case final cost?) Formatters.price(cost, language: language),
-    if (done.workshop case final workshop?) workshop,
+    ?done.workshop,
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }
