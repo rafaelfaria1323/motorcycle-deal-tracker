@@ -43,6 +43,20 @@ class _Bikes implements OwnedBikesRepository {
   }
 
   @override
+  Future<void> setOdometer(String id, int km, DateTime on) async {
+    if (writeError case final error?) throw error;
+    final i = stored.indexWhere((b) => b.id == id);
+    final b = stored[i];
+    stored[i] = OwnedBike(
+      id: b.id,
+      purchase: b.purchase,
+      brand: b.brand,
+      model: b.model,
+      odometer: (km: km, on: on),
+    );
+  }
+
+  @override
   Future<void> delete(String id) async {
     if (writeError case final error?) throw error;
     stored.removeWhere((b) => b.id == id);
@@ -76,6 +90,13 @@ void main() {
     expect(cubit.state.boughtFrom('ad1')?.name, 'Yamaha MT-07');
     expect(cubit.state.boughtFrom('ad2'), isNull);
 
+    // A reading is kept and read again (N.206).
+    expect(await cubit.setOdometer('b0', 15000, DateTime(2026, 12, 5)), isTrue);
+    expect(cubit.state.byId('b0')?.odometer, (
+      km: 15000,
+      on: DateTime(2026, 12, 5),
+    ));
+
     expect(await cubit.remove('b0'), isTrue);
     expect(cubit.state.bikes, isEmpty);
   });
@@ -87,6 +108,7 @@ void main() {
 
     expect(await cubit.add(_draft), isFalse);
     expect(await cubit.edit('b0', _draft), isFalse);
+    expect(await cubit.setOdometer('b0', 1, DateTime(2026, 12, 5)), isFalse);
     expect(await cubit.remove('b0'), isFalse);
     expect(bikes.lists, 0);
   });

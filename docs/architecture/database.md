@@ -179,6 +179,18 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   N.170: a bike whose `motorcycle_id` changes loses its
   `owned_bike_values` (trigger `owned_bikes_model_changed`): its history
   starts again with the new model.
+  N.206: `owned_bikes.odometer_km` / `odometer_read_on` hold the latest
+  odometer reading the owner typed (both or neither, 0 to 500 000; the
+  app writes them, RLS owner-only). `owned_bike_odometer(...)` (= the
+  app's `mileageNow`) is the km on a day: the reading on its day, then
+  plus the owner's own pace (`owned_bike_pace`, = `ridingPace`: km from
+  purchase to the reading over those days, from 60 days apart, at most
+  100 000 a year; else the km a year), to 100 km; without a reading, the
+  estimate from purchase (`owned_bike_mileage`).
+  `record_owned_bike_values` values the bike at it and returns
+  `odometer_read_on`, so the monthly push asks for new km when the
+  reading is missing or over 31 days old. `database_mirror_test.dart`
+  compares the 60 days, the cap and the rounding.
   N.87: computed fields `recalls(owned_bikes)` (those that apply, "A minha
   mota") and `recalls(motorcycles)` (all, "Mercado por modelo"'s cards,
   `RecallTile`); `finishRun`'s last step (`noticeRecalls`,

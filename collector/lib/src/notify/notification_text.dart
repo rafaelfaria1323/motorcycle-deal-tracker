@@ -343,6 +343,12 @@ extension NotificationText on NotificationLanguage {
     'Mais $amount ($percent) do que em $month.',
     '$amount ($percent) more than in $month.',
   );
+  String get ownedBikeOdometerReminder => _text(
+    'Atualize os km em "A minha mota" para o valor e as manutenções '
+        'seguirem a sua mota.',
+    'Update the km in "My bike" so the value and the services follow '
+        'your bike.',
+  );
 
   /// "outubro" / "October".
   String monthName(int month) => switch (this) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../core/formatting/formatters.dart';
 import '../../../core/localization/localizations.dart';
 import '../../listings/domain/entities/catalog_model.dart';
@@ -6,29 +8,132 @@ import '../domain/entities/bike_value.dart';
 import '../domain/entities/owned_bike.dart';
 import 'ownership_cost.dart';
 
-/// Odometer readings are estimates: rounded to this.
+/// Estimated km are rounded to this.
 const mileageStep = 100;
 
-/// The bike's mileage today (N.67): the km at purchase plus the owner's
-/// km a year (Mais' cost of ownership figures) for the time since; null
-/// when the km at purchase is unknown.
+/// The fewest days from purchase to a reading that give the owner's own
+/// pace (`owned_bike_pace`, N.206): fewer say little.
+const paceMinDays = 60;
+
+/// The most km a year a pace is taken as (the settings' own limit).
+const paceMaxKm = 100000;
+
+DateTime _date(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+
+int _daysBetween(DateTime from, DateTime to) =>
+    _date(to).difference(_date(from)).inDays;
+
+/// The owner's own km a year (N.206, = `owned_bike_pace`): the km ridden
+/// from purchase to [reading] over those days, when the km at purchase is
+/// known, at most the reading and at least [paceMinDays] before it; null
+/// otherwise (the km a year of the settings then counts).
+int? ridingPace(OwnedBikeDraft purchase, OdometerReading reading) {
+  final start = purchase.mileageAtPurchase;
+  final days = _daysBetween(purchase.boughtOn, reading.on);
+  if (start == null || reading.km < start || days < paceMinDays) return null;
+  return math.min(((reading.km - start) * 365.25 / days).round(), paceMaxKm);
+}
+
+/// The bike's mileage [today] (N.67, N.206; = `owned_bike_odometer`):
+/// the latest [reading] on its day, then plus the owner's [ridingPace]
+/// (else [kmPerYear]) for the days since, to [mileageStep]; without a
+/// reading, the km at purchase plus [kmPerYear] for the time since. Null
+/// when neither km is known.
 int? mileageNow(
   OwnedBikeDraft purchase, {
   required int kmPerYear,
   required DateTime today,
+  OdometerReading? reading,
 }) {
+  if (reading != null) {
+    final days = _daysBetween(reading.on, today);
+    if (days <= 0) return reading.km;
+    final pace = ridingPace(purchase, reading) ?? kmPerYear;
+    return _rounded(reading.km + pace * days / 365.25);
+  }
   final start = purchase.mileageAtPurchase;
   if (start == null) return null;
-  final bought = DateTime.utc(
-    purchase.boughtOn.year,
-    purchase.boughtOn.month,
-    purchase.boughtOn.day,
-  );
-  final now = DateTime.utc(today.year, today.month, today.day);
-  final days = now.difference(bought).inDays;
+  final days = _daysBetween(purchase.boughtOn, today);
   if (days <= 0) return start;
-  final km = start + kmPerYear * days / 365.25;
-  return (km / mileageStep).round() * mileageStep;
+  return _rounded(start + kmPerYear * days / 365.25);
+}
+
+int _rounded(double km) => (km / mileageStep).round() * mileageStep;
+
+/// Whether [mileageNow] is the reading itself: one taken [today] (or
+/// dated after it).
+bool mileageIsRead(OdometerReading? reading, DateTime today) =>
+    reading != null && _daysBetween(reading.on, today) <= 0;
+
+/// The card's km line: "12 345 km hoje" when read today, else "Cerca de
+/// 12 600 km hoje".
+String mileageNowText(
+  int km, {
+  required bool read,
+  AppLanguage language = .portuguese,
+}) {
+  final mileage = Formatters.mileage(km, language: language);
+  return read
+      ? language.messages.myBikeMileageRead(mileage: mileage)
+      : language.messages.myBikeMileageNow(mileage: mileage);
+}
+
+/// What the card's km come from (N.206), under them: the reading and the
+/// pace it goes on at, or the km at purchase and the km a year, or a
+/// request for the km when neither is known.
+String mileageSourceText(
+  OwnedBikeDraft purchase, {
+  required int kmPerYear,
+  required DateTime today,
+  OdometerReading? reading,
+  AppLanguage language = .portuguese,
+}) {
+  final strings = language.messages;
+  String km(int v) => Formatters.mileage(v, language: language);
+  if (reading != null) {
+    if (mileageIsRead(reading, today)) return strings.myBikeMileageReadToday;
+    final mileage = km(reading.km);
+    final date = Formatters.date(reading.on);
+    final pace = ridingPace(purchase, reading);
+    return pace == null
+        ? strings.myBikeMileageFromReadingSetting(
+            mileage: mileage,
+            date: date,
+            pace: km(kmPerYear),
+          )
+        : strings.myBikeMileageFromReadingPace(
+            mileage: mileage,
+            date: date,
+            pace: km(pace),
+          );
+  }
+  return purchase.mileageAtPurchase == null
+      ? strings.myBikeMileageUnknown
+      : strings.myBikeMileageFromPurchase(pace: km(kmPerYear));
+}
+
+/// Why a typed odometer reading is refused (N.206).
+enum OdometerProblem {
+  /// Not a whole number from 0 to 500 000 (`owned_bikes`' limit).
+  invalid,
+
+  /// Under the km the bike had when bought.
+  belowPurchase,
+}
+
+/// The km typed in "Atualizar km": the number, or why it is refused.
+({int? km, OdometerProblem? problem}) parseOdometer(
+  String text, {
+  int? atPurchase,
+}) {
+  final km = _wholeNumber(text);
+  if (km == null || km < 0 || km > 500000) {
+    return (km: null, problem: .invalid);
+  }
+  if (atPurchase != null && km < atPurchase) {
+    return (km: null, problem: .belowPurchase);
+  }
+  return (km: km, problem: null);
 }
 
 /// The bike's card title: its model, "E-Clutch" when it has it (as Honda

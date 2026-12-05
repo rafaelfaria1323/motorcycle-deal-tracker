@@ -294,7 +294,9 @@ Screen names below use the Portuguese labels; English provides the same screens.
   bought: "Comprei esta" on an ad's Negociar, or added by hand, of any
   catalog model or any other ("Outra marca ou modelo…"), and moved to
   another model by editing it, which starts its monthly values again); what each
-  is worth today at its estimated km against what you paid, its value
+  is worth today at its km against what you paid (the km you read on
+  the odometer, "Atualizar km", carried on at your own pace, or else
+  estimated from purchase, N.206), its value
   month by month (also pushed once a month with the change), and the next
   service and valve check, soonest first, each as a bar of its interval
   (amber in its last tenth, red when due) with the km left, when and its

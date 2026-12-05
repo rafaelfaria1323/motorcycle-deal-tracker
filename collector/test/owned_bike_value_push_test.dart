@@ -59,6 +59,7 @@ OwnedBikeValue _bike({
   double value = 5432,
   int? mileage = 21000,
   double? previous = 5554,
+  DateTime? readOn,
 }) => OwnedBikeValue(
   userId: user,
   bikeId: bike,
@@ -69,6 +70,7 @@ OwnedBikeValue _bike({
   mileage: mileage,
   previousValue: previous,
   previousMonth: previous == null ? null : DateTime.utc(2026, 10),
+  odometerReadOn: readOn,
 );
 
 void main() {
@@ -127,6 +129,47 @@ void main() {
       );
     });
 
+    test('asks for the km with no reading in the last month (N.206)', () {
+      final at = DateTime.utc(2026, 11, 2, 8, 52);
+      const pt =
+          'Atualize os km em "A minha mota" para o valor e as manutenções '
+          'seguirem a sua mota.';
+      expect(
+        ownedBikeValuePush(_bike(), at: at)['body'],
+        'Menos 120 € (2,2 %) do que em outubro. $pt',
+      );
+      expect(
+        ownedBikeValuePush(
+          _bike(readOn: DateTime(2026, 9, 30)),
+          at: at,
+        )['body'],
+        'Menos 120 € (2,2 %) do que em outubro. $pt',
+        reason: '33 days old',
+      );
+      expect(
+        ownedBikeValuePush(
+          _bike(readOn: DateTime(2026, 10, 2)),
+          at: at,
+        )['body'],
+        'Menos 120 € (2,2 %) do que em outubro.',
+        reason: '31 days old',
+      );
+      expect(
+        ownedBikeValuePush(
+          _bike(previous: null, mileage: null),
+          language: .english,
+          at: at,
+        )['body'],
+        "From now on you'll hear each month how much it changed. "
+        'Update the km in "My bike" so the value and the services follow '
+        'your bike.',
+      );
+      expect(
+        asksForOdometer(_bike(readOn: DateTime(2026, 11, 2)), at),
+        isFalse,
+      );
+    });
+
     test('read from the database row', () {
       final bike = OwnedBikeValue.fromRow({
         'user_id': 'u1',
@@ -138,11 +181,13 @@ void main() {
         'mileage': null,
         'previous_value': 6200,
         'previous_month': '2026-10-01',
+        'odometer_read_on': '2026-10-15',
       });
       expect(
         (bike.value, bike.mileage, bike.previousValue, bike.previousMonth),
         (6123.45, null, 6200.0, DateTime(2026, 10)),
       );
+      expect(bike.odometerReadOn, DateTime(2026, 10, 15));
       final first = OwnedBikeValue.fromRow({
         'user_id': 'u1',
         'bike_id': 'b1',
@@ -155,6 +200,7 @@ void main() {
         'previous_month': null,
       });
       expect((first.previousValue, first.previousMonth), (null, null));
+      expect(first.odometerReadOn, isNull);
     });
 
     test('every month name in both languages', () {
@@ -196,6 +242,8 @@ void main() {
       final at = DateTime.utc(2026, 11, 2, 8, 52);
       expect(await sendOwnedBikeValues(store, push, at), (valued: 3, sent: 3));
       expect(store.askedAt, at);
+      // No reading yet: each asks for the km (N.206).
+      expect(push.sent.first['body'], contains('Atualize os km'));
       expect(push.sent.map((m) => (m['tag'], m['language'])), [
         ('bike-month-b1', 'pt'),
         ('bike-month-b2', 'pt'),
@@ -228,7 +276,7 @@ void main() {
       );
       expect(
         message['body'],
-        startsWith('Menos 130 € (2,0 %) do que em outubro.\n'),
+        startsWith('Menos 130 € (2,0 %) do que em outubro. Atualize os km'),
       );
       expect(message['url'], '/#/my-bike');
       expect(message['tag'], 'push-test');

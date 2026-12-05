@@ -4617,6 +4617,45 @@ end;
 $$;
 
 --
+-- Name: owned_bike_odometer(integer, date, integer, date, integer, date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.owned_bike_odometer(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer, p_day date) RETURNS integer
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  select case
+    when p_odometer_km is null or p_odometer_read_on is null
+      then public.owned_bike_mileage(p_mileage_at_purchase, p_bought_on,
+                                     p_km_per_year, p_day)
+    when p_day <= p_odometer_read_on then p_odometer_km
+    else (round((p_odometer_km
+                 + public.owned_bike_pace(p_mileage_at_purchase, p_bought_on,
+                                          p_odometer_km, p_odometer_read_on,
+                                          p_km_per_year)
+                   * (p_day - p_odometer_read_on) / 365.25) / 100) * 100)::integer
+  end
+$$;
+
+--
+-- Name: owned_bike_pace(integer, date, integer, date, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.owned_bike_pace(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer) RETURNS integer
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  select case
+    when p_mileage_at_purchase is not null
+     and p_odometer_km >= p_mileage_at_purchase
+     and p_odometer_read_on - p_bought_on >= 60
+    then least(round((p_odometer_km - p_mileage_at_purchase) * 365.25
+                     / (p_odometer_read_on - p_bought_on)), 100000)::integer
+    else p_km_per_year
+  end
+$$;
+
+--
 -- Name: owned_bike_value_min_comparables(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5519,7 +5558,11 @@ CREATE TABLE public.owned_bikes (
     bought_on date DEFAULT CURRENT_DATE NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     e_clutch boolean DEFAULT false NOT NULL,
+    odometer_km integer,
+    odometer_read_on date,
     CONSTRAINT owned_bikes_mileage_at_purchase_check CHECK (((mileage_at_purchase >= 0) AND (mileage_at_purchase <= 500000))),
+    CONSTRAINT owned_bikes_odometer_km CHECK (((odometer_km >= 0) AND (odometer_km <= 500000))),
+    CONSTRAINT owned_bikes_odometer_read CHECK (((odometer_km IS NULL) = (odometer_read_on IS NULL))),
     CONSTRAINT owned_bikes_price_paid_check CHECK (((price_paid >= 0) AND (price_paid <= 200000))),
     CONSTRAINT owned_bikes_year_check CHECK (((year >= 1950) AND (year <= 2100)))
 );
@@ -5529,6 +5572,18 @@ CREATE TABLE public.owned_bikes (
 --
 
 COMMENT ON COLUMN public.owned_bikes.e_clutch IS 'The bike has Honda''s E-Clutch; only for a model and year that offer it (N.168).';
+
+--
+-- Name: COLUMN owned_bikes.odometer_km; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.owned_bikes.odometer_km IS 'The latest odometer reading the owner typed, in km (N.206).';
+
+--
+-- Name: COLUMN owned_bikes.odometer_read_on; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.owned_bikes.odometer_read_on IS 'The day of odometer_km (N.206).';
 
 --
 -- Name: recalls(public.owned_bikes); Type: FUNCTION; Schema: public; Owner: -
@@ -5783,7 +5838,7 @@ $$;
 -- Name: record_owned_bike_values(timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.record_owned_bike_values(p_at timestamp with time zone DEFAULT now()) RETURNS TABLE(user_id uuid, bike_id uuid, brand text, model text, year integer, value numeric, mileage integer, previous_value numeric, previous_month date)
+CREATE FUNCTION public.record_owned_bike_values(p_at timestamp with time zone DEFAULT now()) RETURNS TABLE(user_id uuid, bike_id uuid, brand text, model text, year integer, value numeric, mileage integer, previous_value numeric, previous_month date, odometer_read_on date)
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
@@ -5794,8 +5849,9 @@ begin
   return query
   with due as (
     select b.id, b.user_id, b.motorcycle_id, b.year::integer as year, b.e_clutch,
-           public.owned_bike_mileage(b.mileage_at_purchase, b.bought_on,
-                                     coalesce(s.km_per_year, 5000), v_day) as km
+           public.owned_bike_odometer(b.mileage_at_purchase, b.bought_on,
+                                      b.odometer_km, b.odometer_read_on,
+                                      coalesce(s.km_per_year, 5000), v_day) as km
     from public.owned_bikes b
     join auth.users u on u.id = b.user_id and not coalesce(u.is_anonymous, false)
     left join public.ownership_settings s on s.user_id = b.user_id
@@ -5819,7 +5875,7 @@ begin
     returning v.bike_id, v.value, v.mileage
   )
   select b.user_id, k.bike_id, m.brand::text, m.model::text, b.year::integer,
-         k.value, k.mileage, p.value, p.month
+         k.value, k.mileage, p.value, p.month, b.odometer_read_on
   from kept k
   join public.owned_bikes b on b.id = k.bike_id
   join public.motorcycles m on m.id = b.motorcycle_id
@@ -12733,6 +12789,20 @@ GRANT ALL ON FUNCTION public.owned_bike_mileage(p_mileage_at_purchase integer, p
 
 REVOKE ALL ON FUNCTION public.owned_bike_model_changed() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.owned_bike_model_changed() TO service_role;
+
+--
+-- Name: FUNCTION owned_bike_odometer(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer, p_day date); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.owned_bike_odometer(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer, p_day date) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.owned_bike_odometer(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer, p_day date) TO service_role;
+
+--
+-- Name: FUNCTION owned_bike_pace(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.owned_bike_pace(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.owned_bike_pace(p_mileage_at_purchase integer, p_bought_on date, p_odometer_km integer, p_odometer_read_on date, p_km_per_year integer) TO service_role;
 
 --
 -- Name: FUNCTION owned_bike_value_min_comparables(); Type: ACL; Schema: public; Owner: -

@@ -13,6 +13,7 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/score_exp
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/care_sheet_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/import_cost.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/owned_bike_text.dart';
 
 final _schema = File('../supabase/schema.sql').readAsStringSync();
 
@@ -122,6 +123,21 @@ void main() {
     ).firstMatch(_schema);
     expect(rule, isNotNull);
     expect(normalKmPerYear, int.parse(rule!.group(1)!));
+  });
+
+  test("the owner's pace is owned_bike_pace's (N.206)", () {
+    final pace = _body('owned_bike_pace');
+    final days = RegExp(r'p_odometer_read_on - p_bought_on >= (\d+)')
+        .firstMatch(pace);
+    final cap = RegExp(r'\), (\d+)\)::integer').firstMatch(pace);
+    expect(days, isNotNull);
+    expect(cap, isNotNull);
+    expect(paceMinDays, int.parse(days!.group(1)!));
+    expect(paceMaxKm, int.parse(cap!.group(1)!));
+    expect(
+      _body('owned_bike_odometer'),
+      contains('/ 365.25) / $mileageStep) * $mileageStep)'),
+    );
   });
 
   test('every photo hint the examiner or the classifier gives has words', () {

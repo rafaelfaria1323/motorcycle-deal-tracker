@@ -70,6 +70,7 @@ class _SellBikePageState extends State<SellBikePage> {
       purchase,
       kmPerYear: settings.kmPerYear,
       today: DateTime.now(),
+      reading: bike.odometer,
     );
     final market = getIt<MarketBehaviourRepository>();
     Future<T?> orNull<T>(Future<T> future) =>
