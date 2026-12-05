@@ -26,6 +26,20 @@ void main() {
       expect(shopsFor(.chain), contains(GuideShop.sportsBikeShop));
     });
 
+    test('Motocard sits after the European online shops, before the UK', () {
+      final chain = shopsFor(.chain);
+      expect(
+        chain.indexOf(GuideShop.motocard),
+        chain.indexOf(GuideShop.motea) + 1,
+      );
+      expect(
+        chain.indexOf(GuideShop.motocard),
+        lessThan(chain.indexOf(GuideShop.sportsBikeShop)),
+      );
+      expect(shopsFor(.battery), contains(GuideShop.motocard));
+      expect(shopsFor(.tyres), isNot(contains(GuideShop.motocard)));
+    });
+
     test('every shop is offered by some guide', () {
       final offered = {
         for (final guide in MaintenanceGuide.values) ...shopsFor(guide),
@@ -71,6 +85,7 @@ void main() {
         GuideShop.dealer: 'www.google.com',
         GuideShop.louis: 'www.louis.pt',
         GuideShop.motea: 'www.motea.com',
+        GuideShop.motocard: 'www.motocard.com',
         GuideShop.sportsBikeShop: 'www.sportsbikeshop.co.uk',
         GuideShop.motardinn: 'www.tradeinn.com',
       };

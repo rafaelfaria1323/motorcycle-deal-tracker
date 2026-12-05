@@ -221,8 +221,9 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ "Vender a minha mota" from each owned bike: the price to ask and the least to accept, the best month to advertise, photo and paper checklists, the ad's text to paste and what the bike's value buys with a little more (N.198).
 ➕ ✅ Questions, forms and confirmations open as bottom sheets with the buttons within the thumb's reach, not dialogs (N.199), all ending at one common height (N.200).
 ➕ ✅ An ad opened again shows at once while it refreshes, and Ofertas opens with the last list saved on the device, dated, when the database is slow or out of reach (N.201).
-➕ ✅ Each maintenance guide says where to buy what it needs, the most trusted first: the brand's dealer, then Louis, Motea and SportsBikeShop, Motardinn last for price (N.202).
+➕ ✅ Each maintenance guide says where to buy what it needs, the most trusted first: the brand's dealer, then Louis, Motea, Motocard (N.204) and SportsBikeShop, Motardinn last for price (N.202).
 ➕ ✅ Every change to how the app looks is planned with the frontend-design skill first, and the pre-PR checks catch one that wasn't (N.203).
+➕ ✅ Motocard joins the guides' shops, after Motea: Rafael has bought there without trouble and it has stores in Portugal (N.204).
 ➕ ✅ The bike's model is found by typing it in a search box, and a model picked from the sites' lists can be given its exact name ("CB650R" for the site's "CB" + 650) (N.171).
 ➕ ✅ A bike of one's own is picked from the whole catalog, followed or not, and editing it can change its model, which starts its monthly values again (N.170).
 ➕ ✅ A bike of one's own can have Honda's E-Clutch (the CB650R and CBR650R from 2024 on, every later year): a switch in the purchase form, on when the bike comes from an ad that names it; its value adds the model's E-Clutch premium, and its care sheet and guides follow the E-Clutch manual (clutch play with the ignition off, tyres, sprockets, pulling away in first) (N.168).
