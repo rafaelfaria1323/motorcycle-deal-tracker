@@ -9864,7 +9864,7 @@
   "@guideShopDealer": {
     "description": "The bike's brand's dealer, in a guide's shops."
   },
-  "guideShopDealerNote": "Peças de origem e a oficina da marca. Abre um mapa.",
+  "guideShopDealerNote": "Peças de origem e a oficina da marca, no mapa.",
   "@guideShopDealerNote": {
     "description": "What the dealer offers."
   },
