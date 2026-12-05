@@ -57,13 +57,16 @@ Future<Map<String, WeeklySummary>> loadWeeklySummaries(
   );
 }
 
-/// Keeps each summary for the app and sends it to the account's devices.
+/// Keeps each summary for the app and sends it to the account's devices,
+/// leaving out the accounts that turned the summary off (N.207) unless
+/// [asked]: the account asked for its own ("Enviar o resumo da semana").
 Future<({int accounts, int devices, int sent})> sendWeeklySummaries(
   SummaryStore store,
   PushStore pushes,
   WebPushSender push,
-  Map<String, WeeklySummary> summaries,
-) async {
+  Map<String, WeeklySummary> summaries, {
+  bool asked = false,
+}) async {
   for (final MapEntry(key: user, value: summary) in summaries.entries) {
     await store.saveWeeklySummary(user, summary, weeklySummaryJson(summary));
   }
@@ -72,7 +75,7 @@ Future<({int accounts, int devices, int sent})> sendWeeklySummaries(
     push,
     summaries.keys.toList(),
     (user, language) => weeklySummaryPush(summaries[user]!, language: language),
-    kind: 'weekly_summary',
+    kind: asked ? null : 'weekly_summary',
   );
   return (
     accounts: summaries.length,

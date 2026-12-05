@@ -72,8 +72,9 @@ type is marked notified without a push (`notify_pending`, so turning it
 back on brings no backlog) and still shows in Alertas; the other senders
 pass their `kind` to `pushToUsers`, which leaves those accounts out (a
 muted visit reminder or recall is still marked sent). Answers to what the
-person asked for (a valuation, an ad check, a photo examination) and the
-test notification always go. The codes are the same in the SQL check, the
+person asked for (a valuation, an ad check, a photo examination, the
+summary asked for with "Enviar o resumo da semana": `sendWeeklySummaries(asked:)`)
+and the test notification always go. The codes are the same in the SQL check, the
 collector's `notificationKinds` and the app's `NotificationKind`
 (`push_test_test.dart`, `database_mirror_test.dart`).
 `notified_at` marks alerts already sent (only real accounts; up to 200

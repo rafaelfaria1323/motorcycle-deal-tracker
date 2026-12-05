@@ -729,6 +729,36 @@ void main() {
   );
 
   test(
+    'a summary turned off is kept, pushed only when asked (N.207)',
+    () async {
+      final store = _Store([])
+        ..devices = {
+          'u1': [_device('https://p/1')],
+        }
+        ..muted['u1'] = {'weekly_summary'};
+      final push = _Push();
+      final week = buildWeeklySummary(
+        listings: const [],
+        history: const [],
+        until: DateTime.utc(2026, 10, 19, 8),
+      );
+      expect(await sendWeeklySummaries(store, store, push, {'u1': week}), (
+        accounts: 1,
+        devices: 0,
+        sent: 0,
+      ));
+      expect(store.summaries.keys, ['u1']);
+      expect(push.sent, isEmpty);
+      expect(
+        await sendWeeklySummaries(store, store, push, {
+          'u1': week,
+        }, asked: true),
+        (accounts: 1, devices: 1, sent: 1),
+      );
+    },
+  );
+
+  test(
     'a language outage prevents pushes without losing weekly data',
     () async {
       final store = _Store([])..failLanguages = true;
