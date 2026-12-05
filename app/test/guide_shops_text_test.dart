@@ -1,0 +1,109 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/guide_shops_text.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
+
+void main() {
+  group('shopsFor (N.202)', () {
+    test('every guide starts with the dealer and ends price-first', () {
+      for (final guide in MaintenanceGuide.values) {
+        final shops = shopsFor(guide);
+        expect(shops.first, GuideShop.dealer, reason: '$guide');
+        expect(shops.toSet(), hasLength(shops.length), reason: '$guide');
+        if (shops.length > 1) {
+          expect(shops.last, GuideShop.motardinn, reason: '$guide');
+        }
+      }
+    });
+
+    test("valves are the dealer's work alone", () {
+      expect(shopsFor(.valves), [GuideShop.dealer]);
+    });
+
+    test('nothing heavy or a battery comes from the UK', () {
+      expect(shopsFor(.tyres), isNot(contains(GuideShop.sportsBikeShop)));
+      expect(shopsFor(.battery), isNot(contains(GuideShop.sportsBikeShop)));
+      expect(shopsFor(.chain), contains(GuideShop.sportsBikeShop));
+    });
+
+    test('every shop is offered by some guide', () {
+      final offered = {
+        for (final guide in MaintenanceGuide.values) ...shopsFor(guide),
+      };
+      expect(offered, GuideShop.values.toSet());
+    });
+  });
+
+  group('shopText', () {
+    test('every shop has a name and a note in both languages', () {
+      for (final language in AppLanguage.values) {
+        for (final shop in GuideShop.values) {
+          final text = shopText(shop, language: language);
+          expect(text.name, isNotEmpty, reason: '$shop');
+          expect(text.note, isNotEmpty, reason: '$shop');
+        }
+      }
+    });
+
+    test('shops keep their names; the dealer is translated', () {
+      expect(shopText(.louis).name, 'Louis');
+      expect(shopText(.louis, language: .english).name, 'Louis');
+      expect(shopText(.dealer).name, 'Concessionário oficial da marca');
+      expect(
+        shopText(.dealer, language: .english).name,
+        "The brand's official dealer",
+      );
+    });
+
+    test('the UK shop warns about taxes on delivery', () {
+      expect(shopText(.sportsBikeShop).note, contains('impostos'));
+      expect(
+        shopText(.sportsBikeShop, language: .english).note,
+        contains('taxes'),
+      );
+    });
+  });
+
+  group('shopUrl', () {
+    test("every link is https on the shop's own site", () {
+      const hosts = {
+        GuideShop.dealer: 'www.google.com',
+        GuideShop.louis: 'www.louis.pt',
+        GuideShop.motea: 'www.motea.com',
+        GuideShop.sportsBikeShop: 'www.sportsbikeshop.co.uk',
+        GuideShop.motardinn: 'www.tradeinn.com',
+      };
+      for (final shop in GuideShop.values) {
+        final url = shopUrl(shop);
+        expect(url.scheme, 'https', reason: '$shop');
+        expect(url.host, hosts[shop], reason: '$shop');
+      }
+    });
+
+    test('the dealer is a map search for the bike, or for any dealer', () {
+      final mine = shopUrl(.dealer, bike: ' Yamaha MT-07 ');
+      expect(mine.path, '/maps/search/');
+      expect(mine.queryParameters['api'], '1');
+      expect(
+        mine.queryParameters['query'],
+        'concessionário oficial Yamaha MT-07',
+      );
+      expect(
+        shopUrl(
+          .dealer,
+          bike: 'Yamaha MT-07',
+          language: .english,
+        ).queryParameters['query'],
+        'official dealer Yamaha MT-07',
+      );
+      expect(
+        shopUrl(.dealer, bike: ' ').queryParameters['query'],
+        'concessionário oficial de motos',
+      );
+      expect(
+        shopUrl(.dealer).queryParameters['query'],
+        'concessionário oficial de motos',
+      );
+    });
+  });
+}

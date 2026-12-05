@@ -304,7 +304,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
   service and valve check, and "Ver vídeos no YouTube", a search for the
   bike and the job opened outside the app, N.162; in each guide the video
   chosen each week for the bike's model, played in the app, with "Abrir
-  no YouTube" and "Procurar mais vídeos", N.164; "Valores do manual":
+  no YouTube" and "Procurar mais vídeos", N.164; "Onde comprar" at each
+  guide's end, the brand's dealer first and the cheapest last, N.202; "Valores do manual":
   the bike's oil, spark plug, tyre pressures, chain slack, fluids and
   battery from its official owner's manual, also in its guides, and
   "Abrir o manual oficial", N.163; "Com E-Clutch" in the purchase form

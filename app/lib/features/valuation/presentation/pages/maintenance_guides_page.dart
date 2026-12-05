@@ -15,6 +15,7 @@ import '../../../listings/domain/entities/bike_care_sheet.dart';
 import '../../../listings/presentation/widgets/facts_card.dart';
 import '../../domain/entities/guide_video.dart';
 import '../care_sheet_text.dart';
+import '../guide_shops_text.dart';
 import '../maintenance_guide_text.dart';
 import '../widgets/care_sheet_section.dart';
 import '../widgets/guide_video_card.dart';
@@ -81,8 +82,8 @@ class const MaintenanceGuidesPage({
 
 /// One guide: when, what is needed, the figures from the manual of the
 /// account's bike ([sheet], N.163), the steps, the care to take, the
-/// video chosen for its model ([videos], N.164) and a YouTube search for
-/// more on [bike].
+/// video chosen for its model ([videos], N.164), a YouTube search for
+/// more on [bike] and where to buy what it needs (N.202).
 class const MaintenanceGuidePage({
   required final MaintenanceGuide guide,
   final String? bike,
@@ -213,8 +214,46 @@ class const MaintenanceGuidePage({
               ],
             ),
           ],
+          gap,
+          _GuideShops(guide: guide, bike: bike),
         ],
       ),
+    );
+  }
+}
+
+/// "Onde comprar" (N.202): the shops for the guide, the most trusted
+/// first, each opened outside the app.
+class const _GuideShops({
+  required final MaintenanceGuide guide,
+  final String? bike,
+}) extends StatelessWidget {
+  Future<void> _open(BuildContext context, GuideShop shop) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.strings.guideShopCouldNotOpen;
+    final url = shopUrl(shop, bike: bike, language: context.language);
+    if (!await openAd(url)) showMessage(messenger, failed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final language = context.language;
+    return SectionCard(
+      title: strings.guideShops,
+      footnote: strings.guideShopsNote,
+      children: [
+        for (final (i, shop) in shopsFor(guide).indexed) ...[
+          if (i > 0) const Divider(height: 1),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(shopText(shop, language: language).name),
+            subtitle: Text(shopText(shop, language: language).note),
+            trailing: const Icon(Icons.open_in_new, size: 20),
+            onTap: () => unawaited(_open(context, shop)),
+          ),
+        ],
+      ],
     );
   }
 }

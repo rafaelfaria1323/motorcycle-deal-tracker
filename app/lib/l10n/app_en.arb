@@ -1739,5 +1739,16 @@
   "sellUpgradeIntro": "With your bike's value plus:",
   "sellUpgradeSee": "See bikes from {year} or newer up to {price}",
   "sellUpgradeNote": "In Deals, the best first. You can change the filters there.",
-  "showingSavedList": "Showing the list saved on {date} at {time}: the database isn't answering."
+  "showingSavedList": "Showing the list saved on {date} at {time}: the database isn't answering.",
+  "guideShops": "Where to buy",
+  "guideShopsNote": "Chosen for trust, not price; the cheapest is last. The app gets nothing from these shops.",
+  "guideShopDealer": "The brand's official dealer",
+  "guideShopDealerNote": "Genuine parts and the brand's workshop. Opens a map.",
+  "guideShopDealerSearch": "official dealer {bike}",
+  "guideShopAnyDealerSearch": "official motorcycle dealer",
+  "guideShopLouisNote": "Europe's largest chain of motorcycle gear and parts, with a Portuguese site.",
+  "guideShopMoteaNote": "A large European online parts shop, with a Portuguese site.",
+  "guideShopSportsBikeShopNote": "Ships from the UK: taxes may be charged on delivery.",
+  "guideShopMotardinnNote": "For the lowest price, with less help when something goes wrong.",
+  "guideShopCouldNotOpen": "Could not open the shop's page"
 }
