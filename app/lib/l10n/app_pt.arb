@@ -9881,11 +9881,11 @@
   "@guideShopAnyDealerSearch": {
     "description": "Map search for a dealer when the guide is not for a bike of the account."
   },
-  "guideShopLouisNote": "A maior cadeia de equipamento e peças de mota da Europa, com site em português.",
+  "guideShopLouisNote": "A maior cadeia de peças e equipamento de mota da Europa.",
   "@guideShopLouisNote": {
     "description": "What Louis is."
   },
-  "guideShopMoteaNote": "Uma grande loja europeia de peças online, com site em português.",
+  "guideShopMoteaNote": "Loja europeia de peças online, em português.",
   "@guideShopMoteaNote": {
     "description": "What Motea is."
   },

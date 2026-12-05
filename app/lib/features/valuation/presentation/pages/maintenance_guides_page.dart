@@ -239,6 +239,7 @@ class const _GuideShops({
   Widget build(BuildContext context) {
     final strings = context.strings;
     final language = context.language;
+    final primary = Theme.of(context).colorScheme.primary;
     return SectionCard(
       title: strings.guideShops,
       footnote: strings.guideShopsNote,
@@ -247,9 +248,19 @@ class const _GuideShops({
           if (i > 0) const Divider(height: 1),
           ListTile(
             contentPadding: EdgeInsets.zero,
+            // The kind of shop, so the order of trust shows; the dealer,
+            // the one recommended, alone in the primary colour.
+            leading: Icon(
+              shopIcon(shop),
+              color: shop == .dealer ? primary : null,
+            ),
             title: Text(shopText(shop, language: language).name),
             subtitle: Text(shopText(shop, language: language).note),
-            trailing: const Icon(Icons.open_in_new, size: 20),
+            // The dealer opens a map, the others their site.
+            trailing: Icon(
+              shop == .dealer ? Icons.map_outlined : Icons.open_in_new,
+              size: 20,
+            ),
             onTap: () => unawaited(_open(context, shop)),
           ),
         ],
@@ -257,6 +268,15 @@ class const _GuideShops({
     );
   }
 }
+
+/// The kind of [shop] (N.202): the brand's own, a specialist, one that
+/// ships from abroad, the price-first one.
+IconData shopIcon(GuideShop shop) => switch (shop) {
+  .dealer => Icons.verified_outlined,
+  .louis || .motea => Icons.storefront_outlined,
+  .sportsBikeShop => Icons.local_shipping_outlined,
+  .motardinn => Icons.sell_outlined,
+};
 
 /// The icon of a guide in the list.
 IconData guideIcon(MaintenanceGuide guide) => switch (guide) {
