@@ -9889,6 +9889,10 @@
   "@guideShopMoteaNote": {
     "description": "What Motea is."
   },
+  "guideShopMotocardNote": "Loja espanhola de equipamento e peças, com lojas físicas em Portugal.",
+  "@guideShopMotocardNote": {
+    "description": "What Motocard is."
+  },
   "guideShopSportsBikeShopNote": "Envia do Reino Unido, com o IVA já no pagamento; acima de 150 € pode haver direitos na entrega.",
   "@guideShopSportsBikeShopNote": {
     "description": "SportsBikeShop's warning."

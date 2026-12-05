@@ -16,6 +16,10 @@ enum GuideShop {
   /// A large European online parts shop with a Portuguese site.
   motea,
 
+  /// A Spanish parts and gear shop with physical stores in Portugal, in
+  /// Portuguese; Rafael has bought from it without trouble (N.204).
+  motocard,
+
   /// A large UK shop: Portugal's VAT is charged at checkout (the EU's
   /// import scheme, up to 150 €); over that, duty may be due on delivery.
   sportsBikeShop,
@@ -30,12 +34,16 @@ enum GuideShop {
 List<GuideShop> shopsFor(MaintenanceGuide guide) => switch (guide) {
   .valves => const [.dealer],
   .tyres => const [.dealer, .motardinn],
-  .battery || .service => const [.dealer, .louis, .motea, .motardinn],
-  .chain ||
-  .oil ||
-  .brakes ||
-  .coolant ||
-  .airFilter => const [.dealer, .louis, .motea, .sportsBikeShop, .motardinn],
+  .battery ||
+  .service => const [.dealer, .louis, .motea, .motocard, .motardinn],
+  .chain || .oil || .brakes || .coolant || .airFilter => const [
+    .dealer,
+    .louis,
+    .motea,
+    .motocard,
+    .sportsBikeShop,
+    .motardinn,
+  ],
 };
 
 /// One shop's name and what it is, in [language]. Shops' names are
@@ -49,6 +57,7 @@ List<GuideShop> shopsFor(MaintenanceGuide guide) => switch (guide) {
     .dealer => (name: s.guideShopDealer, note: s.guideShopDealerNote),
     .louis => (name: 'Louis', note: s.guideShopLouisNote),
     .motea => (name: 'Motea', note: s.guideShopMoteaNote),
+    .motocard => (name: 'Motocard', note: s.guideShopMotocardNote),
     .sportsBikeShop => (
       name: 'SportsBikeShop',
       note: s.guideShopSportsBikeShopNote,
@@ -74,6 +83,7 @@ Uri shopUrl(
   }),
   .louis => Uri.https('www.louis.pt', '/'),
   .motea => Uri.https('www.motea.com', '/pt/'),
+  .motocard => Uri.https('www.motocard.com', '/pt/'),
   .sportsBikeShop => Uri.https('www.sportsbikeshop.co.uk', '/'),
   .motardinn => Uri.https('www.tradeinn.com', '/motardinn/pt'),
 };

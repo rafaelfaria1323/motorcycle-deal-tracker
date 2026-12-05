@@ -273,7 +273,7 @@ class const _GuideShops({
 /// ships from abroad, the price-first one.
 IconData shopIcon(GuideShop shop) => switch (shop) {
   .dealer => Icons.verified_outlined,
-  .louis || .motea => Icons.storefront_outlined,
+  .louis || .motea || .motocard => Icons.storefront_outlined,
   .sportsBikeShop => Icons.local_shipping_outlined,
   .motardinn => Icons.sell_outlined,
 };
