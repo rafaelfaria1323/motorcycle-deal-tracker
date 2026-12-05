@@ -1,4 +1,5 @@
 import '../../../core/platform/push.dart';
+import 'notification_kind.dart';
 import 'quiet_hours.dart';
 
 abstract interface class PushRepository {
@@ -17,4 +18,11 @@ abstract interface class PushRepository {
 
   /// Saves them for the signed-in account (all its devices).
   Future<void> saveQuietHours(QuietHours hours);
+
+  /// The kinds of notification the signed-in account turned off (none
+  /// without a row).
+  Future<Set<NotificationKind>> mutedNotifications();
+
+  /// Saves them for the signed-in account (all its devices).
+  Future<void> saveMutedNotifications(Set<NotificationKind> muted);
 }

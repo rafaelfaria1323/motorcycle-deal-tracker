@@ -57,7 +57,12 @@ generate the alerts and send the new ones to each account's devices (Web
 Push; the Android app's through Firebase Cloud Messaging, `notify/fcm.dart`,
 with the service account in env `FIREBASE_SERVICE_ACCOUNT`); the alerts of an
 account in its quiet hours (23:00 to 08:00 Lisbon time unless it changed
-them) wait for the first run after. Last, it answers
+them) wait for the first run after, and an alert of a type the account
+turned off (`notification_preferences`, N.207) is marked notified without
+a push; the visit reminders, recalls, the bike's monthly value, the weekly
+summary (unless the account asked for it), the run reports and the admin
+notices also leave out the accounts that turned them off
+(`PushStore.mutedNotifications`, `pushToUsers(kind:)`). Last, it answers
 the "Quanto vale a minha mota" requests whose model this run collected
 (`answer_bike_value_requests`) and pushes each value to the asker's
 devices (`notify/bike_value_push.dart`; for "Avaliar um anúncio", N.102,

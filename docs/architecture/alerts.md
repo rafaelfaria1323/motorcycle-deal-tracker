@@ -61,6 +61,22 @@ Quiet hours (`quiet_hours`, one owner-only row per account, none = on,
 the alerts of accounts in their quiet hours at `p_at` (the collector's
 time; null leaves nobody out, as the SQL tests use it), so they go with
 the first run after; only alerts wait, never the other pushes.
+Notification types (N.207; `notification_preferences`, one owner-only
+row per account, none = everything on; Mais › "Notificações neste
+aparelho" › "Tipos de notificação"): the kinds of push the account turned
+off (`muted`, checked against the 13 codes: the seven alert types,
+`weekly_summary`, `bike_value_month`, `recall`, `visit_reminder` and, for
+admins, `run_health` and `admin_notice`), for all its devices. The
+collector reads them (`PushStore.mutedNotifications`): an alert of a muted
+type is marked notified without a push (`notify_pending`, so turning it
+back on brings no backlog) and still shows in Alertas; the other senders
+pass their `kind` to `pushToUsers`, which leaves those accounts out (a
+muted visit reminder or recall is still marked sent). Answers to what the
+person asked for (a valuation, an ad check, a photo examination, the
+summary asked for with "Enviar o resumo da semana": `sendWeeklySummaries(asked:)`)
+and the test notification always go. The codes are the same in the SQL check, the
+collector's `notificationKinds` and the app's `NotificationKind`
+(`push_test_test.dart`, `database_mirror_test.dart`).
 `notified_at` marks alerts already sent (only real accounts; up to 200
 a run, oldest first; kept for the next run when the push keys can't be
 read, and while no device took a push that failed, for 24 h; older ones

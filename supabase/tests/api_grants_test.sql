@@ -14,6 +14,7 @@ declare
     'listing_card_preferences:insert', 'listing_card_preferences:update',
     'account_languages:insert', 'account_languages:update',
     'quiet_hours:insert', 'quiet_hours:update',
+    'notification_preferences:insert', 'notification_preferences:update',
     'owned_bikes:insert', 'owned_bikes:update', 'owned_bikes:delete',
     'invites:delete', 'push_subscriptions:delete'];
 begin

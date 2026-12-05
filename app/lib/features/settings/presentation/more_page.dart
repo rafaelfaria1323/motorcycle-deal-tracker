@@ -199,7 +199,9 @@ class _MoreBodyState extends State<_MoreBody> {
                   ],
                 ),
                 _Header(context.strings.notifications),
-                _Group(children: [PushTile(signedIn: signedIn)]),
+                _Group(
+                  children: [PushTile(signedIn: signedIn, admin: admin)],
+                ),
                 _Header(context.strings.theApp),
                 _Group(
                   children: [

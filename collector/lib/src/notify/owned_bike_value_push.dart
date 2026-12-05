@@ -120,9 +120,13 @@ Future<({int valued, int sent})> sendOwnedBikeValues(
   if (push == null) return (valued: values.length, sent: 0);
   var sent = 0;
   for (final bike in values) {
-    final result = await pushToUsers(store, push, [
-      bike.userId,
-    ], (_, language) => ownedBikeValuePush(bike, language: language, at: at));
+    final result = await pushToUsers(
+      store,
+      push,
+      [bike.userId],
+      (_, language) => ownedBikeValuePush(bike, language: language, at: at),
+      kind: 'bike_value_month',
+    );
     sent += result.sent;
   }
   return (valued: values.length, sent: sent);

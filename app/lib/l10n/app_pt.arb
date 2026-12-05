@@ -9985,5 +9985,135 @@
   "guideShopCouldNotOpen": "Não foi possível abrir a página da loja",
   "@guideShopCouldNotOpen": {
     "description": "Error opening a shop's page."
+  },
+  "notificationTypes": "Tipos de notificação",
+  "@notificationTypes": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationTypesAllOn": "Todas ligadas",
+  "@notificationTypesAllOn": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationTypesOffList": "Desligadas: {names}",
+  "@notificationTypesOffList": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207).",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationTypesOffTwo": "Desligadas: {first} e {second}",
+  "@notificationTypesOffTwo": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207).",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationTypesOffCount": "{count} desligadas",
+  "@notificationTypesOffCount": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationTypesIntro": "Vale para todos os seus aparelhos. Um tipo desligado deixa de chegar como notificação; os alertas continuam em Alertas.",
+  "@notificationTypesIntro": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationTypesAlerts": "Anúncios que segue",
+  "@notificationTypesAlerts": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationTypesOthers": "Resumos e lembretes",
+  "@notificationTypesOthers": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindNewListing": "Novos anúncios",
+  "@notificationKindNewListing": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindNewListingHint": "Das suas pesquisas guardadas",
+  "@notificationKindNewListingHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindBackOnMarket": "De volta ao mercado",
+  "@notificationKindBackOnMarket": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindBackOnMarketHint": "Um anúncio que seguia voltou a ser publicado",
+  "@notificationKindBackOnMarketHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindPriceReduction": "Baixas de preço",
+  "@notificationKindPriceReduction": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindPriceIncrease": "Subidas de preço",
+  "@notificationKindPriceIncrease": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindTargetPrice": "Preço-alvo atingido",
+  "@notificationKindTargetPrice": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindTargetPriceHint": "Um favorito chegou ao preço que definiu",
+  "@notificationKindTargetPriceHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindExcellent": "Oportunidades excelentes",
+  "@notificationKindExcellent": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindRemoved": "Anúncios removidos",
+  "@notificationKindRemoved": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindBikeValue": "Valor mensal da sua mota",
+  "@notificationKindBikeValue": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindBikeValueHint": "Com o pedido para atualizar os km",
+  "@notificationKindBikeValueHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindRecall": "Recolhas de segurança na UE",
+  "@notificationKindRecall": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindRecallHint": "Que podem abranger a sua mota ou um favorito",
+  "@notificationKindRecallHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindVisit": "Lembretes de visitas",
+  "@notificationKindVisit": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindVisitHint": "Na véspera de uma visita marcada",
+  "@notificationKindVisitHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindRunHealth": "Problemas na recolha de anúncios",
+  "@notificationKindRunHealth": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindRunHealthHint": "Uma recolha que falhou, foi bloqueada ou voltou ao normal",
+  "@notificationKindRunHealthHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindAdminNotice": "Avisos da base de dados",
+  "@notificationKindAdminNotice": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "notificationKindAdminNoticeHint": "Vigilância, token do GitHub, espaço, tabelas de impostos",
+  "@notificationKindAdminNoticeHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.207)."
   }
 }

@@ -19,6 +19,14 @@ class _Store implements PushStore {
   Future<void> markVisitReminded(VisitReminder visit) async =>
       marked.add(visit.listingId);
 
+  /// The kinds each account turned off (N.207).
+  final muted = <String, Set<String>>{};
+
+  @override
+  Future<Map<String, Set<String>>> mutedNotifications(
+    List<String> userIds,
+  ) async => {for (final user in userIds) user: ?muted[user]};
+
   @override
   Future<Map<String, NotificationLanguage>> accountLanguages(
     List<String> userIds,
@@ -177,6 +185,24 @@ void main() {
       expect(store.askedAt, at);
       expect(store.marked, ['l1', 'l2']);
       expect(push.sent.map((m) => m['language']), ['pt', 'en']);
+    });
+
+    test('turned off (N.207): marked, not pushed', () async {
+      final store = _Store(
+        [_visit(), _visit(user: 'en', listing: 'l2')],
+        devices: {
+          'u1': [_device('https://p/u1')],
+          'en': [_device('https://p/en')],
+        },
+      )..muted['u1'] = {'visit_reminder', 'recall'};
+      final push = _Push();
+
+      expect(await remindVisits(store, push, DateTime.utc(2026)), (
+        reminded: 2,
+        sent: 1,
+      ));
+      expect(store.marked, ['l1', 'l2']);
+      expect(push.sent.map((m) => m['language']), ['en']);
     });
 
     test('no device: marked, nothing to wait for', () async {

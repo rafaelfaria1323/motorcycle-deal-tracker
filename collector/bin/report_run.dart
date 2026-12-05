@@ -129,6 +129,7 @@ Future<void> main(List<String> args) async {
         push,
         await store.adminIds(),
         (_, language) => runHealthMessage(runs, language: language)!,
+        kind: 'run_health',
       );
       stdout.writeln(
         'Run health sent to ${result.sent} of ${result.devices} device(s).',

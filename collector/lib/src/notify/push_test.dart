@@ -233,17 +233,49 @@ Future<({int devices, int sent})> sendTestPush(
   );
 }
 
+/// The kinds of notification an account can turn off (N.207; the
+/// database's `notification_preferences_kinds` and the app's
+/// `NotificationKind`): the alert types, then the other pushes.
+/// `run_health` covers a run that failed, was blocked or recovered.
+const notificationKinds = {
+  'new_listing',
+  'back_on_market',
+  'price_reduction',
+  'price_increase',
+  'target_price_reached',
+  'excellent_opportunity',
+  'listing_removed',
+  'weekly_summary',
+  'bike_value_month',
+  'recall',
+  'visit_reminder',
+  'run_health',
+  'admin_notice',
+};
+
 /// Sends each of [users] its message ([messageFor]: the account and its
 /// language) on all its devices. The languages and the devices are read
-/// once for the whole batch; a failed lookup sends nothing.
+/// once for the whole batch; a failed lookup sends nothing. With [kind]
+/// (one of [notificationKinds]), the accounts that turned it off are left
+/// out: they count as having no device.
 Future<({int devices, int sent})> pushToUsers(
   PushStore store,
   WebPushSender push,
   List<String> users,
   Map<String, Object?> Function(String user, NotificationLanguage language)
-  messageFor,
-) async {
-  final recipients = users.toSet().toList();
+  messageFor, {
+  String? kind,
+}) async {
+  assert(kind == null || notificationKinds.contains(kind), kind);
+  var recipients = users.toSet().toList();
+  if (kind != null && recipients.isNotEmpty) {
+    final muted = await store.mutedNotifications(recipients);
+    recipients = [
+      for (final user in recipients)
+        if (!(muted[user]?.contains(kind) ?? false)) user,
+    ];
+    if (recipients.isEmpty) return (devices: 0, sent: 0);
+  }
   final preferences = await store.accountLanguages(recipients);
   final byUser = await store.pushTargets();
 

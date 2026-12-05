@@ -79,9 +79,13 @@ Future<({int reminded, int sent})> remindVisits(
   var reminded = 0;
   var sent = 0;
   for (final visit in visits) {
-    final result = await pushToUsers(store, push, [
-      visit.userId,
-    ], (_, language) => visitReminderPush(visit, language: language));
+    final result = await pushToUsers(
+      store,
+      push,
+      [visit.userId],
+      (_, language) => visitReminderPush(visit, language: language),
+      kind: 'visit_reminder',
+    );
     sent += result.sent;
     if (result.devices == 0 || result.sent > 0) {
       await store.markVisitReminded(visit);

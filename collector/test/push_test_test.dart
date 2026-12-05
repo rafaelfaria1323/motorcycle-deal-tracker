@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:collector/collector.dart';
 import 'package:test/test.dart';
 
@@ -12,6 +14,14 @@ class _Store implements PushStore {
   List<String> forgotten = const [];
   List<String> used = const [];
   Map<String, NotificationLanguage> languages = const {};
+
+  /// The kinds each account turned off (N.207).
+  final muted = <String, Set<String>>{};
+
+  @override
+  Future<Map<String, Set<String>>> mutedNotifications(
+    List<String> userIds,
+  ) async => {for (final user in userIds) user: ?muted[user]};
 
   @override
   Future<Map<String, NotificationLanguage>> accountLanguages(
@@ -245,5 +255,28 @@ void main() {
       expect(samplePushMessage('test', listing), testPushMessage());
       expect(samplePushMessage('nope', listing), testPushMessage());
     });
+  });
+
+  test("the kinds an account can turn off are the database's (N.207)", () {
+    final schema = File('../supabase/schema.sql').readAsStringSync();
+    final line = RegExp(r'CONSTRAINT notification_preferences_kinds CHECK .*')
+        .firstMatch(schema)!
+        .group(0)!;
+    expect([
+      for (final m in RegExp(r"'([a-z_]+)'::text").allMatches(line))
+        m.group(1)!,
+    ], notificationKinds.toList());
+    // Each alert type and push kind the senders name is one of them.
+    expect(
+      notificationKinds,
+      containsAll(
+        pushTestKinds.difference({
+          'test',
+          'run_failed',
+          'run_blocked',
+          'run_recovered',
+        }),
+      ),
+    );
   });
 }

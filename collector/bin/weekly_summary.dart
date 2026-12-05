@@ -52,7 +52,13 @@ Future<void> main(List<String> args) async {
       await pushes.pushKeys(),
       fcm: FcmSender.fromEnvironment(),
     );
-    final result = await sendWeeklySummaries(store, pushes, push, summaries);
+    final result = await sendWeeklySummaries(
+      store,
+      pushes,
+      push,
+      summaries,
+      asked: account != null && account.isNotEmpty,
+    );
     stdout.writeln(
       'Weekly summary made for ${result.accounts} account(s), sent to '
       '${result.sent} of ${result.devices} device(s).',

@@ -50,6 +50,30 @@ class PushStore(final SupabaseClient _client) {
     return languages;
   }
 
+  /// The kinds of notification each of [userIds] turned off
+  /// (`notification_preferences`, N.207); an account without a row has
+  /// none. A failed lookup throws, so nothing is sent rather than a muted
+  /// kind.
+  Future<Map<String, Set<String>>> mutedNotifications(
+    List<String> userIds,
+  ) async {
+    final users = userIds.toSet().toList();
+    final muted = <String, Set<String>>{};
+    const batchSize = 100;
+    for (var start = 0; start < users.length; start += batchSize) {
+      final rows = await _client
+          .from('notification_preferences')
+          .select('user_id, muted')
+          .inFilter('user_id', users.skip(start).take(batchSize).toList());
+      for (final row in rows) {
+        muted[row['user_id'] as String] = {
+          for (final kind in row['muted'] as List<dynamic>) kind as String,
+        };
+      }
+    }
+    return muted;
+  }
+
   /// Who asked for every photo of [ids] examined, for those now done
   /// (`photo_exam_answers`).
   Future<List<PhotoExamAnswer>> photoExamAnswers(List<String> ids) async {
