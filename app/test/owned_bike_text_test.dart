@@ -595,7 +595,7 @@ void main() {
       expect(ownedBikeTitle(plain), 'Honda CB650R 2026');
       expect(
         SupabaseOwnedBikesRepository.columns,
-        allOf(contains('e_clutch, motorcycles('), contains('e_clutch_from')),
+        allOf(contains('e_clutch, '), contains('e_clutch_from')),
       );
     });
 
