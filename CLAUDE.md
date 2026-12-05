@@ -145,6 +145,15 @@ Use these without being asked, at these moments (N.150):
     rules, not bugs).
   - **`/security-review`**: for a change to auth, invites, RLS, grants,
     secrets, workflows or what the collector fetches.
+  - **`/frontend-design`** (N.203): for any UI or UX work in the app (a
+    new screen, section, card, sheet or list row, or a change to how one
+    looks), before writing the widgets. Plan the layout, hierarchy,
+    spacing, icons and wording with it, within `AppTheme` /
+    `AppColors.of(context)` and the app's own patterns (`SectionCard`,
+    `AppSheet`...), then check the result against the plan at narrow
+    width and with enlarged text. Its plan decides the look; Rafael sees
+    it in the PR, or before when he asks. The step's roadmap entry says
+    it was reviewed with it.
   - **The Claude Security scan** (`claude-security`): only when Rafael
     asks, since it is long and costly.
 

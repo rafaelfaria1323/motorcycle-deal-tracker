@@ -101,6 +101,11 @@ change plainly breaks it.
   imports, never `dart:html`, `dart:js_util` or `package:js`.
 - Links to share use `webOrigin`. Back arrows call `goBack`.
 - Layouts must not overflow at narrow width or with enlarged text.
+- A change to how the app looks (a new or reshaped screen, section,
+  card, sheet or row under `presentation/`) was planned with
+  `/frontend-design` (N.203): its roadmap entry or the PR says "reviewed
+  with the frontend-design skill", or says the session lacked it. Report
+  a UI change that says neither under "Breaks a rule".
 
 **The same PR**
 - `docs/roadmap.status.md` and `docs/concept.status.md` are updated.
