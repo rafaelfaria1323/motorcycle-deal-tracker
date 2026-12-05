@@ -55,7 +55,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   per line; `videoSearchUrl`, a YouTube search for the bike and the job,
   opened with `openAd`; "Onde comprar", N.202: `guide_shops_text.dart`,
   `shopsFor` per guide, the dealer as a Maps search, each shop's own
-  search for the guide's part, `shopQuery`, N.205, or its home page,
+  search for the guide's part, `shopQuery`, N.205, or its home page
+  (Motocard's: its app shows a search link as a missing page),
   opened with `openAd`), `maintenance_guides_page.dart`, routes
   `/maintenance?bike=&owned=` and `/maintenance-guide?guide=&bike=&owned=`,
   "Vender esta mota" on each bike's card, N.198: `SellBikePage`,

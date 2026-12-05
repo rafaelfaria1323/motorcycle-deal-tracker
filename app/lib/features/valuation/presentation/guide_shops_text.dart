@@ -69,10 +69,13 @@ List<GuideShop> shopsFor(MaintenanceGuide guide) => switch (guide) {
 /// What [shop]'s own search looks for in [guide] (N.205): the part in
 /// the shop's language (Portuguese, but English on the UK shop), in the
 /// words its product names use; null where a guide needs no one part
-/// (the service, the valves) or the shop has no search (the dealer),
-/// which opens the shop's home page.
+/// (the service, the valves) or the shop's search can't be linked to,
+/// which opens the shop's home page. The dealer has no search; Motocard's
+/// app, once installed, takes its links and shows its search's address
+/// as a missing page, so it opens the home page the app does show
+/// (Rafael, 2026-12-05).
 String? shopQuery(GuideShop shop, MaintenanceGuide guide) {
-  if (shop == .dealer) return null;
+  if (shop == .dealer || shop == .motocard) return null;
   final english = shop == .sportsBikeShop;
   return switch (guide) {
     .chain => english ? 'chain and sprocket kit' : 'kit transmissão',
@@ -89,7 +92,7 @@ String? shopQuery(GuideShop shop, MaintenanceGuide guide) {
 /// The page [shop] opens: for the dealer, a map search near the person
 /// for [bike]'s official dealer, in [language]'s words; for a shop, its
 /// own search for [guide]'s part (`shopQuery`, the search addresses
-/// Rafael copied from each site, 2026-12-05), or its home page.
+/// Rafael copied from each site, 2026-12-05), or its home page (Motocard's).
 Uri shopUrl(
   GuideShop shop, {
   MaintenanceGuide? guide,
@@ -104,11 +107,6 @@ Uri shopUrl(
   (GuideShop.motea, final q?) => Uri.https(
     'www.motea.com',
     '/pt/catalogsearch/result/',
-    {'q': q},
-  ),
-  (GuideShop.motocard, final q?) => Uri.https(
-    'www.motocard.com',
-    '/pt/search',
     {'q': q},
   ),
   (GuideShop.sportsBikeShop, final q?) => Uri.https(

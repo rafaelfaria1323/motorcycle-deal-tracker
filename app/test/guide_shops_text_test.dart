@@ -107,7 +107,8 @@ void main() {
       );
       expect(
         brakes[GuideShop.motocard].toString(),
-        'https://www.motocard.com/pt/search?q=pastilhas',
+        'https://www.motocard.com/pt/',
+        reason: "its app shows the search's address as a missing page",
       );
       expect(
         brakes[GuideShop.motardinn].toString(),
@@ -122,17 +123,16 @@ void main() {
         'brake pads',
       );
       expect(brakes[GuideShop.dealer]!.path, '/maps/search/');
-      expect(
-        shopUrl(.motocard, guide: .oil).queryParameters['q'],
-        'óleo motor',
-      );
+      expect(shopUrl(.motea, guide: .oil).queryParameters['q'], 'óleo motor');
     });
 
-    test('every guide a shop is listed in has a search, but the service', () {
+    test('every guide a shop is listed in has a search, but the service, the dealer and Motocard', () {
       for (final guide in MaintenanceGuide.values) {
         for (final shop in shopsFor(guide)) {
           final query = shopQuery(shop, guide);
-          if (shop == GuideShop.dealer || guide == MaintenanceGuide.service) {
+          if (shop == GuideShop.dealer ||
+              shop == GuideShop.motocard ||
+              guide == MaintenanceGuide.service) {
             expect(query, isNull, reason: '$shop $guide');
           } else {
             expect(query, isNotEmpty, reason: '$shop $guide');
