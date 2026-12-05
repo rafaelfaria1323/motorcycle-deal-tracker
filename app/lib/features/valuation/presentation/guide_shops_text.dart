@@ -69,8 +69,8 @@ List<GuideShop> shopsFor(MaintenanceGuide guide) => switch (guide) {
 /// What [shop]'s own search looks for in [guide] (N.205): the part in
 /// the shop's language (Portuguese, but English on the UK shop), in the
 /// words its product names use; null where a guide needs no one part
-/// (the service) or the shop has no search (the dealer), which opens the
-/// shop's home page.
+/// (the service, the valves) or the shop has no search (the dealer),
+/// which opens the shop's home page.
 String? shopQuery(GuideShop shop, MaintenanceGuide guide) {
   if (shop == .dealer) return null;
   final english = shop == .sportsBikeShop;
