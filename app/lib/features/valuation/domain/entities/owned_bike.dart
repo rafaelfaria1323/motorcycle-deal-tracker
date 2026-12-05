@@ -31,6 +31,9 @@ class const OwnedBikeDraft({
   ];
 }
 
+/// The km the owner read on the bike's odometer [on] a day (N.206).
+typedef OdometerReading = ({int km, DateTime on});
+
 /// A month's value of a bike (`owned_bike_values`, N.80): [month] is the
 /// month's first day.
 typedef MonthlyValue = ({DateTime month, double value});
@@ -55,6 +58,10 @@ class const OwnedBike({
   /// Its model's guide videos (N.164), those found only.
   final List<GuideVideo> videos = const [],
 
+  /// The latest odometer reading the owner typed (N.206); null before
+  /// the first.
+  final OdometerReading? odometer,
+
   /// The values kept once a month, the latest first.
   final List<MonthlyValue> values = const [],
 
@@ -75,6 +82,7 @@ class const OwnedBike({
     eClutchFrom,
     careSheet,
     videos,
+    odometer,
     values,
     recalls,
   ];

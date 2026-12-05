@@ -6977,7 +6977,7 @@
   "@myBikeSubtitle": {
     "description": "Mais tile subtitle and signed-out message of My bike."
   },
-  "myBikeIntro": "O valor de cada mota vem dos anúncios à venda hoje, para o ano e os km que ela tem agora (pelos km por ano do custo de ter uma mota).",
+  "myBikeIntro": "O valor de cada mota vem dos anúncios à venda hoje, para o ano e os km que ela tem agora (pelos km que leu no conta-quilómetros, ou pelos km por ano do custo de ter uma mota).",
   "@myBikeIntro": {
     "description": "Intro of My bike."
   },
@@ -7049,6 +7049,87 @@
   "myBikeMileageNow": "Cerca de {mileage} hoje",
   "@myBikeMileageNow": {
     "description": "Estimated odometer today.",
+    "placeholders": {
+      "mileage": {
+        "type": "String"
+      }
+    }
+  },
+  "myBikeMileageRead": "{mileage} hoje",
+  "@myBikeMileageRead": {
+    "description": "Odometer today, read by the owner today (N.206).",
+    "placeholders": {
+      "mileage": {
+        "type": "String"
+      }
+    }
+  },
+  "myBikeMileageReadToday": "Lidos hoje no conta-quilómetros",
+  "@myBikeMileageReadToday": {
+    "description": "Under the km: they are today's reading (N.206)."
+  },
+  "myBikeMileageFromReadingPace": "Desde os {mileage} lidos a {date}, ao seu ritmo de {pace} por ano",
+  "@myBikeMileageFromReadingPace": {
+    "description": "Under the km: the latest reading and the owner's own km a year since purchase (N.206).",
+    "placeholders": {
+      "mileage": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "myBikeMileageFromReadingSetting": "Desde os {mileage} lidos a {date}, a {pace} por ano (o custo de ter uma mota)",
+  "@myBikeMileageFromReadingSetting": {
+    "description": "Under the km: the latest reading and the km a year of the cost of ownership, when the owner's own pace is not known yet (N.206).",
+    "placeholders": {
+      "mileage": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "myBikeMileageFromPurchase": "Pelos km na compra e {pace} por ano (o custo de ter uma mota)",
+  "@myBikeMileageFromPurchase": {
+    "description": "Under the km: no reading yet, the estimate from purchase (N.206).",
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "myBikeMileageUnknown": "Indique os km para ver as próximas manutenções",
+  "@myBikeMileageUnknown": {
+    "description": "No km known for the bike (N.206)."
+  },
+  "myBikeOdometerAction": "Atualizar km",
+  "@myBikeOdometerAction": {
+    "description": "Button and sheet title: type the odometer's km (N.206)."
+  },
+  "myBikeOdometerHint": "Os km que o conta-quilómetros mostra hoje. As manutenções e o valor passam a segui-los, ao seu ritmo.",
+  "@myBikeOdometerHint": {
+    "description": "Line in the Update km sheet (N.206)."
+  },
+  "myBikeOdometerField": "Km no conta-quilómetros",
+  "@myBikeOdometerField": {
+    "description": "Field of the Update km sheet (N.206)."
+  },
+  "myBikeOdometerInvalid": "Indique os km, de 0 a 500 000",
+  "@myBikeOdometerInvalid": {
+    "description": "The typed km is not a number in range (N.206)."
+  },
+  "myBikeOdometerBelowPurchase": "Menos do que os {mileage} que tinha na compra",
+  "@myBikeOdometerBelowPurchase": {
+    "description": "The typed km is under the km at purchase (N.206).",
     "placeholders": {
       "mileage": {
         "type": "String"

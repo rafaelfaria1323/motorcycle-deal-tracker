@@ -72,6 +72,10 @@ class OwnedBikesCubit extends AccountScopedCubit<OwnedBikesState> {
   Future<bool> edit(String id, OwnedBikeDraft bike) =>
       _write(() => _repository.update(id, bike));
 
+  /// Keeps [km] as bike [id]'s odometer reading of [on] (N.206).
+  Future<bool> setOdometer(String id, int km, DateTime on) =>
+      _write(() => _repository.setOdometer(id, km, on));
+
   Future<bool> remove(String id) => _write(() => _repository.delete(id));
 
   /// Runs [write], then reads the list again (its model's names and

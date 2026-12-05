@@ -9,7 +9,6 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/auth/session_cubit.dart';
 import '../../../../core/localization/localizations.dart';
-import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/confirm_delete.dart';
 import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/page_intro.dart';
@@ -31,6 +30,7 @@ import '../owned_bike_text.dart';
 import '../ownership_cost.dart';
 import '../widgets/care_sheet_section.dart';
 import '../widgets/maintenance_bar.dart';
+import '../widgets/odometer_sheet.dart';
 import '../widgets/owned_bike_form.dart';
 
 /// "A minha mota" (Mais, or "Comprei esta" on an ad; N.67): the account's
@@ -166,7 +166,7 @@ class const _OwnedBikeCard({
 }
 
 class _OwnedBikeCardState extends State<_OwnedBikeCard> {
-  late Future<(int?, BikeValue?)> _now = _load();
+  late Future<_BikeNow> _now = _load();
 
   @override
   void didUpdateWidget(_OwnedBikeCard old) {
@@ -174,14 +174,17 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
     if (old.bike != widget.bike) _now = _load();
   }
 
-  /// The odometer today, then the value at it (null when it can't be read).
-  Future<(int?, BikeValue?)> _load() async {
+  /// The odometer today (by the latest reading, N.206), then the value
+  /// at it (null when it can't be read).
+  Future<_BikeNow> _load() async {
     final purchase = widget.bike.purchase;
     final settings = await widget.settings;
+    final today = DateTime.now();
     final km = mileageNow(
       purchase,
       kmPerYear: settings.kmPerYear,
-      today: DateTime.now(),
+      today: today,
+      reading: widget.bike.odometer,
     );
     final value = await getIt<MarketBehaviourRepository>()
         .getBikeValue(
@@ -191,7 +194,26 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
           eClutch: purchase.eClutch,
         )
         .then<BikeValue?>((v) => v, onError: (Object _) => null);
-    return (km, value);
+    return (km: km, kmPerYear: settings.kmPerYear, today: today, value: value);
+  }
+
+  /// "Atualizar km" (N.206): today's reading, kept; the card follows it.
+  Future<void> _updateOdometer() async {
+    final strings = context.strings;
+    final messenger = ScaffoldMessenger.of(context);
+    final bike = widget.bike;
+    final km = await showOdometerSheet(
+      context,
+      atPurchase: bike.purchase.mileageAtPurchase,
+    );
+    if (km == null) return;
+    if (!await getIt<OwnedBikesCubit>().setOdometer(
+      bike.id,
+      km,
+      DateTime.now(),
+    )) {
+      showMessage(messenger, strings.couldNotSaveTryAgain);
+    }
   }
 
   Future<void> _edit() async {
@@ -269,14 +291,14 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
         children: [
           Text(purchaseText(bike.purchase, language: language), style: muted),
           const SizedBox(height: 12),
-          FutureBuilder<(int?, BikeValue?)>(
+          FutureBuilder<_BikeNow>(
             future: _now,
             builder: (context, snapshot) {
               final data = snapshot.data;
               if (data == null) {
                 return const LinearProgressIndicator();
               }
-              final (km, value) = data;
+              final (:km, :kmPerYear, :today, :value) = data;
               final change = value == null
                   ? null
                   : valueChange(value, bike.purchase.pricePaid);
@@ -290,10 +312,41 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
                 children: [
                   if (km != null)
                     Text(
-                      context.strings.myBikeMileageNow(
-                        mileage: Formatters.mileage(km, language: language),
+                      mileageNowText(
+                        km,
+                        read: mileageIsRead(bike.odometer, today),
+                        language: language,
+                      ),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontFeatures: AppTheme.tabularFigures,
                       ),
                     ),
+                  // What the km come from, and today's reading (N.206).
+                  Text(
+                    mileageSourceText(
+                      bike.purchase,
+                      kmPerYear: kmPerYear,
+                      today: today,
+                      reading: bike.odometer,
+                      language: language,
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
+                  ),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 0,
+                        vertical: 4,
+                      ),
+                      minimumSize: const Size(0, 36),
+                    ),
+                    onPressed: () => unawaited(_updateOdometer()),
+                    icon: const Icon(Icons.speed_outlined),
+                    label: Text(context.strings.myBikeOdometerAction),
+                  ),
                   if (value != null) ...[
                     const SizedBox(height: 8),
                     Text(
@@ -378,6 +431,11 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
     );
   }
 }
+
+/// A bike's card figures: its km today ([mileageNow]), the km a year
+/// they go on at without the owner's own pace, the day they are for, and
+/// its value at them.
+typedef _BikeNow = ({int? km, int kmPerYear, DateTime today, BikeValue? value});
 
 /// The models a bike can be: the whole catalog (N.170), with [current]
 /// kept when it can't be read.

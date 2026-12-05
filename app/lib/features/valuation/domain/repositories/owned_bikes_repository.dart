@@ -14,5 +14,8 @@ abstract interface class OwnedBikesRepository {
   /// Replaces what the owner told about bike [id].
   Future<void> update(String id, OwnedBikeDraft bike);
 
+  /// Keeps [km] as bike [id]'s odometer reading of [on] (N.206).
+  Future<void> setOdometer(String id, int km, DateTime on);
+
   Future<void> delete(String id);
 }

@@ -17,6 +17,10 @@ class const OwnedBikeValue({
 
   /// The first day of the month [previousValue] is for.
   final DateTime? previousMonth,
+
+  /// The day of the owner's latest odometer reading (N.206); null before
+  /// the first.
+  final DateTime? odometerReadOn,
 }) {
   /// A row of `record_owned_bike_values`.
   factory OwnedBikeValue.fromRow(Map<String, dynamic> row) => OwnedBikeValue(
@@ -32,6 +36,10 @@ class const OwnedBikeValue({
       final String date => DateTime.parse(date),
       _ => null,
     },
+    odometerReadOn: switch (row['odometer_read_on']) {
+      final String date => DateTime.parse(date),
+      _ => null,
+    },
   );
 }
 
@@ -39,12 +47,29 @@ class const OwnedBikeValue({
 /// `roughPrice`.
 double _rough(double value) => (value / 10).round() * 10.0;
 
+/// How old the latest odometer reading may be before the monthly
+/// notification asks for a new one (N.206).
+const odometerReminderDays = 31;
+
+/// Whether the notification sent [at] asks for the km (N.206): no
+/// reading yet, or the latest over [odometerReminderDays] old.
+bool asksForOdometer(OwnedBikeValue bike, DateTime at) {
+  final read = bike.odometerReadOn;
+  if (read == null) return true;
+  final day = DateTime.utc(at.year, at.month, at.day);
+  final readDay = DateTime.utc(read.year, read.month, read.day);
+  return day.difference(readDay).inDays > odometerReminderDays;
+}
+
 /// The monthly notification: what the bike is worth now and how much that
 /// changed since the month before ("Mais ou menos o mesmo" within 1 %, as
-/// the app's change against the price paid); a tap opens "A minha mota".
+/// the app's change against the price paid), then, sent [at] with no
+/// recent odometer reading, a request for the km (N.206); a tap opens
+/// "A minha mota".
 Map<String, Object?> ownedBikeValuePush(
   OwnedBikeValue bike, {
   NotificationLanguage language = .portuguese,
+  DateTime? at,
 }) {
   final name = '${bike.brand} ${bike.model} ${bike.year}';
   final previous = bike.previousValue;
@@ -69,12 +94,13 @@ Map<String, Object?> ownedBikeValuePush(
           : language.ownedBikeValueUp(amount, percent, monthName);
     }
   }
+  final reminder = at != null && asksForOdometer(bike, at);
   return {
     'title': language.ownedBikeValueTitle(
       name,
       language.currency(_rough(bike.value)),
     ),
-    'body': body,
+    'body': reminder ? '$body ${language.ownedBikeOdometerReminder}' : body,
     'url': '/#/my-bike',
     'tag': 'bike-month-${bike.bikeId}',
     'language': language.code,
@@ -96,7 +122,7 @@ Future<({int valued, int sent})> sendOwnedBikeValues(
   for (final bike in values) {
     final result = await pushToUsers(store, push, [
       bike.userId,
-    ], (_, language) => ownedBikeValuePush(bike, language: language));
+    ], (_, language) => ownedBikeValuePush(bike, language: language, at: at));
     sent += result.sent;
   }
   return (valued: values.length, sent: sent);

@@ -18,7 +18,8 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
 
   static const columns =
       'id, motorcycle_id, listing_id, year, price_paid, '
-      'mileage_at_purchase, bought_on, e_clutch, motorcycles(brand, model, '
+      'mileage_at_purchase, bought_on, e_clutch, odometer_km, '
+      'odometer_read_on, motorcycles(brand, model, '
       'engine_cc_min, engine_cc_max, e_clutch_from, '
       '${ListingModel.maintenanceColumns}, '
       '${ListingModel.careSheetColumns}, model_videos($videoColumns)), '
@@ -61,6 +62,11 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
   }
 
   @override
+  Future<void> setOdometer(String id, int km, DateTime on) async {
+    await _client.from(_table).update(odometerRow(km, on)).eq('id', id);
+  }
+
+  @override
   Future<void> delete(String id) async {
     await _client.from(_table).delete().eq('id', id);
   }
@@ -75,6 +81,13 @@ Map<String, Object?> ownedBikeRow(OwnedBikeDraft bike) => {
   'mileage_at_purchase': bike.mileageAtPurchase,
   'bought_on': _day(bike.boughtOn),
   'e_clutch': bike.eClutch,
+};
+
+/// The columns an odometer reading writes (N.206): the purchase form's
+/// [ownedBikeRow] leaves them alone.
+Map<String, Object?> odometerRow(int km, DateTime on) => {
+  'odometer_km': km,
+  'odometer_read_on': _day(on),
 };
 
 /// The catalog's models with Honda's E-Clutch, each with its first model
@@ -112,6 +125,13 @@ OwnedBike ownedBikeFrom(Map<String, dynamic> row) {
     eClutchFrom: (model['e_clutch_from'] as num?)?.toInt(),
     careSheet: ListingModel.careSheetOf(model, eClutch: eClutch),
     videos: guideVideosFrom(model['model_videos'] as List<dynamic>?),
+    odometer: switch ((row['odometer_km'], row['odometer_read_on'])) {
+      (final num km, final String on) => (
+        km: km.toInt(),
+        on: DateTime.parse(on),
+      ),
+      _ => null,
+    },
     values: monthlyValuesFrom(row['owned_bike_values'] as List<dynamic>?),
     recalls: ListingModel.recallsOf(row['recalls']),
   );

@@ -88,6 +88,175 @@ void main() {
     });
   });
 
+  group('odometer readings (N.206)', () {
+    // Bought on 1/1/2026 with 12 000 km; 3 000 km ridden by 1/10 (273
+    // days): 4 014 km a year.
+    final reading = (km: 15000, on: DateTime(2026, 10, 1));
+
+    test("the owner's own pace from purchase to the reading", () {
+      expect(ridingPace(_bike(), reading), 4014);
+    });
+
+    test('no pace without the km at purchase, under it or too soon', () {
+      expect(ridingPace(_bike(km: null), reading), isNull);
+      expect(ridingPace(_bike(km: 16000), reading), isNull);
+      expect(
+        ridingPace(_bike(), (km: 12500, on: DateTime(2026, 2, 1))),
+        isNull,
+      );
+      expect(
+        ridingPace(_bike(), (km: 12600, on: DateTime(2026, 3, 2))),
+        isNotNull,
+        reason: '60 days are enough',
+      );
+    });
+
+    test('at most $paceMaxKm km a year', () {
+      expect(
+        ridingPace(_bike(km: 0), (km: 400000, on: DateTime(2026, 3, 2))),
+        paceMaxKm,
+      );
+    });
+
+    test('the reading itself on its day, and before it', () {
+      expect(
+        mileageNow(
+          _bike(),
+          kmPerYear: 5000,
+          today: DateTime(2026, 10, 1, 18),
+          reading: reading,
+        ),
+        15000,
+      );
+      expect(
+        mileageNow(
+          _bike(),
+          kmPerYear: 5000,
+          today: DateTime(2026, 9, 1),
+          reading: reading,
+        ),
+        15000,
+      );
+      expect(mileageIsRead(reading, DateTime(2026, 10, 1, 23)), isTrue);
+      expect(mileageIsRead(reading, DateTime(2026, 10, 2)), isFalse);
+      expect(mileageIsRead(null, DateTime(2026, 10, 1)), isFalse);
+    });
+
+    test("then the owner's pace for the days since, to 100", () {
+      // 92 days at 4 014 km a year: 1 010 more.
+      expect(
+        mileageNow(
+          _bike(),
+          kmPerYear: 5000,
+          today: DateTime(2027, 1, 1),
+          reading: reading,
+        ),
+        16000,
+      );
+    });
+
+    test('or the km a year when the pace is not known', () {
+      // 92 days at 5 000 km a year: 1 259 more.
+      expect(
+        mileageNow(
+          _bike(km: null),
+          kmPerYear: 5000,
+          today: DateTime(2027, 1, 1),
+          reading: reading,
+        ),
+        16300,
+      );
+    });
+
+    test('the km line', () {
+      expect(mileageNowText(15000, read: true), '${_km(15000)} hoje');
+      expect(mileageNowText(16000, read: false), 'Cerca de ${_km(16000)} hoje');
+      expect(
+        mileageNowText(15000, read: true, language: .english),
+        '${Formatters.mileage(15000, language: .english)} today',
+      );
+    });
+
+    test('what the km come from', () {
+      String source(OwnedBikeDraft bike, {OdometerReading? reading}) =>
+          mileageSourceText(
+            bike,
+            kmPerYear: 5000,
+            today: DateTime(2027, 1, 1),
+            reading: reading,
+          );
+      expect(
+        source(_bike(), reading: reading),
+        'Desde os ${_km(15000)} lidos a 01/10/2026, ao seu ritmo de '
+        '${_km(4014)} por ano',
+      );
+      expect(
+        source(_bike(km: null), reading: reading),
+        'Desde os ${_km(15000)} lidos a 01/10/2026, a ${_km(5000)} por ano '
+        '(o custo de ter uma mota)',
+      );
+      expect(
+        source(_bike(), reading: (km: 15000, on: DateTime(2027, 1, 1))),
+        'Lidos hoje no conta-quilómetros',
+      );
+      expect(
+        source(_bike()),
+        'Pelos km na compra e ${_km(5000)} por ano (o custo de ter uma mota)',
+      );
+      expect(
+        source(_bike(km: null)),
+        'Indique os km para ver as próximas manutenções',
+      );
+    });
+
+    test('the km typed, within the limits', () {
+      expect(parseOdometer('15 000', atPurchase: 12000), (
+        km: 15000,
+        problem: null,
+      ));
+      expect(parseOdometer('15.000'), (km: 15000, problem: null));
+      expect(parseOdometer('0'), (km: 0, problem: null));
+      expect(parseOdometer(''), (km: null, problem: OdometerProblem.invalid));
+      expect(parseOdometer('15k'), (
+        km: null,
+        problem: OdometerProblem.invalid,
+      ));
+      expect(parseOdometer('500001'), (
+        km: null,
+        problem: OdometerProblem.invalid,
+      ));
+      expect(parseOdometer('11999', atPurchase: 12000), (
+        km: null,
+        problem: OdometerProblem.belowPurchase,
+      ));
+    });
+
+    test('a row with a reading, and the reading as a row', () {
+      Map<String, dynamic> row({Object? km, Object? on}) => {
+        'id': 'b1',
+        'motorcycle_id': 'mt07',
+        'year': 2021,
+        'bought_on': '2026-01-01',
+        'odometer_km': km,
+        'odometer_read_on': on,
+        'motorcycles': {'brand': 'Yamaha', 'model': 'MT-07'},
+      };
+      expect(ownedBikeFrom(row(km: 15000, on: '2026-10-01')).odometer, (
+        km: 15000,
+        on: DateTime(2026, 10, 1),
+      ));
+      expect(ownedBikeFrom(row()).odometer, isNull);
+      expect(odometerRow(15000, DateTime(2026, 10, 1, 18)), {
+        'odometer_km': 15000,
+        'odometer_read_on': '2026-10-01',
+      });
+      expect(
+        SupabaseOwnedBikesRepository.columns,
+        contains('odometer_km, odometer_read_on'),
+      );
+    });
+  });
+
   group('purchaseText', () {
     test('says what is known', () {
       expect(
@@ -426,7 +595,7 @@ void main() {
       expect(ownedBikeTitle(plain), 'Honda CB650R 2026');
       expect(
         SupabaseOwnedBikesRepository.columns,
-        allOf(contains('e_clutch, motorcycles('), contains('e_clutch_from')),
+        allOf(contains('e_clutch, '), contains('e_clutch_from')),
       );
     });
 

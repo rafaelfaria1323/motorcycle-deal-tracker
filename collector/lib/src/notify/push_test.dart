@@ -128,6 +128,8 @@ Map<String, Object?> samplePushMessage(
           previousMonth: DateTime.utc(2026, 10),
         ),
         language: language,
+        // No odometer reading: with the request for the km (N.206).
+        at: DateTime.now(),
       ),
     );
   }

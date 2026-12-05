@@ -50,7 +50,11 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   ou modelo…", N.120, without collecting it
   (N.121: only following or asking its value does); its value
   month by month, `owned_bike_values`, kept and pushed by the Monday
-  summary, N.80; "Guias de manutenção", N.162: `MaintenanceGuide`,
+  summary, N.80; the km on each card follow the owner's latest
+  odometer reading, "Atualizar km" (`showOdometerSheet`,
+  `OwnedBikesCubit.setOdometer`, `owned_bikes.odometer_km`), at the
+  owner's own pace since (`mileageNow`, `ridingPace`,
+  `mileageSourceText` says which, N.206); "Guias de manutenção", N.162: `MaintenanceGuide`,
   `maintenance_guide_text.dart` (each guide's text from the ARBs, steps one
   per line; `videoSearchUrl`, a YouTube search for the bike and the job,
   opened with `openAd`; "Onde comprar", N.202: `guide_shops_text.dart`,
