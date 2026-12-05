@@ -2874,13 +2874,8 @@ void main() {
         await tester.pumpAndSettle();
         final withVideo = location.contains('guide=oil');
         final end = location.startsWith(AppRoutes.maintenanceGuidePath)
-            ? find.text(
-                // With a video, its section comes before the steps and the
-                // page ends with the cautions (N.166).
-                withVideo
-                    ? language.messages.guideCaution
-                    : language.messages.guideWatchVideos,
-              )
+            // Every guide ends with where to buy (N.202) and its note.
+            ? find.text(language.messages.guideShopsNote)
             : find.text(
                 guideText(MaintenanceGuide.valves, language: language).title,
               );

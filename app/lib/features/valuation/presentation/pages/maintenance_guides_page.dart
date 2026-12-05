@@ -15,6 +15,7 @@ import '../../../listings/domain/entities/bike_care_sheet.dart';
 import '../../../listings/presentation/widgets/facts_card.dart';
 import '../../domain/entities/guide_video.dart';
 import '../care_sheet_text.dart';
+import '../guide_shops_text.dart';
 import '../maintenance_guide_text.dart';
 import '../widgets/care_sheet_section.dart';
 import '../widgets/guide_video_card.dart';
@@ -81,8 +82,8 @@ class const MaintenanceGuidesPage({
 
 /// One guide: when, what is needed, the figures from the manual of the
 /// account's bike ([sheet], N.163), the steps, the care to take, the
-/// video chosen for its model ([videos], N.164) and a YouTube search for
-/// more on [bike].
+/// video chosen for its model ([videos], N.164), a YouTube search for
+/// more on [bike] and where to buy what it needs (N.202).
 class const MaintenanceGuidePage({
   required final MaintenanceGuide guide,
   final String? bike,
@@ -213,11 +214,69 @@ class const MaintenanceGuidePage({
               ],
             ),
           ],
+          gap,
+          _GuideShops(guide: guide, bike: bike),
         ],
       ),
     );
   }
 }
+
+/// "Onde comprar" (N.202): the shops for the guide, the most trusted
+/// first, each opened outside the app.
+class const _GuideShops({
+  required final MaintenanceGuide guide,
+  final String? bike,
+}) extends StatelessWidget {
+  Future<void> _open(BuildContext context, GuideShop shop) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.strings.guideShopCouldNotOpen;
+    final url = shopUrl(shop, bike: bike, language: context.language);
+    if (!await openAd(url)) showMessage(messenger, failed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final language = context.language;
+    final primary = Theme.of(context).colorScheme.primary;
+    return SectionCard(
+      title: strings.guideShops,
+      footnote: strings.guideShopsNote,
+      children: [
+        for (final (i, shop) in shopsFor(guide).indexed) ...[
+          if (i > 0) const Divider(height: 1),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            // The kind of shop, so the order of trust shows; the dealer,
+            // the one recommended, alone in the primary colour.
+            leading: Icon(
+              shopIcon(shop),
+              color: shop == .dealer ? primary : null,
+            ),
+            title: Text(shopText(shop, language: language).name),
+            subtitle: Text(shopText(shop, language: language).note),
+            // The dealer opens a map, the others their site.
+            trailing: Icon(
+              shop == .dealer ? Icons.map_outlined : Icons.open_in_new,
+              size: 20,
+            ),
+            onTap: () => unawaited(_open(context, shop)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The kind of [shop] (N.202): the brand's own, a specialist, one that
+/// ships from abroad, the price-first one.
+IconData shopIcon(GuideShop shop) => switch (shop) {
+  .dealer => Icons.verified_outlined,
+  .louis || .motea => Icons.storefront_outlined,
+  .sportsBikeShop => Icons.local_shipping_outlined,
+  .motardinn => Icons.sell_outlined,
+};
 
 /// The icon of a guide in the list.
 IconData guideIcon(MaintenanceGuide guide) => switch (guide) {

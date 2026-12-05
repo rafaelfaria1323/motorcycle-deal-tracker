@@ -9851,5 +9851,54 @@
         "type": "String"
       }
     }
+  },
+  "guideShops": "Onde comprar",
+  "@guideShops": {
+    "description": "Guide section title: shops for what the guide needs (N.202)."
+  },
+  "guideShopsNote": "Escolhidas pela confiança, não pelo preço; a mais barata está no fim. A app não recebe nada destas lojas.",
+  "@guideShopsNote": {
+    "description": "Under the shops of a guide."
+  },
+  "guideShopDealer": "Concessionário oficial da marca",
+  "@guideShopDealer": {
+    "description": "The bike's brand's dealer, in a guide's shops."
+  },
+  "guideShopDealerNote": "Peças de origem e a oficina da marca, no mapa.",
+  "@guideShopDealerNote": {
+    "description": "What the dealer offers."
+  },
+  "guideShopDealerSearch": "concessionário oficial {bike}",
+  "@guideShopDealerSearch": {
+    "description": "Map search for the bike's dealer.",
+    "placeholders": {
+      "bike": {
+        "type": "String"
+      }
+    }
+  },
+  "guideShopAnyDealerSearch": "concessionário oficial de motos",
+  "@guideShopAnyDealerSearch": {
+    "description": "Map search for a dealer when the guide is not for a bike of the account."
+  },
+  "guideShopLouisNote": "A maior cadeia de peças e equipamento de mota da Europa.",
+  "@guideShopLouisNote": {
+    "description": "What Louis is."
+  },
+  "guideShopMoteaNote": "Loja europeia de peças online, em português.",
+  "@guideShopMoteaNote": {
+    "description": "What Motea is."
+  },
+  "guideShopSportsBikeShopNote": "Envia do Reino Unido, com o IVA já no pagamento; acima de 150 € pode haver direitos na entrega.",
+  "@guideShopSportsBikeShopNote": {
+    "description": "SportsBikeShop's warning."
+  },
+  "guideShopMotardinnNote": "Para o preço mais baixo, com menos ajuda quando algo corre mal.",
+  "@guideShopMotardinnNote": {
+    "description": "What Motardinn is."
+  },
+  "guideShopCouldNotOpen": "Não foi possível abrir a página da loja",
+  "@guideShopCouldNotOpen": {
+    "description": "Error opening a shop's page."
   }
 }
