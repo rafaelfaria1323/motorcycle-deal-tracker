@@ -3,10 +3,14 @@ import 'package:motorcycle_deal_tracker/core/formatting/formatters.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/bike_value.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/owned_bike.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/maintenance_kind.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/sale_month.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/sale_text.dart';
 
-OwnedBike _bike({bool eClutch = false}) => OwnedBike(
+OwnedBike _bike({
+  bool eClutch = false,
+  List<ServiceRecord> services = const [],
+}) => OwnedBike(
   id: 'b1',
   purchase: OwnedBikeDraft(
     motorcycleId: 'cb650r',
@@ -16,7 +20,33 @@ OwnedBike _bike({bool eClutch = false}) => OwnedBike(
   ),
   brand: 'Honda',
   model: 'CB650R',
+  services: services,
 );
+
+ServiceRecord _done(
+  String id,
+  MaintenanceKind job,
+  DateTime on, {
+  int? km,
+  String? workshop,
+}) => (
+  id: id,
+  done: ServiceDraft(
+    job: job,
+    doneOn: on,
+    km: km,
+    cost: 180,
+    workshop: workshop,
+    note: 'Ligue 912 000 000',
+  ),
+);
+
+/// Two services and new tyres, logged in no particular order.
+final _log = [
+  _done('s1', .service, DateTime(2024, 3, 12), km: 14500, workshop: 'Moto Sul'),
+  _done('t1', .tyres, DateTime(2023, 5, 2)),
+  _done('s0', .service, DateTime(2023, 4, 20), km: 9000),
+];
 
 SaleMonth _month(int month, int ads, int sold) => SaleMonth(
   month: month,
@@ -160,6 +190,87 @@ void main() {
       expect(
         saleAdText(_bike()),
         'Honda CB650R de 2021\n\nVendo a minha Honda CB650R de 2021.',
+      );
+    });
+
+    // N.210: the latest of each job, never a cost, a workshop or a note.
+    test('with the latest of each job logged', () {
+      final km = Formatters.mileage(14500);
+      expect(
+        saleAdText(_bike(services: _log), asking: 7350),
+        'Honda CB650R de 2021\n'
+        '\n'
+        'Vendo a minha Honda CB650R de 2021.\n'
+        '\n'
+        'Manutenção registada:\n'
+        '- Revisão: 03/2024, aos $km\n'
+        '- Pneus: 05/2023\n'
+        '\n'
+        'Preço: ${_price(7350)}.',
+      );
+      expect(saleAdText(_bike(services: _log)), endsWith('- Pneus: 05/2023'));
+    });
+  });
+
+  group('the history for buyers (N.210)', () {
+    test('every job, the latest first, without costs or notes', () {
+      expect(
+        saleHistoryText(_bike(services: _log)),
+        'Histórico de manutenção: Honda CB650R de 2021\n'
+        '\n'
+        '${Formatters.date(DateTime(2024, 3, 12))} · '
+        '${Formatters.mileage(14500)} · Revisão · Moto Sul\n'
+        '${Formatters.date(DateTime(2023, 5, 2))} · Pneus\n'
+        '${Formatters.date(DateTime(2023, 4, 20))} · '
+        '${Formatters.mileage(9000)} · Revisão',
+      );
+      expect(saleHistoryText(_bike(services: _log)), isNot(contains('912')));
+      expect(saleHistoryText(_bike()), isNull);
+    });
+  });
+
+  group('the costly jobs before advertising (N.210)', () {
+    final today = DateTime(2023, 6, 1);
+
+    test("due soon and worth a buyer's discount", () {
+      expect(
+        saleJobsDue(_bike(), mileage: 9500, today: today).map((d) => d.kind),
+        unorderedEquals([MaintenanceKind.service, MaintenanceKind.tyres]),
+      );
+      // A service logged at 9 000 km moves the next one to 19 000.
+      expect(
+        saleJobsDue(
+          _bike(
+            services: [_done('s', .service, DateTime(2023, 5, 20), km: 9000)],
+          ),
+          mileage: 9500,
+          today: today,
+        ).map((d) => d.kind),
+        [MaintenanceKind.tyres],
+      );
+      // Far from any: nothing to say.
+      expect(saleJobsDue(_bike(), mileage: 2000, today: today), isEmpty);
+    });
+
+    test('says what is left and about what it costs', () {
+      final soon = saleJobsDue(
+        _bike(),
+        mileage: 9500,
+        today: today,
+      ).firstWhere((d) => d.kind == .service);
+      expect(
+        saleJobLine(soon),
+        'Revisão: faltam ${Formatters.mileage(500)}, cerca de ${_price(180)}',
+      );
+      final now = saleJobsDue(
+        _bike(),
+        mileage: 10000,
+        today: today,
+      ).firstWhere((d) => d.kind == .service);
+      expect(
+        saleJobLine(now, language: AppLanguage.english),
+        'Service: due now, about '
+        '${Formatters.price(180, language: AppLanguage.english)}',
       );
     });
   });
