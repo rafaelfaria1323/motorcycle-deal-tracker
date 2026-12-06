@@ -65,7 +65,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `/maintenance?bike=&owned=` and `/maintenance-guide?guide=&bike=&owned=`,
   "Vender esta mota" on each bike's card, N.198: `SellBikePage`,
   `/sell?owned=`, `sale_text.dart` (`salePrices`, `saleMonthLines` from
-  `sale_months`, the checklists, `saleAdText` always in Portuguese,
+  `sale_months`, the checklists, `saleAdText` always in Portuguese
+  with the latest of each logged job, N.210, `saleHistoryText` the whole
+  log to copy for a buyer, `saleJobsDue` the jobs of 100 € or more due
+  or in the last tenth, "Antes de anunciar",
   `upgradeFilters` applied to Ofertas; both pages find their bike with
   `OwnedBikeLookup`); the guides are
   linked from each bike's card and its jobs (each a

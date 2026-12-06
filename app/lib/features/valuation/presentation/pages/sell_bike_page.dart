@@ -149,6 +149,12 @@ class const _SaleView({
     final value = data.value;
     final prices = value == null ? null : salePrices(value, data.market);
     final months = data.months;
+    final jobs = saleJobsDue(
+      bike,
+      mileage: data.mileage,
+      today: DateTime.now(),
+    );
+    final history = saleHistoryText(bike);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
@@ -194,6 +200,23 @@ class const _SaleView({
           ],
         ),
         const SizedBox(height: 12),
+        // The jobs a buyer would take off the price, beside the price
+        // (N.210).
+        if (jobs.isNotEmpty) ...[
+          SectionCard(
+            title: strings.sellBeforeTitle,
+            children: [
+              Text(strings.sellBeforeIntro, style: muted),
+              const SizedBox(height: 8),
+              for (final due in jobs)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(saleJobLine(due, language: language)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         if (months != null) ...[
           SectionCard(
             title: strings.sellWhenTitle,
@@ -221,9 +244,23 @@ class const _SaleView({
           items: saleDocumentChecklist(language: language),
         ),
         const SizedBox(height: 12),
-        _AdText(
+        _CopyText(
+          title: strings.sellAdTitle,
+          note: strings.sellAdNote,
+          copyLabel: strings.sellAdCopy,
+          copied: strings.sellAdCopied,
           text: saleAdText(bike, mileage: data.mileage, asking: prices?.asking),
         ),
+        if (history != null) ...[
+          const SizedBox(height: 12),
+          _CopyText(
+            title: strings.sellHistoryTitle,
+            note: strings.sellHistoryNote,
+            copyLabel: strings.sellHistoryCopy,
+            copied: strings.sellHistoryCopied,
+            text: history,
+          ),
+        ],
         if (prices != null) ...[
           const SizedBox(height: 12),
           _Upgrade(bike: bike, value: prices.value),
@@ -268,14 +305,20 @@ class _ChecklistState extends State<_Checklist> {
   );
 }
 
-class const _AdText({required final String text}) extends StatelessWidget {
+/// A text to copy: the ad, or the service history for a buyer (N.210).
+class const _CopyText({
+  required final String title,
+  required final String note,
+  required final String copyLabel,
+  required final String copied,
+  required final String text,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
     final theme = Theme.of(context);
     return SectionCard(
-      title: strings.sellAdTitle,
-      footnote: strings.sellAdNote,
+      title: title,
+      footnote: note,
       children: [
         Container(
           width: double.infinity,
@@ -293,10 +336,10 @@ class const _AdText({required final String text}) extends StatelessWidget {
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
               await Clipboard.setData(ClipboardData(text: text));
-              showMessage(messenger, strings.sellAdCopied);
+              showMessage(messenger, copied);
             },
             icon: const Icon(Icons.copy_outlined),
-            label: Text(strings.sellAdCopy),
+            label: Text(copyLabel),
           ),
         ),
       ],

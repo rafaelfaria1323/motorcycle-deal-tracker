@@ -218,7 +218,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ "Avaliar um anúncio" is in Ofertas' top bar, a checked ad opens with its report ready to send, and a visitor who came by a shared ad is offered to check another (N.195).
 ➕ ✅ "Utilização" shows each feature's total uses, its accounts and the average per account (N.196).
 ➕ ✅ "Quão certas são as estimativas", for everyone: each month, how far the last asking prices of likely sales sat from our estimates, with the figure's limits (N.197).
-➕ ✅ "Vender a minha mota" from each owned bike: the price to ask and the least to accept, the best month to advertise, photo and paper checklists, the ad's text to paste and what the bike's value buys with a little more (N.198).
+➕ ✅ "Vender a minha mota" from each owned bike: the price to ask and the least to accept, the best month to advertise, photo and paper checklists, the ad's text to paste and what the bike's value buys with a little more (N.198); the ad lists the jobs logged, the whole service log is a text to send a buyer, and the costly jobs due soon are flagged before advertising (N.210).
 ➕ ✅ Questions, forms and confirmations open as bottom sheets with the buttons within the thumb's reach, not dialogs (N.199), all ending at one common height (N.200).
 ➕ ✅ An ad opened again shows at once while it refreshes, and Ofertas opens with the last list saved on the device, dated, when the database is slow or out of reach (N.201).
 ➕ ✅ Each maintenance guide says where to buy what it needs, the most trusted first: the brand's dealer, then Louis, Motea, Motocard (N.204) and SportsBikeShop, Motardinn last for price (N.202).

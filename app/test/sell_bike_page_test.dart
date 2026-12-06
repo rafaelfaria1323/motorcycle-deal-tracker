@@ -8,6 +8,7 @@ import 'package:motorcycle_deal_tracker/features/market/domain/entities/exit_pri
 import 'package:motorcycle_deal_tracker/features/market/domain/entities/market_behaviour.dart';
 import 'package:motorcycle_deal_tracker/features/market/domain/repositories/market_behaviour_repository.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/bike_value.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/maintenance_kind.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/owned_bike.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/ownership_settings.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/sale_month.dart';
@@ -31,6 +32,28 @@ class _Bikes implements OwnedBikesRepository {
       ),
       brand: 'Honda',
       model: 'CB650R',
+      // 900 km before the next service (N.210): the last one, two months
+      // ago at 400 km, keeps its date limit far off; tyres logged too.
+      odometer: (km: 9500, on: DateTime.now()),
+      services: [
+        (
+          id: 's0',
+          done: ServiceDraft(
+            job: .service,
+            doneOn: DateTime.now().subtract(const Duration(days: 60)),
+            km: 400,
+          ),
+        ),
+        (
+          id: 's1',
+          done: ServiceDraft(
+            job: .tyres,
+            doneOn: DateTime(2023, 5, 2),
+            km: 1200,
+            workshop: 'Moto Sul',
+          ),
+        ),
+      ],
     ),
   ];
 
@@ -137,6 +160,10 @@ void main() {
       await tester.scrollUntilVisible(floor, 200, scrollable: page);
       expect(floor, findsOneWidget);
 
+      final before = find.text('Antes de anunciar');
+      await tester.scrollUntilVisible(before, 200, scrollable: page);
+      expect(find.textContaining('Revisão: faltam'), findsOneWidget);
+
       final month = find.textContaining('O melhor mês para anunciar é maio');
       await tester.scrollUntilVisible(month, 200, scrollable: page);
       expect(month, findsOneWidget);
@@ -144,6 +171,11 @@ void main() {
       final ad = find.textContaining('Vendo a minha Honda CB650R de 2021');
       await tester.scrollUntilVisible(ad, 200, scrollable: page);
       expect(ad, findsOneWidget);
+
+      final history = find.textContaining('Histórico de manutenção: Honda');
+      await tester.scrollUntilVisible(history, 200, scrollable: page);
+      expect(history, findsOneWidget);
+      expect(find.text('Copiar o histórico'), findsOneWidget);
 
       final upgrade = find.text(
         'Ver motas de 2021 ou mais novas até ${Formatters.price(9000)}',

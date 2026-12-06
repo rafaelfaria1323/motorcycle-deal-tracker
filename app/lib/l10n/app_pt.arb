@@ -10028,7 +10028,7 @@
   "@sellAdTitle": {
     "description": "Sale page: ad text section"
   },
-  "sellAdNote": "Acrescente o estado, os extras e as revisões, e confirme os quilómetros. Não escreva o seu telefone: os sites mostram o contacto.",
+  "sellAdNote": "Acrescente o estado e os extras, e confirme os quilómetros e as revisões. Não escreva o seu telefone: os sites mostram o contacto.",
   "@sellAdNote": {
     "description": "Sale page: under the ad text"
   },
@@ -10084,6 +10084,100 @@
     "description": "The ad's price line",
     "placeholders": {
       "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellAdMaintenance": "Manutenção registada:",
+  "@sellAdMaintenance": {
+    "description": "The ad's maintenance heading (always Portuguese, N.210)"
+  },
+  "sellAdService": "{job}: {month}",
+  "@sellAdService": {
+    "description": "The ad: a logged job and its month (N.210)",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "sellAdServiceAt": "{job}: {month}, aos {km}",
+  "@sellAdServiceAt": {
+    "description": "The ad: a logged job, its month and km (N.210)",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "sellHistoryHeadline": "Histórico de manutenção: {bike} de {year}",
+  "@sellHistoryHeadline": {
+    "description": "The history to send a buyer, its title (always Portuguese, N.210)",
+    "placeholders": {
+      "bike": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "sellHistoryTitle": "Histórico para quem compra",
+  "@sellHistoryTitle": {
+    "description": "Sale page: the service history section (N.210)"
+  },
+  "sellHistoryNote": "Em português, do registo de manutenção: o dia, os km, o trabalho e a oficina, sem custos nem notas. Envie-o a quem perguntar ou junte-o ao anúncio.",
+  "@sellHistoryNote": {
+    "description": "Sale page: the service history's note (N.210)"
+  },
+  "sellHistoryCopy": "Copiar o histórico",
+  "@sellHistoryCopy": {
+    "description": "Sale page: copy the service history (N.210)"
+  },
+  "sellHistoryCopied": "Histórico copiado.",
+  "@sellHistoryCopied": {
+    "description": "Sale page: the service history was copied (N.210)"
+  },
+  "sellBeforeTitle": "Antes de anunciar",
+  "@sellBeforeTitle": {
+    "description": "Sale page: costly jobs due soon (N.210)"
+  },
+  "sellBeforeIntro": "Quem compra desconta no preço o que estiver para fazer. Faça-o antes de anunciar e registe-o, ou conte com isso ao negociar.",
+  "@sellBeforeIntro": {
+    "description": "Sale page: why the jobs due matter (N.210)"
+  },
+  "sellJobDueSoon": "{job}: {left}, cerca de {cost}",
+  "@sellJobDueSoon": {
+    "description": "Sale page: a costly job due soon (N.210)",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "sellJobDueNow": "{job}: na hora de fazer, cerca de {cost}",
+  "@sellJobDueNow": {
+    "description": "Sale page: a costly job due now (N.210)",
+    "placeholders": {
+      "job": {
+        "type": "String"
+      },
+      "cost": {
         "type": "String"
       }
     }

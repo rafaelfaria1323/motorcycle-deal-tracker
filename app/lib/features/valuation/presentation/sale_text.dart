@@ -9,6 +9,8 @@ import '../domain/entities/bike_value.dart';
 import '../domain/entities/owned_bike.dart';
 import '../domain/entities/sale_month.dart';
 import 'bike_value_text.dart';
+import 'maintenance_text.dart';
+import 'ownership_cost.dart' show roughPrice;
 
 /// A calendar month counts for the best month to sell only with this many
 /// ads put up in it (`sale_months`, N.198).
@@ -108,9 +110,9 @@ List<String> saleMonthLines(
 }
 
 /// The ad to paste (N.198), always in Portuguese, the sites' buyers'
-/// language: a title, then the bike, its E-Clutch, and the price. Only
-/// what the app knows; the seller adds the rest. Never a name or a phone
-/// number.
+/// language: a title, then the bike, its E-Clutch, the jobs logged (the
+/// latest of each, N.210) and the price. Only what the app knows; the
+/// seller adds the rest. Never a name, a phone number, a cost or a note.
 String saleAdText(OwnedBike bike, {int? mileage, double? asking}) {
   const language = AppLanguage.portuguese;
   final messages = language.messages;
@@ -119,6 +121,7 @@ String saleAdText(OwnedBike bike, {int? mileage, double? asking}) {
   final km = mileage == null
       ? null
       : Formatters.mileage(mileage, language: language);
+  final services = latestServices(bike.services);
   return [
     [messages.sellAdHeadline(bike: name, year: year), ?km].join(' · '),
     '',
@@ -126,9 +129,94 @@ String saleAdText(OwnedBike bike, {int? mileage, double? asking}) {
       messages.sellAdBody(bike: name, year: year)
     else
       messages.sellAdBodyMileage(bike: name, year: year, mileage: km),
+    if (services.isNotEmpty) ...[
+      '',
+      messages.sellAdMaintenance,
+      for (final done in services) '- ${_adServiceLine(done)}',
+      if (asking != null) '',
+    ],
     if (asking != null)
       messages.sellAdPrice(price: Formatters.price(asking, language: language)),
   ].join('\n');
+}
+
+/// The latest log of each job (N.210), in the jobs' order.
+List<ServiceDraft> latestServices(List<ServiceRecord> services) => [
+  for (final kind in MaintenanceKind.values) ?lastDone(services, kind),
+];
+
+String _monthYear(DateTime d) =>
+    '${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+/// "Revisão: 03/2026, aos 14 500 km" (the month is enough for an ad).
+String _adServiceLine(ServiceDraft done) {
+  const language = AppLanguage.portuguese;
+  final messages = language.messages;
+  final job = maintenanceKindName(done.job, language: language);
+  final month = _monthYear(done.doneOn);
+  return done.km == null
+      ? messages.sellAdService(job: job, month: month)
+      : messages.sellAdServiceAt(
+          job: job,
+          month: month,
+          km: Formatters.mileage(done.km, language: language),
+        );
+}
+
+/// The whole log to send a buyer (N.210), in Portuguese like the ad: a
+/// title, then each job, the latest first, with its day, km and workshop
+/// (no cost or note: the owner adds what they want). Null without a log.
+String? saleHistoryText(OwnedBike bike) {
+  if (bike.services.isEmpty) return null;
+  const language = AppLanguage.portuguese;
+  final done = [for (final (id: _, :done) in bike.services) done]
+    ..sort((a, b) {
+      final byDay = b.doneOn.compareTo(a.doneOn);
+      return byDay != 0 ? byDay : (b.km ?? -1).compareTo(a.km ?? -1);
+    });
+  return [
+    language.messages.sellHistoryHeadline(
+      bike: bike.name,
+      year: '${bike.purchase.year}',
+    ),
+    '',
+    for (final d in done)
+      [
+        Formatters.date(d.doneOn),
+        if (d.km case final km?) Formatters.mileage(km, language: language),
+        maintenanceKindName(d.job, language: language),
+        ?d.workshop,
+      ].join(' · '),
+  ].join('\n');
+}
+
+/// A job due soon counts for "Antes de anunciar" from this cost (N.210):
+/// a buyer takes it off the price; brake fluid alone doesn't move it.
+const saleJobMinCost = 100.0;
+
+/// "Antes de anunciar" (N.210): the costly jobs due, or in the last tenth
+/// of their interval, at [mileage] on [today]; the due ones first.
+List<MaintenanceDue> saleJobsDue(
+  OwnedBike bike, {
+  required int? mileage,
+  required DateTime today,
+}) => [
+  for (final due in bikeMaintenance(bike, mileage: mileage, today: today))
+    if (maintenanceSoon(due) && due.cost >= saleJobMinCost) due,
+];
+
+/// "Revisão: faltam 900 km, cerca de 180 €", or "...: na hora de fazer".
+String saleJobLine(MaintenanceDue due, {AppLanguage language = .portuguese}) {
+  final messages = language.messages;
+  final job = maintenanceName(due, language: language);
+  final cost = roughPrice(due.cost, language: language);
+  return maintenanceIsDue(due)
+      ? messages.sellJobDueNow(job: job, cost: cost)
+      : messages.sellJobDueSoon(
+          job: job,
+          left: maintenanceLeftText(due, language: language),
+          cost: cost,
+        );
 }
 
 /// "Trocar por outra": the bikes of the same year or newer priced from
