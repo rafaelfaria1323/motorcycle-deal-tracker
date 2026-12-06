@@ -47,6 +47,11 @@ class SupabaseAccountsRepository(final SupabaseClient _client)
   }
 
   @override
+  Future<void> deleteMyAccount() async {
+    await _client.rpc<Object?>('delete_my_account');
+  }
+
+  @override
   Future<InviteStatus> inviteStatus(String code) async {
     final status = await _client.rpc<Object?>(
       'invite_status',

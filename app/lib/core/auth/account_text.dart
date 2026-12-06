@@ -13,5 +13,7 @@ String authErrorText(
   'user_banned' || 'user_not_found' => language.messages.authAccountUnavailable,
   'over_request_rate_limit' ||
   'over_email_send_rate_limit' => language.messages.authRateLimited,
+  'only_admin' => language.messages.onlyAdminCannotDeleteAccount,
+  'delete_failed' => language.messages.deleteAccountFailed,
   _ => message,
 };

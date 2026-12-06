@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/di/injection.dart';
 import '../../app/theme/app_theme.dart';
+import '../widgets/confirm_delete.dart';
 import 'account_cubit.dart';
 import 'account_text.dart';
 import '../localization/localizations.dart';
@@ -42,7 +43,12 @@ class _AccountSheetState extends State<_AccountSheet> {
     return BlocConsumer<AccountCubit, AccountState>(
       listenWhen: (a, b) => !a.done && b.done,
       listener: (context, state) {
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        final deleted = context.strings.accountDeleted;
         Navigator.of(context).pop();
+        if (state.deleted) {
+          messenger?.showSnackBar(SnackBar(content: Text(deleted)));
+        }
       },
       builder: (context, state) {
         return Padding(
@@ -86,7 +92,34 @@ class _AccountSheetState extends State<_AccountSheet> {
         onPressed: s.busy ? null : cubit.signOut,
         child: Text(context.strings.signOut),
       ),
+      // Apart and quieter than signing out, in the error colour: it can't
+      // be undone, and a sheet asks first (N.209).
+      const SizedBox(height: 24),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
+          icon: const Icon(Icons.delete_forever_outlined),
+          label: Text(context.strings.deleteAccount),
+          onPressed: s.busy ? null : () => _confirmDeletion(context, cubit),
+        ),
+      ),
     ];
+  }
+
+  Future<void> _confirmDeletion(
+    BuildContext context,
+    AccountCubit cubit,
+  ) async {
+    final confirmed = await confirmDelete(
+      context,
+      title: context.strings.deleteAccountQuestion,
+      message: context.strings.deleteAccountWarning,
+      confirmLabel: context.strings.deleteAccount,
+    );
+    if (confirmed) await cubit.deleteAccount();
   }
 
   List<Widget> _signIn(

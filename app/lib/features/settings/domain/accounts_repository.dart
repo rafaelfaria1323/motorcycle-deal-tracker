@@ -79,6 +79,10 @@ abstract interface class AccountsRepository {
 
   Future<void> removeAccount(String userId);
 
+  /// Deletes the signed-in account and everything in it (N.209). The only
+  /// admin left is refused: the error's code is [onlyAdminCannotLeave].
+  Future<void> deleteMyAccount();
+
   Future<InviteStatus> inviteStatus(String code);
 
   /// Makes the account and signs in with it. An email that already has an
@@ -90,3 +94,6 @@ abstract interface class AccountsRepository {
 /// The error code of a redeem whose email already had an account: the
 /// invite is used up (N.153).
 const inviteUsedByExistingEmail = 'invite_used_email_exists';
+
+/// The database's code for the only admin left deleting their account.
+const onlyAdminCannotLeave = '22023';
