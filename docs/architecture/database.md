@@ -53,7 +53,7 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
 - Pure scoring functions take plain values (testable with literals).
 - Scoring speed: the description's signals are stored per listing
   (`text_signals` = `description_signals()`: accident, repair, scratches,
-  A2 version, single owner, not legalised; `text_extras` = `listing_extras()`), filled by
+  A2 version, single owner, not legalised, signs of a scam (N.211, scored for private sellers only); `text_extras` = `listing_extras()`), filled by
   the trigger `listings_text_signals` only when the variant or description
   changes, or the model of an ad whose text speaks of a limit (N.158: the
   A2 signals are dropped for a model of 35 kW or less, `model_below_a2`,
