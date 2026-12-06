@@ -138,7 +138,11 @@ void configureDependencies(SharedPreferences preferences) {
       dispose: (cubit) => cubit.close(),
     )
     ..registerFactory(
-      () => AccountCubit(getIt<SupabaseClient>(), getIt<PushRepository>()),
+      () => AccountCubit(
+        getIt<SupabaseClient>(),
+        getIt<PushRepository>(),
+        getIt<AccountsRepository>(),
+      ),
     )
     ..registerLazySingleton(
       () => SessionCubit.of(getIt<SupabaseClient>()),

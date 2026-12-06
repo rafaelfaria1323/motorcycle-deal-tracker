@@ -192,6 +192,70 @@ begin
               where slug = 'testbrand-only-b');
 end $$;
 
+-- Anyone can delete their own account (N.209), as the app's role: Auth
+-- deletes it, and the models only they followed stop being collected.
+-- Anonymous visitors have none to delete, and the only admin left can't.
+insert into auth.users (id, email, created_at, is_anonymous) values
+  ('00000000-0000-0000-0000-0000000000e1', 'leaving@example.com', now(), false);
+insert into public.motorcycles (brand, model, slug, min_year, is_active)
+values ('Testbrand', 'Only E', 'testbrand-only-e', 2023, true);
+insert into public.user_models (user_id, motorcycle_id, min_year)
+select '00000000-0000-0000-0000-0000000000e1', id, 2023
+from public.motorcycles where slug = 'testbrand-only-e';
+insert into public.workflow_starts (workflow, started_by)
+values ('collect.yml', '00000000-0000-0000-0000-0000000000e1');
+truncate extensions.http_calls;
+set local role authenticated;
+set local test.uid = '00000000-0000-0000-0000-0000000000f1';
+set local test.jwt = '{"is_anonymous": true}';
+do $$
+begin
+  perform public.delete_my_account();
+  assert false, 'an anonymous visitor deleted an account';
+exception when sqlstate '42501' then null;
+end $$;
+set local test.uid = '00000000-0000-0000-0000-0000000000a1';
+set local test.jwt = '{"is_anonymous": false}';
+do $$
+begin
+  perform public.delete_my_account();
+  assert false, 'the only admin deleted their account';
+exception when sqlstate '22023' then null;
+end $$;
+set local test.uid = '00000000-0000-0000-0000-0000000000e1';
+do $$
+begin
+  perform public.delete_my_account();
+end $$;
+reset role;
+do $$
+begin
+  assert (select array_agg(method || ' ' || uri) from extensions.http_calls)
+         = array['DELETE https://abc.supabase.co/auth/v1/admin/users/00000000-0000-0000-0000-0000000000e1'];
+  assert not exists (select 1 from public.user_models
+                     where user_id = '00000000-0000-0000-0000-0000000000e1');
+  assert not (select is_active from public.motorcycles
+              where slug = 'testbrand-only-e');
+  assert not exists (select 1 from public.workflow_starts
+                     where started_by = '00000000-0000-0000-0000-0000000000e1');
+end $$;
+
+-- With a second admin, an admin may leave too.
+insert into public.app_admins (user_id) values ('00000000-0000-0000-0000-0000000000b1');
+truncate extensions.http_calls;
+set local role authenticated;
+set local test.uid = '00000000-0000-0000-0000-0000000000a1';
+do $$
+begin
+  perform public.delete_my_account();
+end $$;
+reset role;
+do $$
+begin
+  assert (select uri from extensions.http_calls)
+         = 'https://abc.supabase.co/auth/v1/admin/users/00000000-0000-0000-0000-0000000000a1';
+end $$;
+
 -- Every real account's alerts wait for its devices, admin or not.
 reset test.uid;
 reset test.jwt;

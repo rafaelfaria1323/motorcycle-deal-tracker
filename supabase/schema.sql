@@ -1676,6 +1676,31 @@ CREATE FUNCTION public.dealer_score(p_bikes bigint, p_problems numeric, p_prior_
 $$;
 
 --
+-- Name: delete_my_account(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delete_my_account() RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_user uuid := auth.uid();
+begin
+  perform public.require_account();
+  -- One deletion at a time, so two admins can't both leave at once.
+  perform 1 from public.app_admins for update;
+  if public.is_admin() and not exists (
+       select 1 from public.app_admins a
+       join auth.users u on u.id = a.user_id
+       where a.user_id <> v_user) then
+    raise exception 'The only admin cannot delete their account'
+      using errcode = '22023';
+  end if;
+  perform public.erase_account(v_user);
+end;
+$$;
+
+--
 -- Name: description_signals(text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1995,6 +2020,38 @@ begin
   new.standvirtual_search := coalesce(nullif(btrim(new.standvirtual_search), ''),
     public.catalog_search_url('standvirtual', new.brand, new.model));
   return new;
+end;
+$$;
+
+--
+-- Name: erase_account(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.erase_account(p_user uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_status  integer;
+  v_models  uuid[];
+  v_model   uuid;
+begin
+  select coalesce(array_agg(m.motorcycle_id), '{}') into v_models
+  from public.user_models m where m.user_id = p_user and m.tracked;
+
+  select r.status into v_status
+  from public.auth_admin_request('DELETE', '/admin/users/' || p_user) r;
+  if v_status not between 200 and 299 and v_status <> 404 then
+    raise exception 'Supabase Auth answered %', v_status using errcode = '58000';
+  end if;
+
+  -- Auth deletes the user in its own transaction; drop what is ours now
+  -- too, so the collection follows at once.
+  delete from public.user_models where user_id = p_user;
+  update public.workflow_starts set started_by = null where started_by = p_user;
+  foreach v_model in array v_models loop
+    perform public.refresh_collected_model(v_model);
+  end loop;
 end;
 $$;
 
@@ -6334,10 +6391,6 @@ CREATE FUNCTION public.remove_account(p_user uuid) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
-declare
-  v_status  integer;
-  v_models  uuid[];
-  v_model   uuid;
 begin
   perform public.require_admin();
   if p_user = auth.uid() then
@@ -6347,22 +6400,7 @@ begin
                  where u.id = p_user and not coalesce(u.is_anonymous, false)) then
     raise exception 'Unknown account %', p_user using errcode = 'P0002';
   end if;
-
-  select coalesce(array_agg(m.motorcycle_id), '{}') into v_models
-  from public.user_models m where m.user_id = p_user and m.tracked;
-
-  select r.status into v_status
-  from public.auth_admin_request('DELETE', '/admin/users/' || p_user) r;
-  if v_status not between 200 and 299 and v_status <> 404 then
-    raise exception 'Supabase Auth answered %', v_status using errcode = '58000';
-  end if;
-
-  -- Auth deletes the user in its own transaction; drop what is ours now
-  -- too, so the collection follows at once.
-  delete from public.user_models where user_id = p_user;
-  foreach v_model in array v_models loop
-    perform public.refresh_collected_model(v_model);
-  end loop;
+  perform public.erase_account(p_user);
 end;
 $$;
 
@@ -12138,6 +12176,14 @@ REVOKE ALL ON FUNCTION public.dealer_score(p_bikes bigint, p_problems numeric, p
 GRANT ALL ON FUNCTION public.dealer_score(p_bikes bigint, p_problems numeric, p_prior_rate numeric, p_min_bikes integer) TO service_role;
 
 --
+-- Name: FUNCTION delete_my_account(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.delete_my_account() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.delete_my_account() TO service_role;
+GRANT ALL ON FUNCTION public.delete_my_account() TO authenticated;
+
+--
 -- Name: FUNCTION description_signals(p_variant text, p_description text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12257,6 +12303,13 @@ GRANT ALL ON FUNCTION public.engine_range_from_name(p_model text) TO service_rol
 
 REVOKE ALL ON FUNCTION public.ensure_model_searches() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.ensure_model_searches() TO service_role;
+
+--
+-- Name: FUNCTION erase_account(p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.erase_account(p_user uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.erase_account(p_user uuid) TO service_role;
 
 --
 -- Name: FUNCTION exit_kind(l public.listings); Type: ACL; Schema: public; Owner: -

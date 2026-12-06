@@ -245,6 +245,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `store_service_access`; never writes `auth.users`), then signs in.
   Admins also list accounts (`admin_accounts`), make or unmake admins
   (`set_admin`, never themselves) and remove accounts (`remove_account`),
+  and anyone signed in deletes their own from the account sheet
+  ("Eliminar a conta", after a confirming sheet: `delete_my_account`,
+  refused for the only admin left; then a fresh anonymous session, N.209),
   and start `collect.yml` now from Mais › Administração
   (`start_workflow`: GitHub's dispatch API through `http` with the Vault
   token, at most once per 15 minutes, `workflow_starts`, recorded before the

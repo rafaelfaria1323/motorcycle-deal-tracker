@@ -78,7 +78,8 @@ offers plans to anyone. Every step below assumes that permission exists.
 - **Terms of use and a privacy policy** (GDPR). The policy has to cover
   the accounts' emails, home places, notes and devices, and name the
   processors: Supabase, Cloudflare, GitHub and Google Firebase.
-- **Account deletion** by the person (today only admins remove accounts).
+- **Account deletion** by the person ✅ (N.209: "Eliminar a conta" in the
+  account sheet).
 - **Livro de Reclamações Eletrónico** (Decreto-Lei 74/2017): a link on the
   site.
 - **Dispute resolution.** Consumers must be told which out-of-court body

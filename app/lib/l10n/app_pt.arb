@@ -58,6 +58,30 @@
   "@signOut": {
     "description": "Interface text in account_sheet, _signedIn."
   },
+  "deleteAccount": "Eliminar a conta",
+  "@deleteAccount": {
+    "description": "Interface text in account_sheet, delete account (N.209)."
+  },
+  "deleteAccountQuestion": "Eliminar a sua conta?",
+  "@deleteAccountQuestion": {
+    "description": "Interface text in account_sheet, delete account (N.209)."
+  },
+  "deleteAccountWarning": "As suas pesquisas, alertas, favoritos, motas e notificações são apagados de vez, em todos os dispositivos. Não é possível desfazer.",
+  "@deleteAccountWarning": {
+    "description": "Interface text in account_sheet, delete account (N.209)."
+  },
+  "accountDeleted": "A sua conta foi eliminada.",
+  "@accountDeleted": {
+    "description": "Interface text in account_sheet, delete account (N.209)."
+  },
+  "onlyAdminCannotDeleteAccount": "É o único administrador: dê acesso de administrador a outra conta antes de eliminar a sua.",
+  "@onlyAdminCannotDeleteAccount": {
+    "description": "Interface text in account_sheet, delete account (N.209)."
+  },
+  "deleteAccountFailed": "Não foi possível eliminar a conta. Verifique a ligação e tente novamente.",
+  "@deleteAccountFailed": {
+    "description": "Interface text in account_sheet, delete account (N.209)."
+  },
   "signIn": "Iniciar sessão",
   "@signIn": {
     "description": "Interface text in account_sheet, _signIn."

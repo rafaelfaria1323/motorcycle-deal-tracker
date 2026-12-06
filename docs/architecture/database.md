@@ -29,6 +29,14 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   (`20261024170000_tighten_api_grants.sql`, `api_grants_test.sql`). A new
   table the app writes needs its own `grant` (RLS still limits the rows);
   everything else goes through security definer functions.
+- Deleting an account (N.209): `remove_account` (an admin, never their
+  own) and `delete_my_account` (the signed-in account, refused for
+  anonymous sessions and for the only admin left, one at a time by a lock
+  on `app_admins`) both call `erase_account`, revoked from the API roles:
+  Auth's admin API deletes the user (a 404 counts as gone; every public
+  table's `user_id` cascades, `invites.used_by` is set null), then its
+  `user_models` go, `workflow_starts.started_by` is set null and the
+  models only it followed stop being collected (`refresh_collected_model`).
 - Limits on what one account can write (N.153, from the Claude Security
   scan): at most 50 saved searches and 300 favourites (triggers
   `saved_searches_limit`, `listing_favourites_limit`, errcode 54000; a
