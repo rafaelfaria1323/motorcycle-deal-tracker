@@ -9,7 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class _Accounts implements AccountsRepository {
   _Accounts(this.failure);
 
-  final Object failure;
+  final Exception failure;
   int deletions = 0;
 
   @override
