@@ -32,9 +32,18 @@ class _Bikes implements OwnedBikesRepository {
       ),
       brand: 'Honda',
       model: 'CB650R',
-      // 500 km before the service (N.210), with a job logged.
+      // 900 km before the next service (N.210): the last one, two months
+      // ago at 400 km, keeps its date limit far off; tyres logged too.
       odometer: (km: 9500, on: DateTime.now()),
       services: [
+        (
+          id: 's0',
+          done: ServiceDraft(
+            job: .service,
+            doneOn: DateTime.now().subtract(const Duration(days: 60)),
+            km: 400,
+          ),
+        ),
         (
           id: 's1',
           done: ServiceDraft(
