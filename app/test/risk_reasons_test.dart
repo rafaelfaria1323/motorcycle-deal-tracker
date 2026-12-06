@@ -49,10 +49,27 @@ void main() {
     );
   });
 
-  test('an implausible mileage reads as a negative', () {
+  test('signs of a scam read as negatives that say what to do (N.211)', () {
     final lines = ScoreExplainer.explain(
-      listingWith(['suspicious_mileage']),
+      listingWith([
+        'asks_payment_first',
+        'seller_away_shipping',
+        'contact_off_site',
+      ]),
     )!.lines;
+
+    expect(lines, hasLength(3));
+    expect(lines.map((l) => l.tone).toSet(), {ExplanationTone.negative});
+    expect(
+      lines.first.text,
+      'O anúncio pede sinal ou pagamento antes de ver a mota: não pague nada '
+      'antes de a ver',
+    );
+  });
+
+  test('an implausible mileage reads as a negative', () {
+    final lines = ScoreExplainer.explain(listingWith(['suspicious_mileage']))!
+        .lines;
 
     expect(lines, hasLength(1));
     expect(lines.single.tone, ExplanationTone.negative);
@@ -73,9 +90,7 @@ void main() {
   });
 
   test('photos reused from another ad read as a negative', () {
-    final lines = ScoreExplainer.explain(
-      listingWith(['photos_reused']),
-    )!.lines;
+    final lines = ScoreExplainer.explain(listingWith(['photos_reused']))!.lines;
 
     expect(lines, hasLength(1));
     expect(lines.single.tone, ExplanationTone.negative);
@@ -83,9 +98,9 @@ void main() {
   });
 
   test('stock photos only read as a negative', () {
-    final line = ScoreExplainer.explain(
-      listingWith(['stock_photos']),
-    )!.lines.single;
+    final line = ScoreExplainer.explain(listingWith(['stock_photos']))!
+        .lines
+        .single;
 
     expect(line.tone, ExplanationTone.negative);
     expect(line.text, startsWith('Nenhuma foto mostra esta mota'));
@@ -116,9 +131,7 @@ void main() {
         'de ${Formatters.mileage(31000)} para ${Formatters.mileage(13000)}',
       ),
     );
-    final year = lines.singleWhere(
-      (l) => l.text.contains('de 2020 para 2021'),
-    );
+    final year = lines.singleWhere((l) => l.text.contains('de 2020 para 2021'));
 
     expect(mileage.tone, ExplanationTone.negative);
     expect(year.tone, ExplanationTone.negative);

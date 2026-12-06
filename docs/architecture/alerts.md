@@ -144,10 +144,13 @@ a saved search for the same model, a year either side, up to 10 % dearer
 and 30 % (at least 3 000) more km, through Ofertas' save flow
 (`saveSearchWithName`, `save_search_dialog.dart`). A favourite also holds the viewing checklist's marks
 (`checklist jsonb`, `{"tyres": {"mark": "ok"|"issue", "note": ...}}`); the
-items live in the app (`viewing_checklist.dart`), keys never change: 12
-for every bike plus "Nesta mota" (`bikeChecklistItems`, N.64, from the
+items live in the app (`viewing_checklist.dart`), keys never change: 15
+for every bike (the last three, "Antes de pagar", N.211: nothing paid
+before seeing, the seller's ID against the papers, paying at the
+registration) plus "Nesta mota" (`bikeChecklistItems`, N.64, from the
 model's figures and the ad's risk reasons: valve check from 80 % of the
 interval, tyre sizes, a sports bike's fairings, A2 papers, import papers,
+signs of a scam first when the ad shows any (`scam_signs`, N.211),
 odometer, each EU recall that applies, N.86); Favoritos embeds the
 model's `maintenanceColumns` and the listing's `recalls` for them.
 Without a connection (N.66) a checklist save that fails for any reason

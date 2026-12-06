@@ -2,6 +2,7 @@ import '../domain/entities/favourite.dart';
 import '../../../core/formatting/formatters.dart';
 import '../../../core/localization/localizations.dart';
 import '../../listings/domain/entities/listing.dart';
+import '../../listings/presentation/listing_card_text.dart' show scamReasons;
 import '../../listings/presentation/recall_text.dart';
 import '../../valuation/presentation/ownership_cost.dart';
 
@@ -116,6 +117,27 @@ List<ChecklistSection> _generalChecklist(AppLanguage language) =>
             ),
           ]),
         ),
+        // Last, as at the viewing (N.211): the moment scams take the money.
+        ChecklistSection(
+          language.messages.beforePaying,
+          List<ChecklistItem>.unmodifiable([
+            ChecklistItem(
+              'pay_after_seeing',
+              language.messages.checklistPayAfterSeeing,
+              language.messages.checklistPayAfterSeeingHint,
+            ),
+            ChecklistItem(
+              'seller_id',
+              language.messages.checklistSellerId,
+              language.messages.checklistSellerIdHint,
+            ),
+            ChecklistItem(
+              'pay_at_registration',
+              language.messages.checklistPayAtRegistration,
+              language.messages.checklistPayAtRegistrationHint,
+            ),
+          ]),
+        ),
       ]),
     );
 
@@ -153,7 +175,8 @@ const _mileageReasons = {
 const valveCheckShare = 0.8;
 
 /// The points of this bike alone (N.64), from its model's figures and what
-/// its ad says, never from a list typed per model: the valve check when the
+/// its ad says, never from a list typed per model: signs of a scam first
+/// (N.211), the valve check when the
 /// mileage reaches the model's interval, the model's tyre sizes, a sports
 /// bike's fairings, the A2 version's papers, an import's papers and a
 /// mileage in doubt, and each EU recall that can cover its year (N.86,
@@ -169,6 +192,12 @@ List<ChecklistItem> bikeChecklistItems(
   final mileage = listing.mileage;
   String km(int value) => Formatters.mileage(value, language: language);
   return [
+    if (reasons.any(scamReasons.contains))
+      ChecklistItem(
+        'scam_signs',
+        m.checklistScamSigns,
+        m.checklistScamSignsHint,
+      ),
     if ((valveKm, mileage) case (final every?, final now?)
         when now >= every * valveCheckShare)
       ChecklistItem(

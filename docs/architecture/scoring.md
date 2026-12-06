@@ -234,7 +234,16 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   Portugal (`legalisation_status`: "por legalizar", "proceder à
   legalização", or a foreign registration not said to be legalised;
   `not_legalised` 15, `not_legalised_outside_eu` 20 for the UK,
-  Switzerland or Norway; either replaces `imported`); reassuring: first owner
+  Switzerland or Norway; either replaces `imported`), signs of a scam in
+  a private seller's text (N.211, `scam_signals`, in `text_signals` for
+  every ad but points for private sellers only, since a dealer's deposit
+  or delivery is their trade: `asks_payment_first` 15, a deposit, "sinal",
+  payment in advance, Western Union, MoneyGram or PayPal, not "sinais de
+  uso"; `seller_away_shipping` 15, a seller abroad now or a bike sent by
+  courier, not "vendo por ir trabalhar no estrangeiro" nor "importada de
+  França"; `contact_off_site` 10, contact only by e-mail, WhatsApp or
+  Telegram, or an e-mail address; denials such as "não peço sinal" don't
+  count; one "Possível burla" chip on the card); reassuring: first owner
   (the field, or `single_owner_in_text` when it is empty: "primeiro /
   único dono", "1ª mão", "first owner"; denials don't count), service
   book, factory warranty (negative points, floor 0).

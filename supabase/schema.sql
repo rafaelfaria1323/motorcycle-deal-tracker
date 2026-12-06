@@ -1716,7 +1716,7 @@ CREATE FUNCTION public.description_signals(p_variant text, p_description text) R
     case when public.single_owner_in_text(p_variant, p_description)
       then 'single_owner_in_text' end,
     public.legalisation_status(p_variant, p_description)
-  ], null)
+  ], null) || public.scam_signals(p_description)
 $$;
 
 --
@@ -6754,6 +6754,7 @@ CREATE FUNCTION public.risk_from_signals(p_price numeric, p_market_price numeric
     LANGUAGE sql STABLE
     SET search_path TO ''
     AS $$
+
   -- Measured against the value of the bike with its damage
   -- (damage_allowance): a damaged bike priced like one isn't suspicious.
   with pct as (
@@ -6852,6 +6853,14 @@ CREATE FUNCTION public.risk_from_signals(p_price numeric, p_market_price numeric
     union all
     select 'year_raised', 10
     where 'year_raised' = any(p_text_signals)
+    union all
+    -- Signs of a scam in a private seller's text (N.211, scam_signals):
+    -- money before the viewing, a seller away who ships the bike, contact
+    -- moved off the site. Dealers' deposits and deliveries are their trade.
+    select v, case v when 'contact_off_site' then 10 else 15 end
+    from unnest(p_text_signals) v
+    where p_private_seller
+      and v in ('asks_payment_first', 'seller_away_shipping', 'contact_off_site')
     union all
     -- The ad's field, or the text when the field is empty.
     select 'first_owner', -5
@@ -6958,6 +6967,59 @@ begin
   return new;
 end;
 $$;
+
+--
+-- Name: scam_signals(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.scam_signals(p_description text) RETURNS text[]
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  with t as (
+    select regexp_replace(
+             lower(coalesce(p_description, '')),
+             -- Denials, up to three words before what they deny.
+             '(\mn[ãa]o\M|\msem\M|\mnunca\M|\mnem\M|nada\s+de|\mjamais\M)\s+'
+             '([^\s.,!?;]+\s+){0,3}?'
+             '(sinal|pagamentos?|adiantamentos?|transfer\w*|envi\w*|transportador\w*'
+             '|portes|entreg\w*|e-?mails?|whats\s*app|telegram)',
+             ' ', 'g') as d
+  )
+  select array_remove(array[
+    case when d ~ ('(\mpag\w*|\mdeix\w*|\mmediante|\mexij\w*|\mexig\w*|\mpe[çc]o\M|\mpede\M'
+                   '|\menvi\w*|\mtransfer\w*|\madiant\w*|\mreserv\w*)\s+([^\s.,!?;]+\s+){0,2}?sinal\M')
+           or d ~ '\msinal\s+(de\s+)?\d'
+           or d ~ '\d\s*(€|eur\w*)?\s+de\s+sinal\M'
+           or d ~ '\mpagamento\s+([^\s.,!?;]+\s+)?(antecipad|adiantad|pr[eé]vi)'
+           or d ~ '\m(antecipad|adiantad)\w*\s+(\w+\s+)?(pagamento|transfer)'
+           or d ~ '\madiantamento\M'
+           or d ~ '(western\s*union|money\s*gram|\mpay\s*pal\M)'
+      then 'asks_payment_first' end,
+    case when d ~ ('(\mestou|encontro-me|me\s+encontro|\mresido|\mvivo|\mmoro|\mausente)\s+([^\s.,!?;]+\s+){0,3}?'
+                   '(no\s+estrangeiro|fora\s+do\s+pa[ií]s|fora\s+de\s+portugal'
+                   '|em\s+(fran[çc]a|su[ií][çc]a|alemanha|inglaterra|reino\s+unido'
+                   '|luxemburgo|b[ée]lgica|holanda|irlanda|angola|mo[çc]ambique)\M)')
+           or d ~ '\mtransportadora'
+           or d ~ ('\m(envi|entreg|mand)\w*\s+([^\s.,!?;]+\s+){0,3}?(por|com|via|atrav[eé]s\s+d[aeo])\s+'
+                   '(\w+\s+)?(transport\w*|correio|ctt|dhl|ups|fedex|seur|gls)\M')
+           or d ~ '\mportes\s+(de\s+envio|de\s+transporte|a\s+cargo|inclu[ií]dos|pagos)'
+      then 'seller_away_shipping' end,
+    case when d ~ ('(\ms[oó]\M|\mapenas|\msomente|\municamente|\mexclusivamente)\s+'
+                   '([^\s.,!?;]+\s+){0,2}?(e-?mail|whats\s*app|telegram)\M')
+           or d ~ ('\m(contact|fal|respond)\w*\s+([^\s.,!?;]+\s+){0,2}?(por|via|pelo|para\s+o)\s+'
+                   '(e-?mail|telegram)\M')
+           or d ~ '[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}'
+      then 'contact_off_site' end
+  ], null)
+  from t
+$$;
+
+--
+-- Name: FUNCTION scam_signals(p_description text); Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON FUNCTION public.scam_signals(p_description text) IS 'Signs of a scam in an ad''s text: money before the viewing, a seller away who ships, contact off the site (N.211).';
 
 --
 -- Name: score_check_bands(integer, integer, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
@@ -13470,6 +13532,13 @@ GRANT ALL ON FUNCTION public.save_push_subscription(p_endpoint text, p_p256dh te
 
 REVOKE ALL ON FUNCTION public.saved_search_single_model() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.saved_search_single_model() TO service_role;
+
+--
+-- Name: FUNCTION scam_signals(p_description text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.scam_signals(p_description text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.scam_signals(p_description text) TO service_role;
 
 --
 -- Name: FUNCTION score_check_bands(p_days integer, p_horizon integer, p_since timestamp with time zone); Type: ACL; Schema: public; Owner: -
