@@ -125,9 +125,18 @@ String? yearAndMileageText(
   return parts.isEmpty ? null : parts.join(' · ');
 }
 
+/// The risk reasons that are signs of a scam (N.211, `scam_signals`).
+const scamReasons = [
+  'asks_payment_first',
+  'seller_away_shipping',
+  'contact_off_site',
+];
+
 /// The risk reasons serious enough to warn of on the card, strongest
-/// first; the rest stay in the ad's Avaliação.
+/// first (a scam's: the money is at stake); the rest stay in the ad's
+/// Avaliação.
 const _cardWarningCodes = [
+  ...scamReasons,
   'not_legalised_outside_eu',
   'not_legalised',
   'possible_accident',
@@ -156,6 +165,9 @@ List<String> cardWarnings(
     for (final code in _cardWarningCodes)
       if (present.contains(code))
         switch (code) {
+          'asks_payment_first' ||
+          'seller_away_shipping' ||
+          'contact_off_site' => messages.cardWarningScam,
           'not_legalised' ||
           'not_legalised_outside_eu' => messages.cardWarningNotLegalised,
           'possible_accident' => messages.cardWarningAccident,

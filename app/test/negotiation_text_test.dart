@@ -114,6 +114,9 @@ void main() {
       expect(isVisitBlocker('recall:SR/1/26'), isTrue);
       expect(isVisitBlocker('documents'), isTrue);
       expect(isVisitBlocker('tyres'), isFalse);
+      // Paying before seeing, an ID that doesn't match: no price fixes it.
+      expect(isVisitBlocker('seller_id'), isTrue);
+      expect(isVisitBlocker('scam_signs'), isTrue);
     });
 
     test('repair prices follow the engine size', () {

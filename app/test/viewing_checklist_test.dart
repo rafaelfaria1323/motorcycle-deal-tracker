@@ -40,7 +40,7 @@ void main() {
   test('every item has its own key, a title and a hint', () {
     final keys = viewingChecklistItems().map((i) => i.key).toList();
     expect(keys.toSet(), hasLength(keys.length));
-    expect(keys, hasLength(12));
+    expect(keys, hasLength(15));
     for (final item in viewingChecklistItems()) {
       expect(item.key, matches(RegExp(r'^[a-z_]+$')));
       expect(item.title, isNotEmpty);
@@ -50,26 +50,26 @@ void main() {
 
   group('checklistSummaryText', () {
     test('nothing seen yet says how many points there are', () {
-      expect(checklistSummaryText({}), '12 pontos para ver na visita');
+      expect(checklistSummaryText({}), '15 pontos para ver na visita');
       // A note alone is not a mark.
       expect(
         checklistSummaryText({'tyres': const ChecklistEntry(note: 'x')}),
-        '12 pontos para ver na visita',
+        '15 pontos para ver na visita',
       );
     });
 
     test('counts what was seen and the problems', () {
       expect(
         checklistSummaryText({'tyres': _ok, 'chain': _ok}),
-        '2 de 12 vistos',
+        '2 de 15 vistos',
       );
       expect(
         checklistSummaryText({'tyres': _issue, 'chain': _ok, 'keys': _ok}),
-        '3 de 12 vistos · 1 problema',
+        '3 de 15 vistos · 1 problema',
       );
       expect(
         checklistSummaryText({'tyres': _issue, 'chain': _issue}),
-        '2 de 12 vistos · 2 problemas',
+        '2 de 15 vistos · 2 problemas',
       );
     });
 
@@ -85,7 +85,7 @@ void main() {
     test('items no longer on the list are ignored', () {
       expect(
         checklistSummaryText({'old_item': _issue, 'keys': _ok}),
-        '1 de 12 vistos',
+        '1 de 15 vistos',
       );
     });
   });
@@ -105,7 +105,7 @@ void main() {
 
     test('a plain bike without figures adds nothing', () {
       expect(keys(_bike(mileage: 50000)), isEmpty);
-      expect(viewingChecklist(listing: _bike()), hasLength(3));
+      expect(viewingChecklist(listing: _bike()), hasLength(4));
     });
 
     test('the valve check only near or past the interval', () {
@@ -139,6 +139,21 @@ void main() {
       expect(keys(_bike(riskReasons: ['not_legalised'])), ['import_papers']);
       expect(keys(_bike(riskReasons: ['mileage_lowered'])), ['odometer']);
       expect(keys(_bike(riskReasons: ['no_service_book'])), isEmpty);
+    });
+
+    test('signs of a scam come first, and paying is its own section', () {
+      expect(keys(_bike(riskReasons: ['contact_off_site'])), ['scam_signs']);
+      expect(keys(_bike(riskReasons: ['asks_payment_first', 'imported'])), [
+        'scam_signs',
+        'import_papers',
+      ]);
+      final before = viewingChecklist(listing: _bike()).last;
+      expect(before.title, 'Antes de pagar');
+      expect(before.items.map((i) => i.key), [
+        'pay_after_seeing',
+        'seller_id',
+        'pay_at_registration',
+      ]);
     });
 
     test('a recall that may cover the bike asks whether it was done', () {
@@ -177,19 +192,19 @@ void main() {
         'odometer',
       ]);
       final sections = viewingChecklist(listing: bike);
-      expect(sections, hasLength(4));
+      expect(sections, hasLength(5));
       expect(sections.last.title, 'Nesta mota');
       for (final item in bikeChecklistItems(bike)) {
         expect(item.hint, endsWith('.'));
       }
       expect(
         checklistSummaryText({}, listing: bike),
-        '18 pontos para ver na visita',
+        '21 pontos para ver na visita',
       );
       // A mark on a point the bike no longer has is ignored.
       expect(
         checklistSummaryText({'fairings': _ok}, listing: _bike()),
-        '12 pontos para ver na visita',
+        '15 pontos para ver na visita',
       );
       expect(
         checklistIssuesText({'odometer': _issue}, listing: bike),

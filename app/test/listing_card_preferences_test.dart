@@ -839,6 +839,21 @@ void main() {
       cardWarnings(const ['stock_photos'], language: AppLanguage.english),
       ['Stock photos only'],
     );
+    // Signs of a scam come first, as one warning (N.211).
+    expect(
+      cardWarnings(const [
+        'needs_repair',
+        'contact_off_site',
+        'asks_payment_first',
+      ]),
+      ['Possível burla', 'Precisa de reparação'],
+    );
+    expect(
+      cardWarnings(const [
+        'seller_away_shipping',
+      ], language: AppLanguage.english),
+      ['Possible scam'],
+    );
     expect(cardWarnings(const ['year_raised', 'mileage_lowered']), [
       'Km baixados',
       'Ano alterado',

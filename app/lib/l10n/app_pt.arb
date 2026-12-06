@@ -3500,6 +3500,18 @@
       }
     }
   },
+  "riskAsksPaymentFirst": "O anúncio pede sinal ou pagamento antes de ver a mota: não pague nada antes de a ver",
+  "@riskAsksPaymentFirst": {
+    "description": "Risk line (N.211): the text asks for money before the viewing."
+  },
+  "riskSellerAwayShipping": "Quem vende diz estar fora ou enviar a mota por transportadora: veja-a em pessoa antes de pagar",
+  "@riskSellerAwayShipping": {
+    "description": "Risk line (N.211): the seller is abroad or ships the bike."
+  },
+  "riskContactOffSite": "O contacto é só por e-mail, WhatsApp ou Telegram: desconfie de links de pagamento ou de envio",
+  "@riskContactOffSite": {
+    "description": "Risk line (N.211): contact moved off the site."
+  },
   "a2Version35KWFullPowerRequiresRemoving": "Versão A2 (35 kW): para ter a potência toda é preciso tirar a limitação e atualizar os documentos",
   "@a2Version35KWFullPowerRequiresRemoving": {
     "description": "Interface text in score_explanation, _riskLines."
@@ -3978,6 +3990,34 @@
   "gearsEngageCleanlyClutchDoesNotSlipAnd": "As mudanças entram sem falhas, a embraiagem não patina e a direção não tem folgas nem puxa para um lado.",
   "@gearsEngageCleanlyClutchDoesNotSlipAnd": {
     "description": "Interface text in viewing_checklist, viewingChecklist."
+  },
+  "beforePaying": "Antes de pagar",
+  "@beforePaying": {
+    "description": "Viewing checklist section (N.211): what to check before any payment."
+  },
+  "checklistPayAfterSeeing": "Nada pago antes de ver",
+  "@checklistPayAfterSeeing": {
+    "description": "Viewing checklist item (N.211)."
+  },
+  "checklistPayAfterSeeingHint": "Nem sinal, nem reserva, nem portes antes de ver a mota e quem a vende. Quem diz estar fora e enviar por transportadora quase nunca tem mota para vender.",
+  "@checklistPayAfterSeeingHint": {
+    "description": "Hint of the pay-after-seeing item (N.211)."
+  },
+  "checklistSellerId": "Identificação de quem vende",
+  "@checklistSellerId": {
+    "description": "Viewing checklist item (N.211)."
+  },
+  "checklistSellerIdHint": "O nome e o número no Certificado de Matrícula são os do cartão de cidadão de quem vende.",
+  "@checklistSellerIdHint": {
+    "description": "Hint of the seller's ID item (N.211)."
+  },
+  "checklistPayAtRegistration": "Pagar no registo",
+  "@checklistPayAtRegistration": {
+    "description": "Viewing checklist item (N.211)."
+  },
+  "checklistPayAtRegistrationHint": "Pague por transferência ou cheque visado quando fizerem juntos o registo da propriedade, online ou no Registo Automóvel. Nunca por um link, nem por serviços de envio de dinheiro.",
+  "@checklistPayAtRegistrationHint": {
+    "description": "Hint of the pay-at-transfer item (N.211)."
   },
   "pointsToCheckAtViewing": "{total} pontos para ver na visita",
   "@pointsToCheckAtViewing": {
@@ -6458,6 +6498,10 @@
   "@cardWarningPhotosReused": {
     "description": "Card photo warning: the photos were seen in another ad."
   },
+  "cardWarningScam": "Possível burla",
+  "@cardWarningScam": {
+    "description": "Card photo warning (N.211): the text shows signs of a scam."
+  },
   "cardWarningStockPhotos": "Só fotos de catálogo",
   "@cardWarningStockPhotos": {
     "description": "Card photo warning (N.78): no photo shows the bike itself."
@@ -6819,6 +6863,14 @@
   "checklistOdometerHint": "Os km deste anúncio levantam dúvidas: compare o painel com a última inspeção e com as faturas.",
   "@checklistOdometerHint": {
     "description": "Hint of the odometer item."
+  },
+  "checklistScamSigns": "Sinais de burla neste anúncio",
+  "@checklistScamSigns": {
+    "description": "Viewing checklist item (N.211) when the ad shows signs of a scam."
+  },
+  "checklistScamSignsHint": "O anúncio pede dinheiro antes da visita, fala de transportadora ou leva o contacto para fora do site. Veja a mota e quem a vende antes de qualquer pagamento.",
+  "@checklistScamSignsHint": {
+    "description": "Hint of the scam signs item (N.211)."
   },
   "pushKindVisitReminder": "Lembrete de visita",
   "@pushKindVisitReminder": {

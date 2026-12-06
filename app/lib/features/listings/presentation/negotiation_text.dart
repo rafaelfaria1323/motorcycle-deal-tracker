@@ -117,7 +117,8 @@ class const VisitFindings({
 
 /// Checklist items whose problem is no matter of price: papers that don't
 /// match, a debt on the bike, an engine or gearbox that needs a mechanic.
-/// So are a bike's own points on its papers and mileage (N.64).
+/// So are a bike's own points on its papers and mileage (N.64), and
+/// everything under "Antes de pagar" and the ad's scam signs (N.211).
 const visitBlockers = {
   'documents',
   'registry',
@@ -126,6 +127,10 @@ const visitBlockers = {
   'a2_version',
   'import_papers',
   'odometer',
+  'scam_signs',
+  'pay_after_seeing',
+  'seller_id',
+  'pay_at_registration',
 };
 
 /// Whether a problem marked on [key] stops the offer: a [visitBlockers]

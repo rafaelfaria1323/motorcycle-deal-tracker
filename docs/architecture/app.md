@@ -399,7 +399,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   ("Mediana nacional (2023, 12 000 km)", `estimatedValueText`,
   from the position; "Valor estimado" for a damaged or unlegalised bike)
   in a filled box without a border; then chips: the serious
-  risk reasons (`cardWarnings`, at most two, from `Listing.riskReasons`)
+  risk reasons (`cardWarnings`, at most two, from `Listing.riskReasons`;
+  the scam signs first, as one "Possível burla", N.211)
   red, E-Clutch (N.135), the preferred colour and reassuring facts green,
   the rest grey;
   the footer's place and "Comparar" check box (the card opens the ad).

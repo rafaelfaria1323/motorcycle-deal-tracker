@@ -246,6 +246,19 @@ abstract final class ScoreExplainer {
         ExplanationTone.negative,
         language.messages.descriptionMentionsScratchesOrDents,
       ),
+      // Signs of a scam (N.211, scam_signals).
+      'asks_payment_first': (
+        ExplanationTone.negative,
+        language.messages.riskAsksPaymentFirst,
+      ),
+      'seller_away_shipping': (
+        ExplanationTone.negative,
+        language.messages.riskSellerAwayShipping,
+      ),
+      'contact_off_site': (
+        ExplanationTone.negative,
+        language.messages.riskContactOffSite,
+      ),
       'no_mileage': (
         ExplanationTone.negative,
         language.messages.mileageNotStated,
