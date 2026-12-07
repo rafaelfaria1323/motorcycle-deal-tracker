@@ -126,6 +126,9 @@ void main() {
       expect(find.text('Possível ferrugem'), findsNothing);
       expect(tester.takeException(), isNull);
 
+      // At 2× text the line can sit below the fold.
+      await tester.ensureVisible(find.text('2 pistas nas fotos'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('2 pistas nas fotos'));
       await tester.pumpAndSettle();
       expect(

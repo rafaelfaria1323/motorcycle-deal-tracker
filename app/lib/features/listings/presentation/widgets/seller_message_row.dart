@@ -24,12 +24,11 @@ class const SellerMessageRow({required final Listing listing, super.key})
 }
 
 class _SellerMessageRowState extends State<SellerMessageRow> {
-  late final Future<OfferSuggestion?> _offer = _loadOffer();
+  // The suggestion, asked once the language can be read.
+  var _asked = false;
   OfferSuggestion? _loaded;
 
-  Future<OfferSuggestion?> _loadOffer() async {
-    final messageLanguage = context.language;
-
+  Future<OfferSuggestion?> _loadOffer(AppLanguage messageLanguage) async {
     final listing = widget.listing;
     // The same suggestion as "Quanto oferecer".
     if (suggestOffer(listing, language: messageLanguage) == null) return null;
@@ -50,11 +49,14 @@ class _SellerMessageRowState extends State<SellerMessageRow> {
     );
   }
 
+  // Not in initState: the language is an inherited widget.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_asked) return;
+    _asked = true;
     unawaited(
-      _offer.then((offer) {
+      _loadOffer(context.language).then((offer) {
         if (mounted) setState(() => _loaded = offer);
       }),
     );
