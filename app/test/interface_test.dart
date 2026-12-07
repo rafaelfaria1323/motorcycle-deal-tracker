@@ -539,7 +539,7 @@ void main() {
           location: AppRoutes.favourites,
         );
         final open = find.text('Para a visita').first;
-        await tester.ensureVisible(open);
+        await _reveal(tester, open);
         await tester.tap(open);
         await tester.pumpAndSettle();
         final section = find.text('Pontos fracos deste modelo');
