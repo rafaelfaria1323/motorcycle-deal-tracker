@@ -1252,7 +1252,7 @@
   "myBikeSaved": "Kept in \"My bike\".",
   "myBikeCouldNotLoad": "Could not load your bikes",
   "myBikeNone": "No bike yet",
-  "myBikeNoneHint": "Tap \"I bought it\" on the ad of the bike you bought, or add it here.",
+  "myBikeNoneHint": "Tap \"Did you buy this bike?\" in Negociar, on the ad of the bike you bought, or add it here.",
   "myBikeDeleteTitle": "Delete the bike?",
   "myBikeDeleteMessage": "The {name} leaves \"My bike\".",
   "myBikeFootnote": "Estimates from asking prices and the maker's or engine size's services; never part of any score.",

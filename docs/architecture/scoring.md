@@ -83,7 +83,7 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   An ad on another site (N.105, the switch "O anúncio é de outro site":
   Facebook Marketplace, CustoJusto) is typed instead: its price, seller
   and condition answers, then the value and Negociar's `OfferCard` and
-  `SellerMessageCard` on a listing built in the app (`typedAdListing`,
+  `SellerMessageRow` on a listing built in the app (`typedAdListing`,
   `typed_ad.dart`, source `typed`, `Listing.isTyped`: no favourite, a
   comparison of the stored ads only; the model's new-bike price from
   `CatalogRepository.getModels` for `NewPriceCard`), never stored; its
@@ -393,8 +393,8 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   service, tyres when due, written warranty, registration paid) with a
   message.
 - Paying in instalments (N.69, `financing.dart`, `financing_text.dart`,
-  `FinancingCard` after "Quanto oferecer", folded like the import
-  calculator: `FoldedCard`, `CalculatorField`; app only, nothing saved):
+  `FinancingRow` in "Preparar a compra" (N.216), its calculator in a
+  sheet (`showToolSheet`, `CalculatorField`); app only, nothing saved):
   price (the ad's, changeable), deposit, term (12-84 months) and the
   quote's TAEG, an effective yearly rate (the month's rate is its twelfth
   root) -> instalment, total paid, interest; then the same loan at the
@@ -416,7 +416,8 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   `place_district()` and the computed field `listings.district`: Ofertas'
   and saved searches' district picker (`ListingFilters.district`,
   `saved_searches.district`); an ad whose place is unknown matches none.
-- Is the trip worth it (N.212, `trip_text.dart`, `TripCard` on Negociar,
+- Is the trip worth it (N.212, `trip_text.dart`, `TripRow` in Negociar's
+  "Preparar a compra", the verdict on its line and the figures in a sheet,
   app only): for an ad 40 km or more from home in a straight line
   (`tripMinDistanceKm`), the road is taken as 1.3 times that
   (`tripRoadFactor`, to 5 km) at 80 km/h; there and back by car at

@@ -13,7 +13,7 @@ import 'trip_row.dart';
 
 /// "Preparar a compra" on Negociar (N.216): the tools around the offer,
 /// one line each that opens it, instead of a card each: wait or buy now,
-/// the trip, the message to the seller, instalments and "Comprei esta".
+/// the trip, the message to the seller, instalments and "Comprou esta mota?".
 /// Each row hides itself as its card did; the card only shows when one of
 /// them can (the trip and the outlook load later, so they don't count).
 class const PurchaseToolsCard({required final Listing listing, super.key})

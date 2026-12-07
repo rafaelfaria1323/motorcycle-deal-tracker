@@ -15,7 +15,7 @@ import '../../domain/entities/owned_bike.dart';
 import '../cubit/owned_bikes_cubit.dart';
 import 'owned_bike_form.dart';
 
-/// "Comprei esta" on the ad's Negociar (N.67): keeps the bike in "A minha
+/// "Comprou esta mota?" on the ad's Negociar (N.67): keeps the bike in "A minha
 /// mota" with what was paid; once kept, opens that page. Only for an
 /// account and an ad of a catalog model (the value needs the model). The
 /// last row of "Preparar a compra" (N.216).
