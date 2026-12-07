@@ -433,13 +433,8 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
           // The figures from its owner's manual (N.163).
           CareSheetSection(sheet: bike.careSheet),
           if (recalls.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(
-              context.strings.recallsTitle,
-              style: AppTheme.groupLabel(context),
-            ),
-            for (final line in recalls) RecallTile(line: line),
-            Text(context.strings.recallsNote, style: muted),
+            const SizedBox(height: 4),
+            RecallsRow(lines: recalls, kind: .applying),
           ],
         ],
       ),

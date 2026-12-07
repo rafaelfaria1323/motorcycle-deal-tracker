@@ -23,6 +23,42 @@ List<RecallLine> recallLines(
     if (recall.applies == applying) recallLine(recall, language: language),
 ];
 
+/// Which recalls a one-line row holds (N.215): those that can cover the
+/// bike in question, the ad's model in other years, or a model's every year
+/// (Mercado).
+enum RecallsKind { applying, otherYears, model }
+
+/// A recalls row and its sheet (N.215): the row's count ("2 recolhas na UE
+/// podem abranger esta mota"), what to do under it (only when they can
+/// cover the bike), and the sheet's title and note.
+({String row, String? hint, String title, String note}) recallsText(
+  RecallsKind kind,
+  int count, {
+  AppLanguage language = .portuguese,
+}) {
+  final m = language.messages;
+  return switch (kind) {
+    .applying => (
+      row: m.recallsCount(count: count),
+      hint: m.recallsAsk,
+      title: m.recallsTitle,
+      note: m.recallsNote,
+    ),
+    .otherYears => (
+      row: m.otherRecallsCount(count: count),
+      hint: null,
+      title: m.otherRecallsTitle,
+      note: m.otherRecallsNote,
+    ),
+    .model => (
+      row: m.modelRecallsCount(count: count),
+      hint: null,
+      title: m.modelRecallsTitle,
+      note: m.modelRecallsNote,
+    ),
+  };
+}
+
 /// "Produção: 2019-2021 · Código 23-123 · Itália, 12/03/2024".
 RecallLine recallLine(
   VehicleRecall recall, {

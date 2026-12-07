@@ -8058,6 +8058,37 @@
   "@modelRecallsNote": {
     "description": "Note under a model's EU recalls on the market page (N.87)."
   },
+  "recallsCount": "{count, plural, =1{1 recolha na UE pode abranger esta mota} other{{count} recolhas na UE podem abranger esta mota}}",
+  "@recallsCount": {
+    "description": "The ad's (or an owned bike's) one-line EU recalls row; tapping opens the list (N.215).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otherRecallsCount": "{count, plural, =1{1 recolha na UE deste modelo noutros anos} other{{count} recolhas na UE deste modelo noutros anos}}",
+  "@otherRecallsCount": {
+    "description": "The ad's Mercado one-line row of the model's EU recalls in other years; tapping opens the list (N.215).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modelRecallsCount": "{count, plural, =1{1 recolha na UE} other{{count} recolhas na UE}}",
+  "@modelRecallsCount": {
+    "description": "A model's one-line EU recalls row on the market page; tapping opens the list (N.215).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recallsAsk": "Pergunte num concessionário da marca se foi feita: é gratuita",
+  "@recallsAsk": {
+    "description": "Under the one-line row of EU recalls that may cover the bike (N.215)."
+  },
   "seeCheaperSimilar": "{count, plural, =1{Ver essa mota} other{Ver as {count} motas}}",
   "@seeCheaperSimilar": {
     "description": "Button under the cheaper-similar argument in Negociar: opens the list of those ads (N.94).",

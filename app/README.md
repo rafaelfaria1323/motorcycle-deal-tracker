@@ -158,10 +158,12 @@ Screen names below use the Portuguese labels; English provides the same screens.
     report ready to send (then not on Negociar, N.195); then why this score (the reasons and the risk), how it
     was worked out ("Cálculo da pontuação": each part's score, weight
     and points, the weighted average, the equipment bonus, any cap), the EU
-    recalls of the model that may cover this bike's year ("Recolhas na
-    UE", from the European Commission's Safety Gate: the danger, the
-    maker's code, a tap opens the alert; each also asks "Recolha X
-    feita?" in "Para a visita"), the same bike
+    recalls of the model that may cover this bike's year (one line with
+    their count, "2 recolhas na UE podem abranger esta mota", and what to
+    ask the dealer; a tap opens them in a sheet, from the European
+    Commission's Safety Gate: the danger, the maker's code, a tap opens
+    the alert, N.215; each also asks "Recolha X feita?" in "Para a
+    visita"), the same bike
     on the other site, "O stand" for dealers (what we have seen of its ads
     on both sites: relists, sharp price changes, missing mileage, repeated
     ads, price drops; from 5 bikes it also counts in the Deal Score, and
@@ -178,7 +180,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
     height, saved to your account), the seller's description, the ad's
     facts (only those the ad gives, no dashes; places as "Queluz e
     Belas").
-  - **Mercado:** the model's EU recalls of other years, market
+  - **Mercado:** the model's EU recalls of other years (one line that
+    opens them, N.215), market
     behaviour for the model (with where the asking
     price sits among the model's live listings, what the model's ads
     that left the market in the last 90 days last asked against this
@@ -266,7 +269,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   price, large, with its spread under it (N.185), the typical bike, time until leaving the market,
   price drops, depreciation, the price trend of the last weeks adjusted for
   year and km, with a small chart; cheapest first; above them "Comparar
-  dois modelos": two of them picked side by side; each model's EU recalls, with what each of the
+  dois modelos": two of them picked side by side; each model's EU recalls (one line that opens them, N.215), with what each of the
   last five years is worth at normal km, the loss per year and per
   10 000 km, the time to sale, the drops and the yearly cost of owning the
   typical bike, the lower loss and cost in green), "Vender a minha mota" (from each owned bike's card: the price to ask and the least to accept, the best month to advertise, the costly jobs due soon ("Antes de anunciar", N.210), photo and paper checklists, the ad's text to copy with the jobs logged, the service history to send a buyer (N.210), and Ofertas from its value plus 1 000-3 000 €, N.198), "Quanto vale a minha
@@ -314,7 +317,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   you logged (day, km, cost, workshop, note; deleted from the list):
   each bar counts from its last log, and a job logged with the latest
   km updates the odometer, N.208; and the EU recalls that may
-  cover it, also pushed when a new one is published; "Guias de
+  cover it (one line that opens them, N.215), also pushed when a new one is published; "Guias de
   manutenção": nine written guides, with "Como fazer" under the next
   service and valve check, and "Ver vídeos no YouTube", a search for the
   bike and the job opened outside the app, N.162; in each guide the video

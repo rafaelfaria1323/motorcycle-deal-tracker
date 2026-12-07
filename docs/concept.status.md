@@ -158,6 +158,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ The bike's own points in the viewing checklist (N.64): "Nesta mota" adds the valve check near the model's interval, the original tyre sizes, a sports bike's fairings, and the papers or the odometer when the ad's risk reasons call for them; repairs come off the offer, papers block.
 
 ➕ ✅ The model's known weak points in the viewing checklist (N.214): a last section, "Pontos fracos deste modelo", for the models a reputable source names faults for (MT-07, Tracer 700, R7, R1, R3, CB650R, CBR650R, CB125R, CBR600RR: corrosion, steering bearings, starter switch, the 2015 R1's second gear and others, by model year), each hint saying how to check it and where it comes from; noted, never blocking the offer. None for a model without a sourced point.
+➕ ✅ The EU recalls in one line (N.215): the ad's page, "A minha mota" and Mercado show their count ("2 recolhas na UE podem abranger esta mota", with what to ask the dealer), and a tap opens the list in a sheet, instead of a card of long tiles.
 
 ➕ ✅ Visit planning with a reminder (N.65): a favourite's visit day and time, set from "Para a visita" and shown in Favoritos; the day before (the first collection within 24 h, outside quiet hours) a notification names the bike and points to the checklist, or warns that the ad is gone.
 

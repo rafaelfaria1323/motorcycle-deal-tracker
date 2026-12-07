@@ -113,4 +113,37 @@ void main() {
       'Recall MC-123 done?',
     );
   });
+
+  test('a recalls row counts them; only those that may apply say what to do '
+      '(N.215)', () {
+    final one = recallsText(RecallsKind.applying, 1);
+    expect(one.row, '1 recolha na UE pode abranger esta mota');
+    expect(
+      one.hint,
+      'Pergunte num concessionário da marca se foi feita: '
+      'é gratuita',
+    );
+    expect(one.title, 'Recolhas na UE que podem abranger esta mota');
+    expect(
+      recallsText(RecallsKind.applying, 2).row,
+      '2 recolhas na UE podem abranger esta mota',
+    );
+
+    final other = recallsText(RecallsKind.otherYears, 3);
+    expect(other.row, '3 recolhas na UE deste modelo noutros anos');
+    expect(other.hint, isNull);
+
+    final model = recallsText(
+      RecallsKind.model,
+      2,
+      language: AppLanguage.english,
+    );
+    expect(model.row, '2 EU recalls');
+    expect(model.hint, isNull);
+    expect(model.title, 'EU recalls');
+    expect(
+      recallsText(RecallsKind.applying, 1, language: AppLanguage.english).row,
+      '1 EU recall may cover this bike',
+    );
+  });
 }
