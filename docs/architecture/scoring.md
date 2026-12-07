@@ -416,6 +416,18 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   `place_district()` and the computed field `listings.district`: Ofertas'
   and saved searches' district picker (`ListingFilters.district`,
   `saved_searches.district`); an ad whose place is unknown matches none.
+- Is the trip worth it (N.212, `trip_text.dart`, `TripCard` on Negociar,
+  app only): for an ad 40 km or more from home in a straight line
+  (`tripMinDistanceKm`), the road is taken as 1.3 times that
+  (`tripRoadFactor`, to 5 km) at 80 km/h; there and back by car at
+  6.5 l/100 km with DGEG's latest petrol 95 (`FuelPriceRepository`) plus
+  tolls at 0.07 €/km; the saving is the estimated value less the asking
+  price (from `market_position`). Worth it at three times the trip's
+  cost, "only if as described" from once (and the most a risky ad gets:
+  Risk Score 50 or more, or a scam sign), else not worth it; without a
+  place in the market only the cost. The ride home is the bike's own
+  petrol (the maker's figure or `fuelConsumptionEstimate`). No card near
+  home, without a home or a fuel price.
 - Dealer figures (`dealer_reliability` view, per dealer name trimmed and
   case-folded, both sites; shown as "O stand" on dealer listings): bikes,
   live, relisted, sharp price changes (between real prices, N.134),

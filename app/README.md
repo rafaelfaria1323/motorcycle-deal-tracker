@@ -211,7 +211,9 @@ Screen names below use the Portuguese labels; English provides the same screens.
     the instalment, the total paid and the interest, and the same loan at
     the most to pay), "Mensagem para o vendedor" (a first message with the
     questions the ad leaves open, optionally with the suggested offer; one
-    tap copies it), "Para a visita" for favourites (15 points to check when
+    tap copies it), "Vale a viagem?" for a bike 40 km or more away (the
+    trip there and back by car against the saving on the market, the ride
+    home on the bike), "Para a visita" for favourites (15 points to check when
     seeing the bike, each "Está bem" or "Problema" with a note),
     "Relatório do anúncio" (the whole analysis as one text to share or
     copy: the scores and their reasons, the market, the offer plan, the

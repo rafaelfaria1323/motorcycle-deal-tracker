@@ -51,6 +51,7 @@ import '../widgets/score_explanation_card.dart';
 import '../widgets/seat_fit_card.dart';
 import '../widgets/listing_report_card.dart';
 import '../widgets/seller_message_card.dart';
+import '../widgets/trip_card.dart';
 
 class const ListingDetailPage({
   required final String listingId,
@@ -326,6 +327,7 @@ class _ContentState extends State<_Content> {
         PriceDropOutlookCard(listing: listing),
         FinancingCard(key: ValueKey(listing.id), listing: listing),
         SellerMessageCard(listing: listing),
+        TripCard(listing: listing),
         ViewingChecklistCard(listing: listing),
         if (!widget.fromCheckAd) ListingReportCard(listing: listing),
         BoughtThisCard(listing: listing),
