@@ -56,6 +56,8 @@ void main() {
     expect(_codes('Yamaha', 'YZF-R1', 2015), ['r1_gearbox', 'rear_linkage']);
     expect(_codes('Yamaha', 'R1M', 2016), ['rear_linkage']);
     expect(_codes('Yamaha', 'R3', 2016), ['coolant_reservoir']);
+    expect(_codes('Yamaha', 'YZF-R3 ABS', 2016), ['coolant_reservoir']);
+    expect(_codes('Yamaha', 'YZF-R1 ABS', 2020), ['rear_linkage']);
     expect(_codes('Yamaha', 'YZF-R3', 2019), isEmpty);
     // Not R1's: the R125 and the R1-Z share letters only.
     expect(_codes('Yamaha', 'YZF-R125', 2015), isEmpty);

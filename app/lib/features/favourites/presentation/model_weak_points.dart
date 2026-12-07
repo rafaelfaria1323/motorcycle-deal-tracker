@@ -34,9 +34,9 @@ enum _WeakModel {
   // Before the MT-07: "MT-07 Tracer" is a Tracer.
   tracer700(r'tracer7|mt07tracer'),
   mt07(r'^mt07'),
-  r7(r'^(yzf)?r7$'),
-  r1(r'^(yzf)?r1m?$'),
-  r3(r'^(yzf)?r3$'),
+  r7(r'^(yzf)?r7(abs)?$'),
+  r1(r'^(yzf)?r1m?(abs)?$'),
+  r3(r'^(yzf)?r3(abs)?$'),
   cb650r(r'^cb650r'),
   cbr650r(r'^cbr650r'),
   cb125r(r'^cb125r'),
