@@ -552,17 +552,17 @@ void main() {
         await tester.tap(open.first);
         await tester.pumpAndSettle();
         final section = find.text('Pontos fracos deste modelo');
-        await tester.scrollUntilVisible(
-          find.text('Rolamentos da direção'),
-          200,
-          scrollable: find
-              .descendant(
-                of: find.byType(DraggableScrollableSheet),
-                matching: find.byType(Scrollable),
-              )
-              .first,
-        );
-        await tester.pumpAndSettle();
+        final bearings = find.text('Rolamentos da direção');
+        final sheet = find
+            .descendant(
+              of: find.byType(DraggableScrollableSheet),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        for (var i = 0; i < 40 && bearings.evaluate().isEmpty; i++) {
+          await tester.drag(sheet, const Offset(0, -250));
+          await tester.pumpAndSettle();
+        }
         expect(section, findsOneWidget);
         expect(find.text('Corrosão no quadro e braço'), findsOneWidget);
         // The 2023 MT-07: the starter switch was the 2014-2017 bike's.
