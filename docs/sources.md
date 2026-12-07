@@ -5,6 +5,23 @@ here. Robots.txt is not permission; the source's terms of use decide.
 
 ## Decision log
 
+### 2026-12-07: the models' known weak points, read by hand (N.214)
+
+**Why.** The viewing checklist had no model-specific faults, while
+several tracked models have well-known ones.
+
+**Source.** Read by hand once, no collector and no requests from the app:
+Motorcycle News (MCN) used-bike guides, long-term tests and owner reviews
+(only a fault several owners report), Yamaha's 2015 R1 recall, and Ride
+magazine's used guide quoting the Yamaha MT-07 UK owners' club (steering
+head bearings). Each point in `model_weak_points.dart` names its source
+in a comment and in its hint. A model with no point backed this way gets
+none (R9, CB300R, CBR500R, CB750 Hornet).
+
+**Decision.** Rafael, 2026-12-07 ("Go", on the condition that only
+reputable sources are used and each is noted here). Re-read when a new
+model is tracked or a new generation comes out.
+
 ### 2026-12-02: the guides' videos from the YouTube Data API (N.164)
 
 **Why.** The maintenance guides (N.162) only opened a YouTube search
@@ -676,6 +693,8 @@ URL on every listing.
 - Honda owner's manuals: https://www.hondamotopub.com/
 - Yamaha owner's manuals: https://library.ymcapps.net/
 - Safety Gate (EU alerts on dangerous products): https://ec.europa.eu/safety-gate-alerts/
+- MCN owner reviews, used guides and long-term tests (N.214): https://www.motorcyclenews.com/bike-reviews/
+- Ride magazine's used guides (N.214, the MT-07 owners' club): https://www.ridemag.co.uk/
 - CustoJusto robots.txt (not used, N.98): https://www.custojusto.pt/robots.txt
 - Candidates read for 15.9 (not used): https://www.leboncoin.fr/robots.txt,
   https://www.subito.it/robots.txt, https://www.lacentrale.fr/robots.txt,

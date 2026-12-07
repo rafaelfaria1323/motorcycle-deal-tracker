@@ -151,7 +151,12 @@ registration) plus "Nesta mota" (`bikeChecklistItems`, N.64, from the
 model's figures and the ad's risk reasons: valve check from 80 % of the
 interval, tyre sizes, a sports bike's fairings, A2 papers, import papers,
 signs of a scam first when the ad shows any (`scam_signs`, N.211),
-odometer, each EU recall that applies, N.86); Favoritos embeds the
+odometer, each EU recall that applies, N.86), then "Pontos fracos deste
+modelo" (`weakPointItems`, `model_weak_points.dart`, N.214, keys
+`weak:<code>`): the faults a reputable source names for the model, by
+brand, the model's name and its years (every one when the year is
+unknown; sources in `docs/sources.md`), a marked problem noted but never
+a blocker or a repair price; Favoritos embeds the
 model's `maintenanceColumns` and the listing's `recalls` for them.
 Without a connection (N.66) a checklist save that fails for any reason
 but a `StateError` (refused) stays on the device (SharedPreferences

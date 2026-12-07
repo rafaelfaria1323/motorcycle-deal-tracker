@@ -515,6 +515,49 @@ void main() {
     });
   }
 
+  for (final (size, textScale) in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 720), 2.0),
+  ]) {
+    testWidgets(
+      'the checklist ends with the model\'s weak points at ${size.width} '
+      'wide, text x$textScale (N.214)',
+      (tester) async {
+        final fixture = InterfaceFixture(signedIn: true);
+        fixture.favouritesRepository.values.add(
+          Favourite(
+            listingId: interfaceListing(0).id,
+            createdAt: DateTime.utc(2026, 10, 23),
+            listing: interfaceListing(0),
+          ),
+        );
+        await _open(
+          tester,
+          fixture,
+          size: size,
+          textScale: textScale,
+          location: AppRoutes.favourites,
+        );
+        final open = find.text('Para a visita').first;
+        await tester.ensureVisible(open);
+        await tester.tap(open);
+        await tester.pumpAndSettle();
+        final section = find.text('Pontos fracos deste modelo');
+        await tester.scrollUntilVisible(
+          find.text('Rolamentos da direção'),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        expect(section, findsOneWidget);
+        expect(find.text('Corrosão no quadro e braço'), findsOneWidget);
+        // The 2023 MT-07: the starter switch was the 2014-2017 bike's.
+        expect(find.text('Botão e relé de arranque'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'saved choices apply to favourites without hiding essential state',
     (tester) async {

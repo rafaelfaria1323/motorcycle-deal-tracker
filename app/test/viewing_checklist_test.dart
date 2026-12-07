@@ -9,8 +9,10 @@ import 'package:motorcycle_deal_tracker/features/listings/domain/entities/vehicl
 const _ok = ChecklistEntry(mark: ChecklistMark.ok);
 const _issue = ChecklistEntry(mark: ChecklistMark.issue);
 
+// A model without known weak points (N.214), so only the general and the
+// bike's own points count.
 Listing _bike({
-  String model = 'MT-07',
+  String model = 'Tenere 700',
   int? mileage,
   BikeMaintenance? maintenance,
   List<String> riskReasons = const [],
@@ -192,14 +194,17 @@ void main() {
         'odometer',
       ]);
       final sections = viewingChecklist(listing: bike);
-      expect(sections, hasLength(5));
-      expect(sections.last.title, 'Nesta mota');
+      // The R7's weak point (N.214) comes after them.
+      expect(sections, hasLength(6));
+      expect(sections[4].title, 'Nesta mota');
+      expect(sections.last.title, 'Pontos fracos deste modelo');
+      expect(sections.last.items.map((i) => i.key), ['weak:frame_corrosion']);
       for (final item in bikeChecklistItems(bike)) {
         expect(item.hint, endsWith('.'));
       }
       expect(
         checklistSummaryText({}, listing: bike),
-        '21 pontos para ver na visita',
+        '22 pontos para ver na visita',
       );
       // A mark on a point the bike no longer has is ignored.
       expect(
