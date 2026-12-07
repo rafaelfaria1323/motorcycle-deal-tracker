@@ -558,7 +558,7 @@ void main() {
             )
             .first;
         Future<void> dragTo(Finder target) async {
-          for (var i = 0; i < 40 && target.evaluate().isEmpty; i++) {
+          for (var i = 0; i < 200 && target.evaluate().isEmpty; i++) {
             await tester.drag(sheet, const Offset(0, -150));
             await tester.pumpAndSettle();
           }
