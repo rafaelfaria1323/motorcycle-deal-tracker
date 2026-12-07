@@ -4,7 +4,6 @@ import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/core/widgets/app_sheet.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/vehicle_recall.dart';
-import 'package:motorcycle_deal_tracker/features/listings/presentation/recall_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/recalls_card.dart';
 
 import '../integration_test/support/interface_fixture.dart';
