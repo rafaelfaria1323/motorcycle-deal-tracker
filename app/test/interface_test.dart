@@ -515,6 +515,69 @@ void main() {
     });
   }
 
+  for (final (size, textScale) in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 720), 2.0),
+  ]) {
+    testWidgets(
+      'the checklist ends with the model\'s weak points at ${size.width} '
+      'wide, text x$textScale (N.214)',
+      (tester) async {
+        final fixture = InterfaceFixture(signedIn: true);
+        fixture.favouritesRepository.values.add(
+          Favourite(
+            listingId: interfaceListing(0).id,
+            createdAt: DateTime.utc(2026, 10, 23),
+            listing: interfaceListing(0),
+          ),
+        );
+        await _open(
+          tester,
+          fixture,
+          size: size,
+          textScale: textScale,
+          location: AppRoutes.favourites,
+        );
+        final open = find.text('Para a visita');
+        await tester.scrollUntilVisible(
+          open,
+          200,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(open.first);
+        await tester.pumpAndSettle();
+        final sheet = find
+            .descendant(
+              of: find.byType(DraggableScrollableSheet),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        Future<void> dragTo(Finder target) async {
+          for (var i = 0; i < 200 && target.evaluate().isEmpty; i++) {
+            await tester.drag(sheet, const Offset(0, -150));
+            await tester.pumpAndSettle();
+          }
+        }
+
+        // The section's title, then its points in order.
+        await dragTo(find.text('Pontos fracos deste modelo'));
+        expect(find.text('Pontos fracos deste modelo'), findsOneWidget);
+        await dragTo(find.text('Corrosão no quadro e braço'));
+        expect(find.text('Corrosão no quadro e braço'), findsOneWidget);
+        await dragTo(find.text('Rolamentos da direção'));
+        expect(find.text('Rolamentos da direção'), findsOneWidget);
+        // The 2023 MT-07: the starter switch was the 2014-2017 bike's.
+        expect(find.text('Botão e relé de arranque'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'saved choices apply to favourites without hiding essential state',
     (tester) async {

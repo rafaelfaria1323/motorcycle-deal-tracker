@@ -108,7 +108,9 @@ Screen names below use the Portuguese labels; English provides the same screens.
   planned visit ("Para a visita" on the ad: a day and time, reminded on
   your devices the day before, and "Adicionar ao calendário": the Android
   app opens the calendar's new event, the browser downloads an .ics); "Para a visita" on each favourite opens
-  the checklist, which keeps its marks on the device without a
+  the checklist (ending, for the models that have them, with "Pontos
+  fracos deste modelo": the faults MCN or the owners' club name, N.214),
+  which keeps its marks on the device without a
   connection and sends them once there is one (the list itself shows the
   last copy kept on the device when it can't load);
   removed ones stay, marked, with "Avisar-me de uma parecida": a saved

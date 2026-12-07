@@ -10666,5 +10666,105 @@
         "type": "String"
       }
     }
+  },
+  "weakPointsSection": "Pontos fracos deste modelo",
+  "@weakPointsSection": {
+    "description": "Viewing checklist section: faults this model is known for, from reputable sources (N.214)."
+  },
+  "weakFrameCorrosion": "Corrosão no quadro e braço",
+  "@weakFrameCorrosion": {
+    "description": "Weak point: corrosion of the frame and swingarm."
+  },
+  "weakFrameCorrosionHint": "A pintura é fina: veja as soldaduras do braço oscilante, o quadro junto ao motor, os suportes e os parafusos; ferrugem que já levanta a tinta pede tratamento. Queixa frequente de donos (MCN).",
+  "@weakFrameCorrosionHint": {
+    "description": "Hint of the frame corrosion weak point."
+  },
+  "weakSteeringBearings": "Rolamentos da direção",
+  "@weakSteeringBearings": {
+    "description": "Weak point: steering head bearings."
+  },
+  "weakSteeringBearingsHint": "Com o travão da frente puxado, empurre a mota para a frente e para trás: não deve haver um toque na frente. Ao virar o guiador de um lado ao outro, não deve prender ao centro. Falha comum, segundo o clube de donos britânico.",
+  "@weakSteeringBearingsHint": {
+    "description": "Hint of the steering bearings weak point."
+  },
+  "weakStarterSwitch": "Botão e relé de arranque",
+  "@weakStarterSwitch": {
+    "description": "Weak point: starter switch and solenoid."
+  },
+  "weakStarterSwitchHint": "Ponha a mota a trabalhar várias vezes: deve arrancar sempre à primeira, sem estalidos nem silêncio ao carregar no botão. Queixa frequente de donos (MCN).",
+  "@weakStarterSwitchHint": {
+    "description": "Hint of the starter switch weak point."
+  },
+  "weakCoolantPipes": "Tubos do radiador",
+  "@weakCoolantPipes": {
+    "description": "Weak point: corroding coolant pipes."
+  },
+  "weakCoolantPipesHint": "Veja os tubos metálicos e as abraçadeiras do radiador: corrosão, manchas de líquido ou nível baixo no depósito são sinal. Queixa frequente de donos (MCN).",
+  "@weakCoolantPipesHint": {
+    "description": "Hint of the coolant pipes weak point."
+  },
+  "weakR1Gearbox": "Segunda velocidade",
+  "@weakR1Gearbox": {
+    "description": "Weak point: the 2015 R1's second gear (recall)."
+  },
+  "weakR1GearboxHint": "A R1 de 2015 teve uma recolha por a segunda velocidade poder partir: peça o comprovativo da caixa substituída num concessionário Yamaha e, no teste, a segunda não deve saltar. Recolha da Yamaha e guia de usados da MCN.",
+  "@weakR1GearboxHint": {
+    "description": "Hint of the R1 gearbox weak point."
+  },
+  "weakRearLinkage": "Articulações da suspensão traseira",
+  "@weakRearLinkage": {
+    "description": "Weak point: the rear linkage seizing without grease."
+  },
+  "weakRearLinkageHint": "Carregue na traseira algumas vezes: deve descer e subir suave, sem rangidos nem prender. Pergunte se as articulações foram engraxadas. Guia de usados da MCN.",
+  "@weakRearLinkageHint": {
+    "description": "Hint of the rear linkage weak point."
+  },
+  "weakCoolantReservoir": "Depósito do líquido de refrigeração",
+  "@weakCoolantReservoir": {
+    "description": "Weak point: the early R3's leaking coolant reservoir."
+  },
+  "weakCoolantReservoirHint": "Veja o depósito e o chão por baixo: fissuras, marcas de líquido ou nível abaixo do mínimo são sinal. Guia de usados da MCN.",
+  "@weakCoolantReservoirHint": {
+    "description": "Hint of the coolant reservoir weak point."
+  },
+  "weakIndicatorRelay": "Piscas",
+  "@weakIndicatorRelay": {
+    "description": "Weak point: water in the indicator relay."
+  },
+  "weakIndicatorRelayHint": "Ligue cada pisca e os quatro piscas: devem piscar certo e apagar quando os desliga. Piscas que ligam sozinhos indicam água no relé. Queixa frequente de donos (MCN).",
+  "@weakIndicatorRelayHint": {
+    "description": "Hint of the indicator relay weak point."
+  },
+  "weakExhaustCorrosion": "Corrosão no escape",
+  "@weakExhaustCorrosion": {
+    "description": "Weak point: corroding exhaust."
+  },
+  "weakExhaustCorrosionHint": "Veja os coletores e a ponteira por baixo do motor: manchas castanhas ou ferrugem profunda são comuns. Queixa frequente de donos (MCN).",
+  "@weakExhaustCorrosionHint": {
+    "description": "Hint of the exhaust corrosion weak point."
+  },
+  "weakSideStand": "Descanso lateral",
+  "@weakSideStand": {
+    "description": "Weak point: the side stand stiffening."
+  },
+  "weakSideStandHint": "Abra e feche o descanso: deve voltar sozinho e sem esforço; preso ou duro pede limpeza e massa. Teste longo da MCN.",
+  "@weakSideStandHint": {
+    "description": "Hint of the side stand weak point."
+  },
+  "weakCharging": "Carga da bateria",
+  "@weakCharging": {
+    "description": "Weak point: the regulator/rectifier and generator."
+  },
+  "weakChargingHint": "Com o motor a 4 000 rpm, a bateria deve ter 13,5 a 14,5 V (leve um multímetro); luzes a oscilar são sinal de regulador ou alternador. Guia de usados da MCN.",
+  "@weakChargingHint": {
+    "description": "Hint of the charging weak point."
+  },
+  "weakRearHub": "Cubo e disco traseiros",
+  "@weakRearHub": {
+    "description": "Weak point: rear hub corrosion warping the disc."
+  },
+  "weakRearHubHint": "Veja se o cubo traseiro tem corrosão e, no teste, se o pedal do travão de trás pulsa: o cubo corroído empena o disco. Guia de usados da MCN.",
+  "@weakRearHubHint": {
+    "description": "Hint of the rear hub weak point."
   }
 }

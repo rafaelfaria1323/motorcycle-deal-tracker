@@ -5,6 +5,7 @@ import '../../listings/domain/entities/listing.dart';
 import '../../listings/presentation/listing_card_text.dart' show scamReasons;
 import '../../listings/presentation/recall_text.dart';
 import '../../valuation/presentation/ownership_cost.dart';
+import 'model_weak_points.dart';
 
 /// One thing to look at when seeing a bike. [key] is what the database
 /// stores (never change it; a new item gets a new key).
@@ -24,7 +25,8 @@ final _checklistItems = <AppLanguage, List<ChecklistItem>>{};
 
 /// The checklist for [listing]: the same points for every bike, then
 /// "Nesta mota" when the bike has points of its own
-/// ([bikeChecklistItems], N.64).
+/// ([bikeChecklistItems], N.64), and "Pontos fracos deste modelo" when its
+/// model has known faults ([weakPointItems], N.214).
 List<ChecklistSection> viewingChecklist({
   AppLanguage language = .portuguese,
   Listing? listing,
@@ -32,10 +34,17 @@ List<ChecklistSection> viewingChecklist({
   final own = listing == null
       ? const <ChecklistItem>[]
       : bikeChecklistItems(listing, language: language);
+  final weak = listing == null
+      ? const <ChecklistItem>[]
+      : weakPointItems(listing, language: language);
   final general = _generalChecklist(language);
-  return own.isEmpty
-      ? general
-      : [...general, ChecklistSection(language.messages.onThisBike, own)];
+  if (own.isEmpty && weak.isEmpty) return general;
+  return [
+    ...general,
+    if (own.isNotEmpty) ChecklistSection(language.messages.onThisBike, own),
+    if (weak.isNotEmpty)
+      ChecklistSection(language.messages.weakPointsSection, weak),
+  ];
 }
 
 List<ChecklistSection> _generalChecklist(AppLanguage language) =>
@@ -151,9 +160,11 @@ List<ChecklistItem> viewingChecklistItems({
       for (final section in _generalChecklist(language)) ...section.items,
     ]),
   );
-  final own = listing == null
-      ? const <ChecklistItem>[]
-      : bikeChecklistItems(listing, language: language);
+  if (listing == null) return general;
+  final own = [
+    ...bikeChecklistItems(listing, language: language),
+    ...weakPointItems(listing, language: language),
+  ];
   return own.isEmpty ? general : [...general, ...own];
 }
 
@@ -175,7 +186,8 @@ const _mileageReasons = {
 const valveCheckShare = 0.8;
 
 /// The points of this bike alone (N.64), from its model's figures and what
-/// its ad says, never from a list typed per model: signs of a scam first
+/// its ad says, never from a list typed per model (a model's known faults
+/// are their own section, [weakPointItems], N.214): signs of a scam first
 /// (N.211), the valve check when the
 /// mileage reaches the model's interval, the model's tyre sizes, a sports
 /// bike's fairings, the A2 version's papers, an import's papers and a
