@@ -1849,5 +1849,16 @@
   "notificationKindRunHealth": "Collection problems",
   "notificationKindRunHealthHint": "A run that failed, was blocked or recovered",
   "notificationKindAdminNotice": "Database warnings",
-  "notificationKindAdminNoticeHint": "Watchdog, GitHub token, space, tax tables"
+  "notificationKindAdminNoticeHint": "Watchdog, GitHub token, space, tax tables",
+  "tripTitle": "Is the trip worth it?",
+  "tripWorth": "Worth the trip",
+  "tripIfAsDescribed": "Worth it only if the bike is as the ad says",
+  "tripNotWorth": "Not worth the trip",
+  "tripCostOnly": "About {cost} to go and see it",
+  "tripSaving": "About {saving} below the market, and the trip costs about {cost}.",
+  "tripDearer": "About {amount} above the market, and the trip adds about {cost}: only worth it for something the nearer ones lack.",
+  "tripRoundTrip": "There and back by car: {km}, {time} driving, about {cost} in petrol and tolls",
+  "tripRideHome": "If you buy it on the visit, ride it home: about {cost} in petrol",
+  "tripRisky": "This ad's risk is high: before going, call the seller and ask for close-up photos and the frame number",
+  "tripFootnote": "Road estimated at {factor} times the straight-line distance, at {speed} km/h; a car at {litres} l/100 km with petrol 95 at {perLitre} €/l (national average on {day}) and tolls at {toll} €/km."
 }

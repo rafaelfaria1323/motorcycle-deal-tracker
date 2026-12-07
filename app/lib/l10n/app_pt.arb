@@ -10452,5 +10452,106 @@
   "notificationKindAdminNoticeHint": "Vigilância, token do GitHub, espaço, tabelas de impostos",
   "@notificationKindAdminNoticeHint": {
     "description": "Mais › Notificações › Tipos de notificação (N.207)."
+  },
+  "tripTitle": "Vale a viagem?",
+  "@tripTitle": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212)."
+  },
+  "tripWorth": "Compensa a viagem",
+  "@tripWorth": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212)."
+  },
+  "tripIfAsDescribed": "Compensa se a mota estiver como no anúncio",
+  "@tripIfAsDescribed": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212)."
+  },
+  "tripNotWorth": "A viagem não compensa",
+  "@tripNotWorth": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212)."
+  },
+  "tripCostOnly": "Cerca de {cost} para ir ver",
+  "@tripCostOnly": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212).",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "tripSaving": "Fica cerca de {saving} abaixo do mercado e a viagem custa cerca de {cost}.",
+  "@tripSaving": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212).",
+    "placeholders": {
+      "saving": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDearer": "Pede cerca de {amount} acima do mercado e a viagem soma cerca de {cost}: só vale a pena por algo que as mais perto não têm.",
+  "@tripDearer": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "tripRoundTrip": "Ida e volta de carro: {km}, {time} ao volante, cerca de {cost} de gasolina e portagens",
+  "@tripRoundTrip": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212).",
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "tripRideHome": "Se a comprar na visita, volte nela: cerca de {cost} de gasolina",
+  "@tripRideHome": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212).",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "tripRisky": "O risco deste anúncio é alto: antes de ir, ligue a quem vende e peça fotos de pormenor e o número do quadro",
+  "@tripRisky": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212)."
+  },
+  "tripFootnote": "Estrada estimada em {factor} vezes a distância em linha reta, a {speed} km/h; carro a {litres} l/100 km com gasolina 95 a {perLitre} €/l (média nacional de {day}) e portagens a {toll} €/km.",
+  "@tripFootnote": {
+    "description": "Vale a viagem? card on the ad's page (trip_text, N.212).",
+    "placeholders": {
+      "factor": {
+        "type": "String"
+      },
+      "speed": {
+        "type": "String"
+      },
+      "litres": {
+        "type": "String"
+      },
+      "perLitre": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "toll": {
+        "type": "String"
+      }
+    }
   }
 }
