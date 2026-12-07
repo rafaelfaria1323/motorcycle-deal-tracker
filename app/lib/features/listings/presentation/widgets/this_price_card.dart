@@ -8,32 +8,88 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/section_card.dart';
+import '../../../market/domain/repositories/market_behaviour_repository.dart';
 import '../../domain/entities/listing.dart';
 import '../../domain/entities/price_point.dart';
 import '../../domain/repositories/listings_repository.dart';
+import '../new_price_text.dart';
 import '../price_chart.dart';
 import '../price_history.dart';
 import '../price_history_text.dart';
+import '../price_position_text.dart';
+import 'price_position_strip.dart';
 
-class const PriceHistorySection({super.key, required final Listing listing})
+/// "Este preço" on Mercado (N.218): how the asking price compares, in one
+/// card: against the model's other live ads (the strip), against a new
+/// bike, then its own history (the tiles, the chart and each change).
+class const ThisPriceCard({super.key, required final Listing listing})
     extends StatefulWidget {
   @override
-  State<PriceHistorySection> createState() => _PriceHistorySectionState();
+  State<ThisPriceCard> createState() => _ThisPriceCardState();
 }
 
-class _PriceHistorySectionState extends State<PriceHistorySection> {
+class _ThisPriceCardState extends State<ThisPriceCard> {
   late final Future<List<PricePoint>> _future = getIt<ListingsRepository>()
       .getPriceHistory(widget.listing.id);
+
+  /// The model's other live asking prices, neither this ad nor the one it
+  /// repeats (none on an error, so "too few to compare"); null without a
+  /// model, so the comparison stays away.
+  late final Future<List<double>?> _others = _loadOthers();
+
+  Future<List<double>?> _loadOthers() async {
+    final listing = widget.listing;
+    final id = listing.motorcycleId;
+    if (id == null) return null;
+    final prices = await getIt<MarketBehaviourRepository>()
+        .getLivePrices(id)
+        .catchError((Object _) => <String, double>{});
+    return [
+      for (final MapEntry(:key, :value) in prices.entries)
+        if (key != listing.id && key != listing.duplicateOf) value,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final seen = seenLine(widget.listing, language: context.language);
-    final siteLine = siteDropLine(widget.listing, language: context.language);
+    final language = context.language;
+    final listing = widget.listing;
+    final seen = seenLine(listing, language: language);
+    final siteLine = siteDropLine(listing, language: language);
+    // A placeholder price ("1 €") has no place among real ones.
+    final price = listing.askingPrice;
 
     return SectionCard(
-      title: context.strings.priceHistory,
+      title: context.strings.thisPriceTitle,
       children: [
+        FutureBuilder<List<double>?>(
+          future: _others,
+          builder: (context, snapshot) {
+            // Nothing while it loads, rather than "too few" for a moment.
+            final others = snapshot.data;
+            if (others == null) return const SizedBox.shrink();
+            final position = pricePosition(price, others);
+            final line = pricePositionLine(price, others, language: language);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (line != null)
+                  BulletLine(line, icon: Icons.insights_outlined),
+                if (position != null) ...[
+                  const SizedBox(height: 4),
+                  PricePositionStrip(position: position),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            );
+          },
+        ),
+        for (final line in newPriceLines(listing, language: language))
+          BulletLine(line, icon: Icons.sell_outlined),
+        const SizedBox(height: 12),
+        Text(context.strings.priceHistory, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 4),
         if (seen != null)
           Text(
             seen,

@@ -86,7 +86,7 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   `SellerMessageRow` on a listing built in the app (`typedAdListing`,
   `typed_ad.dart`, source `typed`, `Listing.isTyped`: no favourite, a
   comparison of the stored ads only; the model's new-bike price from
-  `CatalogRepository.getModels` for `NewPriceCard`), never stored; its
+  `CatalogRepository.getModels` for `NewPriceCard`; on a stored ad the same lines sit in Mercado's `ThisPriceCard`, N.218), never stored; its
   Deal Score and Risk Score (N.107, `typed_ad_score`: the stored ads'
   rules on the typed facts, the optional pasted text and title
   (`p_variant`, B.1), "Mota importada" as `p_origin` (B.6), no seller
@@ -130,7 +130,7 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   (`/import`, the same page, `ValuationMode.importing`): the same value, then the
   import calculator above it; also on every listing with a price, in
   Mercado, against its asking price, the engine size filled in
-  (`ImportComparison.listing`) (16.10, `import_cost.dart`, `import_cost_text.dart`, `ImportCostCard`;
+  (`ImportComparison.listing`) (16.10, `import_cost.dart`, `import_cost_text.dart`, `ImportCalculator`: in `ImportCostCard` on the page, behind `ImportCostRow`'s sheet in Mercado's "Mais a explorar", N.218;
   app only, the foreign price typed by the person): price + ISV (Tabela
   C by engine size, `isvBands`, without the used-vehicle reduction; checked
   weekly with `iucBands` by tax-tables.yml) + legalisation (inspection 95 €,

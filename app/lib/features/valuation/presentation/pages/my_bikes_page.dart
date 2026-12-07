@@ -18,7 +18,7 @@ import '../../../../core/widgets/state_message.dart';
 import '../../../listings/domain/repositories/catalog_repository.dart';
 import '../../../listings/presentation/recall_text.dart';
 import '../../../listings/presentation/widgets/add_model_sheet.dart';
-import '../../../listings/presentation/widgets/recalls_card.dart';
+import '../../../listings/presentation/widgets/recalls_row.dart';
 import '../../../market/domain/repositories/market_behaviour_repository.dart';
 import '../../domain/entities/bike_value.dart';
 import '../../domain/entities/owned_bike.dart';

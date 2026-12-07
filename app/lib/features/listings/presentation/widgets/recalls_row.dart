@@ -8,37 +8,11 @@ import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/entities/vehicle_recall.dart';
 import '../recall_text.dart';
 
-/// The EU's recalls of a listing's model (N.86, Safety Gate) on its page,
-/// as one line in a card (N.215): with [applying], those that can cover
-/// this bike's year; else the model's other years (Mercado). Avaliação's
-/// are a [RecallsRow] in "Mais a verificar" (N.217).
-/// Nothing when there are none; never part of a score.
-class const RecallsCard({
-  super.key,
-  required final List<VehicleRecall> recalls,
-  required final bool applying,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final lines = recallLines(
-      recalls,
-      applying: applying,
-      language: context.language,
-    );
-    if (lines.isEmpty) return const SizedBox.shrink();
-    return Card(
-      child: RecallsRow(
-        lines: lines,
-        kind: applying ? .applying : .otherYears,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      ),
-    );
-  }
-}
-
-/// Recalls as one line, their count, that opens them in a sheet (N.215):
-/// the ad's page, "A minha mota" and Mercado's models. The icon is in the
-/// error colour when they can cover the bike in question.
+/// The EU's recalls of a model (N.86, Safety Gate) as one line, their
+/// count, that opens them in a sheet (N.215): the ad's "Mais a verificar"
+/// (N.217) and "Mais a explorar" (N.218), "A minha mota" and Mercado's
+/// models. The icon is in the error colour when they can cover the bike in
+/// question. Nothing when there are none; never part of a score.
 class const RecallsRow({
   super.key,
   required final List<RecallLine> lines,

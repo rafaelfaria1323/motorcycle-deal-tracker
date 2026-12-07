@@ -14,7 +14,7 @@ import '../photo_hints_text.dart';
 import '../recall_text.dart';
 import 'dealer_row.dart';
 import 'photo_hints_row.dart';
-import 'recalls_card.dart';
+import 'recalls_row.dart';
 
 /// "Mais a verificar" on Avaliação (N.217): what else is known about this
 /// bike and its seller, one line each, opening a sheet or a page: the EU

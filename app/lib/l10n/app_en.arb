@@ -790,6 +790,8 @@
   "messageToSeller": "Message to the seller",
   "messageToSellerHint": "The questions the ad leaves open, ready to copy",
   "moreToCheckTitle": "More to check",
+  "thisPriceTitle": "This price",
+  "moreToExploreTitle": "More to explore",
   "dealerRowLine": "{name}: {count, plural, =0{no warning signs} =1{1 warning sign} other{{count} warning signs}}",
   "photoHintsCount": "{count, plural, =1{1 hint in the photos} other{{count} hints in the photos}}",
   "photoHintsNoneYet": "Nothing in the first 3 photos; you can ask for all of them",

@@ -37,7 +37,7 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/l
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_report_card.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/photo_gallery.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/price_change_tag.dart';
-import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/price_history_section.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/this_price_card.dart';
 import 'package:motorcycle_deal_tracker/features/settings/presentation/listing_card_preferences_tile.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/guide_video.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
@@ -2565,7 +2565,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('buying abroad stays one closed line on a listing (F.4)', (
+  testWidgets('buying abroad is one line that opens a sheet (F.4, N.218)', (
     tester,
   ) async {
     await _open(
@@ -2588,9 +2588,11 @@ void main() {
     expect(find.text('Preço lá'), findsNothing);
     await tester.tap(title);
     await tester.pumpAndSettle();
-    await _reveal(tester, find.text('Preço lá'));
+    expect(find.byType(AppSheet), findsOneWidget);
     expect(find.text('Preço lá'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    Navigator.of(tester.element(find.byType(AppSheet))).pop();
+    await tester.pumpAndSettle();
     // The part last read outlives the page: leave Avaliação for the tests
     // that open ads from Ofertas.
     await tester.scrollUntilVisible(
@@ -2633,7 +2635,7 @@ void main() {
     await _reveal(tester, find.text('Toque no gráfico para ver cada preço'));
     expect(tester.takeException(), isNull);
     final chart = find.descendant(
-      of: find.byType(PriceHistorySection),
+      of: find.byType(ThisPriceCard),
       matching: find.byWidgetPredicate(
         (widget) => widget is CustomPaint && widget.size.height == 200,
       ),
