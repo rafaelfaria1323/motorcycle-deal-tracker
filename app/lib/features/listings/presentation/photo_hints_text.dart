@@ -1,4 +1,5 @@
 import '../domain/entities/listing.dart';
+import 'photo_exam_text.dart';
 import '../../../core/localization/localizations.dart';
 
 /// What a photo hint's code says; null for a code this build doesn't know
@@ -35,3 +36,22 @@ List<({String label, String photoLabel, int photo})> photoHintLines(
           photo: hint.photo,
         ),
 ];
+
+/// The photo hints as one line (N.217): the hint when there is one, their
+/// count when more, else where the examination of every photo stands;
+/// null when there is nothing to say.
+String? photoHintsRowLine(
+  List<({String label, String photoLabel, int photo})> lines,
+  PhotoExam exam, {
+  AppLanguage language = .portuguese,
+}) {
+  final m = language.messages;
+  if (lines.length == 1) return lines.single.label;
+  if (lines.isNotEmpty) return m.photoHintsCount(count: lines.length);
+  return switch (exam) {
+    PhotoExam.none => null,
+    PhotoExam.available => m.photoHintsNoneYet,
+    PhotoExam.requested => m.photoExamWaiting,
+    PhotoExam.done => m.photoHintsNoneAll,
+  };
+}

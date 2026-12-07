@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motorcycle_deal_tracker/core/localization/app_language.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/photo_hint.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_exam_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_hints_text.dart';
 
 Listing listing(List<PhotoHint> hints, {int photos = 3}) => Listing(
@@ -67,5 +68,27 @@ void main() {
       isEmpty,
     );
     expect(photoHintLines(listing(const [])), isEmpty);
+  });
+
+  test('the hints as one line: the hint, their count or the exam (N.217)', () {
+    final two = photoHintLines(
+      listing(const [
+        PhotoHint(code: 'rust', photo: 0, share: 0.5),
+        PhotoHint(code: 'scratches', photo: 1, share: 0.5),
+      ]),
+    );
+    expect(photoHintsRowLine(two.sublist(0, 1), .none), 'Possível ferrugem');
+    expect(photoHintsRowLine(two, .available), '2 pistas nas fotos');
+    expect(
+      photoHintsRowLine(two, .none, language: AppLanguage.english),
+      '2 hints in the photos',
+    );
+    expect(photoHintsRowLine(const [], PhotoExam.none), isNull);
+    expect(
+      photoHintsRowLine(const [], PhotoExam.available),
+      'Nada nas primeiras 3 fotos; pode pedir que veja todas',
+    );
+    expect(photoHintsRowLine(const [], PhotoExam.done), 'Nada visto nas fotos');
+    expect(photoHintsRowLine(const [], PhotoExam.requested), isNotNull);
   });
 }

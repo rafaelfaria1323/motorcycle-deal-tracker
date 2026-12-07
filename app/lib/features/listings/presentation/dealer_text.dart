@@ -61,6 +61,22 @@ String dealerHeadline(
   );
 }
 
+/// How many kinds of warning sign the dealer's ads show: repeats put up
+/// again, sharp price changes, no mileage, posted twice.
+int dealerWarningCount(DealerReliability d) => [
+  d.relisted,
+  d.sharpChanges,
+  d.missingMileage,
+  d.repeated,
+].where((n) => n > 0).length;
+
+/// The dealer as one line (N.217): "Motos Lda: 2 sinais de alerta".
+String dealerRowLine(
+  DealerReliability d, {
+  AppLanguage language = .portuguese,
+}) =>
+    language.messages.dealerRowLine(name: d.name, count: dealerWarningCount(d));
+
 /// One line per warning sign found in the dealer's ads, then how often it
 /// lowered its prices; a reassuring line when there are no warning signs.
 List<String> dealerLines(

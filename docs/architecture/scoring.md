@@ -434,7 +434,9 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   live, relisted, sharp price changes (between real prices, N.134),
   missing mileage, repeated used bikes on the same site, price dropped
   (to a real price). Scored as the Deal Score's seller
-  slice (`dealer_score`, see Scoring model). Its button opens the
+  slice (`dealer_score`, see Scoring model). Its line in Avaliação's
+  "Mais a verificar" (`DealerRow`, N.217: the name and how many kinds of
+  warning sign, `dealerRowLine`) opens the
   dealer's page (N.72, `/dealer?name=…`, `DealerPage`, pushed): the
   figures, then every ad of it on both sites, live first as cards, then
   the gone ones as compact rows (photo, name, last price, days on sale

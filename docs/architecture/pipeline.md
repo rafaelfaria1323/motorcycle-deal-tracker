@@ -40,7 +40,8 @@ ONNX, onnxruntime CPU, one JSON line per photo each way; env
 embedding, for P.3; RLS, no API access; `listings.photo_hints` =
 `photo_hint_codes`, share >= 0.5, the threshold lives there). Without the
 model, or once it fails, photos are only fingerprinted and wait. The app
-shows them in Avaliação (`PhotoHintsCard`), never in a score.
+shows them in Avaliação ("Mais a verificar", `MoreToCheckCard`: one
+`PhotoHintsRow` line that opens them in a sheet, N.217), never in a score.
 P.3: admins mark photos 0-2 in the full-screen photos (`FullScreenGallery`,
 "Problema" / "Bem"; `set_photo_mark` (require_admin) / `my_photo_marks`;
 `photo_marks`, RLS, no API access). With the model on, `bin/photos.dart`
@@ -55,7 +56,7 @@ refreshes every examined listing's hints (`refresh_photo_hints`: the code
 `learned`, `photo_learned_share`, threshold 0.5; `store_photo_features`
 applies it too). `prune_unfollowed_listings` may delete a marked listing
 and its marks (known, accepted).
-P.4: Avaliação's `PhotoHintsCard` lets signed-in accounts ask for every
+P.4: Avaliação's `PhotoHintsRow` sheet lets signed-in accounts ask for every
 photo of a live ad with more than 3 ("Examinar todas as fotos",
 `photoExamOf` in `photo_exam_text.dart`; `request_photo_exam`, require_account,
 5 new a day, `photo_exam_requests` RLS without API access;

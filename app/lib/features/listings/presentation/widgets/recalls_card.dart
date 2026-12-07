@@ -10,7 +10,8 @@ import '../recall_text.dart';
 
 /// The EU's recalls of a listing's model (N.86, Safety Gate) on its page,
 /// as one line in a card (N.215): with [applying], those that can cover
-/// this bike's year (Avaliação); else the model's other years (Mercado).
+/// this bike's year; else the model's other years (Mercado). Avaliação's
+/// are a [RecallsRow] in "Mais a verificar" (N.217).
 /// Nothing when there are none; never part of a score.
 class const RecallsCard({
   super.key,

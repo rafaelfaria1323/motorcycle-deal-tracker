@@ -10,12 +10,15 @@ class const ToolRow({
   required final String title,
   required final VoidCallback onTap,
   final Widget? subtitle,
+
+  /// The icon's colour when the line warns (N.217); the theme's otherwise.
+  final Color? iconColor,
   super.key,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
-    leading: Icon(icon),
+    leading: Icon(icon, color: iconColor),
     title: Text(title),
     subtitle: subtitle,
     trailing: const Icon(Icons.chevron_right),
