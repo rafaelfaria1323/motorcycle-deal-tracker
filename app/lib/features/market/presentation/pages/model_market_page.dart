@@ -96,13 +96,8 @@ class const _ModelCard({required final ModelMarket model})
               ))
                 IconLine(icon: Icons.insights_outlined, text: line),
             if (recalls.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                context.strings.modelRecallsTitle,
-                style: AppTheme.groupLabel(context),
-              ),
-              for (final line in recalls)
-                RecallTile(line: line, warning: false),
+              const SizedBox(height: 4),
+              RecallsRow(lines: recalls, kind: .model),
             ],
           ],
         ),
