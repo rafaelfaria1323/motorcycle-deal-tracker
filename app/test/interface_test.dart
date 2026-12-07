@@ -556,10 +556,11 @@ void main() {
           find.text('Rolamentos da direção'),
           200,
           scrollable: find
-              .byWidgetPredicate(
-                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              .descendant(
+                of: find.byType(DraggableScrollableSheet),
+                matching: find.byType(Scrollable),
               )
-              .last,
+              .first,
         );
         await tester.pumpAndSettle();
         expect(section, findsOneWidget);
