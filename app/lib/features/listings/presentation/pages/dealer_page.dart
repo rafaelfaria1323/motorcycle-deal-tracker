@@ -14,7 +14,7 @@ import '../../domain/entities/listing.dart';
 import '../../domain/repositories/dealer_repository.dart';
 import '../cubit/listing_card_preferences_cubit.dart';
 import '../dealer_text.dart';
-import '../widgets/dealer_card.dart';
+import '../widgets/dealer_row.dart';
 import '../photo_url.dart';
 import '../widgets/deals_list_item.dart';
 import '../widgets/listing_photo.dart';

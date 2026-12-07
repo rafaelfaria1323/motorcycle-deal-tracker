@@ -4623,6 +4623,39 @@
   "@messageToSellerHint": {
     "description": "Under \"Mensagem para o vendedor\" in \"Preparar a compra\": tapping opens the message (N.216)."
   },
+  "moreToCheckTitle": "Mais a verificar",
+  "@moreToCheckTitle": {
+    "description": "Title of Avaliação's card of one-line checks (recalls, photo hints, the dealer), each opening a sheet or page (N.217)."
+  },
+  "dealerRowLine": "{name}: {count, plural, =0{sem sinais de alerta} =1{1 sinal de alerta} other{{count} sinais de alerta}}",
+  "@dealerRowLine": {
+    "description": "The dealer's line in Mais a verificar, dealer_text (N.217): its name and how many kinds of warning sign its ads show.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoHintsCount": "{count, plural, =1{1 pista nas fotos} other{{count} pistas nas fotos}}",
+  "@photoHintsCount": {
+    "description": "The photo hints' line when there are several, photo_hints_text (N.217).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoHintsNoneYet": "Nada nas primeiras 3 fotos; pode pedir que veja todas",
+  "@photoHintsNoneYet": {
+    "description": "The photo hints' line with no hint and more photos to examine, photo_hints_text (N.217)."
+  },
+  "photoHintsNoneAll": "Nada visto nas fotos",
+  "@photoHintsNoneAll": {
+    "description": "The photo hints' line with no hint after every photo was examined, photo_hints_text (N.217)."
+  },
   "purchaseToolsTitle": "Preparar a compra",
   "@purchaseToolsTitle": {
     "description": "Title of Negociar's card of tools around the offer, one row each (N.216)."
@@ -7630,15 +7663,6 @@
   "financingNote": "A TAEG já conta as comissões e os seguros obrigatórios do crédito; usamo-la como taxa anual, por isso a prestação real pode diferir alguns euros. Confirme na FINE antes de assinar.",
   "@financingNote": {
     "description": "Interface text in financing_text / financing_row (N.69)."
-  },
-  "seeDealerAds": "{bikes, plural, =1{Ver o anúncio do stand} other{Ver os {bikes} anúncios do stand}}",
-  "@seeDealerAds": {
-    "description": "Interface text in the dealer's page and the ad's \"O stand\" (N.72).",
-    "placeholders": {
-      "bikes": {
-        "type": "int"
-      }
-    }
   },
   "couldNotLoadDealer": "Não foi possível carregar o stand",
   "@couldNotLoadDealer": {

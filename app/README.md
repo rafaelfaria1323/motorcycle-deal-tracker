@@ -131,7 +131,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
 - **Listing page:** one of the 20 ads opened lately shows at once while its fresh copy loads (N.201); photo gallery (on a phone edge to edge from the top, under a bar that collapses over it, its back, share and star buttons light on a top shade, solid past the photo; full screen on a tap; there pinch, the
   mouse wheel or a double tap zooms; admins also mark each of the first 3
   photos "Problema" or "Bem", which the collector learns from, P.3); in
-  Avaliação, what the photos may show and "Examinar todas as fotos" (every
+  Avaliação, what the photos may show (a line of "Mais a verificar" that
+  opens them in a sheet, N.217) and "Examinar todas as fotos" (every
   photo examined at once, P.4/P.7; 5 a day; "Avisar-me quando terminar"
   joins a request already waiting, to be told too); the photo
   with its site and age as tags and the thumbnails under it; a summary
@@ -157,21 +158,24 @@ Screen names below use the Portuguese labels; English provides the same screens.
   - **Avaliação:** opened from "Avaliar um anúncio", first the ad's
     report ready to send (then not on Negociar, N.195); then why this score (the reasons and the risk), how it
     was worked out ("Cálculo da pontuação": each part's score, weight
-    and points, the weighted average, the equipment bonus, any cap), the EU
+    and points, the weighted average, the equipment bonus, any cap), then
+    "Mais a verificar" (N.217: one card, a line each, only those with
+    something to say): the EU
     recalls of the model that may cover this bike's year (one line with
     their count, "2 recolhas na UE podem abranger esta mota", and what to
     ask the dealer; a tap opens them in a sheet, from the European
     Commission's Safety Gate: the danger, the maker's code, a tap opens
     the alert, N.215; each also asks "Recolha X feita?" in "Para a
-    visita"), the same bike
-    on the other site, "O stand" for dealers (what we have seen of its ads
+    visita"), "O que as fotos podem mostrar" (below) and "O stand" for
+    dealers (what we have seen of its ads
     on both sites: relists, sharp price changes, missing mileage, repeated
     ads, price drops; from 5 bikes it also counts in the Deal Score, and
-    the reasons say how the dealer scored; "Ver os anúncios do stand"
-    opens its page: every ad of it we have seen, for sale first, then
+    the reasons say how the dealer scored; its line, "Motos Lda: 2 sinais
+    de alerta", opens its page: every ad of it we have seen, for sale first, then
     the ones gone as compact rows with their last price and days on sale
-    under one closed heading; with none, "Ver ofertas", N.192), and "O que as fotos podem
-    mostrar": a free image model's hints of damage in the photos, and
+    under one closed heading; with none, "Ver ofertas", N.192), then the same
+    bike on the other site. "O que as fotos podem mostrar" is its hint, or
+    their count, and opens them in a sheet: a free image model's hints of damage in the photos, and
     "Parecida com fotos marcadas como problema" once the admins' marks
     trained a classifier (a tap opens the photo; never part of a score).
   - **Detalhes:** the bike's facts, "Ficha técnica" (the model's power,

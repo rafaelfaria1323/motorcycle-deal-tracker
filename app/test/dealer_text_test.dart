@@ -250,4 +250,16 @@ void main() {
       expect(goneAdLine(gone(price: 6400)), Formatters.price(6400));
     });
   });
+
+  test('the dealer as one line counts the kinds of warning sign (N.217)', () {
+    expect(dealerWarningCount(_dealer()), 0);
+    expect(dealerRowLine(_dealer()), 'Motos Lda: sem sinais de alerta');
+    final warned = _dealer(relisted: 3, missingMileage: 1, repeated: 2);
+    expect(dealerWarningCount(warned), 3);
+    expect(dealerRowLine(warned), 'Motos Lda: 3 sinais de alerta');
+    expect(
+      dealerRowLine(_dealer(sharpChanges: 1), language: AppLanguage.english),
+      'Motos Lda: 1 warning sign',
+    );
+  });
 }

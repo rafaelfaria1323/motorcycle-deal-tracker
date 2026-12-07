@@ -29,7 +29,7 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/listing_c
 import 'package:motorcycle_deal_tracker/features/listings/presentation/pages/listing_detail_page.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_viewer_args.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/deal_score_badge.dart';
-import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/dealer_card.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/more_to_check_card.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/first_minute_card.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_bottom_bar.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/listing_card.dart';
@@ -2560,7 +2560,7 @@ void main() {
       InterfaceFixture(signedIn: true),
       location: AppRoutes.listingDetail(interfaceListing(0).id),
     );
-    await _reveal(tester, find.byType(DealerCard));
+    await _reveal(tester, find.byType(MoreToCheckCard));
     expect(find.byType(CheckAnotherAdCard), findsNothing);
     expect(tester.takeException(), isNull);
   });

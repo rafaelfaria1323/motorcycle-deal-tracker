@@ -30,7 +30,6 @@ import '../listing_card_text.dart';
 import '../listing_detail_text.dart';
 import '../listing_labels.dart';
 import '../widgets/also_listed_section.dart';
-import '../widgets/dealer_card.dart';
 import '../widgets/description_card.dart';
 import '../widgets/facts_card.dart';
 import '../widgets/listing_bottom_bar.dart';
@@ -40,7 +39,6 @@ import '../widgets/new_price_card.dart';
 import '../widgets/offer_card.dart';
 import '../../../valuation/presentation/widgets/check_ad_entry.dart';
 import '../widgets/photo_gallery.dart';
-import '../widgets/photo_hints_card.dart';
 import '../widgets/purchase_tools_card.dart';
 import '../widgets/recalls_card.dart';
 import '../widgets/price_history_section.dart';
@@ -48,6 +46,7 @@ import '../widgets/score_breakdown_card.dart';
 import '../widgets/score_explanation_card.dart';
 import '../widgets/seat_fit_card.dart';
 import '../widgets/listing_report_card.dart';
+import '../widgets/more_to_check_card.dart';
 
 class const ListingDetailPage({
   required final String listingId,
@@ -312,10 +311,8 @@ class _ContentState extends State<_Content> {
         else
           ScoreExplanationCard(listing: listing),
         ScoreBreakdownCard(listing: listing),
-        RecallsCard(recalls: listing.recalls, applying: true),
-        PhotoHintsCard(listing: listing),
+        MoreToCheckCard(listing: listing),
         AlsoListedSection(listing: listing),
-        DealerCard(listing: listing),
         if (_offerAnother) const CheckAnotherAdCard(),
       ],
       _Section.negotiate => [
