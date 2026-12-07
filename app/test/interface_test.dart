@@ -538,15 +538,28 @@ void main() {
           textScale: textScale,
           location: AppRoutes.favourites,
         );
-        final open = find.text('Para a visita').first;
-        await _reveal(tester, open);
-        await tester.tap(open);
+        final open = find.text('Para a visita');
+        await tester.scrollUntilVisible(
+          open,
+          200,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(open.first);
         await tester.pumpAndSettle();
         final section = find.text('Pontos fracos deste modelo');
         await tester.scrollUntilVisible(
           find.text('Rolamentos da direção'),
           200,
-          scrollable: find.byType(Scrollable).last,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .last,
         );
         await tester.pumpAndSettle();
         expect(section, findsOneWidget);
