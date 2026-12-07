@@ -209,16 +209,18 @@ Screen names below use the Portuguese labels; English provides the same screens.
     seller seems ("Pressa do vendedor"); for a dealer, what to ask for
     besides the price, with a message; for a
     favourite, "O seu preço": an alert when the ad drops to it),
-    "Esperar ou comprar já?" (of the model's ads on sale as long as this
-    one, how many dropped their price, left or stayed the same in the next
-    30 days, and whether waiting looks worth it), "E se
-    pagar a prestações?" (folded: deposit, term and the quote's TAEG give
-    the instalment, the total paid and the interest, and the same loan at
-    the most to pay), "Mensagem para o vendedor" (a first message with the
-    questions the ad leaves open, optionally with the suggested offer; one
-    tap copies it), "Vale a viagem?" for a bike 40 km or more away (the
-    trip there and back by car against the saving on the market, the ride
-    home on the bike), "Para a visita" for favourites (15 points to check when
+    "Preparar a compra" (N.216: one line each, with its gist, that opens
+    it in a sheet: "Esperar ou comprar já?" (of the model's ads on sale as
+    long as this one, how many dropped their price, left or stayed the
+    same in the next 30 days, and whether waiting looks worth it), "Vale
+    a viagem?" for a bike 40 km or more away (the trip there and back by
+    car against the saving on the market, the ride home on the bike),
+    "Mensagem para o vendedor" (a first message with the questions the ad
+    leaves open, optionally with the suggested offer; one tap copies it;
+    also on "Avaliar um anúncio"), "E se pagar a prestações?" (deposit,
+    term and the quote's TAEG give the instalment, the total paid and the
+    interest, and the same loan at the most to pay) and "Comprou esta
+    mota?"), "Para a visita" for favourites (15 points to check when
     seeing the bike, each "Está bem" or "Problema" with a note),
     "Relatório do anúncio" (the whole analysis as one text to share or
     copy: the scores and their reasons, the market, the offer plan, the
@@ -298,7 +300,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   estrangeiro" (the same form for a bike seen in Spain, France or
   Germany: its price there plus vehicle tax (ISV), legalisation and
   transport, against its value here), "A minha mota" (the bikes you
-  bought: "Comprei esta" on an ad's Negociar, or added by hand, of any
+  bought: "Comprou esta mota?" in an ad's Negociar (Preparar a compra), or added by hand, of any
   catalog model or any other ("Outra marca ou modelo…"), and moved to
   another model by editing it, which starts its monthly values again); what each
   is worth today at its km against what you paid (the km you read on

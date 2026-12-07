@@ -6,7 +6,7 @@ import '../../../listings/domain/entities/vehicle_recall.dart';
 import 'guide_video.dart';
 import 'maintenance_kind.dart';
 
-/// What the owner tells about a bike they bought ("Comprei esta", N.67).
+/// What the owner tells about a bike they bought ("Comprou esta mota?", N.67).
 class const OwnedBikeDraft({
   required final String motorcycleId,
   required final int year,

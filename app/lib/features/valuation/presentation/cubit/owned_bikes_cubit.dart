@@ -35,7 +35,7 @@ class const OwnedBikesState({
 }
 
 /// The account's own bikes ("A minha mota", N.67): shared by that page
-/// and each ad's "Comprei esta", so a purchase shows in both. Anonymous
+/// and each ad's "Comprou esta mota?", so a purchase shows in both. Anonymous
 /// sessions have none.
 class OwnedBikesCubit extends AccountScopedCubit<OwnedBikesState> {
   OwnedBikesCubit(this._repository, this._session)

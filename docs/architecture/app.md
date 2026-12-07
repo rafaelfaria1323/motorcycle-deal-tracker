@@ -38,7 +38,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `model_comparison_text.dart`, `ModelComparisonCard`, rows shown with the
   listings comparison's `CompareRowView`), `valuation` (a bike's value, the import
   calculator, the cost of ownership, "A minha mota": `owned_bikes`,
-  `OwnedBikesCubit`, "Comprei esta" on the ad's Negociar, N.67; the
+  `OwnedBikesCubit`, "Comprou esta mota?" in the ad's Negociar, N.67, N.216; the
   valuation page (`BikeValuePage`, one form for its three
   `ValuationMode`s, N.145) keeps only the form and its state: its queries
   in `bike_value_queries.dart`, the result under it in `BikeValueResult` (once asked, the form folds
@@ -173,7 +173,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   next for an anonymous session); admins tap it for "Estado da recolha"
   (F.5). Long choices (the filters' models, place, scores and equipment;
   a model's colours) fold into `CollapsibleSection` (`core/widgets/`), whose closed
-  line says what is chosen (`chosenSummary`); the filters sheet keeps its
+  line says what is chosen (`chosenSummary`); a tool that is mostly
+  figures or a form is one `ToolRow` line that opens it in a sheet
+  (`showToolSheet`, `core/widgets/tool_row.dart`, N.216); the filters sheet keeps its
   title and Limpar/Aplicar fixed while the choices scroll.
   Switching tabs uses `context.go`; full pages outside the shell
   (`/models`, `/market`, `/worth`, `/import`, `/check-ad` (`?link=`), `/compare?ids=a,b,c`,

@@ -19,9 +19,7 @@ import '../../../favourites/presentation/favourites_text.dart';
 import '../../../favourites/presentation/widgets/favourite_widgets.dart';
 import '../../../favourites/presentation/widgets/viewing_checklist_card.dart';
 import '../../../market/presentation/widgets/market_behaviour_section.dart';
-import '../../../market/presentation/widgets/price_drop_outlook_card.dart';
 import '../../../valuation/presentation/import_cost_text.dart';
-import '../../../valuation/presentation/widgets/financing_card.dart';
 import '../../../valuation/presentation/widgets/import_cost_card.dart';
 import '../../../valuation/presentation/widgets/ownership_cost_card.dart';
 import '../../domain/entities/listing.dart';
@@ -40,18 +38,16 @@ import '../widgets/listing_header.dart';
 import '../widgets/listing_status_cards.dart';
 import '../widgets/new_price_card.dart';
 import '../widgets/offer_card.dart';
-import '../../../valuation/presentation/widgets/bought_this_card.dart';
 import '../../../valuation/presentation/widgets/check_ad_entry.dart';
 import '../widgets/photo_gallery.dart';
 import '../widgets/photo_hints_card.dart';
+import '../widgets/purchase_tools_card.dart';
 import '../widgets/recalls_card.dart';
 import '../widgets/price_history_section.dart';
 import '../widgets/score_breakdown_card.dart';
 import '../widgets/score_explanation_card.dart';
 import '../widgets/seat_fit_card.dart';
 import '../widgets/listing_report_card.dart';
-import '../widgets/seller_message_card.dart';
-import '../widgets/trip_card.dart';
 
 class const ListingDetailPage({
   required final String listingId,
@@ -324,13 +320,9 @@ class _ContentState extends State<_Content> {
       ],
       _Section.negotiate => [
         OfferCard(listing: listing),
-        PriceDropOutlookCard(listing: listing),
-        FinancingCard(key: ValueKey(listing.id), listing: listing),
-        SellerMessageCard(listing: listing),
-        TripCard(listing: listing),
+        PurchaseToolsCard(listing: listing),
         ViewingChecklistCard(listing: listing),
         if (!widget.fromCheckAd) ListingReportCard(listing: listing),
-        BoughtThisCard(listing: listing),
       ],
       _Section.market => [
         MarketBehaviourSection(listing: listing),

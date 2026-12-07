@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../core/localization/localizations.dart';
-import '../../../../core/widgets/collapsible_section.dart';
 import '../../../../core/widgets/section_card.dart';
+import '../../../../core/widgets/tool_row.dart';
 import '../../../favourites/presentation/cubit/favourites_cubit.dart';
 import '../../../favourites/presentation/cubit/favourites_state.dart';
 import '../../../listings/domain/entities/listing.dart';
@@ -18,16 +20,40 @@ import 'calculator_field.dart';
 /// "E se pagar a prestações?" (N.69): the listing's price (or the one
 /// agreed) with a deposit, a term and the TAEG of a quote gives the
 /// instalment, the total paid and the interest, and the same loan at the
-/// most to pay of "Quanto oferecer" (after the visit's repairs). One
-/// closed line until asked for; worked out as the person types, nothing
-/// is saved. Only for a listing with a price.
-class const FinancingCard({required final Listing listing, super.key})
-    extends StatefulWidget {
+/// most to pay of "Quanto oferecer" (after the visit's repairs). One row
+/// of "Preparar a compra" (N.216) that opens the calculator in a sheet;
+/// worked out as the person types, nothing is saved. Only for a listing
+/// with a price.
+class const FinancingRow({required final Listing listing, super.key})
+    extends StatelessWidget {
   @override
-  State<FinancingCard> createState() => _FinancingCardState();
+  Widget build(BuildContext context) {
+    if (listing.askingPrice == null) return const SizedBox.shrink();
+    final strings = context.strings;
+    return ToolRow(
+      icon: Icons.payments_outlined,
+      title: strings.financingTitle,
+      subtitle: Text(strings.financingFolded),
+      onTap: () => unawaited(
+        showToolSheet(
+          context,
+          title: strings.financingTitle,
+          footnote: strings.financingNote,
+          builder: (context) => _Financing(listing: listing),
+        ),
+      ),
+    );
+  }
 }
 
-class _FinancingCardState extends State<FinancingCard> {
+/// The calculator in the sheet.
+class const _Financing({required final Listing listing})
+    extends StatefulWidget {
+  @override
+  State<_Financing> createState() => _FinancingState();
+}
+
+class _FinancingState extends State<_Financing> {
   late final _price = TextEditingController(
     text: widget.listing.askingPrice?.round().toString() ?? '',
   );
@@ -74,7 +100,6 @@ class _FinancingCardState extends State<FinancingCard> {
   @override
   Widget build(BuildContext context) {
     final listing = widget.listing;
-    if (listing.askingPrice == null) return const SizedBox.shrink();
     return BlocBuilder<FavouritesCubit, FavouritesState>(
       bloc: getIt<FavouritesCubit>(),
       builder: (context, favourites) {
@@ -90,18 +115,16 @@ class _FinancingCardState extends State<FinancingCard> {
                 ),
                 language: context.language,
               ).ceiling;
-        return _card(context, ceiling);
+        return _calculator(context, ceiling);
       },
     );
   }
 
-  Widget _card(BuildContext context, double? ceiling) {
+  Widget _calculator(BuildContext context, double? ceiling) {
     final strings = context.strings;
     final cost = _cost();
-    return FoldedCard(
-      title: strings.financingTitle,
-      summary: strings.financingFolded,
-      footnote: strings.financingNote,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(strings.financingIntro),
         const SizedBox(height: 16),

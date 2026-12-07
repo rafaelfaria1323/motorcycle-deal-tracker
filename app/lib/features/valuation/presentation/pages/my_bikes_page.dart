@@ -34,7 +34,7 @@ import '../widgets/maintenance_bar.dart';
 import '../widgets/odometer_sheet.dart';
 import '../widgets/owned_bike_form.dart';
 
-/// "A minha mota" (Mais, or "Comprei esta" on an ad; N.67): the account's
+/// "A minha mota" (Mais, or "Comprou esta mota?" on an ad; N.67): the account's
 /// own bikes, each with its value today against what was paid and the
 /// maintenance jobs that are most urgent (all on its maintenance page).
 class const MyBikesPage({super.key}) extends StatefulWidget {
