@@ -54,7 +54,13 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   odometer reading, "Atualizar km" (`showOdometerSheet`,
   `OwnedBikesCubit.setOdometer`, `owned_bikes.odometer_km`), at the
   owner's own pace since (`mileageNow`, `ridingPace`,
-  `mileageSourceText` says which, N.206); "Guias de manutenção", N.162: `MaintenanceGuide`,
+  `mileageSourceText` says which, N.206); "Depois da compra", N.213:
+  `HandoverTile` on a bike's card for 90 days after the purchase until
+  every point is done, opening a sheet of 7 points in two groups
+  (`handover_text.dart`: `handoverChecklist`, the registration due 60
+  days after buying, `handoverSummary`, in the negative colour from a
+  week before), ticked at once and put back when not saved
+  (`OwnedBikesCubit.setHandoverItem`, `owned_bikes.handover_done`); "Guias de manutenção", N.162: `MaintenanceGuide`,
   `maintenance_guide_text.dart` (each guide's text from the ARBs, steps one
   per line; `videoSearchUrl`, a YouTube search for the bike and the job,
   opened with `openAd`; "Onde comprar", N.202: `guide_shops_text.dart`,

@@ -80,6 +80,48 @@ class OwnedBikesCubit extends AccountScopedCubit<OwnedBikesState> {
 
   Future<bool> remove(String id) => _write(() => _repository.delete(id));
 
+  /// Marks "Depois da compra" point [key] of bike [id] done or not
+  /// (N.213): shown at once, put back when it can't be saved (false).
+  Future<bool> setHandoverItem(
+    String id,
+    String key, {
+    required bool done,
+  }) async {
+    final account = accountGeneration;
+    if (state.byId(id) == null || !isCurrentAccount(account)) return false;
+    final after = _mark(id, key, done: done);
+    try {
+      await _repository.setHandoverDone(id, after);
+      return true;
+    } catch (_) {
+      // Only this point goes back: another tapped meanwhile stays.
+      if (isCurrentAccount(account)) _mark(id, key, done: !done);
+      return false;
+    }
+  }
+
+  /// Shows [key] of bike [id] as [done]; returns the bike's points done.
+  Set<String> _mark(String id, String key, {required bool done}) {
+    var marked = <String>{};
+    emit(
+      OwnedBikesState(
+        status: state.status,
+        bikes: [
+          for (final bike in state.bikes)
+            if (bike.id == id)
+              bike.withHandoverDone(
+                marked = done
+                    ? {...bike.handoverDone, key}
+                    : ({...bike.handoverDone}..remove(key)),
+              )
+            else
+              bike,
+        ],
+      ),
+    );
+    return marked;
+  }
+
   /// Logs [job] as done on [bike] (N.208); its km also become the
   /// odometer reading when they are the latest ([readingFromService]).
   Future<bool> logService(OwnedBike bike, ServiceDraft job) => _write(() async {

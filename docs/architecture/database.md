@@ -206,6 +206,12 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   `odometer_read_on`, so the monthly push asks for new km when the
   reading is missing or over 31 days old. `database_mirror_test.dart`
   compares the 60 days, the cap and the rounding.
+  N.213: `owned_bikes.handover_done` (text[], `{}` by default) holds the
+  keys of the "Depois da compra" points done (the app's
+  `handoverChecklist`); at most 20, each lower-case letters and `_`
+  (check `owned_bikes_handover_done`, a regex on the array's text, so no
+  function the check would need EXECUTE on); written by the owner through
+  the table's grant and RLS.
   N.87: computed fields `recalls(owned_bikes)` (those that apply, "A minha
   mota") and `recalls(motorcycles)` (all, "Mercado por modelo"'s cards,
   `RecallTile`); `finishRun`'s last step (`noticeRecalls`,

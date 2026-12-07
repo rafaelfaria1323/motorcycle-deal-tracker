@@ -54,6 +54,9 @@ class _Bikes implements OwnedBikesRepository {
   Future<void> setOdometer(String id, int km, DateTime on) async {}
 
   @override
+  Future<void> setHandoverDone(String id, Set<String> done) async {}
+
+  @override
   Future<void> delete(String id) async {}
 
   @override

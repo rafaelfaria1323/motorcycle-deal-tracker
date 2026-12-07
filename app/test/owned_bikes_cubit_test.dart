@@ -58,6 +58,14 @@ class _Bikes implements OwnedBikesRepository {
     );
   }
 
+  final handover = <String, Set<String>>{};
+
+  @override
+  Future<void> setHandoverDone(String id, Set<String> done) async {
+    if (writeError case final error?) throw error;
+    handover[id] = done;
+  }
+
   @override
   Future<void> delete(String id) async {
     if (writeError case final error?) throw error;
@@ -182,6 +190,33 @@ void main() {
 
     expect(await cubit.removeService('s0'), isTrue);
     expect(cubit.state.byId('b0')?.services.single.done, late);
+  });
+
+  // N.213: a tick shows at once and is saved; one that can't be saved
+  // goes back, and only it.
+  test('"Depois da compra" ticks', () async {
+    final session = SessionFixture();
+    final bikes = _Bikes();
+    final cubit = session.track(OwnedBikesCubit(bikes, session.cubit));
+    await cubit.add(_draft);
+
+    expect(await cubit.setHandoverItem('b0', 'insurance', done: true), isTrue);
+    expect(cubit.state.byId('b0')?.handoverDone, {'insurance'});
+    expect(bikes.handover['b0'], {'insurance'});
+
+    bikes.writeError = StateError('offline');
+    expect(await cubit.setHandoverItem('b0', 'iuc', done: true), isFalse);
+    expect(cubit.state.byId('b0')?.handoverDone, {'insurance'});
+    expect(
+      await cubit.setHandoverItem('b0', 'insurance', done: false),
+      isFalse,
+    );
+    expect(cubit.state.byId('b0')?.handoverDone, {'insurance'});
+
+    bikes.writeError = null;
+    expect(await cubit.setHandoverItem('b0', 'insurance', done: false), isTrue);
+    expect(cubit.state.byId('b0')?.handoverDone, isEmpty);
+    expect(await cubit.setHandoverItem('nope', 'iuc', done: true), isFalse);
   });
 
   test('a read that fails shows the failure', () async {

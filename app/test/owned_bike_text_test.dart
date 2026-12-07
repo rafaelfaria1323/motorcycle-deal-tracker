@@ -245,6 +245,16 @@ void main() {
         on: DateTime(2026, 10, 1),
       ));
       expect(ownedBikeFrom(row()).odometer, isNull);
+      // "Depois da compra" (N.213): none without the column.
+      expect(ownedBikeFrom(row()).handoverDone, isEmpty);
+      expect(
+        ownedBikeFrom({
+          ...row(),
+          'handover_done': ['insurance', 'iuc'],
+        }).handoverDone,
+        {'insurance', 'iuc'},
+      );
+      expect(SupabaseOwnedBikesRepository.columns, contains('handover_done'));
       expect(odometerRow(15000, DateTime(2026, 10, 1, 18)), {
         'odometer_km': 15000,
         'odometer_read_on': '2026-10-01',

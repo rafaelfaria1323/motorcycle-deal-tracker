@@ -10553,5 +10553,118 @@
         "type": "String"
       }
     }
+  },
+  "handoverTitle": "Depois da compra",
+  "@handoverTitle": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverIntro": "O que fazer no dia em que vai buscar a mota e nas semanas seguintes. Fica guardado na sua conta.",
+  "@handoverIntro": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverOnTheDay": "No dia da entrega",
+  "@handoverOnTheDay": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverAfter": "Nos dias seguintes",
+  "@handoverAfter": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverInsurance": "Seguro em seu nome",
+  "@handoverInsurance": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverInsuranceHint": "Faça-o antes de levar a mota: o seguro de quem vende deixa de valer no fim do dia da venda.",
+  "@handoverInsuranceHint": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverRequest": "Pedido de registo assinado pelos dois",
+  "@handoverRequest": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverRequestHint": "O requerimento do registo de propriedade, assinado por si e por quem vende, com cópia dos documentos de identificação de ambos.",
+  "@handoverRequestHint": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverSaleNote": "Declaração de venda",
+  "@handoverSaleNote": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverSaleNoteHint": "Com o dia, a hora, o preço e os km da entrega, assinada pelos dois: prova desde quando a mota é sua (multas e acidentes de antes não são seus).",
+  "@handoverSaleNoteHint": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverPapers": "Documentos, chaves e livro",
+  "@handoverPapers": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverPapersHint": "O certificado de matrícula (ou o DUA), as duas chaves, o livro de revisões, as faturas e o manual.",
+  "@handoverPapersHint": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverRegistered": "Registo em seu nome",
+  "@handoverRegistered": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverRegisteredHint": "Tem até {date} (60 dias após a compra) para pedir o registo, online ou num balcão do Registo Automóvel; depois disso há coima. Guarde o comprovativo até chegar o novo certificado de matrícula.",
+  "@handoverRegisteredHint": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverIuc": "IUC",
+  "@handoverIuc": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverIucHint": "Confirme que os IUC já vencidos estão pagos (peça o comprovativo a quem vende). Os próximos são seus, no mês da matrícula, no Portal das Finanças.",
+  "@handoverIucHint": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverService": "Revisão de partida",
+  "@handoverService": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverServiceHint": "Sem a fatura da última revisão, faça óleo, filtro e uma verificação geral, e registe-a em Manutenção e histórico.",
+  "@handoverServiceHint": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213)."
+  },
+  "handoverDone": "Feitos: {done} de {total}",
+  "@handoverDone": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213).",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "handoverSummary": "{done}. Registo até {date}.",
+  "@handoverSummary": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverSummaryLate": "{done}. O prazo do registo acabou a {date}.",
+  "@handoverSummaryLate": {
+    "description": "\"Depois da compra\" in A minha mota (handover_text, N.213).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

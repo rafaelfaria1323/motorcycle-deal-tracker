@@ -23,7 +23,7 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
   static const columns =
       'id, motorcycle_id, listing_id, year, price_paid, '
       'mileage_at_purchase, bought_on, e_clutch, odometer_km, '
-      'odometer_read_on, motorcycles(brand, model, '
+      'odometer_read_on, handover_done, motorcycles(brand, model, '
       'engine_cc_min, engine_cc_max, e_clutch_from, '
       '${ListingModel.maintenanceColumns}, '
       '${ListingModel.careSheetColumns}, model_videos($videoColumns)), '
@@ -69,6 +69,14 @@ class SupabaseOwnedBikesRepository implements OwnedBikesRepository {
   @override
   Future<void> setOdometer(String id, int km, DateTime on) async {
     await _client.from(_table).update(odometerRow(km, on)).eq('id', id);
+  }
+
+  @override
+  Future<void> setHandoverDone(String id, Set<String> done) async {
+    await _client
+        .from(_table)
+        .update({'handover_done': done.toList()..sort()})
+        .eq('id', id);
   }
 
   @override
@@ -163,6 +171,10 @@ OwnedBike ownedBikeFrom(Map<String, dynamic> row) {
     values: monthlyValuesFrom(row['owned_bike_values'] as List<dynamic>?),
     services: servicesFrom(row['owned_bike_services'] as List<dynamic>?),
     recalls: ListingModel.recallsOf(row['recalls']),
+    handoverDone: {
+      for (final key in row['handover_done'] as List<dynamic>? ?? const [])
+        key as String,
+    },
   );
 }
 
