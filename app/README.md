@@ -298,7 +298,11 @@ Screen names below use the Portuguese labels; English provides the same screens.
   another model by editing it, which starts its monthly values again); what each
   is worth today at its km against what you paid (the km you read on
   the odometer, "Atualizar km", carried on at your own pace, or else
-  estimated from purchase, N.206), its value
+  estimated from purchase, N.206), for the first 90 days "Depois da
+  compra" (what to do on the day you collect it and after: insurance,
+  the registration request, a note of the sale, papers and keys, the
+  registration by its date, IUC, a first service, ticked and kept with
+  the account, N.213), its value
   month by month (also pushed once a month with the change), and its
   two most urgent jobs, each as a bar of its interval (amber in its last
   tenth, red when due) with what is left, when and its cost, N.177;

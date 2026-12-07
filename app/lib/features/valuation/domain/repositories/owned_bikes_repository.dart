@@ -18,6 +18,9 @@ abstract interface class OwnedBikesRepository {
   /// Keeps [km] as bike [id]'s odometer reading of [on] (N.206).
   Future<void> setOdometer(String id, int km, DateTime on);
 
+  /// Keeps [done] as bike [id]'s "Depois da compra" points done (N.213).
+  Future<void> setHandoverDone(String id, Set<String> done);
+
   Future<void> delete(String id);
 
   /// Logs [job] as done on bike [bikeId] (N.208).

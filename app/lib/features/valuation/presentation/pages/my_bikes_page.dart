@@ -29,6 +29,7 @@ import '../maintenance_guide_text.dart';
 import '../maintenance_text.dart';
 import '../owned_bike_text.dart';
 import '../widgets/care_sheet_section.dart';
+import '../widgets/handover_tile.dart';
 import '../widgets/maintenance_bar.dart';
 import '../widgets/odometer_sheet.dart';
 import '../widgets/owned_bike_form.dart';
@@ -290,6 +291,9 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
         footnote: context.strings.myBikeFootnote,
         children: [
           Text(purchaseText(bike.purchase, language: language), style: muted),
+          // The days after the purchase (N.213): first, as the one thing
+          // with a deadline.
+          HandoverTile(bike: bike, today: DateTime.now()),
           const SizedBox(height: 12),
           FutureBuilder<_BikeNow>(
             future: _now,

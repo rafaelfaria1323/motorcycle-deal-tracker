@@ -72,8 +72,29 @@ class const OwnedBike({
   /// The EU recalls of its model (`owned_bikes.recalls`, N.87), `applies`
   /// for its year.
   final List<VehicleRecall> recalls = const [],
+
+  /// The keys of the "Depois da compra" points done (N.213).
+  final Set<String> handoverDone = const {},
 }) extends Equatable {
   String get name => '$brand $model';
+
+  /// The same bike with [done] as its "Depois da compra" points done.
+  OwnedBike withHandoverDone(Set<String> done) => OwnedBike(
+    id: id,
+    purchase: purchase,
+    brand: brand,
+    model: model,
+    engineCc: engineCc,
+    maintenance: maintenance,
+    eClutchFrom: eClutchFrom,
+    careSheet: careSheet,
+    videos: videos,
+    odometer: odometer,
+    values: values,
+    services: services,
+    recalls: recalls,
+    handoverDone: done,
+  );
 
   @override
   List<Object?> get props => [
@@ -90,5 +111,6 @@ class const OwnedBike({
     values,
     services,
     recalls,
+    handoverDone,
   ];
 }

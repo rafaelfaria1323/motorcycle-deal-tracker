@@ -5632,6 +5632,8 @@ CREATE TABLE public.owned_bikes (
     e_clutch boolean DEFAULT false NOT NULL,
     odometer_km integer,
     odometer_read_on date,
+    handover_done text[] DEFAULT '{}'::text[] NOT NULL,
+    CONSTRAINT owned_bikes_handover_done CHECK (((cardinality(handover_done) <= 20) AND ((handover_done)::text ~ '^\{([a-z_]{1,40}(,[a-z_]{1,40})*)?\}$'::text))),
     CONSTRAINT owned_bikes_mileage_at_purchase_check CHECK (((mileage_at_purchase >= 0) AND (mileage_at_purchase <= 500000))),
     CONSTRAINT owned_bikes_odometer_km CHECK (((odometer_km >= 0) AND (odometer_km <= 500000))),
     CONSTRAINT owned_bikes_odometer_read CHECK (((odometer_km IS NULL) = (odometer_read_on IS NULL))),
@@ -5656,6 +5658,12 @@ COMMENT ON COLUMN public.owned_bikes.odometer_km IS 'The latest odometer reading
 --
 
 COMMENT ON COLUMN public.owned_bikes.odometer_read_on IS 'The day of odometer_km (N.206).';
+
+--
+-- Name: COLUMN owned_bikes.handover_done; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.owned_bikes.handover_done IS 'The keys of the "Depois da compra" points done (the app''s handoverChecklist, N.213).';
 
 --
 -- Name: recalls(public.owned_bikes); Type: FUNCTION; Schema: public; Owner: -
