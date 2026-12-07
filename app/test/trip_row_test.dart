@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:motorcycle_deal_tracker/app/di/injection.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/core/widgets/app_sheet.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing.dart';
-import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/trip_card.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/trip_row.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/entities/fuel_price.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/domain/repositories/fuel_price_repository.dart';
 
@@ -46,7 +47,7 @@ Future<void> _pump(WidgetTester tester, Listing listing, double scale) =>
           child: child!,
         ),
         home: Scaffold(
-          body: SingleChildScrollView(child: TripCard(listing: listing)),
+          body: SingleChildScrollView(child: TripRow(listing: listing)),
         ),
       ),
     );
@@ -68,6 +69,7 @@ void main() {
       await _pump(tester, _bike(), scale);
       await tester.pumpAndSettle();
 
+      // One line with the verdict (N.216); the figures wait for the sheet.
       expect(find.text('Vale a viagem?'), findsOneWidget);
       // 1 500 € below the market pays the trip more than three times, but
       // a risky ad is never more than "if as described".
@@ -75,6 +77,11 @@ void main() {
         find.text('Compensa se a mota estiver como no anúncio'),
         findsOneWidget,
       );
+      expect(find.textContaining('Ida e volta de carro'), findsNothing);
+
+      await tester.tap(find.text('Vale a viagem?'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSheet), findsOneWidget);
       expect(find.textContaining('Ida e volta de carro'), findsOneWidget);
       expect(find.textContaining('volte nela'), findsOneWidget);
       expect(find.textContaining('O risco deste anúncio'), findsOneWidget);

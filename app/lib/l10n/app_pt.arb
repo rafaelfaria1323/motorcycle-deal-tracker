@@ -4619,7 +4619,15 @@
   "messageToSeller": "Mensagem para o vendedor",
   "@messageToSeller": {
     "description": "Interface text in seller_message_card, build."
+  },  "messageToSellerHint": "As perguntas que o anúncio deixa em aberto, para copiar",
+  "@messageToSellerHint": {
+    "description": "Under \"Mensagem para o vendedor\" in \"Preparar a compra\": tapping opens the message (N.216)."
   },
+  "purchaseToolsTitle": "Preparar a compra",
+  "@purchaseToolsTitle": {
+    "description": "Title of Negociar's card of tools around the offer, one row each (N.216)."
+  },
+
   "includeOfferOf": "Incluir proposta de {price}",
   "@includeOfferOf": {
     "description": "Interface text in seller_message_card, build.",
@@ -7016,10 +7024,6 @@
   "boughtThis": "Comprou esta mota?",
   "@boughtThis": {
     "description": "Title of the ad's card to keep the bike in My bike."
-  },
-  "boughtThisAction": "Comprei esta",
-  "@boughtThisAction": {
-    "description": "Button keeping the ad's bike in My bike."
   },
   "boughtThisHint": "Guarde-a em \"A minha mota\": o valor dela ao longo do tempo e as próximas revisões.",
   "@boughtThisHint": {

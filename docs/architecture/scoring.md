@@ -283,8 +283,8 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   this one or what it repeats) still for sale at this ad's age, counted
   from `first_seen_at`, and followed for the whole window after it; each
   either dropped 1 %+ to a real price in the window (median drop), else
-  left, else stayed. App: "Esperar ou comprar já?" in Negociar after the
-  offer (`PriceDropOutlookCard`, `price_drop_outlook_text.dart`,
+  left, else stayed. App: "Esperar ou comprar já?" in Negociar's "Preparar a compra"
+  (a line that opens a sheet, N.216; `PriceDropOutlookRow`, `price_drop_outlook_text.dart`,
   `outlookAdvice`: wait from 40 % dropped when more dropped than left,
   buy now from 40 % left), from 5 ads. Never a score.
 - How a gone ad left (N.61): neither site says a bike sold, so the

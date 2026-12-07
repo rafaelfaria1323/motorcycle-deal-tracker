@@ -38,7 +38,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `model_comparison_text.dart`, `ModelComparisonCard`, rows shown with the
   listings comparison's `CompareRowView`), `valuation` (a bike's value, the import
   calculator, the cost of ownership, "A minha mota": `owned_bikes`,
-  `OwnedBikesCubit`, "Comprei esta" on the ad's Negociar, N.67; the
+  `OwnedBikesCubit`, "Comprou esta mota?" in the ad's Negociar, N.67, N.216; the
   valuation page (`BikeValuePage`, one form for its three
   `ValuationMode`s, N.145) keeps only the form and its state: its queries
   in `bike_value_queries.dart`, the result under it in `BikeValueResult` (once asked, the form folds

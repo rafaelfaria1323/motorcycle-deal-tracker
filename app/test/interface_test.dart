@@ -2165,6 +2165,60 @@ void main() {
     });
   }
 
+  for (final (size, scale) in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 720), 2.0),
+  ]) {
+    testWidgets('Negociar\'s tools are a line each that opens a sheet '
+        '(N.216), ${size.width} wide, text x$scale', (tester) async {
+      await _open(
+        tester,
+        InterfaceFixture(),
+        size: size,
+        textScale: scale,
+        location: AppRoutes.listingDetail(interfaceListing(0).id),
+      );
+      await _reveal(tester, find.byType(TabBar));
+      await tester.dragUntilVisible(
+        find.text('Negociar'),
+        find
+            .ancestor(
+              of: find.byType(TabBar),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+        const Offset(0, -100),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Negociar'));
+      await tester.pumpAndSettle();
+
+      await _reveal(tester, find.text('Preparar a compra'));
+      final message = find.text('Mensagem para o vendedor');
+      await _reveal(tester, message);
+      // The message itself waits for the sheet.
+      expect(find.text('Copiar a mensagem'), findsNothing);
+      await tester.tap(message);
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSheet), findsOneWidget);
+      expect(find.text('Copiar a mensagem'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Fechar'));
+      await tester.pumpAndSettle();
+
+      final financing = find.text('E se pagar a prestações?');
+      await _reveal(tester, financing);
+      expect(find.text('TAEG'), findsNothing);
+      await tester.tap(financing);
+      await tester.pumpAndSettle();
+      expect(find.text('TAEG'), findsWidgets);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Fechar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSheet), findsNothing);
+    });
+  }
+
   testWidgets('switching detail tabs preserves an expanded description', (
     tester,
   ) async {

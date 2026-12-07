@@ -161,6 +161,8 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 
 ➕ ✅ The EU recalls in one line (N.215): the ad's page, "A minha mota" and Mercado show their count ("2 recolhas na UE podem abranger esta mota", with what to ask the dealer), and a tap opens the list in a sheet, instead of a card of long tiles.
 
+➕ ✅ Negociar with fewer cards (N.216): the tools around the offer (wait or buy now, the trip, the message to the seller, instalments, "Comprou esta mota?") are one card, "Preparar a compra", a line each that opens it in a sheet; the tab is four cards instead of eight.
+
 ➕ ✅ Visit planning with a reminder (N.65): a favourite's visit day and time, set from "Para a visita" and shown in Favoritos; the day before (the first collection within 24 h, outside quiet hours) a notification names the bike and points to the checklist, or warns that the ad is gone.
 
 ➕ ✅ The viewing checklist without a connection (N.66): marks made without signal stay on the device and are sent once there is a connection; Favoritos shows the last copy kept on the device when it can't load, and each favourite opens its checklist from there.

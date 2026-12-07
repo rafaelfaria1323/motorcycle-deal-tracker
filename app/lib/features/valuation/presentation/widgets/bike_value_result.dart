@@ -11,7 +11,7 @@ import '../../../listings/presentation/widgets/new_price_card.dart';
 import '../../../listings/presentation/widgets/offer_card.dart';
 import '../../../listings/presentation/widgets/score_breakdown_card.dart';
 import '../../../listings/presentation/widgets/score_explanation_card.dart';
-import '../../../listings/presentation/widgets/seller_message_card.dart';
+import '../../../listings/presentation/widgets/seller_message_row.dart';
 import '../../../market/domain/repositories/market_behaviour_repository.dart';
 import '../../domain/entities/bike_condition.dart';
 import '../../domain/entities/bike_value.dart';
@@ -175,8 +175,19 @@ class _BikeValueResultState extends State<BikeValueResult> {
             ],
             OfferCard(key: ObjectKey(listing), listing: listing),
             const SizedBox(height: 16),
-            SellerMessageCard(key: ObjectKey(listing), listing: listing),
-            const SizedBox(height: 16),
+            // One line that opens the message (N.216).
+            if (!listing.isRemoved) ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SellerMessageRow(
+                    key: ObjectKey(listing),
+                    listing: listing,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             if (newPriceLines(
               listing,
               language: context.language,
