@@ -187,9 +187,14 @@ void main() {
       }
 
       await open('Fotografias');
-      await tester.tap(find.byType(CheckboxListTile).first);
-      await tester.tap(find.byType(CheckboxListTile).at(1));
-      await tester.pumpAndSettle();
+      // At 2× text the sheet scrolls: bring each box into view first.
+      for (final i in [0, 1]) {
+        final box = find.byType(CheckboxListTile).at(i);
+        await tester.ensureVisible(box);
+        await tester.pumpAndSettle();
+        await tester.tap(box);
+        await tester.pumpAndSettle();
+      }
       await close();
       expect(find.text('2 de 5 feitas'), findsOneWidget);
       expect(find.text('6 coisas a tratar'), findsOneWidget);
