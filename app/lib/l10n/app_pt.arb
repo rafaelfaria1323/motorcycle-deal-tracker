@@ -9282,6 +9282,18 @@
   "@guideHowTo": {
     "description": "Link from a due service to its guide."
   },
+  "guideBeforeStart": "Antes de começar",
+  "@guideBeforeStart": {
+    "description": "Title of a guide's first card: when to do the job, what it needs and the care to take (N.220)."
+  },
+  "guideMoreHelp": "Mais ajuda",
+  "@guideMoreHelp": {
+    "description": "Title of a guide's last card: lines to search YouTube and to see where to buy what the job needs (N.220)."
+  },
+  "guideShopsRowLine": "Do concessionário da marca às lojas online",
+  "@guideShopsRowLine": {
+    "description": "The line under \"Onde comprar\" in a guide's \"Mais ajuda\" card (N.220)."
+  },
   "guideWhen": "Quando",
   "@guideWhen": {
     "description": "Guide section title."
