@@ -166,6 +166,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ Avaliação with fewer cards (N.217): the EU recalls, what the photos may show and the dealer are one card, "Mais a verificar", a line each ("Motos Lda: 2 sinais de alerta") that opens a sheet or the dealer's page.
 
 ➕ ✅ Mercado with fewer cards (N.218): "Este preço" compares the asking price with the live ads, a new bike and its own history in one card; the recalls of other years and the import calculator are lines of "Mais a explorar" that open sheets; four cards instead of six.
+➕ ✅ "Vender a minha mota" with fewer cards (N.219): the price, "Antes de anunciar" and "Quando anunciar" stay; the checklists, the texts to copy and "Trocar por outra" are lines of "Preparar a venda" that open sheets.
 
 ➕ ✅ Visit planning with a reminder (N.65): a favourite's visit day and time, set from "Para a visita" and shown in Favoritos; the day before (the first collection within 24 h, outside quiet hours) a notification names the bike and points to the checklist, or warns that the ad is gone.
 

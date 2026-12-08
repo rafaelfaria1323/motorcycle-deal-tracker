@@ -10091,6 +10091,37 @@
       }
     }
   },
+  "sellToolsTitle": "Preparar a venda",
+  "@sellToolsTitle": {
+    "description": "Title of the sale page's card of one-line tools (photos, papers, the ad text, the history, trading up), each opening a sheet (N.219)."
+  },
+  "sellChecklistCount": "{count, plural, =1{1 coisa a tratar} other{{count} coisas a tratar}}",
+  "@sellChecklistCount": {
+    "description": "A sale checklist's line before anything is ticked (N.219).",
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "sellChecklistDone": "{done} de {count} feitas",
+  "@sellChecklistDone": {
+    "description": "A sale checklist's line once some are ticked (N.219).",
+    "placeholders": {
+      "done": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "sellAdRowLine": "Escrito a partir da sua mota, pronto a copiar",
+  "@sellAdRowLine": {
+    "description": "The line under \"Texto do anúncio\" in \"Preparar a venda\" (N.219)."
+  },
+  "sellHistoryRowLine": "Do registo de manutenção, pronto a enviar",
+  "@sellHistoryRowLine": {
+    "description": "The line under \"Histórico para quem compra\" in \"Preparar a venda\" (N.219)."
+  },
+  "sellUpgradeRowLine": "O que o valor da sua mota compra com um pouco mais",
+  "@sellUpgradeRowLine": {
+    "description": "The line under \"Trocar por outra\" in \"Preparar a venda\" (N.219)."
+  },
   "sellPhotosTitle": "Fotografias",
   "@sellPhotosTitle": {
     "description": "Sale page: photo checklist"

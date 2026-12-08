@@ -278,7 +278,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   dois modelos": two of them picked side by side; each model's EU recalls (one line that opens them, N.215), with what each of the
   last five years is worth at normal km, the loss per year and per
   10 000 km, the time to sale, the drops and the yearly cost of owning the
-  typical bike, the lower loss and cost in green), "Vender a minha mota" (from each owned bike's card: the price to ask and the least to accept, the best month to advertise, the costly jobs due soon ("Antes de anunciar", N.210), photo and paper checklists, the ad's text to copy with the jobs logged, the service history to send a buyer (N.210), and Ofertas from its value plus 1 000-3 000 €, N.198), "Quanto vale a minha
+  typical bike, the lower loss and cost in green), "Vender a minha mota" (from each owned bike's card: the price to ask and the least to accept, the best month to advertise, the costly jobs due soon ("Antes de anunciar", N.210), then "Preparar a venda", a line each that opens a sheet (N.219): photo and paper checklists, the ad's text to copy with the jobs logged, the service history to send a buyer (N.210), and Ofertas from its value plus 1 000-3 000 €, N.198), "Quanto vale a minha
   mota" (a bike of one of your models, or with an account any brand and
   model, collected for the request and answered by a notification after
   the next collection, from its year and km: the price to ask, the
