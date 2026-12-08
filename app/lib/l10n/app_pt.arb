@@ -4619,7 +4619,8 @@
   "messageToSeller": "Mensagem para o vendedor",
   "@messageToSeller": {
     "description": "Interface text in seller_message_row, build."
-  },  "messageToSellerHint": "As perguntas que o anúncio deixa em aberto, para copiar",
+  },
+  "messageToSellerHint": "As perguntas que o anúncio deixa em aberto, para copiar",
   "@messageToSellerHint": {
     "description": "Under \"Mensagem para o vendedor\" in \"Preparar a compra\": tapping opens the message (N.216)."
   },
@@ -4668,7 +4669,6 @@
   "@purchaseToolsTitle": {
     "description": "Title of Negociar's card of tools around the offer, one row each (N.216)."
   },
-
   "includeOfferOf": "Incluir proposta de {price}",
   "@includeOfferOf": {
     "description": "Interface text in seller_message_row, build.",
@@ -10107,15 +10107,21 @@
   "@sellChecklistCount": {
     "description": "A sale checklist's line before anything is ticked (N.219).",
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sellChecklistDone": "{done} de {count} feitas",
   "@sellChecklistDone": {
     "description": "A sale checklist's line once some are ticked (N.219).",
     "placeholders": {
-      "done": {"type": "int"},
-      "count": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "sellAdRowLine": "Escrito a partir da sua mota, pronto a copiar",
@@ -10872,5 +10878,161 @@
   "weakRearHubHint": "Veja se o cubo traseiro tem corrosão e, no teste, se o pedal do travão de trás pulsa: o cubo corroído empena o disco. Guia de usados da MCN.",
   "@weakRearHubHint": {
     "description": "Hint of the rear hub weak point."
+  },
+  "photoHintReportTitle": "Pistas nas fotos",
+  "@photoHintReportTitle": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222)."
+  },
+  "photoHintReportNote": "Uma pista conta quando o modelo lhe dá pelo menos metade da foto. As marcas são as dos administradores nas fotos dos anúncios: com 20 a 30 marcadas, a medida começa a valer.",
+  "@photoHintReportNote": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222)."
+  },
+  "photoHintReportReading": "A ler as pistas nas fotos…",
+  "@photoHintReportReading": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222)."
+  },
+  "photoHintReportFailed": "Não foi possível ler as pistas nas fotos.",
+  "@photoHintReportFailed": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222)."
+  },
+  "photoHintReportPhotos": "{count, plural, =0{0 fotos} =1{1 foto} other{{count} fotos}}",
+  "@photoHintReportPhotos": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photoHintReportExamined": "{photos} examinadas, com as descrições {labels}",
+  "@photoHintReportExamined": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "photos": {
+        "type": "String"
+      },
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "photoHintReportExaminedOlder": "{photos} examinadas: {newest} com as descrições {labels}, {older} com anteriores, atualizadas na próxima recolha",
+  "@photoHintReportExaminedOlder": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "photos": {
+        "type": "String"
+      },
+      "newest": {
+        "type": "int"
+      },
+      "labels": {
+        "type": "String"
+      },
+      "older": {
+        "type": "int"
+      }
+    }
+  },
+  "photoHintReportNoMarks": "Ainda não há fotos marcadas: marque 20 a 30 nos anúncios para medir as pistas.",
+  "@photoHintReportNoMarks": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222)."
+  },
+  "photoHintReportCaught": "Marcadas com problema: as pistas apanharam {caught} de {marked} ({percent})",
+  "@photoHintReportCaught": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "caught": {
+        "type": "int"
+      },
+      "marked": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "photoHintReportFlagged": "Marcadas sem problema: as pistas assinalaram {flagged} de {marked} ({percent})",
+  "@photoHintReportFlagged": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "flagged": {
+        "type": "int"
+      },
+      "marked": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "photoHintReportCode": "{hint}: {photos}",
+  "@photoHintReportCode": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      },
+      "photos": {
+        "type": "String"
+      }
+    }
+  },
+  "photoHintReportCodeMarked": "{hint}: {photos}; das marcadas, {problem} com problema e {fine} sem",
+  "@photoHintReportCodeMarked": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      },
+      "photos": {
+        "type": "String"
+      },
+      "problem": {
+        "type": "int"
+      },
+      "fine": {
+        "type": "int"
+      }
+    }
+  },
+  "photoHintReportLearned": "Aprendeu com {samples} marcas ({problems} com problema) a {date}",
+  "@photoHintReportLearned": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "samples": {
+        "type": "int"
+      },
+      "problems": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "photoHintReportLearnedAccuracy": "Aprendeu com {samples} marcas ({problems} com problema) a {date}; {percent} certo nas fotos que não viu",
+  "@photoHintReportLearnedAccuracy": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222).",
+    "placeholders": {
+      "samples": {
+        "type": "int"
+      },
+      "problems": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "photoHintReportNotLearned": "Ainda não aprendeu com as marcas: são precisas mais de cada tipo.",
+  "@photoHintReportNotLearned": {
+    "description": "Interface text in collection_status_text, photoHintReportLines (N.222)."
   }
 }

@@ -30,6 +30,7 @@ class _Fetcher implements PoliteFetcher {
 class _Store implements PhotoStore {
   List<({String id, List<int> hashes})>? stored;
   String? model;
+  String? labels;
   List<({String id, List<PhotoFeatures> photos})>? features;
   List<String>? finished;
 
@@ -42,9 +43,11 @@ class _Store implements PhotoStore {
   @override
   Future<int> storePhotoFeatures(
     String model,
-    List<({String id, List<PhotoFeatures> photos})> listings,
-  ) async {
+    List<({String id, List<PhotoFeatures> photos})> listings, {
+    String? labels,
+  }) async {
     this.model = model;
+    this.labels = labels;
     features = listings;
     return listings.length;
   }
@@ -70,6 +73,9 @@ class _Examiner implements PhotoExaminer {
 
   @override
   String get model => 'test-model';
+
+  @override
+  String? get labels => 'v-test';
 
   @override
   Future<PhotoExamination?> examine(List<int> photo) async {
@@ -213,6 +219,7 @@ void main() {
     // No request more than the fingerprints'.
     expect(fetcher.requested, hasLength(4));
     expect(store.model, 'test-model');
+    expect(store.labels, 'v-test');
     expect([for (final l in store.features!) l.id], ['a', 'b']);
     final a = store.features!.first.photos;
     // The third photo, whose answer was null, is left out.

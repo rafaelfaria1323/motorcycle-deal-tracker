@@ -13,9 +13,19 @@ if mode == 'silent':
 if mode == 'garbage':
     print('hello', flush=True)
     sys.exit()
-print(json.dumps({'ready': 'fake-clip'}), flush=True)
+if mode == 'labels':
+    print(json.dumps({'ready': 'fake-clip', 'labels': 'v9'}), flush=True)
+else:
+    print(json.dumps({'ready': 'fake-clip'}), flush=True)
 for line in sys.stdin:
-    photo = base64.b64decode(json.loads(line)['image'])
+    request = json.loads(line)
+    if 'features' in request:
+        if request['features'] == 'bad':
+            print(json.dumps({'error': 'wrong size'}), flush=True)
+        else:
+            print(json.dumps({'scores': {'rust': 0.5, 'ok': 0.5}}), flush=True)
+        continue
+    photo = base64.b64decode(request['image'])
     if photo[0] == 1:
         print(json.dumps({'error': 'unreadable'}), flush=True)
     elif photo[0] == 2:
@@ -69,6 +79,28 @@ void main() {
     expect(await examiner.examine([1]), isNull);
     expect((await examiner.examine([0]))!.scores['fallen'], 0.75);
     await examiner.close();
+  });
+
+  test('says which descriptions it scores with, and scores a stored '
+      'embedding again (N.222)', () async {
+    final log = StringBuffer();
+    File(script).writeAsStringSync(
+      _script.replaceFirst(
+        "mode = sys.argv[2] if len(sys.argv) > 2 else ''",
+        "mode = 'labels'",
+      ),
+    );
+    final examiner = (await start(log))!;
+    expect(examiner.labels, 'v9');
+    expect('$log', contains('Photo hints on: fake-clip, v9.'));
+    expect(await examiner.rescore('AQI='), {'rust': 0.5, 'ok': 0.5});
+    expect(await examiner.rescore('bad'), isNull);
+    await examiner.close();
+
+    File(script).writeAsStringSync(_script);
+    final older = (await start(StringBuffer()))!;
+    expect(older.labels, isNull);
+    await older.close();
   });
 
   test('a process that dies, or takes too long, fails for good', () async {

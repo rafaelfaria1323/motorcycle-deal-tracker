@@ -197,3 +197,6 @@ authenticated_security_definer_function_executable_public_usage_report_
 # delete_my_account (N.209) deletes only the caller's own account: it
 # calls require_account() first (else 42501) and refuses the only admin.
 authenticated_security_definer_function_executable_public_delete_my_account_
+# "Estado da recolha" (admins): photo_hint_report calls require_admin()
+# first (N.222).
+authenticated_security_definer_function_executable_public_photo_hint_report_
