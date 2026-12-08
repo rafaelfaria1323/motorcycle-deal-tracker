@@ -18,7 +18,7 @@ import '../../domain/entities/guide_video.dart';
 import '../care_sheet_text.dart';
 import '../guide_shops_text.dart';
 import '../maintenance_guide_text.dart';
-import '../widgets/care_sheet_section.dart';
+import '../widgets/care_sheet_row.dart';
 import '../widgets/guide_video_card.dart';
 
 /// The maintenance guides (N.162), from "A minha mota": for one of the

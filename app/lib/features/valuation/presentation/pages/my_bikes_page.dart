@@ -18,7 +18,6 @@ import '../../../../core/widgets/state_message.dart';
 import '../../../listings/domain/repositories/catalog_repository.dart';
 import '../../../listings/presentation/recall_text.dart';
 import '../../../listings/presentation/widgets/add_model_sheet.dart';
-import '../../../listings/presentation/widgets/recalls_row.dart';
 import '../../../market/domain/repositories/market_behaviour_repository.dart';
 import '../../domain/entities/bike_value.dart';
 import '../../domain/entities/owned_bike.dart';
@@ -28,11 +27,11 @@ import '../cubit/owned_bikes_cubit.dart';
 import '../maintenance_guide_text.dart';
 import '../maintenance_text.dart';
 import '../owned_bike_text.dart';
-import '../widgets/care_sheet_section.dart';
 import '../widgets/handover_tile.dart';
 import '../widgets/maintenance_bar.dart';
 import '../widgets/odometer_sheet.dart';
 import '../widgets/owned_bike_form.dart';
+import '../widgets/owned_bike_tools.dart';
 
 /// "A minha mota" (Mais, or "Comprou esta mota?" on an ad; N.67): the account's
 /// own bikes, each with its value today against what was paid and the
@@ -359,18 +358,6 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
                   ],
                   if (change != null)
                     Text(valueChangeText(change, language: language)),
-                  if (bike.values.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      context.strings.myBikeValueByMonth,
-                      style: AppTheme.groupLabel(context),
-                    ),
-                    for (final line in monthlyValueLines(
-                      bike.values,
-                      language: language,
-                    ))
-                      Text(line, style: muted),
-                  ],
                   // The two most urgent jobs (N.177, N.208); all of them,
                   // with the log, on the maintenance page.
                   for (final d in due.take(cardMaintenanceShown))
@@ -398,44 +385,8 @@ class _OwnedBikeCardState extends State<_OwnedBikeCard> {
             },
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              // The jobs' bars and the service log (N.208).
-              OutlinedButton.icon(
-                onPressed: () =>
-                    unawaited(context.push(AppRoutes.bikeServices(bike.id))),
-                icon: const Icon(Icons.event_note_outlined),
-                label: Text(context.strings.maintenanceOpen),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => unawaited(
-                  context.push(
-                    AppRoutes.maintenanceGuides(
-                      bike: bike.name,
-                      owned: bike.id,
-                    ),
-                  ),
-                ),
-                icon: const Icon(Icons.build_outlined),
-                label: Text(context.strings.maintenanceGuides),
-              ),
-              // The sale, step by step (N.198).
-              OutlinedButton.icon(
-                onPressed: () =>
-                    unawaited(context.push(AppRoutes.sellBike(bike.id))),
-                icon: const Icon(Icons.sell_outlined),
-                label: Text(context.strings.sellAction),
-              ),
-            ],
-          ),
-          // The figures from its owner's manual (N.163).
-          CareSheetSection(sheet: bike.careSheet),
-          if (recalls.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            RecallsRow(lines: recalls, kind: .applying),
-          ],
+          // Everything else a line each (N.221).
+          OwnedBikeTools(bike: bike, recalls: recalls),
         ],
       ),
     );
