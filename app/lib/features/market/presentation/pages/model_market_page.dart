@@ -9,7 +9,7 @@ import '../market_behaviour_text.dart';
 import '../model_market_text.dart';
 import '../../../listings/presentation/recall_text.dart';
 import '../../../listings/presentation/widgets/icon_line.dart';
-import '../../../listings/presentation/widgets/recalls_card.dart';
+import '../../../listings/presentation/widgets/recalls_row.dart';
 import '../../../listings/presentation/widgets/tracked_models_builder.dart';
 import '../widgets/model_comparison_card.dart';
 import '../widgets/price_trend_sparkline.dart';

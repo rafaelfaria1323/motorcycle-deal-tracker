@@ -4,7 +4,8 @@ import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/core/widgets/app_sheet.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/vehicle_recall.dart';
-import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/recalls_card.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/recall_text.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/widgets/recalls_row.dart';
 
 import '../integration_test/support/interface_fixture.dart';
 
@@ -51,7 +52,20 @@ void main() {
         ),
         home: Scaffold(
           body: ListView(
-            children: [RecallsCard(recalls: recalls, applying: applying)],
+            children: [
+              Builder(
+                builder: (context) => RecallsRow(
+                  lines: recallLines(
+                    recalls,
+                    applying: applying,
+                    language: context.language,
+                  ),
+                  kind: applying
+                      ? RecallsKind.applying
+                      : RecallsKind.otherYears,
+                ),
+              ),
+            ],
           ),
         ),
       ),

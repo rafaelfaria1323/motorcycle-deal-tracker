@@ -179,7 +179,7 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   computed field `listings.recalls` (`model_recalls`: all of the model's,
   `applies` = the bike's year within the production years + 1, or none
   given; select it explicitly). App: Avaliação's `MoreToCheckCard` (those
-  that apply, a `RecallsRow`, N.217), Mercado's `RecallsCard` (the others), `recall_text.dart`, and the checklist item
+  that apply, a `RecallsRow`, N.217), Mercado's `MoreToExploreCard` (the others, a `RecallsRow`, N.218), `recall_text.dart`, and the checklist item
   `recall:<case number>` (a visit blocker, `isVisitBlocker`). Never a score.
   N.168: `owned_bikes.e_clutch` only for a model and year from
   `motorcycles.e_clutch_from` on (trigger `owned_bikes_e_clutch_fits`,

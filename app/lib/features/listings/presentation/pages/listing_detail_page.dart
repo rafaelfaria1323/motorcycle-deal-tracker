@@ -19,8 +19,6 @@ import '../../../favourites/presentation/favourites_text.dart';
 import '../../../favourites/presentation/widgets/favourite_widgets.dart';
 import '../../../favourites/presentation/widgets/viewing_checklist_card.dart';
 import '../../../market/presentation/widgets/market_behaviour_section.dart';
-import '../../../valuation/presentation/import_cost_text.dart';
-import '../../../valuation/presentation/widgets/import_cost_card.dart';
 import '../../../valuation/presentation/widgets/ownership_cost_card.dart';
 import '../../domain/entities/listing.dart';
 import '../bike_specs_text.dart';
@@ -35,13 +33,12 @@ import '../widgets/facts_card.dart';
 import '../widgets/listing_bottom_bar.dart';
 import '../widgets/listing_header.dart';
 import '../widgets/listing_status_cards.dart';
-import '../widgets/new_price_card.dart';
 import '../widgets/offer_card.dart';
 import '../../../valuation/presentation/widgets/check_ad_entry.dart';
 import '../widgets/photo_gallery.dart';
 import '../widgets/purchase_tools_card.dart';
-import '../widgets/recalls_card.dart';
-import '../widgets/price_history_section.dart';
+import '../widgets/more_to_explore_card.dart';
+import '../widgets/this_price_card.dart';
 import '../widgets/score_breakdown_card.dart';
 import '../widgets/score_explanation_card.dart';
 import '../widgets/seat_fit_card.dart';
@@ -322,21 +319,10 @@ class _ContentState extends State<_Content> {
         if (!widget.fromCheckAd) ListingReportCard(listing: listing),
       ],
       _Section.market => [
+        ThisPriceCard(listing: listing),
         MarketBehaviourSection(listing: listing),
-        RecallsCard(recalls: listing.recalls, applying: false),
-        PriceHistorySection(listing: listing),
-        NewPriceCard(listing: listing),
-        if (listing.askingPrice case final asking?)
-          ImportCostCard(
-            key: ValueKey(listing.id),
-            estimate: asking,
-            against: ImportComparison.listing,
-            year: listing.year,
-            mileage: listing.mileage,
-            engineCc: listing.engineCc,
-            folded: true,
-          ),
         OwnershipCostCard(listing: listing),
+        MoreToExploreCard(listing: listing),
       ],
       _Section.details => [
         if (bikeFacts(listing, language: context.language) case final facts

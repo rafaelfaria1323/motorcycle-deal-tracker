@@ -184,27 +184,27 @@ Screen names below use the Portuguese labels; English provides the same screens.
     height, saved to your account), the seller's description, the ad's
     facts (only those the ad gives, no dashes; places as "Queluz e
     Belas").
-  - **Mercado:** the model's EU recalls of other years (one line that
-    opens them, N.215), market
-    behaviour for the model (with where the asking
-    price sits among the model's live listings, what the model's ads
-    that left the market in the last 90 days last asked against this
-    one's price, and about how many days this ad has left on the market,
-    from the model's ads at a similar price), the price history (first
-    price, lowest and change over the chart, whose stretches take their
-    move's colour, with prices and dates on its axes and a tap showing
-    any price; placeholder prices only as rows), the
-    comparison with a new one, "E se a comprar no estrangeiro?" (one
-    closed line until tapped: the
-    same bike's price in Spain, France or Germany, the engine size
-    filled in, plus ISV, legalisation and transport, against this ad's
-    price), "Custo de ter esta mota" (yearly cost:
+  - **Mercado** (four cards, N.218): "Este preço" (where the asking
+    price sits among the model's live listings, the comparison with a
+    new one, then the price history: first price, lowest and change
+    over the chart, whose stretches take their move's colour, with
+    prices and dates on its axes and a tap showing any price;
+    placeholder prices only as rows), "Mercado deste modelo" (what the
+    model's ads that left the market in the last 90 days last asked
+    against this one's price, its market behaviour, and about how many
+    days this ad has left on the market, from the model's ads at a
+    similar price), "Custo de ter esta mota" (yearly cost:
     depreciation, IUC, your insurance or its estimate by engine size
     (more for a sports bike), tyres (priced by the model's sizes), services
     and valve checks (by its cylinders and the maker's intervals), chain,
     fuel (the maker's consumption at DGEG's national price of petrol 95); "Alterar"
     sets your insurance, km per year and years to keep, saved to your
-    account).
+    account), and "Mais a explorar": the model's EU recalls of other
+    years (one line that opens them, N.215) and "E se a comprar no
+    estrangeiro?" (one line that opens the calculator in a sheet: the
+    same bike's price in Spain, France or Germany, the engine size
+    filled in, plus ISV, legalisation and transport, against this ad's
+    price).
   - **Negociar:** "Quanto oferecer" (where to start, a second offer if
     refused, the most to pay, each with a message to copy; "Argumentos" to
     quote to the seller; "O vendedor pediu": type the seller's counter-offer

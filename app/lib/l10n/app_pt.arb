@@ -4532,11 +4532,11 @@
   },
   "priceHistory": "Histórico de preço",
   "@priceHistory": {
-    "description": "Interface text in price_history_section, build."
+    "description": "Subheading of the price history in Mercado's \"Este preço\" card (this_price_card, N.218)."
   },
   "priceHasNotChangedSinceItWasFirst": "O preço ainda não mudou desde que foi visto pela primeira vez.",
   "@priceHasNotChangedSinceItWasFirst": {
-    "description": "Interface text in price_history_section, build."
+    "description": "The price history in Mercado's \"Este preço\" card when the price never changed (this_price_card, N.218)."
   },
   "previouslyAt": "Antes: {price}",
   "@previouslyAt": {
@@ -4626,6 +4626,14 @@
   "moreToCheckTitle": "Mais a verificar",
   "@moreToCheckTitle": {
     "description": "Title of Avaliação's card of one-line checks (recalls, photo hints, the dealer), each opening a sheet or page (N.217)."
+  },
+  "thisPriceTitle": "Este preço",
+  "@thisPriceTitle": {
+    "description": "Title of Mercado's card on how the asking price compares: the model's live ads, a new bike and its own history (N.218)."
+  },
+  "moreToExploreTitle": "Mais a explorar",
+  "@moreToExploreTitle": {
+    "description": "Title of Mercado's last card of one-line questions beyond the ad (the model's recalls in other years, buying abroad), each opening a sheet (N.218)."
   },
   "dealerRowLine": "{name}: {count, plural, =0{sem sinais de alerta} =1{1 sinal de alerta} other{{count} sinais de alerta}}",
   "@dealerRowLine": {
@@ -6409,7 +6417,7 @@
   },
   "importCostFolded": "Some o ISV, a legalização e o transporte a um preço de Espanha, França ou Alemanha.",
   "@importCostFolded": {
-    "description": "Interface text in import_cost_card: the closed line of the calculator on a listing (F.4)."
+    "description": "Interface text in import_cost_card: the line under the calculator's row on a listing's Mercado (F.4, N.218)."
   },
   "deleteReadAlerts": "Eliminar os lidos",
   "@deleteReadAlerts": {

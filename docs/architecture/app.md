@@ -372,7 +372,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `listings.asking_price` is the same: the price sorts order by it (nulls
   last) and a maximum price filters on it, as `listing_matches_search`
   does for saved searches (F.2).
-- Price history (Mercado, N.128; `price_history.dart`, `PriceHistorySection`):
+- Price history (Mercado, N.128; `price_history.dart`, in `ThisPriceCard`, "Este preço", under where the price sits among the live ads and the new bike's price, N.218):
   placeholder prices are rows only ("Preço por consultar"), never chart
   points or a change; each row's change is against the previous real
   price; three tiles above the chart (first price, lowest, the change
