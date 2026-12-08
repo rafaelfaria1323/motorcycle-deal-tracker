@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/platform/open_ad.dart';
 import '../../../../core/widgets/app_sheet.dart';
-import '../../domain/entities/vehicle_recall.dart';
 import '../recall_text.dart';
 
 /// The EU's recalls of a model (N.86, Safety Gate) as one line, their

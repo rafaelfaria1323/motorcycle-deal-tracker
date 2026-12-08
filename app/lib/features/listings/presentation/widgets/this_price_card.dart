@@ -284,31 +284,42 @@ class const _ChangeRow({
               ],
             ),
           ),
-          if (move != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Text(
-                move,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: row.move == .drop ? colors.positive : colors.negative,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: AppTheme.tabularFigures,
-                ),
-              ),
-            ),
-          Text(
-            placeholder
-                ? context.strings.priceOnRequest
-                : Formatters.price(row.point.price, language: language),
-            style: placeholder
-                ? theme.textTheme.bodySmall?.copyWith(
-                    color: muted,
-                    fontStyle: FontStyle.italic,
-                  )
-                : theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: AppTheme.tabularFigures,
+          const SizedBox(width: 8),
+          // The move above the price when they don't fit beside it (320
+          // wide at 2x text).
+          Flexible(
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              children: [
+                if (move != null)
+                  Text(
+                    move,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: row.move == .drop
+                          ? colors.positive
+                          : colors.negative,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
                   ),
+                Text(
+                  placeholder
+                      ? context.strings.priceOnRequest
+                      : Formatters.price(row.point.price, language: language),
+                  style: placeholder
+                      ? theme.textTheme.bodySmall?.copyWith(
+                          color: muted,
+                          fontStyle: FontStyle.italic,
+                        )
+                      : theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

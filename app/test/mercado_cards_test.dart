@@ -87,6 +87,7 @@ void main() {
     Listing listing, {
     Size size = const Size(390, 844),
     double textScale = 1,
+    bool explore = false,
   }) async {
     tester.view.physicalSize = size * textScale;
     tester.view.devicePixelRatio = textScale;
@@ -105,9 +106,12 @@ void main() {
         ),
         home: Scaffold(
           body: ListView(
+            // One card at a time: the list builds only what is on screen.
             children: [
-              ThisPriceCard(listing: listing),
-              MoreToExploreCard(listing: listing),
+              if (explore)
+                MoreToExploreCard(listing: listing)
+              else
+                ThisPriceCard(listing: listing),
             ],
           ),
         ),
@@ -144,7 +148,13 @@ void main() {
     testWidgets('more to explore opens its sheets at ${size.width} wide', (
       tester,
     ) async {
-      await pump(tester, _listing(), size: size, textScale: scale);
+      await pump(
+        tester,
+        _listing(),
+        size: size,
+        textScale: scale,
+        explore: true,
+      );
       expect(find.text('Mais a explorar'), findsOneWidget);
       expect(
         find.text('1 recolha na UE deste modelo noutros anos'),
@@ -165,7 +175,7 @@ void main() {
   }
 
   testWidgets('no recalls and no price: no "Mais a explorar"', (tester) async {
-    await pump(tester, _listing(price: null, recalls: false));
+    await pump(tester, _listing(price: null, recalls: false), explore: true);
     expect(find.text('Mais a explorar'), findsNothing);
     expect(tester.takeException(), isNull);
   });
