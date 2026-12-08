@@ -167,6 +167,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 
 ➕ ✅ Mercado with fewer cards (N.218): "Este preço" compares the asking price with the live ads, a new bike and its own history in one card; the recalls of other years and the import calculator are lines of "Mais a explorar" that open sheets; four cards instead of six.
 ➕ ✅ "Vender a minha mota" with fewer cards (N.219): the price, "Antes de anunciar" and "Quando anunciar" stay; the checklists, the texts to copy and "Trocar por outra" are lines of "Preparar a venda" that open sheets.
+➕ ✅ A maintenance guide with fewer cards (N.220): "Antes de começar" (when, what it needs, the warning), the bike's figures with the E-Clutch notes, the video, the steps and "Mais ajuda" (the YouTube search and the shops as lines); five cards at most instead of nine.
 
 ➕ ✅ Visit planning with a reminder (N.65): a favourite's visit day and time, set from "Para a visita" and shown in Favoritos; the day before (the first collection within 24 h, outside quiet hours) a notification names the bike and points to the checklist, or warns that the ad is gone.
 

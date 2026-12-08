@@ -11,6 +11,7 @@ import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/page_intro.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/show_message.dart';
+import '../../../../core/widgets/tool_row.dart';
 import '../../../listings/domain/entities/bike_care_sheet.dart';
 import '../../../listings/presentation/widgets/facts_card.dart';
 import '../../domain/entities/guide_video.dart';
@@ -80,10 +81,11 @@ class const MaintenanceGuidesPage({
   }
 }
 
-/// One guide: when, what is needed, the figures from the manual of the
-/// account's bike ([sheet], N.163), the steps, the care to take, the
-/// video chosen for its model ([videos], N.164), a YouTube search for
-/// more on [bike] and where to buy what it needs (N.202).
+/// One guide: when, what is needed and the care to take, the figures
+/// from the manual of the account's bike ([sheet], N.163), the video
+/// chosen for its model ([videos], N.164), the steps, then a YouTube
+/// search for more on [bike] and where to buy what it needs (N.202), as
+/// lines that open them (N.220).
 class const MaintenanceGuidePage({
   required final MaintenanceGuide guide,
   final String? bike,
@@ -117,11 +119,26 @@ class const MaintenanceGuidePage({
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          SectionCard(title: strings.guideWhen, children: [Text(text.when)]),
+          // What to read before picking up a tool: when, what it needs and
+          // the care to take (N.220).
+          SectionCard(
+            title: strings.guideBeforeStart,
+            children: [
+              Text(strings.guideWhen, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(text.when),
+              gap,
+              Text(strings.guideTools, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(text.tools),
+              gap,
+              BulletLine(text.caution, icon: Icons.warning_amber_rounded),
+            ],
+          ),
           gap,
-          SectionCard(title: strings.guideTools, children: [Text(text.tools)]),
-          gap,
-          if (figures.isNotEmpty || manual != null) ...[
+          // This bike's figures, and the E-Clutch's own care from its
+          // manual (N.168), in one card (N.220).
+          if (figures.isNotEmpty || manual != null || eClutch.isNotEmpty) ...[
             SectionCard(
               title: strings.guideYourBike,
               footnote: strings.careSheetNote,
@@ -129,6 +146,13 @@ class const MaintenanceGuidePage({
                 for (final (i, (label, value)) in figures.indexed) ...[
                   if (i > 0) const Divider(height: 1),
                   FactRow(label, value),
+                ],
+                if (eClutch.isNotEmpty) ...[
+                  if (figures.isNotEmpty) gap,
+                  Text(strings.guideEClutch, style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  for (final note in eClutch)
+                    BulletLine(note, icon: Icons.settings_outlined),
                 ],
                 if (manual != null)
                   Align(
@@ -180,42 +204,33 @@ class const MaintenanceGuidePage({
             ],
           ),
           gap,
+          // The links out, a line each (N.220): more videos when none was
+          // chosen, and where to buy what the job needs.
           SectionCard(
-            title: strings.guideCaution,
+            title: strings.guideMoreHelp,
             children: [
-              BulletLine(text.caution, icon: Icons.warning_amber_rounded),
-            ],
-          ),
-          // The E-Clutch's own care, from its manual (N.168).
-          if (eClutch.isNotEmpty) ...[
-            gap,
-            SectionCard(
-              title: strings.guideEClutch,
-              children: [
-                for (final note in eClutch)
-                  BulletLine(note, icon: Icons.settings_outlined),
-              ],
-            ),
-          ],
-          if (video == null) ...[
-            gap,
-            SectionCard(
-              title: strings.guideVideos,
-              footnote: strings.guideVideosNote,
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FilledButton.icon(
-                    onPressed: () => unawaited(_watch(context)),
-                    icon: const Icon(Icons.play_circle_outline),
-                    label: Text(strings.guideWatchVideos),
+              if (video == null)
+                ToolRow(
+                  icon: Icons.play_circle_outline,
+                  title: strings.guideWatchVideos,
+                  subtitle: Text(strings.guideVideosNote),
+                  onTap: () => unawaited(_watch(context)),
+                ),
+              ToolRow(
+                icon: Icons.storefront_outlined,
+                title: strings.guideShops,
+                subtitle: Text(strings.guideShopsRowLine),
+                onTap: () => unawaited(
+                  showToolSheet(
+                    context,
+                    title: strings.guideShops,
+                    footnote: strings.guideShopsNote,
+                    builder: (context) => _GuideShops(guide: guide, bike: bike),
                   ),
                 ),
-              ],
-            ),
-          ],
-          gap,
-          _GuideShops(guide: guide, bike: bike),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -223,7 +238,7 @@ class const MaintenanceGuidePage({
 }
 
 /// "Onde comprar" (N.202): the shops for the guide, the most trusted
-/// first, each opened outside the app.
+/// first, each opened outside the app; in a sheet since N.220.
 class const _GuideShops({
   required final MaintenanceGuide guide,
   final String? bike,
@@ -242,12 +257,9 @@ class const _GuideShops({
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
     final language = context.language;
     final primary = Theme.of(context).colorScheme.primary;
-    return SectionCard(
-      title: strings.guideShops,
-      footnote: strings.guideShopsNote,
+    return Column(
       children: [
         for (final (i, shop) in shopsFor(guide).indexed) ...[
           if (i > 0) const Divider(height: 1),

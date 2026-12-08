@@ -2992,9 +2992,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         final withVideo = location.contains('guide=oil');
-        final end = location.startsWith(AppRoutes.maintenanceGuidePath)
-            // Every guide ends with where to buy (N.202) and its note.
-            ? find.text(language.messages.guideShopsNote)
+        final guidePage = location.startsWith(AppRoutes.maintenanceGuidePath);
+        final end = guidePage
+            // Every guide ends with "Onde comprar" (N.202), a line of
+            // "Mais ajuda" since N.220.
+            ? find.text(language.messages.guideShops)
             : find.text(
                 guideText(MaintenanceGuide.valves, language: language).title,
               );
@@ -3006,6 +3008,28 @@ void main() {
         await _reveal(tester, end);
         expect(end, findsOneWidget, reason: location);
         expect(tester.takeException(), isNull, reason: location);
+        // The YouTube search is a line only when no video was chosen.
+        if (guidePage) {
+          expect(
+            find.text(language.messages.guideWatchVideos),
+            withVideo ? findsNothing : findsOneWidget,
+            reason: location,
+          );
+        }
+        if (guidePage) {
+          // The shops and their note open in a sheet, and fit it.
+          await tester.ensureVisible(end);
+          await tester.pumpAndSettle();
+          await tester.tap(end);
+          await tester.pumpAndSettle();
+          final note = find.text(language.messages.guideShopsNote);
+          await tester.ensureVisible(note);
+          await tester.pumpAndSettle();
+          expect(note, findsOneWidget, reason: location);
+          expect(tester.takeException(), isNull, reason: location);
+          Navigator.of(tester.element(find.byType(AppSheet))).pop();
+          await tester.pumpAndSettle();
+        }
       }
     });
   }
