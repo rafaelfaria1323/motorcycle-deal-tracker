@@ -110,7 +110,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `careSheetOf(eClutch:)` takes the E-Clutch manual and the clutch play
   "com a ignição desligada", `eClutchNotes` a guide's "Com E-Clutch"
   section, `getBikeValue(eClutch:)` the value with its premium;
-  `CareSheetSection` on each bike's card, and in a guide
+  `CareSheetRow` on each bike's card (a `ToolRow` whose sheet holds the
+  figures and the manual, N.221; with the other lines in
+  `OwnedBikeTools`: the maintenance page, the guides, the recalls, the
+  value month by month in a sheet and the sale's page), and in a guide
   "Valores da sua mota" for the bike `owned` names, through
   `OwnedBikeGuide`, which follows `OwnedBikesCubit` and loads it when the
   app opens straight on the guide, N.167); the guides' videos, N.164:

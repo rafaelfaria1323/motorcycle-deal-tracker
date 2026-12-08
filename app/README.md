@@ -323,7 +323,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   you logged (day, km, cost, workshop, note; deleted from the list):
   each bar counts from its last log, and a job logged with the latest
   km updates the odometer, N.208; and the EU recalls that may
-  cover it (one line that opens them, N.215), also pushed when a new one is published; "Guias de
+  cover it (one line that opens them, N.215), also pushed when a new one is published; the card ends with a line each (N.221): "Manutenção e histórico", "Guias de manutenção", "Valores do manual" and "Valor mês a mês" (each in a sheet, the latest month on its line), the recalls and "Vender esta mota"; "Guias de
   manutenção": nine written guides, with "Como fazer" under the next
   service and valve check, and "Ver vídeos no YouTube", a search for the
   bike and the job opened outside the app, N.162; in each guide the video
