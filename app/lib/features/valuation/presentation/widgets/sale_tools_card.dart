@@ -13,6 +13,7 @@ import '../../../../core/widgets/tool_row.dart';
 import '../../../listings/domain/entities/listing_sort.dart';
 import '../../../listings/presentation/cubit/listings_cubit.dart';
 import '../../domain/entities/owned_bike.dart';
+import '../bike_value_text.dart';
 import '../sale_text.dart';
 
 /// "Preparar a venda" on the sale page (N.219): what was a card each, one
