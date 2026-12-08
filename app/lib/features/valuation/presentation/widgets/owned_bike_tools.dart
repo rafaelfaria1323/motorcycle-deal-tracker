@@ -10,7 +10,7 @@ import '../../../listings/presentation/recall_text.dart';
 import '../../../listings/presentation/widgets/recalls_row.dart';
 import '../../domain/entities/owned_bike.dart';
 import '../owned_bike_text.dart';
-import 'care_sheet_section.dart';
+import 'care_sheet_row.dart';
 
 /// The end of a bike's card in "A minha mota" (N.221): what was three
 /// buttons, a folded section, a month-by-month list and the recalls,

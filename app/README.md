@@ -314,7 +314,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   the registration request, a note of the sale, papers and keys, the
   registration by its date, IUC, a first service, ticked and kept with
   the account, N.213), its value
-  month by month (also pushed once a month with the change), and its
+  month by month (a line opening a sheet, N.221; also pushed once a month with the change), and its
   two most urgent jobs, each as a bar of its interval (amber in its last
   tenth, red when due) with what is left, when and its cost, N.177;
   "Manutenção e histórico" lists every job (the service by km or every
@@ -323,7 +323,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   you logged (day, km, cost, workshop, note; deleted from the list):
   each bar counts from its last log, and a job logged with the latest
   km updates the odometer, N.208; and the EU recalls that may
-  cover it (one line that opens them, N.215), also pushed when a new one is published; the card ends with a line each (N.221): "Manutenção e histórico", "Guias de manutenção", "Valores do manual" and "Valor mês a mês" (each in a sheet, the latest month on its line), the recalls and "Vender esta mota"; "Guias de
+  cover it (one line that opens them, N.215), also pushed when a new one is published; the card ends with a line each (N.221): "Manutenção e histórico" and "Guias de manutenção" (their pages), "Valores do manual" and "Valor mês a mês" (sheets, the latest month on its line), the recalls and "Vender esta mota"; "Guias de
   manutenção": nine written guides, with "Como fazer" under the next
   service and valve check, and "Ver vídeos no YouTube", a search for the
   bike and the job opened outside the app, N.162; in each guide the video
