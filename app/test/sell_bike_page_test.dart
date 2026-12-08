@@ -4,6 +4,7 @@ import 'package:motorcycle_deal_tracker/app/di/injection.dart';
 import 'package:motorcycle_deal_tracker/app/theme/app_theme.dart';
 import 'package:motorcycle_deal_tracker/core/formatting/formatters.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
+import 'package:motorcycle_deal_tracker/core/widgets/app_sheet.dart';
 import 'package:motorcycle_deal_tracker/features/market/domain/entities/exit_price.dart';
 import 'package:motorcycle_deal_tracker/features/market/domain/entities/market_behaviour.dart';
 import 'package:motorcycle_deal_tracker/features/market/domain/repositories/market_behaviour_repository.dart';
@@ -168,20 +169,59 @@ void main() {
       await tester.scrollUntilVisible(month, 200, scrollable: page);
       expect(month, findsOneWidget);
 
-      final ad = find.textContaining('Vendo a minha Honda CB650R de 2021');
-      await tester.scrollUntilVisible(ad, 200, scrollable: page);
-      expect(ad, findsOneWidget);
+      // The rest is one card of lines, each opening a sheet (N.219).
+      Future<void> open(String row) async {
+        final title = find.text(row);
+        await tester.scrollUntilVisible(title, 200, scrollable: page);
+        await tester.ensureVisible(title);
+        await tester.pumpAndSettle();
+        await tester.tap(title);
+        await tester.pumpAndSettle();
+        expect(find.byType(AppSheet), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
 
-      final history = find.textContaining('Histórico de manutenção: Honda');
-      await tester.scrollUntilVisible(history, 200, scrollable: page);
-      expect(history, findsOneWidget);
-      expect(find.text('Copiar o histórico'), findsOneWidget);
+      Future<void> close() async {
+        Navigator.of(tester.element(find.byType(AppSheet))).pop();
+        await tester.pumpAndSettle();
+      }
 
-      final upgrade = find.text(
-        'Ver motas de 2021 ou mais novas até ${Formatters.price(9000)}',
+      await open('Fotografias');
+      // At 2× text the sheet scrolls: bring each box into view first.
+      for (final i in [0, 1]) {
+        final box = find.byType(CheckboxListTile).at(i);
+        await tester.ensureVisible(box);
+        await tester.pumpAndSettle();
+        await tester.tap(box);
+        await tester.pumpAndSettle();
+      }
+      await close();
+      expect(find.text('2 de 5 feitas'), findsOneWidget);
+      expect(find.text('6 coisas a tratar'), findsOneWidget);
+
+      await open('Texto do anúncio');
+      expect(
+        find.textContaining('Vendo a minha Honda CB650R de 2021'),
+        findsOneWidget,
       );
-      await tester.scrollUntilVisible(upgrade, 200, scrollable: page);
-      expect(upgrade, findsOneWidget);
+      await close();
+
+      await open('Histórico para quem compra');
+      expect(
+        find.textContaining('Histórico de manutenção: Honda'),
+        findsOneWidget,
+      );
+      expect(find.text('Copiar o histórico'), findsOneWidget);
+      await close();
+
+      await open('Trocar por outra');
+      expect(
+        find.text(
+          'Ver motas de 2021 ou mais novas até ${Formatters.price(9000)}',
+        ),
+        findsOneWidget,
+      );
+      await close();
       expect(tester.takeException(), isNull);
     });
   }

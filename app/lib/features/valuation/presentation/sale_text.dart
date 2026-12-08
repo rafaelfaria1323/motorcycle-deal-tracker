@@ -266,3 +266,13 @@ List<String> saleDocumentChecklist({AppLanguage language = .portuguese}) {
     m.sellDocInsurance,
   ];
 }
+
+/// A checklist's line in "Preparar a venda" (N.219): how many things it
+/// has, then how many of them are ticked.
+String saleChecklistLine(
+  int done,
+  int count, {
+  AppLanguage language = .portuguese,
+}) => done == 0
+    ? language.messages.sellChecklistCount(count: count)
+    : language.messages.sellChecklistDone(done: done, count: count);

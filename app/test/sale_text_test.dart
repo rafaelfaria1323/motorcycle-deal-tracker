@@ -295,4 +295,11 @@ void main() {
       expect(saleDocumentChecklist(language: language), hasLength(6));
     }
   });
+
+  test('a checklist line: how many, then how many are done (N.219)', () {
+    expect(saleChecklistLine(0, 5), '5 coisas a tratar');
+    expect(saleChecklistLine(2, 5), '2 de 5 feitas');
+    expect(saleChecklistLine(0, 1, language: .english), '1 thing to do');
+    expect(saleChecklistLine(6, 6, language: .english), '6 of 6 done');
+  });
 }
