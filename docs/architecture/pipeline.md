@@ -41,7 +41,8 @@ phrases gains nothing, N.222) →
 `store_photo_features` (`listing_photo_features`: scores, the int8
 embedding, for P.3, and `labels`, the script's `LABELS_VERSION` from its
 ready line, null for P.2's first phrases; RLS, no API access; `listings.photo_hints` =
-`photo_hint_codes`, share >= 0.5, the threshold lives there). Without the
+`photo_hint_codes`, share >= 0.5, the threshold lives there and in
+`photo_hint_report()`, which repeats it: change both together). Without the
 model, or once it fails, photos are only fingerprinted and wait. The app
 shows them in Avaliação ("Mais a verificar", `MoreToCheckCard`: one
 `PhotoHintsRow` line that opens them in a sheet, N.217), never in a score.
@@ -68,7 +69,9 @@ first, 500 at a time, at most 3000 a run; the script's `{"features": ...}`
 request; `store_photo_rescores`, which refreshes the hints). No photo is
 read again. Admins see how the hints do against their marks in "Estado
 da recolha" ("Pistas nas fotos", `photo_hint_report()`, require_admin):
-the marked photos caught and flagged, each hint with its marks (red when
+the marked photos caught and flagged (by the model's own codes per
+photo; `learned`, the classifier's, is per listing and reported apart by
+its accuracy), each hint with its marks (red when
 marked fine more often than a problem), the classifier and the photos by
 phrases.
 P.4: Avaliação's `PhotoHintsRow` sheet lets signed-in accounts ask for every
