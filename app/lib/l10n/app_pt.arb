@@ -9306,10 +9306,6 @@
   "@guideSteps": {
     "description": "Guide section title."
   },
-  "guideCaution": "Atenção",
-  "@guideCaution": {
-    "description": "Guide section title."
-  },
   "guideVideos": "Vídeos",
   "@guideVideos": {
     "description": "Guide section title."
