@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motorcycle_deal_tracker/core/localization/app_language.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/photo_hint_report.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/presentation/collection_status_text.dart';
 
@@ -24,7 +23,7 @@ PhotoHintReport _report({
 
 void main() {
   test('reads what photo_hint_report() returns', () {
-    final report = PhotoHintReport.fromJson({
+    final report = PhotoHintReport.fromJson(const {
       'photos': 3,
       'labels': [
         {'labels': 'v2', 'photos': 2},
@@ -48,8 +47,11 @@ void main() {
     expect(report.codes.single.markedFine, 1);
     expect(report.classifier!.accuracy, 0.75);
     expect(
-      PhotoHintReport.fromJson({'photos': 0, 'labels': [], 'codes': []})
-          .classifier,
+      PhotoHintReport.fromJson(const {
+        'photos': 0,
+        'labels': <Object>[],
+        'codes': <Object>[],
+      }).classifier,
       isNull,
     );
   });

@@ -420,7 +420,7 @@ List<({String text, bool warning})> photoHintReportLines(
           :final samples,
           :final problems,
           :final trainedAt,
-          accuracy: final double accuracy,
+          :final double accuracy,
         ) =>
           m.photoHintReportLearnedAccuracy(
             samples: samples,
