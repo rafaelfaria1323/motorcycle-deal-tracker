@@ -6,6 +6,7 @@ import '../../core/auth/account_cubit.dart';
 import '../../core/auth/session_cubit.dart';
 import '../../features/collector_status/data/collector_runs_repository.dart';
 import '../../features/collector_status/data/api_usage_repository.dart';
+import '../../features/collector_status/data/photo_hint_report_repository.dart';
 import '../../features/collector_status/data/database_usage_repository.dart';
 import '../../features/collector_status/data/github_token_repository.dart';
 import '../../features/collector_status/data/source_quality_repository.dart';
@@ -171,6 +172,9 @@ void configureDependencies(SharedPreferences preferences) {
     )
     ..registerLazySingleton<ApiUsageRepository>(
       () => SupabaseApiUsageRepository(getIt<SupabaseClient>()),
+    )
+    ..registerLazySingleton<PhotoHintReportRepository>(
+      () => SupabasePhotoHintReportRepository(getIt<SupabaseClient>()),
     )
     ..registerLazySingleton<DatabaseUsageRepository>(
       () => SupabaseDatabaseUsageRepository(getIt<SupabaseClient>()),

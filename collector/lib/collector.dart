@@ -45,6 +45,7 @@ export 'src/photos/photo_classifier.dart';
 export 'src/photos/photo_examiner.dart';
 export 'src/photos/photo_fingerprints.dart';
 export 'src/photos/photo_hash.dart';
+export 'src/photos/photo_rescore.dart';
 export 'src/pipeline/enrich_steps.dart';
 export 'src/pipeline/import_steps.dart';
 export 'src/pipeline/run_report.dart';

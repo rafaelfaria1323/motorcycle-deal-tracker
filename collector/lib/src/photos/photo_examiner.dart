@@ -21,6 +21,15 @@ abstract interface class PhotoExaminer {
   /// The model's name, stored with its answers.
   String get model;
 
+  /// Which descriptions it scores with (`LABELS_VERSION`), stored with
+  /// each photo's scores; null from an examiner that doesn't say (N.222).
+  String? get labels;
+
+  /// The scores of a stored embedding (base64) with today's descriptions
+  /// (N.222), or null when it could not read it. Throws
+  /// [PhotoExaminerFailed] when the examiner itself failed.
+  Future<Map<String, double>?> rescore(String features);
+
   /// The model's answer, or null when it could not read this photo.
   /// Throws [PhotoExaminerFailed] when the examiner itself failed.
   Future<PhotoExamination?> examine(List<int> photo);
@@ -31,7 +40,13 @@ abstract interface class PhotoExaminer {
 /// tool/photo_examine.py in its own process, one JSON line per photo each
 /// way. The photos go through its stdin and are never written to disk.
 class ProcessPhotoExaminer implements PhotoExaminer {
-  ProcessPhotoExaminer._(this._process, this._lines, this.model, this._timeout);
+  ProcessPhotoExaminer._(
+    this._process,
+    this._lines,
+    this.model,
+    this.labels,
+    this._timeout,
+  );
 
   final Process _process;
   final StreamIterator<String> _lines;
@@ -40,6 +55,9 @@ class ProcessPhotoExaminer implements PhotoExaminer {
 
   @override
   final String model;
+
+  @override
+  final String? labels;
 
   /// Starts [script] with [python] on [modelDir] and waits for its ready
   /// line; null (with the reason in [log]) when it can't start, so the
@@ -81,8 +99,20 @@ class ProcessPhotoExaminer implements PhotoExaminer {
       if (await lines.moveNext().timeout(startTimeout)) {
         final ready = jsonDecode(lines.current) as Object?;
         if (ready case {'ready': final String model}) {
-          log.writeln('Photo hints on: $model.');
-          return ProcessPhotoExaminer._(process, lines, model, photoTimeout);
+          final labels = switch (ready) {
+            {'labels': final String labels} => labels,
+            _ => null,
+          };
+          log.writeln(
+            'Photo hints on: $model${labels == null ? '' : ', $labels'}.',
+          );
+          return ProcessPhotoExaminer._(
+            process,
+            lines,
+            model,
+            labels,
+            photoTimeout,
+          );
         }
       }
       log.writeln('Photo hints off: the examiner did not say it was ready.');
@@ -96,24 +126,34 @@ class ProcessPhotoExaminer implements PhotoExaminer {
   }
 
   @override
-  Future<PhotoExamination?> examine(List<int> photo) async {
+  Future<PhotoExamination?> examine(List<int> photo) async =>
+      switch (await _ask({'image': base64Encode(photo)})) {
+        {'scores': final Map<String, dynamic> s, 'features': final String f} =>
+          (scores: _shares(s), features: f),
+        _ => null,
+      };
+
+  @override
+  Future<Map<String, double>?> rescore(String features) async =>
+      switch (await _ask({'features': features})) {
+        {'scores': final Map<String, dynamic> s} => _shares(s),
+        _ => null,
+      };
+
+  static Map<String, double> _shares(Map<String, dynamic> scores) => {
+    for (final e in scores.entries) e.key: (e.value as num).toDouble(),
+  };
+
+  /// One request and its answer line, decoded.
+  Future<Object?> _ask(Map<String, Object?> request) async {
     if (_failed) throw const PhotoExaminerFailed('the examiner failed');
     try {
-      _process.stdin.writeln(jsonEncode({'image': base64Encode(photo)}));
+      _process.stdin.writeln(jsonEncode(request));
       await _process.stdin.flush();
       if (!await _lines.moveNext().timeout(_timeout)) {
         throw const PhotoExaminerFailed('the examiner stopped');
       }
-      return switch (jsonDecode(_lines.current)) {
-        {'scores': final Map<String, dynamic> s, 'features': final String f} =>
-          (
-            scores: {
-              for (final e in s.entries) e.key: (e.value as num).toDouble(),
-            },
-            features: f,
-          ),
-        _ => null,
-      };
+      return jsonDecode(_lines.current);
     } on TimeoutException {
       _fail();
       throw const PhotoExaminerFailed('the examiner took too long');

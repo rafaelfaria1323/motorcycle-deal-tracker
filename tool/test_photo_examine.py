@@ -106,16 +106,30 @@ class LabelsTest(unittest.TestCase):
 
 @unittest.skipUnless(DEPS, 'photo dependencies not installed')
 class MathTest(unittest.TestCase):
-    def test_scores_share_everything_and_sum_by_code(self):
+    def test_scores_share_everything_by_each_codes_best_description(self):
         texts = np.array([[1, 0], [0, 1], [0, 1]], np.float32)
         shares = photo_examine.scores(
             np.array([0, 2], np.float32), texts, ['a', 'b', 'b'])
         self.assertAlmostEqual(sum(shares.values()), 1, places=2)
         self.assertGreater(shares['b'], 0.99)
-        # Two descriptions as close as one: twice the share.
+        # Two descriptions as close as one: the same share, not twice it
+        # (N.222).
         even = photo_examine.scores(
-            np.array([1, 1], np.float32), texts, ['a', 'b', 'c'])
-        self.assertAlmostEqual(even['a'], 1 / 3, places=2)
+            np.array([1, 1], np.float32), texts, ['a', 'b', 'b'])
+        self.assertAlmostEqual(even['a'], 0.5, places=2)
+        self.assertAlmostEqual(even['b'], 0.5, places=2)
+        # A code's weaker description doesn't pull its best one down.
+        detail = photo_examine.scores(
+            np.array([0, 1], np.float32),
+            np.array([[1, 0], [0.6, 0.8], [0, 1]], np.float32),
+            ['a', 'a', 'b'])
+        self.assertGreater(detail['b'], 0.99)
+
+    def test_a_stored_embedding_reads_back_as_its_unit_vector(self):
+        encoded = photo_examine.features(np.array([3, -4], np.float32))
+        back = photo_examine.embedding_from(encoded)
+        self.assertAlmostEqual(float(back[0]), 0.6, places=2)
+        self.assertAlmostEqual(float(back[1]), -0.8, places=2)
 
     def test_features_are_the_unit_vector_in_signed_bytes(self):
         raw = base64.b64decode(photo_examine.features(np.array([3, -4], np.float32)))
@@ -148,7 +162,8 @@ class ServeTest(unittest.TestCase):
     def test_ready_first_then_one_answer_per_photo(self):
         photo = base64.b64encode(_jpeg(400, 300, (200, 30, 30))).decode()
         written = self._serve([json.dumps({'image': photo}), '\n'])
-        self.assertEqual(written[0], {'ready': photo_examine.MODEL})
+        self.assertEqual(written[0], {'ready': photo_examine.MODEL,
+                                      'labels': photo_examine.LABELS_VERSION})
         self.assertEqual(len(written), 2)
         answer = written[1]
         self.assertEqual(set(answer['scores']),
@@ -166,6 +181,19 @@ class ServeTest(unittest.TestCase):
         self.assertIn('error', written[1])
         self.assertIn('error', written[2])
         self.assertIn('scores', written[3])
+
+    def test_a_stored_embedding_is_scored_again_without_the_photo(self):
+        photo = base64.b64encode(_jpeg(300, 200, (220, 120, 40))).decode()
+        first = self._serve([json.dumps({'image': photo})])[1]
+        again = self._serve([json.dumps({'features': first['features']})])[1]
+        self.assertEqual(set(again), {'scores'})
+        for code, share in first['scores'].items():
+            self.assertAlmostEqual(again['scores'][code], share, places=1)
+
+    def test_an_embedding_of_another_size_is_an_error(self):
+        short = base64.b64encode(bytes([1, 2])).decode()
+        written = self._serve([json.dumps({'features': short})])
+        self.assertIn('error', written[1])
 
     def test_the_same_photo_gives_the_same_answer(self):
         photo = base64.b64encode(_jpeg(300, 300, (0, 90, 200))).decode()

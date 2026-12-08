@@ -1935,6 +1935,19 @@ void main() {
       );
       await _reveal(tester, find.text('Qualidade dos dados'));
       expect(find.text('Ainda não há anúncios ativos.'), findsOneWidget);
+      // The photo hints against the admins' marks (N.222).
+      await _reveal(tester, find.text('Pistas nas fotos'));
+      expect(
+        find.text('Marcadas com problema: as pistas apanharam 6 de 8 (75 %)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Possíveis peças em falta: 41 fotos; das marcadas, 1 com problema '
+          'e 6 sem',
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

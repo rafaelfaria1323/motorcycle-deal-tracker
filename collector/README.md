@@ -100,6 +100,10 @@ regression in plain Dart (standardised, balanced, L2; 5-fold balanced
 accuracy logged) is trained on the stored embeddings and kept by
 `store_photo_classifier`, which refreshes every examined listing's hints
 with the code `learned`. About 8 s for 300 marks; nothing when unchanged.
+When `tool/photo_examine.py`'s phrases changed (`LABELS_VERSION`, N.222),
+the stored embeddings are then scored again with the new ones
+(`rescorePhotos`, at most 3000 photos a run, live listings first), with no
+photo read again.
 Then the ads someone asked to examine in full (P.4,
 `listings_awaiting_photo_exam`, 3 a run, `maxExamsPerRun`) go first:
 up to 30 photos each (`photosPerExam`) shown to the model, only the first

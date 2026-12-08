@@ -1925,5 +1925,20 @@
   "weakCharging": "Charging system",
   "weakChargingHint": "With the engine at 4,000 rpm the battery should read 13.5 to 14.5 V (take a multimeter); flickering lights point to the regulator or generator. MCN's used guide.",
   "weakRearHub": "Rear hub and disc",
-  "weakRearHubHint": "Check the rear hub for corrosion and, on the ride, whether the rear brake pedal pulses: a corroded hub warps the disc. MCN's used guide."
+  "weakRearHubHint": "Check the rear hub for corrosion and, on the ride, whether the rear brake pedal pulses: a corroded hub warps the disc. MCN's used guide.",
+  "photoHintReportTitle": "Photo hints",
+  "photoHintReportNote": "A hint counts when the model gives it at least half of the photo. The marks are the admins' on the ads' photos: with 20 to 30 marked, the measure starts to mean something.",
+  "photoHintReportReading": "Reading the photo hints…",
+  "photoHintReportFailed": "Could not read the photo hints.",
+  "photoHintReportPhotos": "{count, plural, =0{0 photos} =1{1 photo} other{{count} photos}}",
+  "photoHintReportExamined": "{photos} examined, with the {labels} descriptions",
+  "photoHintReportExaminedOlder": "{photos} examined: {newest} with the {labels} descriptions, {older} with earlier ones, updated by the next run",
+  "photoHintReportNoMarks": "No photos marked yet: mark 20 to 30 in the ads to measure the hints.",
+  "photoHintReportCaught": "Marked as a problem: the hints caught {caught} of {marked} ({percent})",
+  "photoHintReportFlagged": "Marked fine: the hints flagged {flagged} of {marked} ({percent})",
+  "photoHintReportCode": "{hint}: {photos}",
+  "photoHintReportCodeMarked": "{hint}: {photos}; of those marked, {problem} a problem and {fine} fine",
+  "photoHintReportLearned": "Learned from {samples} marks ({problems} a problem) on {date}",
+  "photoHintReportLearnedAccuracy": "Learned from {samples} marks ({problems} a problem) on {date}; {percent} right on photos it did not see",
+  "photoHintReportNotLearned": "Nothing learned from the marks yet: more of each kind are needed."
 }

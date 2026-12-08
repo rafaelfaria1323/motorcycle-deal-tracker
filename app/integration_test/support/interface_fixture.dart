@@ -16,11 +16,13 @@ import 'package:motorcycle_deal_tracker/features/alerts/domain/repositories/aler
 import 'package:motorcycle_deal_tracker/features/alerts/presentation/cubit/alerts_cubit.dart';
 import 'package:motorcycle_deal_tracker/features/alerts/presentation/pages/alerts_page.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/api_usage_repository.dart';
+import 'package:motorcycle_deal_tracker/features/collector_status/data/photo_hint_report_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/collector_runs_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/database_usage_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/github_token_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/source_quality_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/api_usage.dart';
+import 'package:motorcycle_deal_tracker/features/collector_status/domain/photo_hint_report.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/collector_run.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/database_usage.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/github_token.dart';
@@ -243,6 +245,7 @@ class InterfaceFixture {
     getIt.registerSingleton<GithubTokenRepository>(_Token());
     getIt.registerSingleton<DatabaseUsageRepository>(_Usage());
     getIt.registerSingleton<ApiUsageRepository>(_ApiUsage());
+    getIt.registerSingleton<PhotoHintReportRepository>(_PhotoHints());
     getIt.registerSingleton<EstimateAccuracyRepository>(_Accuracy());
     getIt.registerSingleton<HomeRepository>(home);
     getIt.registerSingleton<HomePlaceCubit>(
@@ -746,6 +749,38 @@ class _Accuracy implements EstimateAccuracyRepository {
       abovePct: 45,
     ),
   ];
+}
+
+class _PhotoHints implements PhotoHintReportRepository {
+  @override
+  Future<PhotoHintReport> get() async => PhotoHintReport(
+    photos: 312,
+    labels: const {'v2': 280, 'v1': 32},
+    codes: const [
+      PhotoHintCount(
+        code: 'missing_parts',
+        photos: 41,
+        markedProblem: 1,
+        markedFine: 6,
+      ),
+      PhotoHintCount(
+        code: 'fallen',
+        photos: 12,
+        markedProblem: 4,
+        markedFine: 0,
+      ),
+    ],
+    markedProblem: 8,
+    problemCaught: 6,
+    markedFine: 14,
+    fineFlagged: 6,
+    classifier: PhotoClassifierSummary(
+      samples: 22,
+      problems: 8,
+      accuracy: 0.77,
+      trainedAt: DateTime(2026, 12, 1),
+    ),
+  );
 }
 
 class _ApiUsage implements ApiUsageRepository {

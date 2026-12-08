@@ -32,7 +32,9 @@ Future<void> main(List<String> args) async {
         '  PHOTO_PYTHON (python3 by default) running tool/photo_examine.py;\n'
         '  then a classifier is trained on the admins\' photo marks (P.3)\n'
         '  when they changed, and the ads someone asked to examine in full\n'
-        '  (P.4) have up to $photosPerExam photos examined, first.',
+        '  (P.4) have up to $photosPerExam photos examined, first; photos\n'
+        '  scored with older descriptions are scored again from their\n'
+        '  stored embeddings (N.222), with no photo read again.',
   );
   if (options == null) return;
   final dryRun = options.flag('dry-run');
@@ -54,7 +56,12 @@ Future<void> main(List<String> args) async {
     try {
       // The admins' marks first (P.3), so the photos examined below already
       // get the hint learned from them.
-      if (examiner != null) await trainOnPhotoMarks(store, examiner.model);
+      if (examiner != null) {
+        await trainOnPhotoMarks(store, examiner.model);
+        // Photos scored with older descriptions get today's (N.222), from
+        // their stored embeddings: no photo is read again.
+        await rescorePhotos(store, examiner);
+      }
       final examine = examiner != null || (dryRun && modelDir.isNotEmpty);
       // The ads someone asked to examine in full (P.4) go first: they were
       // asked for and wait for no one else.

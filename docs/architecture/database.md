@@ -128,7 +128,13 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   red from 80 %), and "Serviços externos": the requests the weekly steps
   sent to API Ninjas, Gemini and YouTube this month and last (N.101, N.164: each client's
   `requests`, stored by `record_api_usage` per Lisbon day in `api_usage`,
-  RLS, no API access; read by `api_usage()`, admins; `apiUsageText`).
+  RLS, no API access; read by `api_usage()`, admins; `apiUsageText`),
+  and "Pistas nas fotos" (N.222, `photo_hint_report()`, admins: photos
+  by `listing_photo_features.labels`, each hint at share >= 0.5 with the
+  current admins' marks, the marked photos caught and flagged, the latest
+  classifier; `photoHintReportLines`). `photo_features_to_rescore` and
+  `store_photo_rescores` (collector only) score stored embeddings again
+  when the phrases change.
 - What is used (16.6, N.193): `feature_usage` (account, Lisbon day,
   feature, uses; RLS, no API access) is written only by
   `record_feature_usage(jsonb)` (authenticated, the caller's own counts:

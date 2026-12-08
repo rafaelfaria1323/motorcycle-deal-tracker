@@ -13,11 +13,13 @@ import '../data/api_usage_repository.dart';
 import '../data/collector_runs_repository.dart';
 import '../data/database_usage_repository.dart';
 import '../data/github_token_repository.dart';
+import '../data/photo_hint_report_repository.dart';
 import '../data/source_quality_repository.dart';
 import '../domain/api_usage.dart';
 import '../domain/collector_run.dart';
 import '../domain/database_usage.dart';
 import '../domain/github_token.dart';
+import '../domain/photo_hint_report.dart';
 import '../domain/source_quality.dart';
 import 'collection_status_text.dart';
 import 'collection_text.dart';
@@ -31,7 +33,8 @@ import '../../../core/localization/localizations.dart';
 /// days, this month's runs and GitHub minutes, the last 30 days' failures
 /// by site and cause, each site's data quality, and the last runs with
 /// what went wrong, how long the scores took and a link to each one on
-/// GitHub, and where a run's time goes: each step's median (N.118).
+/// GitHub, where a run's time goes: each step's median (N.118), and the
+/// photo hints against the admins' marks (N.222).
 class const CollectionStatusPage({super.key}) extends StatefulWidget {
   @override
   State<CollectionStatusPage> createState() => _CollectionStatusPageState();
@@ -47,6 +50,7 @@ class _CollectionStatusPageState extends State<CollectionStatusPage> {
   late Future<DatabaseUsage?> _usage;
   late Future<List<ApiUsage>?> _apis;
   late Future<List<SourceQuality>?> _quality;
+  late Future<PhotoHintReport?> _photoHints;
 
   @override
   void initState() {
@@ -79,11 +83,23 @@ class _CollectionStatusPageState extends State<CollectionStatusPage> {
     _quality = getIt<SourceQualityRepository>()
         .getAll()
         .then<List<SourceQuality>?>((q) => q, onError: (Object _) => null);
+    _photoHints = getIt<PhotoHintReportRepository>()
+        .get()
+        .then<PhotoHintReport?>((r) => r, onError: (Object _) => null);
   }
 
   Future<void> _reload() async {
     setState(_load);
-    await (_recent, _month, _thisMonth, _token, _usage, _apis, _quality).wait;
+    await (
+      _recent,
+      _month,
+      _thisMonth,
+      _token,
+      _usage,
+      _apis,
+      _quality,
+      _photoHints,
+    ).wait;
   }
 
   @override
@@ -197,6 +213,12 @@ class _CollectionStatusPageState extends State<CollectionStatusPage> {
                 SectionCard(
                   title: context.strings.dataQuality,
                   children: [DataQualityDetails(quality: _quality)],
+                ),
+                const SizedBox(height: 12),
+                SectionCard(
+                  title: context.strings.photoHintReportTitle,
+                  footnote: context.strings.photoHintReportNote,
+                  children: [_PhotoHintLines(report: _photoHints)],
                 ),
                 const SizedBox(height: 12),
                 SectionCard(
@@ -385,6 +407,35 @@ class const _ApiUsageLines({required final Future<List<ApiUsage>?> usage})
           children: [
             for (final u in usage)
               BulletLine(apiUsageText(u, language: context.language)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class const _PhotoHintLines({required final Future<PhotoHintReport?> report})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<PhotoHintReport?>(
+      future: report,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != .done) {
+          return BulletLine(context.strings.photoHintReportReading);
+        }
+        final report = snapshot.data;
+        if (report == null) {
+          return BulletLine(context.strings.photoHintReportFailed);
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final line in photoHintReportLines(
+              report,
+              language: context.language,
+            ))
+              _WarningLine(line),
           ],
         );
       },

@@ -87,11 +87,13 @@ class PhotoStore(final SupabaseClient _client) {
 
   /// Stores what [model] saw in each listing's photos (P.2) and the hints
   /// the database draws from it (`store_photo_features`); a listing with no
-  /// photo examined still counts as done. Returns how many were stored.
+  /// photo examined still counts as done, and [labels] names the
+  /// descriptions the scores came from (N.222). Returns how many were stored.
   Future<int> storePhotoFeatures(
     String model,
-    List<({String id, List<PhotoFeatures> photos})> listings,
-  ) async {
+    List<({String id, List<PhotoFeatures> photos})> listings, {
+    String? labels,
+  }) async {
     if (listings.isEmpty) return 0;
     final result = await _client.rpc<Object?>(
       'store_photo_features',
@@ -107,9 +109,53 @@ class PhotoStore(final SupabaseClient _client) {
                     'photo': p.photo,
                     'scores': p.examination.scores,
                     'features': p.examination.features,
+                    'labels': labels,
                   },
               ],
             },
+        ],
+      },
+    );
+    return rpcCount(result);
+  }
+
+  /// Up to [limit] stored embeddings of [model] scored with other
+  /// descriptions than [labels] (N.222), the live listings' first.
+  Future<List<PhotoToRescore>> photoFeaturesToRescore(
+    String model,
+    String labels,
+    int limit,
+  ) async {
+    final rows = (await _client.rpc<List<dynamic>>(
+      'photo_features_to_rescore',
+      params: {'p_model': model, 'p_labels': labels, 'p_limit': limit},
+    )).cast<Map<String, Object?>>();
+    return [
+      for (final r in rows)
+        (
+          id: r['listing_id'] as String,
+          photo: (r['photo'] as num).toInt(),
+          features: r['features'] as String,
+        ),
+    ];
+  }
+
+  /// Stores the photos' new [labels] scores (N.222); the database
+  /// refreshes their listings' hints. Returns how many photos were stored.
+  Future<int> storePhotoRescores(
+    String model,
+    String labels,
+    List<PhotoRescore> photos,
+  ) async {
+    if (photos.isEmpty) return 0;
+    final result = await _client.rpc<Object?>(
+      'store_photo_rescores',
+      params: {
+        'p_model': model,
+        'p_labels': labels,
+        'p_rows': [
+          for (final p in photos)
+            {'listing_id': p.id, 'photo': p.photo, 'scores': p.scores},
         ],
       },
     );

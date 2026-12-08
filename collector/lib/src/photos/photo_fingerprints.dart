@@ -97,7 +97,11 @@ Future<int> fingerprintPhotos(
   final stored = await store.storePhotoHashes(hashes);
   log.writeln('Photo fingerprints stored for $stored listing(s).');
   if (examiner != null) {
-    final hinted = await store.storePhotoFeatures(examiner.model, examined);
+    final hinted = await store.storePhotoFeatures(
+      examiner.model,
+      examined,
+      labels: examiner.labels,
+    );
     log.writeln('Photo hints stored for $hinted listing(s).');
     final asked = [
       for (final e in examined)

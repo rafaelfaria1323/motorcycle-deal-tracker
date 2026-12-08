@@ -4860,6 +4860,24 @@ CREATE FUNCTION public.photo_exam_answers(p_listings uuid[]) RETURNS TABLE(user_
 $$;
 
 --
+-- Name: photo_features_to_rescore(text, text, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.photo_features_to_rescore(p_model text, p_labels text, p_limit integer) RETURNS TABLE(listing_id uuid, photo smallint, features text)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  select f.listing_id, f.photo, encode(f.features, 'base64')
+  from public.listing_photo_features f
+  join public.listings l on l.id = f.listing_id
+  where f.model = p_model
+    and f.features is not null
+    and f.labels is distinct from p_labels
+  order by l.status in ('active', 'price_changed') desc, f.listing_id, f.photo
+  limit greatest(p_limit, 0)
+$$;
+
+--
 -- Name: photo_hint_codes(jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4883,6 +4901,89 @@ CREATE FUNCTION public.photo_hint_codes(p_photos jsonb) RETURNS jsonb
       and (s.value #>> '{}')::numeric >= 0.5
     order by s.key, (s.value #>> '{}')::numeric desc, (e ->> 'photo')::integer
   ) best
+$$;
+
+--
+-- Name: photo_hint_report(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.photo_hint_report() RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_report jsonb;
+begin
+  perform public.require_admin();
+
+  with marks as (
+    -- As photo_training_set: current admins only, a disagreement is a
+    -- problem.
+    select m.listing_id, m.photo, bool_or(m.problem) as problem
+    from public.photo_marks m
+    join public.app_admins a on a.user_id = m.user_id
+    group by m.listing_id, m.photo
+  ),
+  photos as (
+    select f.listing_id, f.photo, coalesce(f.labels, 'v1') as labels,
+           mk.problem,
+           array(
+             select s.key from jsonb_each(f.scores) s
+             where s.key not in ('ok', 'other')
+               and jsonb_typeof(s.value) = 'number'
+               and (s.value #>> '{}')::numeric >= 0.5
+           ) as hints
+    from public.listing_photo_features f
+    left join marks mk on mk.listing_id = f.listing_id and mk.photo = f.photo
+  ),
+  by_labels as (
+    select coalesce(jsonb_agg(jsonb_build_object('labels', labels, 'photos', n)
+                              order by n desc, labels), '[]') as j
+    from (select labels, count(*)::integer as n from photos group by labels) x
+  ),
+  by_code as (
+    select coalesce(jsonb_agg(jsonb_build_object(
+             'code', code, 'photos', n,
+             'marked_problem', problems, 'marked_fine', fine)
+           order by n desc, code), '[]') as j
+    from (
+      select h.code, count(*)::integer as n,
+             count(*) filter (where p.problem)::integer as problems,
+             count(*) filter (where not p.problem)::integer as fine
+      from photos p
+      cross join lateral unnest(p.hints) h(code)
+      group by h.code
+    ) x
+  ),
+  marked as (
+    select count(*) filter (where problem)::integer as problems,
+           count(*) filter (where problem and cardinality(hints) > 0)::integer as caught,
+           count(*) filter (where not problem)::integer as fine,
+           count(*) filter (where not problem and cardinality(hints) > 0)::integer as flagged
+    from photos
+    where problem is not null
+  )
+  select jsonb_build_object(
+    'photos', (select count(*)::integer from photos),
+    'labels', (select j from by_labels),
+    'codes', (select j from by_code),
+    'marked_problem', m.problems,
+    'problem_caught', m.caught,
+    'marked_fine', m.fine,
+    'fine_flagged', m.flagged,
+    'classifier', (
+      select jsonb_build_object('samples', c.samples, 'problems', c.problems,
+                                'accuracy', c.accuracy, 'trained_at', c.trained_at)
+      from public.photo_classifiers c
+      order by c.trained_at desc
+      limit 1
+    )
+  )
+  into v_report
+  from marked m;
+
+  return v_report;
+end;
 $$;
 
 --
@@ -8018,9 +8119,10 @@ begin
   delete from public.listing_photo_features
   where listing_id = any (v_ids);
 
-  insert into public.listing_photo_features (listing_id, photo, model, scores, features)
+  insert into public.listing_photo_features (listing_id, photo, model, scores, features, labels)
   select (e ->> 'id')::uuid, (p ->> 'photo')::smallint, p_model,
-         coalesce(p -> 'scores', '{}'), decode(p ->> 'features', 'base64')
+         coalesce(p -> 'scores', '{}'), decode(p ->> 'features', 'base64'),
+         p ->> 'labels'
   from jsonb_array_elements(p_listings) e
   cross join lateral jsonb_array_elements(coalesce(e -> 'photos', '[]')) p
   on conflict (listing_id, photo) do nothing;
@@ -8130,6 +8232,35 @@ begin
       and bit_count((m.hash # o.hash)::bit(64)) <= 5
   ));
 
+  return n;
+end;
+$$;
+
+--
+-- Name: store_photo_rescores(text, text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.store_photo_rescores(p_model text, p_labels text, p_rows jsonb) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_ids uuid[];
+  n integer;
+begin
+  with updated as (
+    update public.listing_photo_features f
+    set scores = r -> 'scores', labels = p_labels
+    from jsonb_array_elements(coalesce(p_rows, '[]')) r
+    where f.model = p_model
+      and f.listing_id = (r ->> 'listing_id')::uuid
+      and f.photo = (r ->> 'photo')::smallint
+      and jsonb_typeof(r -> 'scores') = 'object'
+    returning f.listing_id
+  )
+  select count(*)::integer, array_agg(distinct listing_id) into n, v_ids from updated;
+
+  perform public.refresh_photo_hints(coalesce(v_ids, '{}'));
   return n;
 end;
 $$;
@@ -9434,7 +9565,8 @@ CREATE TABLE public.listing_photo_features (
     photo smallint NOT NULL,
     model text NOT NULL,
     scores jsonb NOT NULL,
-    features bytea
+    features bytea,
+    labels text
 );
 
 --
@@ -9442,6 +9574,12 @@ CREATE TABLE public.listing_photo_features (
 --
 
 COMMENT ON TABLE public.listing_photo_features IS 'What the image model saw in the first photos of a listing (bin/photos.dart); the collector only.';
+
+--
+-- Name: COLUMN listing_photo_features.labels; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.listing_photo_features.labels IS 'Which descriptions of tool/photo_examine.py scored the photo (LABELS_VERSION; null: P.2''s first ones).';
 
 --
 -- Name: listing_photo_hashes; Type: TABLE; Schema: public; Owner: -
@@ -13117,11 +13255,26 @@ REVOKE ALL ON FUNCTION public.photo_exam_answers(p_listings uuid[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.photo_exam_answers(p_listings uuid[]) TO service_role;
 
 --
+-- Name: FUNCTION photo_features_to_rescore(p_model text, p_labels text, p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.photo_features_to_rescore(p_model text, p_labels text, p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.photo_features_to_rescore(p_model text, p_labels text, p_limit integer) TO service_role;
+
+--
 -- Name: FUNCTION photo_hint_codes(p_photos jsonb); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.photo_hint_codes(p_photos jsonb) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.photo_hint_codes(p_photos jsonb) TO service_role;
+
+--
+-- Name: FUNCTION photo_hint_report(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.photo_hint_report() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.photo_hint_report() TO service_role;
+GRANT ALL ON FUNCTION public.photo_hint_report() TO authenticated;
 
 --
 -- Name: FUNCTION photo_learned_share(p_model text, p_features bytea); Type: ACL; Schema: public; Owner: -
@@ -13810,6 +13963,13 @@ GRANT ALL ON FUNCTION public.store_photo_features(p_model text, p_listings jsonb
 
 REVOKE ALL ON FUNCTION public.store_photo_hashes(p_listings jsonb) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.store_photo_hashes(p_listings jsonb) TO service_role;
+
+--
+-- Name: FUNCTION store_photo_rescores(p_model text, p_labels text, p_rows jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.store_photo_rescores(p_model text, p_labels text, p_rows jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.store_photo_rescores(p_model text, p_labels text, p_rows jsonb) TO service_role;
 
 --
 -- Name: FUNCTION store_push_keys(p_public_key text, p_private_key text); Type: ACL; Schema: public; Owner: -

@@ -4,6 +4,8 @@ import 'collection_text.dart';
 import '../domain/api_usage.dart';
 import '../domain/database_usage.dart';
 import '../domain/github_token.dart';
+import '../domain/photo_hint_report.dart';
+import '../../listings/presentation/photo_hints_text.dart';
 import '../../../core/localization/localizations.dart';
 
 /// Warn this many days before the GitHub token expires (the database's
@@ -349,3 +351,118 @@ String stepTime(int milliseconds, {AppLanguage language = .portuguese}) =>
     milliseconds < 60000
     ? '${Formatters.decimal(milliseconds / 1000, language: language)} s'
     : durationText(Duration(milliseconds: milliseconds));
+
+/// Fewer marked photos than this say too little to warn about (N.222).
+const minPhotoMarksToJudge = 5;
+
+/// "Pistas nas fotos" (N.222): the marked photos the hints caught and
+/// flagged (red when under half caught, or over a third of the fine ones
+/// flagged), each hint by how often it fires (red when the admins marked
+/// its photos fine more often than a problem), what the classifier
+/// learned, and the photos by the descriptions that scored them.
+List<({String text, bool warning})> photoHintReportLines(
+  PhotoHintReport report, {
+  AppLanguage language = .portuguese,
+}) {
+  final m = language.messages;
+  String percent(int part, int whole) =>
+      Formatters.percent(part * 100 / whole, language: language);
+  final newest = _newestLabels(report.labels.keys);
+  final older = report.labels.entries
+      .where((e) => e.key != newest)
+      .fold(0, (sum, e) => sum + e.value);
+  final photos = m.photoHintReportPhotos(count: report.photos);
+  return [
+    if (report.markedProblem + report.markedFine == 0)
+      (text: m.photoHintReportNoMarks, warning: false),
+    if (report.markedProblem > 0)
+      (
+        text: m.photoHintReportCaught(
+          caught: report.problemCaught,
+          marked: report.markedProblem,
+          percent: percent(report.problemCaught, report.markedProblem),
+        ),
+        warning:
+            report.markedProblem >= minPhotoMarksToJudge &&
+            report.problemCaught * 2 < report.markedProblem,
+      ),
+    if (report.markedFine > 0)
+      (
+        text: m.photoHintReportFlagged(
+          flagged: report.fineFlagged,
+          marked: report.markedFine,
+          percent: percent(report.fineFlagged, report.markedFine),
+        ),
+        warning:
+            report.markedFine >= minPhotoMarksToJudge &&
+            report.fineFlagged * 3 > report.markedFine,
+      ),
+    for (final c in report.codes)
+      if (photoHintLabel(c.code, language: language) case final hint?)
+        (
+          text: c.markedProblem + c.markedFine == 0
+              ? m.photoHintReportCode(
+                  hint: hint,
+                  photos: m.photoHintReportPhotos(count: c.photos),
+                )
+              : m.photoHintReportCodeMarked(
+                  hint: hint,
+                  photos: m.photoHintReportPhotos(count: c.photos),
+                  problem: c.markedProblem,
+                  fine: c.markedFine,
+                ),
+          warning: c.markedFine >= 3 && c.markedFine > c.markedProblem,
+        ),
+    (
+      text: switch (report.classifier) {
+        null => m.photoHintReportNotLearned,
+        PhotoClassifierSummary(
+          :final samples,
+          :final problems,
+          :final trainedAt,
+          accuracy: final double accuracy,
+        ) =>
+          m.photoHintReportLearnedAccuracy(
+            samples: samples,
+            problems: problems,
+            date: Formatters.date(trainedAt),
+            percent: Formatters.percent(accuracy * 100, language: language),
+          ),
+        PhotoClassifierSummary(
+          :final samples,
+          :final problems,
+          :final trainedAt,
+        ) =>
+          m.photoHintReportLearned(
+            samples: samples,
+            problems: problems,
+            date: Formatters.date(trainedAt),
+          ),
+      },
+      warning: false,
+    ),
+    if (newest != null)
+      (
+        text: older == 0
+            ? m.photoHintReportExamined(photos: photos, labels: newest)
+            : m.photoHintReportExaminedOlder(
+                photos: photos,
+                newest: report.labels[newest]!,
+                labels: newest,
+                older: older,
+              ),
+        warning: false,
+      ),
+  ];
+}
+
+/// The newest descriptions among [labels] ("v2" after "v1", "v10" after
+/// "v9"); null when there are none.
+String? _newestLabels(Iterable<String> labels) {
+  int version(String l) => int.tryParse(l.replaceFirst('v', '')) ?? 0;
+  String? newest;
+  for (final l in labels) {
+    if (newest == null || version(l) > version(newest)) newest = l;
+  }
+  return newest;
+}
