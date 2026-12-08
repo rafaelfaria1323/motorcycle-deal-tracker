@@ -4536,7 +4536,7 @@
   },
   "priceHasNotChangedSinceItWasFirst": "O preço ainda não mudou desde que foi visto pela primeira vez.",
   "@priceHasNotChangedSinceItWasFirst": {
-    "description": "Subheading of the price history in Mercado's \"Este preço\" card (this_price_card, N.218)."
+    "description": "The price history in Mercado's \"Este preço\" card when the price never changed (this_price_card, N.218)."
   },
   "previouslyAt": "Antes: {price}",
   "@previouslyAt": {
