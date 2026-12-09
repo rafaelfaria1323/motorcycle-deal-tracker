@@ -48,14 +48,6 @@ class SummaryTest(unittest.TestCase):
         self.assertIn('**Score: 90 %** (9 of 10', text)
         self.assertIn('- `collector/lib/a.dart:3`: `<` → `<=`', text)
 
-    def test_floor_met_passes(self):
-        self.assertIn('Score: 90 %', self.run_summary('--floor', '90'))
-
-    def test_floor_missed_fails_after_the_summary(self):
-        with self.assertRaises(SystemExit) as raised:
-            self.run_summary('--floor', '90.5')
-        self.assertIn('below the floor of 90.5 %', str(raised.exception))
-
 
 DART = """\
 import 'package:x/y.dart';

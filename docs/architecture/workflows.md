@@ -176,13 +176,6 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   the APK built (not signed or published),
                                   so a broken Android build shows before
                                   the merge
-.github/workflows/mutation.yml    Mutation testing without AI (mutation_test,
-                                  tool/mutation.py) on the files in
-                                  */mutation_targets.txt: by hand only
-                                  ("Run workflow", N.114), every target
-                                  (4+4 parallel jobs). Report (run summary,
-                                  HTML artifacts); fails below
-                                  `MUTATION_FLOOR` (N.4, in the workflow)
 .github/workflows/notices.yml     The database's warnings to the admins
                                   (N.114, bin/admin_notices.dart,
                                   notify/admin_notice_push.dart): started

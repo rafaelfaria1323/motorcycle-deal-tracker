@@ -176,7 +176,7 @@ tool/       Build, check and database scripts (make tool-check tests them)
             notices.yml (admin notices); check.yml (every PR, sharded,
             only the jobs the files need); preview-web.yml (PR previews);
             deploy-web.yml (migrations, then web and Android on merge);
-            android-check.yml; mutation.yml (by hand); dependabot-merge.yml;
+            android-check.yml; dependabot-merge.yml;
             actions/collector (shared steps). Each: docs/architecture/workflows.md
 .claude/hooks/session-start.sh  Cloud sessions only: Dart SDK on PATH,
             collector dependencies, local Postgres (PGHOST set)
