@@ -188,8 +188,8 @@ collection's report. Tap it for "Estado da recolha".
 With the GitHub token already dead nothing can be started, so that
 notice waits: the token's own warning comes 14 days earlier, and the app's
 Recolha line turns red 12 hours after the last run. The Vault secrets
-`telegram_bot_token` and `telegram_chat_id` and the bot are no longer
-used and can be deleted.
+`telegram_bot_token` and `telegram_chat_id` were deleted by a migration
+(N.223); the bot itself, if still there, is deleted in Telegram (BotFather).
 
 ### The model specifications (API Ninjas, N.76)
 
