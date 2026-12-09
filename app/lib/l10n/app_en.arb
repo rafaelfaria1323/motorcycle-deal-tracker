@@ -1894,5 +1894,9 @@
   "sellerMessageNote": "Written by Gemini from the ad's details. Read it before sending.",
   "sellerMessageNoReply": "Gemini didn't reply. Here is the usual message; you can try again.",
   "sellerMessageDailyLimit": "You've asked for 30 messages today. Here is the usual message.",
-  "sellerMessageNotSetUp": "Writing with AI isn't set up yet. Here is the usual message."
+  "sellerMessageNotSetUp": "Writing with AI isn't set up yet. Here is the usual message.",
+  "languageNameSpanish": "Español",
+  "languageNameFrench": "Français",
+  "languageNameGerman": "Deutsch",
+  "languageNameItalian": "Italiano"
 }

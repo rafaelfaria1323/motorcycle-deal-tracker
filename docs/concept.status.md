@@ -162,6 +162,7 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 ➕ ✅ The EU recalls in one line (N.215): the ad's page, "A minha mota" and Mercado show their count ("2 recolhas na UE podem abranger esta mota", with what to ask the dealer), and a tap opens the list in a sheet, instead of a card of long tiles.
 
 ➕ ✅ Messages to the seller written by Gemini (N.225): on Negociar, "Escrever mensagem com IA" writes any of the plan's messages (each offer, the reply to the seller's counter-offer, walking away, the dealer's) from the ad's details and the visit's problems, in Portuguese, English, Spanish, French, German or Italian, only when pressed; kept per ad, 30 a day per account; the fixed message stays when Gemini can't answer. The app's only AI; it never feeds a score.
+
 ➕ ✅ Negociar with fewer cards (N.216): the tools around the offer (wait or buy now, the trip, the message to the seller, instalments, "Comprou esta mota?") are one card, "Preparar a compra", a line each that opens it in a sheet; the tab is four cards instead of eight.
 
 ➕ ✅ Avaliação with fewer cards (N.217): the EU recalls, what the photos may show and the dealer are one card, "Mais a verificar", a line each ("Motos Lda: 2 sinais de alerta") that opens a sheet or the dealer's page.

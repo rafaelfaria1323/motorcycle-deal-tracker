@@ -126,7 +126,9 @@ class _SellerMessageSheetState extends State<_SellerMessageSheet> {
             children: [
               for (final option in MessageLanguage.values)
                 ChoiceChip(
-                  label: Text(option.label),
+                  label: Text(
+                    messageLanguageName(option, app: context.language),
+                  ),
                   selected: option == language,
                   onSelected: _writing
                       ? null

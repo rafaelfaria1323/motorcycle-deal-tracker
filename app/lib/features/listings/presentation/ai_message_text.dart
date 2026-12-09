@@ -75,6 +75,19 @@ MessageLanguage messageLanguageOf(AppLanguage language) => switch (language) {
   AppLanguage.english => MessageLanguage.english,
 };
 
+/// [language]'s name in itself, whatever the app's language.
+String messageLanguageName(
+  MessageLanguage language, {
+  AppLanguage app = .portuguese,
+}) => switch (language) {
+  MessageLanguage.portuguese => app.messages.languageNamePortuguese,
+  MessageLanguage.english => app.messages.languageNameEnglish,
+  MessageLanguage.spanish => app.messages.languageNameSpanish,
+  MessageLanguage.french => app.messages.languageNameFrench,
+  MessageLanguage.german => app.messages.languageNameGerman,
+  MessageLanguage.italian => app.messages.languageNameItalian,
+};
+
 /// Why the usual message is shown instead of Gemini's.
 String sellerMessageFailureText(
   SellerMessageFailure failure, {

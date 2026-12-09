@@ -13,20 +13,19 @@ enum SellerMessageKind {
   final String wire;
 }
 
-/// The languages a message can be written in, each named in itself: the
-/// seller may not read the app's language.
+/// The languages a message can be written in: the seller may not read the
+/// app's language.
 enum MessageLanguage {
-  portuguese('pt', 'Português'),
-  english('en', 'English'),
-  spanish('es', 'Español'),
-  french('fr', 'Français'),
-  german('de', 'Deutsch'),
-  italian('it', 'Italiano');
+  portuguese('pt'),
+  english('en'),
+  spanish('es'),
+  french('fr'),
+  german('de'),
+  italian('it');
 
-  const MessageLanguage(this.code, this.label);
+  const MessageLanguage(this.code);
 
   final String code;
-  final String label;
 }
 
 /// What to write: the kind, the offer (none to walk away), the seller's

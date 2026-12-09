@@ -10828,5 +10828,21 @@
   "sellerMessageNotSetUp": "A escrita com IA ainda não está ligada. Fica a mensagem habitual.",
   "@sellerMessageNotSetUp": {
     "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "languageNameSpanish": "Español",
+  "@languageNameSpanish": {
+    "description": "A language named in itself: Negociar's message to the seller (N.225)."
+  },
+  "languageNameFrench": "Français",
+  "@languageNameFrench": {
+    "description": "A language named in itself: Negociar's message to the seller (N.225)."
+  },
+  "languageNameGerman": "Deutsch",
+  "@languageNameGerman": {
+    "description": "A language named in itself: Negociar's message to the seller (N.225)."
+  },
+  "languageNameItalian": "Italiano",
+  "@languageNameItalian": {
+    "description": "A language named in itself: Negociar's message to the seller (N.225)."
   }
 }

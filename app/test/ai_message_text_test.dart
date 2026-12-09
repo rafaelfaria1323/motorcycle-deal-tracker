@@ -95,6 +95,22 @@ void main() {
     expect(messageLanguageOf(AppLanguage.english), MessageLanguage.english);
   });
 
+  test('each language is named in itself', () {
+    for (final app in AppLanguage.values) {
+      expect(
+        MessageLanguage.values.map((l) => messageLanguageName(l, app: app)),
+        [
+          'Português (Portugal)',
+          'English',
+          'Español',
+          'Français',
+          'Deutsch',
+          'Italiano',
+        ],
+      );
+    }
+  });
+
   test('each failure says why the usual message is shown', () {
     final texts = {
       for (final failure in SellerMessageFailure.values)
