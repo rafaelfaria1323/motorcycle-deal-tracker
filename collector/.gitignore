@@ -7,6 +7,9 @@
 /samples/standvirtual/
 /samples/olx/
 /.fetch_state*.json*
+# Hand-filled listings for the removed `make collect` (N.223); kept ignored
+# for old checkouts.
+/imports/
 # Written by the removed `make searches` (N.223); kept ignored for old checkouts.
 /.searches.*.txt
 .env

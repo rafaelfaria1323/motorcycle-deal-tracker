@@ -5,6 +5,16 @@ here. Robots.txt is not permission; the source's terms of use decide.
 
 ## Decision log
 
+### 2026-12-09: the manual and saved-page imports removed (N.223)
+
+**Decision.** The two inputs read by hand, a JSON file of listings (the
+first source, 2026-10-13) and a folder of saved Standvirtual listing pages
+(2026-10-19), went with `bin/collector.dart` (`make collect`): nothing ran
+them since `refresh.dart` reads both sites' searches. The sites' searches
+(Standvirtual, OLX) are the only sources. `StandvirtualPageAdapter` stays
+as the parser of the listing pages the enrich step fetches; the database
+keeps the old `source = 'manual'` rows, which the app still names.
+
 ### 2026-12-07: the models' known weak points, read by hand (N.214)
 
 **Why.** The viewing checklist had no model-specific faults, while

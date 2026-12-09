@@ -134,8 +134,8 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   keeps its listings. Listings with no search key, or one no planned
   search has any more (the address changed), are covered only when every
   planned search was read in full; the latter only for a tracked model and
-  within its years (`in_removal_scope`). Without a manifest (hand-saved
-  pages, manual JSON) the whole input must be clean. The database refuses
+  within its years (`in_removal_scope`). Without a manifest (a search
+  folder saved without one) the whole input must be clean. The database refuses
   to remove more than 50% at once unless forced.
 - **Standvirtual** search pages hold everything except the description
   (including `createdAt` -> `published_at` and the bump date ->
