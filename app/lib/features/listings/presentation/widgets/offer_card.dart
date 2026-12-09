@@ -15,6 +15,8 @@ import '../offer_context.dart';
 import '../offer_text.dart';
 import 'cheaper_similar_sheet.dart';
 import 'counter_offer_reply.dart';
+import 'seller_message_sheet.dart';
+import '../ai_message_text.dart';
 import '../../../../core/localization/localizations.dart';
 
 /// "Quanto oferecer": the offers to make in turn (each with its message),
@@ -142,6 +144,30 @@ class _OfferCardState extends State<OfferCard> {
             number: i + 1,
             step: step,
             onCopy: () => copyMessage(context, step.message),
+          ),
+        // Gemini writes the message on request only (N.225); an ad typed by
+        // hand has nothing in the database to write from.
+        if (!listing.isTyped)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => showSellerMessageSheet(
+                context,
+                listing: listing,
+                cheaper: cheaper,
+                choices: sellerMessageChoices(
+                  listing,
+                  offer,
+                  counter: parseCounterOffer(
+                    _counter.text,
+                    language: context.language,
+                  ),
+                  language: context.language,
+                ),
+              ),
+              icon: const Icon(Icons.edit_note, size: 18),
+              label: Text(context.strings.writeMessageWithAi),
+            ),
           ),
         if (arguments.isNotEmpty) ...[
           const SizedBox(height: 16),

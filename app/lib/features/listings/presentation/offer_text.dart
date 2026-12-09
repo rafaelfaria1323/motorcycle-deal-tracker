@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../../core/formatting/formatters.dart';
 import '../domain/entities/listing.dart';
+import '../domain/entities/seller_message.dart';
 import '../../market/domain/entities/market_behaviour.dart';
 import 'negotiation_text.dart';
 import '../../../core/localization/localizations.dart';
@@ -75,12 +76,16 @@ class const OfferSuggestion({
       return OfferReply(
         language.messages.counterAcceptBelowOpening(asked: value),
         acceptMessage(counter, language: language),
+        SellerMessageKind.accept,
+        counter,
       );
     }
     if (counter <= second) {
       return OfferReply(
         language.messages.counterAcceptWithinWorth(asked: value),
         acceptMessage(counter, language: language),
+        SellerMessageKind.accept,
+        counter,
       );
     }
     if (counter <= ceiling) {
@@ -94,6 +99,8 @@ class const OfferSuggestion({
             price: Formatters.price(ceiling, language: language),
           ),
           acceptMessage(counter, language: language),
+          SellerMessageKind.accept,
+          counter,
         );
       }
       return OfferReply(
@@ -102,6 +109,8 @@ class const OfferSuggestion({
           asked: value,
         ),
         offerMessage(halfway, language: language),
+        SellerMessageKind.offerAgain,
+        halfway,
       );
     }
     return OfferReply(
@@ -110,12 +119,20 @@ class const OfferSuggestion({
         price: Formatters.price(ceiling, language: language),
       ),
       lastOfferMessage(ceiling, language: language),
+      SellerMessageKind.lastOffer,
+      ceiling,
     );
   }
 }
 
-/// What to do about the seller's counter-offer, and the message to send.
-class const OfferReply(final String advice, final String message);
+/// What to do about the seller's counter-offer, and the message to send:
+/// its [kind] and [amount], for Gemini to write it (N.225).
+class const OfferReply(
+  final String advice,
+  final String message,
+  final SellerMessageKind kind,
+  final double amount,
+);
 
 /// The seller's counter-offer as typed: "8500", "8.500", "8 500 €". Null
 /// for anything that is not a price.

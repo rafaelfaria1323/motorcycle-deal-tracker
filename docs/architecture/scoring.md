@@ -336,7 +336,13 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   halfway ("Se recusar") and the ceiling as the last, each with a message
   to copy; "O vendedor pediu" answers a counter-offer (accept up to the
   second offer, propose halfway up to the ceiling, above it offer the
-  ceiling and walk away) with the message to send. The whole analysis of
+  ceiling and walk away) with the message to send. "Escrever mensagem
+  com IA" (N.225, `ai_message_text.dart`, `showSellerMessageSheet`; not on a
+  typed ad) has Gemini write any of these messages, or the dealer's, from
+  the ad's facts and the visit's problems in Portuguese, English,
+  Spanish, French, German or Italian, only when asked; the amounts are the
+  plan's, and on failure the fixed message stays (details in
+  `database.md`). The whole analysis of
   one ad to share ("Relatório do anúncio", 16.8, after the
   checklist: `listing_report_text.dart`, `ListingReportCard`; N.127: an
   A4 PDF laid out as the ad's page, `listing_report_pdf.dart`, package

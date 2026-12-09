@@ -10751,5 +10751,98 @@
   "photoHintReportNotLearned": "Ainda não aprendeu com as marcas: são precisas mais de cada tipo.",
   "@photoHintReportNotLearned": {
     "description": "Interface text in collection_status_text, photoHintReportLines (N.222)."
+  },
+  "writeMessageWithAi": "Escrever mensagem com IA",
+  "@writeMessageWithAi": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageTitle": "Mensagem para o vendedor",
+  "@sellerMessageTitle": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageWhich": "Que mensagem",
+  "@sellerMessageWhich": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageLanguage": "Língua",
+  "@sellerMessageLanguage": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageStep": "{step} ({price})",
+  "@sellerMessageStep": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225).",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerMessageReplyTo": "Resposta aos {asked}",
+  "@sellerMessageReplyTo": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225).",
+    "placeholders": {
+      "asked": {
+        "type": "String"
+      }
+    }
+  },
+  "sellerMessageWalkAway": "Desistir",
+  "@sellerMessageWalkAway": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageDealer": "Para o stand",
+  "@sellerMessageDealer": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageWrite": "Escrever mensagem",
+  "@sellerMessageWrite": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageWriting": "A escrever…",
+  "@sellerMessageWriting": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageAgain": "Escrever outra vez",
+  "@sellerMessageAgain": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageCopy": "Copiar",
+  "@sellerMessageCopy": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageNote": "Escrita pelo Gemini com os dados do anúncio. Leia antes de enviar.",
+  "@sellerMessageNote": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageNoReply": "O Gemini não respondeu. Fica a mensagem habitual; pode tentar outra vez.",
+  "@sellerMessageNoReply": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageDailyLimit": "Já pediu 30 mensagens hoje. Fica a mensagem habitual.",
+  "@sellerMessageDailyLimit": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "sellerMessageNotSetUp": "A escrita com IA ainda não está ligada. Fica a mensagem habitual.",
+  "@sellerMessageNotSetUp": {
+    "description": "Negociar: the message to the seller written by Gemini (N.225)."
+  },
+  "languageNameSpanish": "Español",
+  "@languageNameSpanish": {
+    "description": "A language named in itself: Negociar's message to the seller (N.225)."
+  },
+  "languageNameFrench": "Français",
+  "@languageNameFrench": {
+    "description": "A language named in itself: Negociar's message to the seller (N.225)."
+  },
+  "languageNameGerman": "Deutsch",
+  "@languageNameGerman": {
+    "description": "A language named in itself: Negociar's message to the seller (N.225)."
+  },
+  "languageNameItalian": "Italiano",
+  "@languageNameItalian": {
+    "description": "A language named in itself: Negociar's message to the seller (N.225)."
   }
 }
