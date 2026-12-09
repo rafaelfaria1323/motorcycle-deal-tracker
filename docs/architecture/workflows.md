@@ -9,15 +9,12 @@ supabase/   Migrations (Postgres: scoring, alerts, views, RLS); tests/ SQL tests
             schema.sql: the schema they produce, to read (never applied)
 docs/       sources.md (data-source decisions, keep updated), hosting.md
             (also how to replace each secret),
-            roadmap.status.md, concept.status.md, code-quality.md and
-            test-hardening.md (backlogs worked by hand since N.114),
+            roadmap.status.md, concept.status.md,
             paid-plans.md (paid plans and other income: a plan, not
-            started; roadmap Sprint 16), feature-review.md (the review
-            of every feature, 2026-10-31: findings and their order,
-            steps F.1-F.11; tick them there as they are done),
-            bug-hunt.md (the second bug hunt, 2026-11-15:
-            steps B.1-B.6, ticked there too), performance-hunt.md
-            (2026-11-16: measured costs, steps PF.1-PF.7)
+            started; roadmap Sprint 16). The finished reviews and
+            backlogs (code-quality, test-hardening, feature-review,
+            bug-hunt, performance-hunt) were removed in N.223; git
+            history keeps them
 .github/workflows/collect.yml     Collection at 00:00 and every 2 h
                                   from 08:00 to 22:00 (Lisbon time),
                                   started by Supabase pg_cron (see below);
@@ -47,22 +44,10 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   input `account`: only that one;
                                   without one, also keeps the month's value
                                   of each owned bike and pushes it (N.80,
-                                  `record_owned_bike_values`), and calls text-audit.yml,
+                                  `record_owned_bike_values`), and calls
                                   score-check.yml, spelling-check.yml,
                                   model-specs.yml, videos.yml,
                                   tax-tables.yml and backup.yml
-.github/workflows/text-audit.yml  The description check (N.55,
-                                  bin/text_audit.dart): up to 60 of the
-                                  week's ads (`text_audit_sample`) and 40
-                                  unmatched titles (`unmatched_title_sample`)
-                                  to Gemini's free tier (audit/gemini.dart,
-                                  `GEMINI_API_KEY`, var `GEMINI_MODEL`:
-                                  models in order, by default
-                                  Flash-Lite then Flash);
-                                  audit/text_audit.dart compares with the
-                                  rules, report in the run's summary;
-                                  writes only its request count
-                                  (N.101); no key: skipped
 .github/workflows/score-check.yml The score check (N.61, bin/score_check.dart,
                                   no AI): per model, how its gone ads left
                                   and where the likely sales sat against
@@ -191,13 +176,6 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   the APK built (not signed or published),
                                   so a broken Android build shows before
                                   the merge
-.github/workflows/mutation.yml    Mutation testing without AI (mutation_test,
-                                  tool/mutation.py) on the files in
-                                  */mutation_targets.txt: by hand only
-                                  ("Run workflow", N.114), every target
-                                  (4+4 parallel jobs). Report (run summary,
-                                  HTML artifacts); fails below
-                                  `MUTATION_FLOOR` (N.4, in the workflow)
 .github/workflows/notices.yml     The database's warnings to the admins
                                   (N.114, bin/admin_notices.dart,
                                   notify/admin_notice_push.dart): started

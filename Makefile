@@ -1,17 +1,11 @@
 .DEFAULT_GOAL := help
 .PHONY: help app-get app-run app-analyze app-check app-smoke app-build app-serve \
-        collector-get collector-lint collector-check collector-exe collect-dry collect \
+        collector-get collector-lint collector-check collector-exe \
         db-push db-new db-test sql-lint schema check tool-check lint-scripts format clean mutation \
         coverage app-coverage collector-coverage duplication dead-code \
         app-test-coverage app-coverage-floor collector-test-coverage collector-coverage-floor \
-        require-collector-env require-file
+        require-collector-env
 
-# Which source the collector reads: manual (a JSON file), standvirtual
-# (a folder of saved listing pages), standvirtual-search or olx-search
-# (folders of search pages). Extra collector flags go in ARGS.
-SOURCE ?= manual
-# Which website make searches/fetch work on: standvirtual or olx.
-SITE ?= standvirtual
 # The Python of make tool-check.
 PYTHON ?= python3
 # A folder of the collector's compiled programs (make collector-exe), from
@@ -26,15 +20,6 @@ collector_run = $(if $(BIN),$(BIN)/$(1),dart run bin/$(1).dart)
 # file and uses its repository secrets instead.
 -include collector/.env
 export SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
-ifeq ($(SOURCE),standvirtual)
-DEFAULT_INPUT := samples/standvirtual
-else ifeq ($(SOURCE),standvirtual-search)
-DEFAULT_INPUT := samples/standvirtual/search
-else ifeq ($(SOURCE),olx-search)
-DEFAULT_INPUT := samples/olx/search
-else
-DEFAULT_INPUT := samples/manual_sample.json
-endif
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -82,29 +67,11 @@ collector-exe: ## Compile the collection's programs to collector/build/bin: make
 	done && \
 	for pid in $$pids; do wait $$pid || exit 1; done
 
-collect-dry: require-collector-env ## Preview, writes nothing: make collect-dry [SOURCE=standvirtual] [FILE=...]
-	cd collector && dart run bin/collector.dart $(SOURCE) $(or $(FILE),$(DEFAULT_INPUT)) --dry-run $(ARGS)
-
-collect: require-collector-env require-file ## Import: make collect [SOURCE=standvirtual] FILE=... [ARGS=--full]
-	cd collector && dart run bin/collector.dart $(SOURCE) $(FILE) $(ARGS)
-
-searches: require-collector-env ## Write the searches of the tracked models: make searches [SITE=olx]
-	cd collector && dart run bin/searches.dart $(SITE) --out=.searches.$(SITE).txt
-
-fetch-dry: searches ## Check the search addresses and limits, requests nothing: make fetch-dry [SITE=olx]
-	cd collector && dart run bin/fetch.dart $(SITE) .searches.$(SITE).txt --dry-run
-
-fetch: searches ## Download the search pages, slowly and capped: make fetch [SITE=olx]
-	cd collector && dart run bin/fetch.dart $(SITE) .searches.$(SITE).txt $(ARGS)
-
 push-test: require-collector-env ## Send a test notification to the admins' devices (Web Push)
 	cd collector && dart run bin/push_test.dart
 
 weekly-summary: require-collector-env ## Make and send each account's weekly summary (Web Push): make weekly-summary [ARGS=--dry-run]
 	cd collector && dart run bin/weekly_summary.dart $(ARGS)
-
-text-audit: require-collector-env ## The description check (N.55): the rules against Gemini on the week's ads; needs GEMINI_API_KEY: make text-audit [ARGS=--ads=20]
-	cd collector && dart run bin/text_audit.dart $(ARGS)
 
 model-specs: require-collector-env ## The catalog's missing figures from API Ninjas (N.76, API_NINJAS_KEY): make model-specs
 	cd collector && dart run bin/model_specs.dart $(ARGS)
@@ -118,12 +85,6 @@ score-check: require-collector-env ## The estimates and Deal Score against likel
 spelling-check: require-collector-env ## Words in recent ads a letter or two off a rule word (N.137, no AI): make spelling-check [ARGS=--days=14]
 	cd collector && dart run bin/spelling_check.dart $(ARGS)
 
-enrich-dry: require-collector-env ## List the listings that still need details, requests nothing
-	cd collector && dart run bin/enrich.dart --dry-run
-
-enrich: require-collector-env ## Read details of up to 10 new listings: make enrich [ARGS=--max=5]
-	cd collector && dart run bin/enrich.dart $(ARGS)
-
 photos-dry: require-collector-env ## List the listings whose photos wait for fingerprints, requests nothing
 	cd collector && dart run bin/photos.dart --dry-run
 
@@ -135,14 +96,8 @@ photos: require-collector-env ## Fingerprint up to 3 photos of new listings (pho
 # details with the same fetcher, then duplicates, scores, alerts and
 # notifications run once. A site that fails does not stop the other, but the
 # refresh still fails.
-refresh: require-collector-env ## Fetch and import both sites: make refresh [ARGS=--full]
+refresh: require-collector-env ## Fetch and import both sites: make refresh [ARGS="--full --site=olx"]
 	cd collector && $(call collector_run,refresh) $(ARGS)
-
-refresh-standvirtual: require-collector-env ## Standvirtual only: search pages, import, new listings' details
-	cd collector && $(call collector_run,refresh) --site=standvirtual $(ARGS)
-
-refresh-olx: require-collector-env ## OLX only: every page of each search, import
-	cd collector && $(call collector_run,refresh) --site=olx $(ARGS)
 
 # ---- Database --------------------------------------------------------------
 
@@ -239,7 +194,7 @@ dead-code: ## Unused code and files in the app (needs Flutter and `dart pub glob
 format: ## Format app and collector code
 	dart format app/lib app/test collector
 
-mutation: ## Mutation testing (needs `dart pub global activate mutation_test`): make mutation PKG=collector FILES="lib/src/catalog/model_resolver.dart"
+mutation: ## Mutation testing (needs `dart pub global activate mutation_test`): make mutation PKG=collector [FILES="lib/src/catalog/model_resolver.dart"] (no FILES: every target)
 	python3 -I tool/mutation.py run $(PKG) .mutation-report $(FILES)
 	python3 -I tool/mutation.py summary .mutation-report
 
@@ -252,6 +207,3 @@ clean: ## Remove build artifacts
 require-collector-env:
 	@test -n "$$SUPABASE_URL" || (echo "SUPABASE_URL is not set"; exit 1)
 	@test -n "$$SUPABASE_SERVICE_ROLE_KEY" || (echo "SUPABASE_SERVICE_ROLE_KEY is not set"; exit 1)
-
-require-file:
-	@test -n "$(FILE)" || (echo "Usage: make collect [SOURCE=standvirtual] FILE=imports/my_listings.json"; exit 1)

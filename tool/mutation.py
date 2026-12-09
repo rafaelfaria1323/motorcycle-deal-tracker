@@ -6,19 +6,14 @@ changes, one at a time (`<` to `<=`, `&&` to `||`, a constant changed...),
 and its tests run after each one. A change no test notices is a
 "surviving mutant": a gap in the tests. No AI involved.
 
-  plan [--changed-from REF] [--shards N]
-      Prints the GitHub Actions matrix (JSON): every target split in N jobs
-      per package, or with --changed-from only the targets whose file or
-      test changed since REF.
-  run <package> <out_dir> <file>...
-      Mutates the files (in place: the tool restores each file after its
-      run, so don't stop it halfway) and writes one report per file.
-  summary [--floor N] <dir>...
-      Prints a Markdown summary of the reports found in the folders; with
-      --floor, fails (exit 1) when the score is below N %.
+  run <package> <out_dir> [<file>...]
+      Mutates the files, or every target when none is given (in place: the
+      tool restores each file after its run, so don't stop it halfway) and
+      writes one report per file.
+  summary <dir>...
+      Prints a Markdown summary of the reports found in the folders.
 """
 
-import json
 import os
 import re
 import subprocess
@@ -26,7 +21,6 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-PACKAGES = ('collector', 'app')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -100,50 +94,10 @@ def test_command(package, target):
     return ' '.join(['dart test -r failures-only', *tests])
 
 
-def plan(args):
-    shards = 4
-    changed_from = None
-    while args:
-        flag = args.pop(0)
-        if flag == '--shards':
-            shards = int(args.pop(0))
-        elif flag == '--changed-from':
-            changed_from = args.pop(0)
-        else:
-            sys.exit(f'Unknown option {flag}')
-
-    changed = None
-    if changed_from:
-        out = subprocess.run(
-            ['git', 'diff', '--name-only', changed_from, 'HEAD'],
-            cwd=ROOT, check=True, capture_output=True, text=True,
-        ).stdout
-        changed = set(out.split())
-
-    jobs = []
-    for package in PACKAGES:
-        files = targets(package)
-        if changed is not None:
-            files = [
-                f for f in files
-                if f'{package}/{f}' in changed
-                or (package == 'app' and f'app/{own_test(f)}' in changed)
-            ]
-            parts = [files] if files else []
-        else:
-            # Round robin over a list sorted biggest first: similar shares.
-            parts = [files[i::shards] for i in range(shards) if files[i::shards]]
-        for i, part in enumerate(parts):
-            jobs.append({
-                'name': f'{package} {i + 1}/{len(parts)}',
-                'package': package,
-                'files': ' '.join(part),
-            })
-    print(json.dumps({'include': jobs}))
-
-
 def run(args):
     package, out_dir, files = args[0], os.path.abspath(args[1]), args[2:]
+    # No files given: every target of the package's mutation_targets.txt.
+    files = files or targets(package)
     cwd = os.path.join(ROOT, package)
     for target in files:
         slug = re.sub(r'[^A-Za-z0-9]+', '-', f'{package}/{target}').strip('-')
@@ -178,10 +132,6 @@ def _table_value(markdown, key):
 
 
 def summary(args):
-    floor = None
-    if args[:1] == ['--floor']:
-        floor = float(args[1])
-        args = args[2:]
     rows = []
     survivors = []
     for base in args:
@@ -239,15 +189,12 @@ def summary(args):
         for target, line, original, modified in survivors:
             out.append(f'- `{target}:{line}`: `{original}` → `{modified}`')
     print('\n'.join(out))
-    if floor is not None and score < floor:
-        sys.exit(f'Mutation score {score:.1f} % is below the floor of '
-                 f'{floor:g} %.')
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('plan', 'run', 'summary'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('run', 'summary'):
         sys.exit(__doc__)
-    {'plan': plan, 'run': run, 'summary': summary}[sys.argv[1]](sys.argv[2:])
+    {'run': run, 'summary': summary}[sys.argv[1]](sys.argv[2:])
 
 
 if __name__ == '__main__':

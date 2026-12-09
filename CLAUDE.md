@@ -26,12 +26,10 @@ to (below): this file holds the rules, those pages the details.
 - **Prefer tools without AI.** AI is fine only where it is free, and a
   fixed, free tool wins whenever it can do the same job. The app and the
   collector use no AI (scores, estimates and alerts are rules and
-  statistics), except the weekly description check (N.55: Gemini's free
-  tier reads a sample of the week's ads; the disagreements with the rules
-  are a report for fixing them with tests, never a score; beside it the
-  weekly score check, N.61, and spelling check, N.137, without AI, and the model specifications,
-  N.76: API Ninjas' data, no AI; the guides' videos, N.164: YouTube's
-  data API, picked by rules). Checks: analyzer rules (`*/analysis_options.yaml`, with Dart
+  statistics; the Gemini description check, N.55, was removed in N.223).
+  The weekly score check, N.61, and spelling check, N.137, are rules; the
+  model specifications, N.76, are API Ninjas' data; the guides' videos,
+  N.164, come from YouTube's data API, picked by rules. Checks: analyzer rules (`*/analysis_options.yaml`, with Dart
   3.11-3.14's lints, N.40, N.112),
   `make duplication` (jscpd), `make coverage` (floors in the Makefile),
   `make lint-scripts` (actionlint, shellcheck), `make dead-code`
@@ -167,18 +165,18 @@ supabase/   Migrations (scoring, alerts, views, RLS, pg_cron jobs); tests/ SQL
             tests; schema.sql: the schema they produce, to read (never applied)
 docs/       architecture/ (the details, below), sources.md (data-source
             decisions, keep updated), hosting.md (also how to replace each
-            secret), roadmap.status.md, concept.status.md, code-quality.md,
-            test-hardening.md, paid-plans.md, feature-review.md, bug-hunt.md,
-            performance-hunt.md (backlogs and reviews, ticked as done)
+            secret), roadmap.status.md, concept.status.md, paid-plans.md
+            (the finished reviews and backlogs were removed in N.223; git
+            history keeps them)
 tool/       Build, check and database scripts (make tool-check tests them)
 .github/    collect.yml (collection, started by pg_cron) -> photos.yml;
-            weekly-summary.yml (Mondays) -> text-audit, score-check,
+            weekly-summary.yml (Mondays) -> score-check,
             spelling-check, model-specs, videos, tax-tables, backup;
             push-test.yml;
             notices.yml (admin notices); check.yml (every PR, sharded,
             only the jobs the files need); preview-web.yml (PR previews);
             deploy-web.yml (migrations, then web and Android on merge);
-            android-check.yml; mutation.yml (by hand); dependabot-merge.yml;
+            android-check.yml; dependabot-merge.yml;
             actions/collector (shared steps). Each: docs/architecture/workflows.md
 .claude/hooks/session-start.sh  Cloud sessions only: Dart SDK on PATH,
             collector dependencies, local Postgres (PGHOST set)
@@ -209,27 +207,22 @@ make schema                    db-test, then rewrite supabase/schema.sql (tool/s
 make sql-lint                  db-test, then plpgsql_check, splinter (supabase/lint_allow.txt),
                                squawk on new migrations (.squawk.toml) and safeupdate
                                (tool/safe_updates.py), and supabase/schema.sql up to date; also in CI
-make searches SITE=olx|standvirtual   write the tracked models' searches
-make fetch-dry|fetch SITE=...  download those search pages (polite, capped)
-make collect-dry|collect SOURCE=manual|standvirtual|standvirtual-search|olx-search FILE=... [ARGS=--full]
-make enrich-dry|enrich         read Standvirtual listing pages for details (10 by default)
 make photos-dry|photos         photo fingerprints of new listings (bin/photos.dart, photo CDN,
                                5 min, 200 listings; ARGS=--max=N), and damage hints when
                                PHOTO_MODEL_DIR names the CLIP model (tool/photo_model.sh)
 make refresh ARGS=--full       one process for both sites (bin/refresh.dart): searches -> fetch
                                -> import (with removal) -> enrich, then scores/alerts once
                                (ARGS="--full --light": light run, R.2)
-make refresh-olx|refresh-standvirtual   the same for one site
+make refresh ARGS=--site=olx   the same for one site (standvirtual or olx)
 make collector-exe             compile refresh, report_run, photos to collector/build/bin (N.117);
                                make refresh|photos BIN=build/bin runs them (collect.yml, photos.yml)
 make push-test                 send a test notification to the admins' devices (Web Push)
 make weekly-summary [ARGS=--dry-run]   make and send (or print) each account's weekly summary
-make text-audit [ARGS=--ads=20]        the description check against Gemini (GEMINI_API_KEY)
 make score-check [ARGS=--days=14]      the estimates and Deal Score against likely sales (N.61)
 make spelling-check [ARGS=--days=14]   misspelt rule words in the recent ads (N.137, no AI)
 make model-specs                the catalog's missing figures from API Ninjas (N.76)
 make videos [ARGS=--max=10]    the guides' YouTube videos for the owned models (N.164)
-make mutation PKG=collector|app FILES="lib/..."   mutation testing of those files
+make mutation PKG=collector|app [FILES="lib/..."]   mutation testing of those files (all targets without FILES)
                                (needs `dart pub global activate mutation_test`)
 ```
 
@@ -251,8 +244,7 @@ pooler connection string, `[YOUR-PASSWORD]` left in) and
 `SUPABASE_DB_PASSWORD` for the migrations, `FIREBASE_ANDROID_CONFIG`
 (the Firebase project's `google-services.json`, built into the APK) and
 `FIREBASE_SERVICE_ACCOUNT` (its service account key, the collector's
-sender) for the Android app's notifications, `GEMINI_API_KEY` for the
-weekly description check (N.55), `API_NINJAS_KEY` for the catalog's
+sender) for the Android app's notifications, `API_NINJAS_KEY` for the catalog's
 figures (N.76), `YOUTUBE_API_KEY` for the guides' videos (N.164),
 `BACKUP_PASSPHRASE` for the weekly encrypted
 database backup (N.79). Supabase's Vault holds `github_dispatch_token`
@@ -345,8 +337,7 @@ Database (details: `docs/architecture/database.md`):
   imported. A request that fails (a timeout), a page our rules refuse or
   a block after some pages were saved also imports them, but the run still
   counts as failed; a search with a page missing is not read in full, so
-  it removes nothing. The single-step commands take an optional cap
-  (`fetch.dart --max`, `enrich.dart --max`, 10 by default).
+  it removes nothing.
 - Photos (P.1; Rafael, 2026-10-28: no more requests to the sites, not
   slower): only `https://ireland.apollo.olxcdn.com/v1/files/...` (the CDN
   both sites serve photos from), `FetchSite.photos` with its own state

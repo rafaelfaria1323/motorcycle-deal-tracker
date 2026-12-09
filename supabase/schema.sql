@@ -545,7 +545,7 @@ begin
          coalesce(sum(u.requests) filter (
            where u.day >= v_month - interval '1 month' and u.day < v_month), 0)::integer,
          max(u.day)
-  from unnest(array['api_ninjas', 'gemini', 'youtube']) s(service)
+  from unnest(array['api_ninjas', 'youtube']) s(service)
   left join public.api_usage u on u.service = s.service
   group by s.service
   order by s.service;
@@ -8528,30 +8528,6 @@ CREATE FUNCTION public.take_admin_notices() RETURNS SETOF public.admin_notices
 $$;
 
 --
--- Name: text_audit_sample(timestamp with time zone, integer); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.text_audit_sample(p_since timestamp with time zone, p_limit integer) RETURNS TABLE(id uuid, url text, variant text, description text, signals text[], extras text[], mileage_in_text integer)
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO ''
-    AS $$
-  select l.id, l.url, l.variant, left(l.description, 2000),
-         array(select s from unnest(coalesce(l.text_signals,
-                 public.description_signals(l.variant, l.description))) s
-               where s not in ('a2_limited', 'a2_unlocked'))
-           || array_remove(array[public.power_version(l.variant, l.description)], null),
-         coalesce(l.text_extras, public.listing_extras(l.variant, l.description)),
-         public.mileage_in_text(l.description)
-  from public.listings l
-  where l.motorcycle_id is not null
-    and l.duplicate_of is null
-    and l.first_seen_at >= p_since
-    and length(l.description) >= 80
-  order by md5(l.id::text)
-  limit greatest(p_limit, 0)
-$$;
-
---
 -- Name: text_contradictions(text, integer, integer, text, boolean); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8870,27 +8846,6 @@ CREATE FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mi
 $$;
 
 --
--- Name: unmatched_title_sample(timestamp with time zone, integer); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.unmatched_title_sample(p_since timestamp with time zone, p_limit integer) RETURNS TABLE(id uuid, url text, brand text, model text, variant text)
-    LANGUAGE sql STABLE SECURITY DEFINER
-    SET search_path TO ''
-    AS $$
-  select s.id, s.url, s.brand, s.model, s.variant
-  from (
-    select distinct on (lower(l.brand), lower(l.model), lower(coalesce(l.variant, '')))
-           l.id, l.url, l.brand, l.model, l.variant
-    from public.listings l
-    where l.motorcycle_id is null
-      and l.first_seen_at >= p_since
-    order by lower(l.brand), lower(l.model), lower(coalesce(l.variant, '')), l.id
-  ) s
-  order by md5(s.id::text)
-  limit greatest(p_limit, 0)
-$$;
-
---
 -- Name: usage_report(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9121,7 +9076,7 @@ CREATE TABLE public.api_usage (
     day date NOT NULL,
     requests integer NOT NULL,
     CONSTRAINT api_usage_requests_check CHECK ((requests >= 0)),
-    CONSTRAINT api_usage_service_check CHECK ((service = ANY (ARRAY['api_ninjas'::text, 'gemini'::text, 'youtube'::text])))
+    CONSTRAINT api_usage_service_check CHECK ((service = ANY (ARRAY['api_ninjas'::text, 'youtube'::text])))
 );
 
 --
@@ -14034,13 +13989,6 @@ REVOKE ALL ON FUNCTION public.take_admin_notices() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.take_admin_notices() TO service_role;
 
 --
--- Name: FUNCTION text_audit_sample(p_since timestamp with time zone, p_limit integer); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.text_audit_sample(p_since timestamp with time zone, p_limit integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.text_audit_sample(p_since timestamp with time zone, p_limit integer) TO service_role;
-
---
 -- Name: FUNCTION text_contradictions(p_description text, p_year integer, p_mileage integer, p_origin text, p_service_book boolean); Type: ACL; Schema: public; Owner: -
 --
 
@@ -14085,13 +14033,6 @@ GRANT ALL ON FUNCTION public.tracked_by_me(m public.motorcycles) TO service_role
 REVOKE ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) TO service_role;
 GRANT ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) TO authenticated;
-
---
--- Name: FUNCTION unmatched_title_sample(p_since timestamp with time zone, p_limit integer); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION public.unmatched_title_sample(p_since timestamp with time zone, p_limit integer) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.unmatched_title_sample(p_since timestamp with time zone, p_limit integer) TO service_role;
 
 --
 -- Name: FUNCTION usage_report(); Type: ACL; Schema: public; Owner: -

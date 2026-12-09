@@ -126,7 +126,7 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   and the data quality), with the database's size against the
   free plan's 500 MB and its 5 biggest tables (`database_usage`, admins;
   red from 80 %), and "Serviços externos": the requests the weekly steps
-  sent to API Ninjas, Gemini and YouTube this month and last (N.101, N.164: each client's
+  sent to API Ninjas and YouTube this month and last (N.101, N.164: each client's
   `requests`, stored by `record_api_usage` per Lisbon day in `api_usage`,
   RLS, no API access; read by `api_usage()`, admins; `apiUsageText`),
   and "Pistas nas fotos" (N.222, `photo_hint_report()`, admins: photos

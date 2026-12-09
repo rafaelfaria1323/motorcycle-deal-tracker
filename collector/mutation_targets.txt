@@ -1,7 +1,7 @@
-# Files mutated by `make mutation` / mutation.yml (biggest first, so the
-# parallel jobs get similar shares). Each mutation runs the test files
-# that name something the file declares (tool/mutation.py, tests_using;
-# the whole suite took about 35 s a mutation, past the jobs' time). Pure logic only: thin I/O wrappers (store, config, CLI)
+# Files mutated by `make mutation PKG=collector` without FILES. Each
+# mutation runs the test files that name something the file declares
+# (tool/mutation.py, tests_using; the whole suite took about 35 s a
+# mutation). Pure logic only: thin I/O wrappers (store, config, CLI)
 # are left out.
 lib/src/fetch/polite_fetcher.dart
 lib/src/adapters/standvirtual/standvirtual_search_adapter.dart
@@ -27,4 +27,3 @@ lib/src/pipeline/enrich_steps.dart
 lib/src/fetch/search_manifest.dart
 lib/src/adapters/standvirtual/standvirtual_mapper.dart
 lib/src/photos/photo_classifier.dart
-lib/src/audit/text_audit.dart

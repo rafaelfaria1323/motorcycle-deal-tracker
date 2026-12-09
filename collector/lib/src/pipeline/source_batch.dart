@@ -1,17 +1,13 @@
-import '../adapters/manual/manual_adapter.dart';
-import '../adapters/manual/manual_mapper.dart';
 import '../adapters/olx/olx_mapper.dart';
 import '../adapters/olx/olx_raw_listing.dart';
 import '../adapters/olx/olx_search_adapter.dart';
 import '../adapters/site_model.dart';
 import '../adapters/source_adapter.dart';
 import '../adapters/standvirtual/standvirtual_mapper.dart';
-import '../adapters/standvirtual/standvirtual_page_adapter.dart';
 import '../adapters/standvirtual/standvirtual_search_adapter.dart';
 import '../catalog/catalog.dart';
 import '../fetch/search_manifest.dart';
 import '../normalized/normalized_listing.dart';
-import '../normalized/normalizers.dart';
 
 /// One record after mapping, with something to name it by in the output.
 class const MappedRecord(
@@ -235,13 +231,6 @@ RemovalPlan removalPlan(SourceBatch batch) {
   );
 }
 
-const sourceKinds = [
-  'manual',
-  'standvirtual',
-  'standvirtual-search',
-  'olx-search',
-];
-
 MappedRecord _olxRecord(OlxMapper mapper, OlxRawListing raw, String? search) {
   final original = OlxMapper.standvirtualOriginal(raw);
   return MappedRecord(
@@ -256,32 +245,6 @@ MappedRecord _olxRecord(OlxMapper mapper, OlxRawListing raw, String? search) {
 
 Future<SourceBatch> loadBatch(String kind, String path, Catalog catalog) async {
   switch (kind) {
-    case 'manual':
-      final adapter = ManualAdapter(path);
-      final mapper = ManualMapper(catalog);
-      final result = await adapter.read();
-      return SourceBatch(adapter.source, result.issues, [
-        for (final raw in result.records)
-          MappedRecord(
-            raw.url,
-            mapper.map(raw),
-            liveId: canonicalListingId(raw.url),
-          ),
-      ]);
-    case 'standvirtual':
-      final adapter = StandvirtualPageAdapter(path);
-      final mapper = StandvirtualMapper(catalog);
-      final result = await adapter.read();
-      return SourceBatch(adapter.source, result.issues, [
-        for (final raw in result.records)
-          MappedRecord(
-            raw.url,
-            mapper.map(raw),
-            liveId: raw.status == 'ACTIVE'
-                ? StandvirtualMapper.listingId(raw.id)
-                : null,
-          ),
-      ]);
     case 'standvirtual-search':
       final adapter = StandvirtualSearchAdapter(path);
       final mapper = StandvirtualMapper(catalog);

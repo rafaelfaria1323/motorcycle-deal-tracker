@@ -188,8 +188,8 @@ collection's report. Tap it for "Estado da recolha".
 With the GitHub token already dead nothing can be started, so that
 notice waits: the token's own warning comes 14 days earlier, and the app's
 Recolha line turns red 12 hours after the last run. The Vault secrets
-`telegram_bot_token` and `telegram_chat_id` and the bot are no longer
-used and can be deleted.
+`telegram_bot_token` and `telegram_chat_id` were deleted by a migration
+(N.223); the bot itself, if still there, is deleted in Telegram (BotFather).
 
 ### The model specifications (API Ninjas, N.76)
 
@@ -261,24 +261,6 @@ On the Mac (`brew install gnupg libpq`), into a new Supabase project:
 4. Point the secrets at the new project (`SUPABASE_URL`, the keys,
    `SUPABASE_DB_URL`, the app's build) and type the Vault secrets again
    (table below). Accounts keep their passwords.
-
-### The description check (Gemini, N.55)
-
-`text-audit.yml` runs with Monday's summary and sends up to 60 of the
-week's ads (their public text, phone numbers already removed) and 40
-unmatched titles to Gemini's free tier; the report is on the run's page.
-Google may use what is sent on the free tier to improve its products.
-
-1. aistudio.google.com › "Get API key" › "Create API key" (a new project is
-   fine; no billing).
-2. GitHub › Settings › Secrets and variables › Actions → new secret
-   `GEMINI_API_KEY`.
-3. Optional: a repository variable `GEMINI_MODEL` (Variables tab) naming
-   the models to try, comma-separated, in order; empty uses
-   `gemini-flash-lite-latest`, then `gemini-flash-latest` when it is busy,
-   gone or silent (the free Flash model was overloaded on 2026-11-11).
-4. Actions › "Description check" › Run workflow, and read the run's
-   summary. Without the secret it says so and passes.
 
 ## On the iPhone
 
@@ -407,7 +389,6 @@ update `collector/.env` if you run the collector there.
 | Database password | Repository secret `SUPABASE_DB_PASSWORD` (migrations) | Supabase › Project Settings › Database › Reset database password, then the repository secret. Check with "Deploy web app" › Run workflow (the `migrate` job connects even when nothing is missing). |
 | Cloudflare API token | Repository secret `CLOUDFLARE_API_TOKEN` | Cloudflare › My Profile › API Tokens › the token › "Roll", then the repository secret; check with "Deploy web app" › Run workflow. |
 | Firebase service account | Repository secret `FIREBASE_SERVICE_ACCOUNT` | Firebase › Project settings › Service accounts › "Generate new private key", paste it as the secret, delete the file; check with "Enviar notificação de teste" in the Android app; then delete the old key in Google Cloud › IAM › Service accounts › the account › Keys. `FIREBASE_ANDROID_CONFIG` is not a secret worth replacing (it is inside every APK). |
-| Gemini API key | Repository secret `GEMINI_API_KEY` (the description check) | Google AI Studio › API keys › create a new key, put it in the secret, delete the old one there; check with "Description check" › Run workflow. |
 | API Ninjas key | Repository secret `API_NINJAS_KEY` (the model specifications) | api-ninjas.com › My Account › reset the API key, put the new one in the secret; check with "Model specifications" › Run workflow. |
 | YouTube API key | Repository secret `YOUTUBE_API_KEY` (the guides' videos) | Google Cloud › APIs & Services › Credentials › the key › "Regenerate key" (or create a new one restricted to YouTube Data API v3 and delete the old), put it in the secret; check with "Guide videos" › Run workflow. |
 | Backup passphrase | Repository secret `BACKUP_PASSPHRASE` (the weekly backup) | Never needed: a new one only applies to the next backups. Keep the old one as long as a backup made with it is kept (90 days), or those can no longer be read. |

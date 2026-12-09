@@ -336,13 +336,13 @@ Screen names below use the Portuguese labels; English provides the same screens.
   for a CB650R or CBR650R from 2024 on, on when the ad names it: the
   card's title says it, the value adds the E-Clutch's premium, and the
   E-Clutch manual, the clutch lever's play with the ignition off and a
-  "Com E-Clutch" section in the tyres, chain and service guides, N.168), the collection in one line (when the last run was and the next is, tinted when the last failed, a site blocked it or it is 12 h old; admins tap it, or Administração's tile, for "Estado da recolha": the last runs with what they found, their requests, errors and how long the scores took, where the time goes (each step's median over the last runs, slowest first, N.118), the last 30 days' failures by site and cause, each site's requests today and pause, each search's pages read and ads found in the last run, this month's runs and GitHub minutes, the data quality per site (live listings, unmatched, duplicates, missing year/km/location, when listings were last seen, sudden price changes), the GitHub token's expiry, the database's size against the free plan's 500 MB, the calls sent this month and last to API Ninjas, Gemini and YouTube (N.101, N.164), and "Pistas nas fotos": how the photo hints do against the admins' marks, each hint with its marks (red when it misfires), the classifier and the photos by the phrases that scored them (N.222); "Recolher agora").
+  "Com E-Clutch" section in the tyres, chain and service guides, N.168), the collection in one line (when the last run was and the next is, tinted when the last failed, a site blocked it or it is 12 h old; admins tap it, or Administração's tile, for "Estado da recolha": the last runs with what they found, their requests, errors and how long the scores took, where the time goes (each step's median over the last runs, slowest first, N.118), the last 30 days' failures by site and cause, each site's requests today and pause, each search's pages read and ads found in the last run, this month's runs and GitHub minutes, the data quality per site (live listings, unmatched, duplicates, missing year/km/location, when listings were last seen, sudden price changes), the GitHub token's expiry, the database's size against the free plan's 500 MB, the calls sent this month and last to API Ninjas and YouTube (N.101, N.164), and "Pistas nas fotos": how the photo hints do against the admins' marks, each hint with its marks (red when it misfires), the classifier and the photos by the phrases that scored them (N.222); "Recolher agora").
 
 ## Running it
 
 Use **Flutter 3.50.0 / Dart 3.14.0**. The root `.fvmrc` pins the SDK for
-FVM and all app workflows (checks, smoke, preview, web/Android builds and
-mutation testing). With FVM, run `fvm use 3.50.0` from the repository root
+FVM and all app workflows (checks, smoke, preview, web/Android builds), and
+`make mutation`. With FVM, run `fvm use 3.50.0` from the repository root
 and put `.fvm/flutter_sdk/bin` first on `PATH` for the `make` commands.
 
 ```sh
