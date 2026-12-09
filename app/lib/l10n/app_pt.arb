@@ -10752,6 +10752,10 @@
   "@photoHintReportNotLearned": {
     "description": "Interface text in collection_status_text, photoHintReportLines (N.222)."
   },
+  "writeWithAi": "Escrever com IA",
+  "@writeWithAi": {
+    "description": "Message to the seller: the same message written by Gemini, in the language one picks (N.226)."
+  },
   "writeMessageWithAi": "Escrever mensagem com IA",
   "@writeMessageWithAi": {
     "description": "Negociar: the message to the seller written by Gemini (N.225)."

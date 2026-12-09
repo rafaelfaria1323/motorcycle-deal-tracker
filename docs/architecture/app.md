@@ -470,7 +470,10 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   content, actions pinned at the bottom; at most 85 % of the screen high (of the space
   above the keyboard while it is open)
   and 640 wide for every sheet, N.200, and a list to search, `fill: true`,
-  exactly that high), checked by `app_sheet_test.dart`.
+  exactly that high; content and buttons above the home bar, the bottom
+  of `MediaQuery.padding`, or the keyboard, N.226), checked by
+  `app_sheet_test.dart`, which also fails when anything else in `lib/`
+  opens a bottom sheet (N.226).
   Pages have no eyebrows (N.182): `PageIntro` is
   a large heading only where the bar doesn't name the page (Avaliar um
   anúncio, Quanto vale a minha mota, Mais), then a muted

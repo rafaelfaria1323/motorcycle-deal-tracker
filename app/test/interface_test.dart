@@ -553,7 +553,7 @@ void main() {
         await tester.pumpAndSettle();
         final sheet = find
             .descendant(
-              of: find.byType(DraggableScrollableSheet),
+              of: find.byType(AppSheet),
               matching: find.byType(Scrollable),
             )
             .first;
@@ -2207,11 +2207,16 @@ void main() {
       final message = find.text('Mensagem para o vendedor');
       await _reveal(tester, message);
       // The message itself waits for the sheet.
-      expect(find.text('Copiar a mensagem'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Copiar'), findsNothing);
       await tester.tap(message);
       await tester.pumpAndSettle();
       expect(find.byType(AppSheet), findsOneWidget);
-      expect(find.text('Copiar a mensagem'), findsOneWidget);
+      // Copying and Gemini's version pinned at the bottom (N.226).
+      expect(find.widgetWithText(FilledButton, 'Copiar'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextButton, 'Escrever com IA'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await tester.tap(find.byTooltip('Fechar'));
       await tester.pumpAndSettle();

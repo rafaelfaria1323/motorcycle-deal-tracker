@@ -1879,6 +1879,7 @@
   "photoHintReportLearned": "Learned from {samples} marks ({problems} a problem) on {date}",
   "photoHintReportLearnedAccuracy": "Learned from {samples} marks ({problems} a problem) on {date}; {percent} right on photos it did not see",
   "photoHintReportNotLearned": "Nothing learned from the marks yet: more of each kind are needed.",
+  "writeWithAi": "Write with AI",
   "writeMessageWithAi": "Write a message with AI",
   "sellerMessageTitle": "Message to the seller",
   "sellerMessageWhich": "Which message",

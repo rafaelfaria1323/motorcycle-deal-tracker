@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../../listings/domain/entities/listing_filters.dart';
 import '../../../listings/domain/entities/motorcycle_option.dart';
@@ -53,12 +54,8 @@ Future<SavedSearch?> showEditSavedSearchSheet(
   required SavedSearch search,
   required List<MotorcycleOption> motorcycles,
 }) {
-  return showModalBottomSheet<SavedSearch>(
+  return showAppSheet<SavedSearch>(
     context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 560),
     builder: (_) =>
         EditSavedSearchSheet(search: search, motorcycles: motorcycles),
   );
@@ -94,11 +91,8 @@ class _EditSavedSearchSheetState extends State<EditSavedSearchSheet> {
   }
 
   Future<void> _editCriteria() async {
-    final result = await showModalBottomSheet<ListingFilters>(
+    final result = await showAppSheet<ListingFilters>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) =>
           FiltersSheet(initial: _filters, motorcycles: widget.motorcycles),
     );
@@ -137,100 +131,84 @@ class _EditSavedSearchSheetState extends State<EditSavedSearchSheet> {
       language: context.language,
     );
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
+    return AppSheet(
+      title: Text(
+        widget.search.isDraft
+            ? context.strings.newSearch
+            : context.strings.editSearch,
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.search.isDraft
-                    ? context.strings.newSearch
-                    : context.strings.editSearch,
-                style: theme.textTheme.titleLarge,
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextFormField(
+              controller: _nameController,
+              maxLength: 60,
+              decoration: InputDecoration(labelText: context.strings.name),
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? context.strings.enterName
+                  : null,
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.strings.criteria),
+              subtitle: Text(
+                _criteriaMissing || summary.isEmpty
+                    ? context.strings.chooseAtLeastOneCriterion
+                    : summary,
+                style: _criteriaMissing ? AppTheme.errorText(context) : null,
               ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _nameController,
-                maxLength: 60,
-                decoration: InputDecoration(labelText: context.strings.name),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? context.strings.enterName
-                    : null,
-              ),
-              const SizedBox(height: 8),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.strings.criteria),
-                subtitle: Text(
-                  _criteriaMissing || summary.isEmpty
-                      ? context.strings.chooseAtLeastOneCriterion
-                      : summary,
-                  style: _criteriaMissing ? AppTheme.errorText(context) : null,
-                ),
-                trailing: TextButton(
-                  onPressed: _editCriteria,
-                  child: Text(
-                    _filters.hasCriteria
-                        ? context.strings.change
-                        : context.strings.choose,
-                  ),
+              trailing: TextButton(
+                onPressed: _editCriteria,
+                child: Text(
+                  _filters.hasCriteria
+                      ? context.strings.change
+                      : context.strings.choose,
                 ),
               ),
-              const Divider(),
-              Text(
-                context.strings.notifyMeWhen,
-                style: theme.textTheme.titleSmall,
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.strings.newListingAppears),
-                value: _notifyNewListing,
-                onChanged: (v) => setState(() => _notifyNewListing = v),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.strings.notifyWhenPriceDrops),
-                value: _notifyPriceReduction,
-                onChanged: (v) => setState(() => _notifyPriceReduction = v),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.strings.thereIsExcellentOpportunity),
-                value: _notifyExcellentDeal,
-                onChanged: (v) => setState(() => _notifyExcellentDeal = v),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.strings.listingIsRemoved),
-                value: _notifyListingRemoved,
-                onChanged: (v) => setState(() => _notifyListingRemoved = v),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(context.strings.cancel),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: _submit,
-                    child: Text(context.strings.save),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+            const Divider(),
+            Text(
+              context.strings.notifyMeWhen,
+              style: theme.textTheme.titleSmall,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.strings.newListingAppears),
+              value: _notifyNewListing,
+              onChanged: (v) => setState(() => _notifyNewListing = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.strings.notifyWhenPriceDrops),
+              value: _notifyPriceReduction,
+              onChanged: (v) => setState(() => _notifyPriceReduction = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.strings.thereIsExcellentOpportunity),
+              value: _notifyExcellentDeal,
+              onChanged: (v) => setState(() => _notifyExcellentDeal = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.strings.listingIsRemoved),
+              value: _notifyListingRemoved,
+              onChanged: (v) => setState(() => _notifyListingRemoved = v),
+            ),
+          ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.strings.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(context.strings.save)),
+      ],
     );
   }
 }

@@ -198,27 +198,21 @@ class _PushTileState extends State<PushTile> {
 
   /// Which example to send: one of each alert and collection message, as
   /// the real one would look (marked as a test).
-  Future<PushTestKind?> _pickKind() => showModalBottomSheet<PushTestKind>(
+  Future<PushTestKind?> _pickKind() => showAppSheet<PushTestKind>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 560),
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+    builder: (context) => AppSheet(
+      title: Text(context.strings.whichNotificationShouldWeSend),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(context.strings.exampleOfEachTypeUsingOneOfYour),
+          for (final kind in PushTestKind.values)
             ListTile(
-              title: Text(context.strings.whichNotificationShouldWeSend),
-              subtitle: Text(context.strings.exampleOfEachTypeUsingOneOfYour),
+              contentPadding: EdgeInsets.zero,
+              title: Text(pushTestKindText(kind, language: context.language)),
+              onTap: () => Navigator.of(context).pop(kind),
             ),
-            for (final kind in PushTestKind.values)
-              ListTile(
-                title: Text(pushTestKindText(kind, language: context.language)),
-                onTap: () => Navigator.of(context).pop(kind),
-              ),
-          ],
-        ),
+        ],
       ),
     ),
   );

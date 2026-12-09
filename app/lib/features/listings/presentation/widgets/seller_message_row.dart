@@ -5,18 +5,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/show_message.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/tool_row.dart';
 import '../../domain/entities/listing.dart';
 import '../../../market/domain/entities/market_behaviour.dart';
 import '../../../market/domain/repositories/market_behaviour_repository.dart';
+import '../ai_message_text.dart';
 import '../offer_text.dart';
 import '../seller_message_text.dart';
+import 'seller_message_sheet.dart';
 import '../../../../core/localization/localizations.dart';
 
 /// "Mensagem para o vendedor": a first message with the questions the ad
 /// leaves open, optionally with the suggested opening offer, copied with
-/// one tap. Hidden for removed listings. One row of "Preparar a compra"
-/// (N.216); the message opens in a sheet.
+/// one tap, or written by Gemini (N.226). Hidden for removed listings. One
+/// row of "Preparar a compra" (N.216); the message opens in a sheet.
 class const SellerMessageRow({required final Listing listing, super.key})
     extends StatefulWidget {
   @override
@@ -72,71 +75,92 @@ class _SellerMessageRowState extends State<SellerMessageRow> {
       title: strings.messageToSeller,
       subtitle: Text(strings.messageToSellerHint),
       onTap: () => unawaited(
-        showToolSheet(
-          context,
-          title: strings.messageToSeller,
+        showAppSheet<void>(
+          context: context,
           builder: (context) =>
-              _SellerMessage(listing: listing, offer: _loaded),
+              _SellerMessageSheet(listing: listing, offer: _loaded),
         ),
       ),
     );
   }
 }
 
-/// The message in the sheet: the switch that adds the opening offer, the
-/// text to select and the button that copies it.
-class const _SellerMessage({
+/// The sheet: the switch that adds the opening offer and the text to
+/// select, with "Copiar" pinned at the bottom and, for an ad the app
+/// follows, "Escrever com IA" beside it (N.226), which has Gemini write
+/// the same message, with the same offer, in the language one picks.
+class const _SellerMessageSheet({
   required final Listing listing,
   required final OfferSuggestion? offer,
 }) extends StatefulWidget {
   @override
-  State<_SellerMessage> createState() => _SellerMessageState();
+  State<_SellerMessageSheet> createState() => _SellerMessageSheetState();
 }
 
-class _SellerMessageState extends State<_SellerMessage> {
+class _SellerMessageSheetState extends State<_SellerMessageSheet> {
   bool _withOffer = false;
 
   @override
   Widget build(BuildContext context) {
+    final listing = widget.listing;
     final offer = widget.offer;
-    final message = sellerMessage(
-      widget.listing,
-      offer: _withOffer ? offer?.opening : null,
-      language: context.language,
-    );
+    final amount = _withOffer ? offer?.opening : null;
+    final language = context.language;
+    final message = sellerMessage(listing, offer: amount, language: language);
+    final strings = context.strings;
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (offer != null)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            title: Text(
-              context.strings.includeOfferOf(
-                price: Formatters.price(
-                  offer.opening,
-                  language: context.language,
+    return AppSheet(
+      title: Text(strings.messageToSeller),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (offer != null)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: Text(
+                strings.includeOfferOf(
+                  price: Formatters.price(offer.opening, language: language),
                 ),
               ),
+              value: _withOffer,
+              onChanged: (value) => setState(() => _withOffer = value),
             ),
-            value: _withOffer,
-            onChanged: (value) => setState(() => _withOffer = value),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: SelectableText(message),
           ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(8),
+        ],
+      ),
+      actions: [
+        // A typed-in ad isn't in the database, so Gemini can't read it.
+        if (!listing.isTyped)
+          TextButton.icon(
+            onPressed: () => unawaited(
+              showSellerMessageSheet(
+                context,
+                listing: listing,
+                choices: [
+                  firstMessageChoice(
+                    listing,
+                    offer: amount,
+                    language: language,
+                  ),
+                ],
+              ),
+            ),
+            icon: const Icon(Icons.edit_note, size: 18),
+            label: Text(strings.writeWithAi),
           ),
-          child: SelectableText(message),
-        ),
-        const SizedBox(height: 12),
-        FilledButton.tonalIcon(
+        FilledButton.icon(
           onPressed: () => copyMessage(context, message),
-          icon: const Icon(Icons.copy),
-          label: Text(context.strings.copyMessage),
+          icon: const Icon(Icons.copy, size: 18),
+          label: Text(strings.sellerMessageCopy),
         ),
       ],
     );

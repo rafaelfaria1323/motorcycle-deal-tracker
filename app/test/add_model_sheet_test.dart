@@ -184,7 +184,8 @@ void main() {
     await tester.tap(find.byType(SearchablePickerField<SiteMake>));
     await tester.pumpAndSettle();
 
-    final dialog = find.byType(AppSheet);
+    // The list opens over the add-model sheet (N.226: both are AppSheets).
+    final dialog = find.byType(AppSheet).last;
     final names = find.descendant(of: dialog, matching: find.byType(ListTile));
     expect(
       [

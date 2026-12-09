@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../saved_searches/domain/entities/saved_search.dart';
 import '../../../saved_searches/presentation/cubit/saved_searches_cubit.dart';
 import '../../../saved_searches/presentation/cubit/saved_searches_state.dart';
@@ -30,11 +31,8 @@ class const DealsHeader({required final ListingsState state, super.key})
     extends StatelessWidget {
   Future<void> _openFilters(BuildContext context) async {
     final cubit = context.read<ListingsCubit>();
-    final result = await showModalBottomSheet<ListingFilters>(
+    final result = await showAppSheet<ListingFilters>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) => FiltersSheet(
         initial: cubit.state.filters,
         motorcycles: cubit.state.motorcycles,

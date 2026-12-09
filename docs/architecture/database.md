@@ -298,7 +298,9 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   `write_seller_message(p_listing, p_kind, p_language, p_amount, p_counter,
   p_cheaper_count, p_cheaper_from, p_again)` (accounts only) has Gemini
   write one of Negociar's messages (offer, offer again, last offer,
-  accept, walk away, dealer) in pt, en, es, fr, de or it. The facts are
+  accept, walk away, dealer; N.226, `20261209225925_ai_first_seller_message.sql`:
+  `first`, the first message of "Mensagem para o vendedor", no amount)
+  in pt, en, es, fr, de or it. The facts are
   gathered in SQL from the ad (bike, year, km, price and first price,
   price drops, days on sale, relist, estimated value, seller type, place,
   service book, owners, origin, warranty, the description's signals and

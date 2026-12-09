@@ -8779,13 +8779,13 @@ begin
   perform public.require_account();
 
   if p_kind is null or p_kind not in
-       ('offer', 'offer_again', 'last_offer', 'accept', 'walk_away', 'dealer') then
+       ('first', 'offer', 'offer_again', 'last_offer', 'accept', 'walk_away', 'dealer') then
     raise exception 'Unknown message kind %', p_kind using errcode = '22023';
   end if;
   if p_language is null or p_language not in ('pt', 'en', 'es', 'fr', 'de', 'it') then
     raise exception 'Unknown language %', p_language using errcode = '22023';
   end if;
-  if (p_kind = 'walk_away') <> (p_amount is null)
+  if (p_kind in ('first', 'walk_away')) <> (p_amount is null)
      or p_amount not between 50 and 1000000
      or p_counter not between 50 and 1000000
      or p_cheaper_count not between 0 and 1000
@@ -8873,6 +8873,8 @@ begin
     when 'it' then 'Italian' end;
 
   v_task := case p_kind
+    when 'first' then
+      'First message to the seller: say you are interested, ask whether it is still for sale and when and where you could see it, and ask only what the facts leave open. No amount.'
     when 'offer' then pg_catalog.format(
       'First message to the seller: show interest, ask only what the facts leave open, and offer %s EUR.', round(p_amount)::bigint)
     when 'offer_again' then pg_catalog.format(
@@ -8966,7 +8968,7 @@ CREATE TABLE public.ai_seller_messages (
     counter numeric(10,2),
     message text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ai_seller_messages_kind_check CHECK ((kind = ANY (ARRAY['offer'::text, 'offer_again'::text, 'last_offer'::text, 'accept'::text, 'walk_away'::text, 'dealer'::text]))),
+    CONSTRAINT ai_seller_messages_kind_check CHECK ((kind = ANY (ARRAY['first'::text, 'offer'::text, 'offer_again'::text, 'last_offer'::text, 'accept'::text, 'walk_away'::text, 'dealer'::text]))),
     CONSTRAINT ai_seller_messages_language_check CHECK ((language = ANY (ARRAY['pt'::text, 'en'::text, 'es'::text, 'fr'::text, 'de'::text, 'it'::text]))),
     CONSTRAINT ai_seller_messages_message_length CHECK ((octet_length(message) <= 8000))
 );

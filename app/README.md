@@ -211,7 +211,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
     and it says whether to accept or what to propose, with the message to
     send; "Escrever mensagem com IA": Gemini writes any of these messages
     from the ad's details, in the language chosen, only when pressed
-    (N.225); problems marked at the visit come off the offer; how keen the
+    (N.225; also "Escrever com IA" in "Mensagem para o vendedor", N.226); problems marked at the visit come off the offer; how keen the
     seller seems ("Pressa do vendedor"); for a dealer, what to ask for
     besides the price, with a message; for a
     favourite, "O seu preço": an alert when the ad drops to it),

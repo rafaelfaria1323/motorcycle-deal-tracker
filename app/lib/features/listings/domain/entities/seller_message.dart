@@ -1,6 +1,8 @@
-/// The messages Negociar can have Gemini write (N.225), by their names in
-/// `write_seller_message()`.
+/// The messages Negociar can have Gemini write (N.225), and the first
+/// message of "Mensagem para o vendedor" without an offer (N.226), by their
+/// names in `write_seller_message()`.
 enum SellerMessageKind {
+  first('first'),
   offer('offer'),
   offerAgain('offer_again'),
   lastOffer('last_offer'),

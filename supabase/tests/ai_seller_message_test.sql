@@ -58,7 +58,7 @@ declare
 begin
   for v_case in select * from (values
     ('offer', 'pt', null::numeric), ('walk_away', 'pt', 5800), ('haggle', 'pt', 5800),
-    ('offer', 'br', 5800), ('offer', 'pt', 10)) c(kind, lang, amount)
+    ('offer', 'br', 5800), ('offer', 'pt', 10), ('first', 'pt', 5800)) c(kind, lang, amount)
   loop
     begin
       perform public.write_seller_message('00000000-0000-0000-0000-00000000ab01',
@@ -130,6 +130,20 @@ begin
   assert not (public.write_seller_message('00000000-0000-0000-0000-00000000ab01', 'offer', 'pt',
                                           5800) ->> 'cached')::boolean;
   assert (select content from extensions.http_calls offset 4 limit 1) not like '%Traseiro%';
+end $$;
+
+-- The first message, without an offer (N.226): no amount in the request.
+do $$
+declare
+  v_prompt text;
+begin
+  assert public.write_seller_message('00000000-0000-0000-0000-00000000ab01', 'first', 'pt')
+         ->> 'message' = 'Olá, tenho interesse na MT-07.';
+  select content::jsonb #>> '{contents,0,parts,0,text}' into v_prompt
+  from extensions.http_calls offset 5 limit 1;
+  assert v_prompt like 'First message to the seller:%No amount.%', v_prompt;
+  assert (select amount from public.ai_seller_messages
+          where kind = 'first') is null;
 end $$;
 
 -- A failed reply: message null, and it still counts.

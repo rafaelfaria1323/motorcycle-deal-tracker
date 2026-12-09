@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motorcycle_deal_tracker/core/formatting/formatters.dart';
 import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
@@ -6,6 +8,7 @@ import 'package:motorcycle_deal_tracker/features/listings/domain/entities/seller
 import 'package:motorcycle_deal_tracker/features/listings/presentation/ai_message_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/negotiation_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/offer_text.dart';
+import 'package:motorcycle_deal_tracker/features/listings/presentation/seller_message_text.dart';
 
 Listing _listing({
   String id = 'l1',
@@ -149,5 +152,36 @@ void main() {
     );
     expect(alone.cheaperCount, isNull);
     expect(alone.cheaperFrom, isNull);
+  });
+
+  // "Mensagem para o vendedor" (N.226): the first message, and the plan's
+  // first offer when the offer is switched on.
+  test('the first message asks for no amount, unless with the offer', () {
+    final listing = _listing();
+    final plain = firstMessageChoice(listing);
+    expect(plain.kind, SellerMessageKind.first);
+    expect(plain.amount, isNull);
+    expect(plain.fixed, sellerMessage(listing));
+
+    final withOffer = firstMessageChoice(listing, offer: 6500);
+    expect(withOffer.kind, SellerMessageKind.offer);
+    expect(withOffer.amount, 6500);
+    expect(withOffer.fixed, sellerMessage(listing, offer: 6500));
+    expect(
+      sellerMessageRequest(listing, plain, MessageLanguage.english).amount,
+      isNull,
+    );
+  });
+
+  test('the kinds are the ones the database takes', () {
+    final schema = File('../supabase/schema.sql').readAsStringSync();
+    final check = RegExp(
+      r"ai_seller_messages_kind_check CHECK \(\(kind = ANY \(ARRAY\[([^\]]*)\]",
+    ).firstMatch(schema);
+    expect(check, isNotNull);
+    final kinds = RegExp(r"'([a-z_]+)'")
+        .allMatches(check![1]!)
+        .map((m) => m[1]);
+    expect(kinds.toSet(), SellerMessageKind.values.map((k) => k.wire).toSet());
   });
 }

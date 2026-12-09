@@ -9,8 +9,9 @@ import '../../domain/entities/seller_message.dart';
 import '../../domain/repositories/seller_messages_repository.dart';
 import '../ai_message_text.dart';
 
-/// Opens the sheet that has Gemini write one of Negociar's messages (N.225):
-/// the message and its language are chosen first, and nothing is asked of
+/// Opens the sheet that has Gemini write one of Negociar's messages (N.225),
+/// or the first message (N.226): the message, when there are several, and
+/// its language are chosen first, and nothing is asked of
 /// Gemini until "Escrever mensagem" is pressed.
 Future<void> showSellerMessageSheet(
   BuildContext context, {
@@ -98,23 +99,26 @@ class _SellerMessageSheetState extends State<_SellerMessageSheet> {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(strings.sellerMessageWhich, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (i, choice) in widget.choices.indexed)
-                ChoiceChip(
-                  label: Text(choice.label),
-                  selected: i == _choice,
-                  onSelected: _writing
-                      ? null
-                      : (_) => _choose(() => _choice = i),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
+          // One message (N.226) needs no choosing.
+          if (widget.choices.length > 1) ...[
+            Text(strings.sellerMessageWhich, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (i, choice) in widget.choices.indexed)
+                  ChoiceChip(
+                    label: Text(choice.label),
+                    selected: i == _choice,
+                    onSelected: _writing
+                        ? null
+                        : (_) => _choose(() => _choice = i),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
           Text(
             strings.sellerMessageLanguage,
             style: theme.textTheme.titleSmall,

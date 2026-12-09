@@ -25,8 +25,9 @@ to (below): this file holds the rules, those pages the details.
   the fetching rules).
 - **Prefer tools without AI.** AI is fine only where it is free, and a
   fixed, free tool wins whenever it can do the same job. The collector
-  uses no AI, and the app's one use is Negociar's message to the seller,
-  written by Gemini only on a button press (N.225; scores, estimates and
+  uses no AI, and the app's one use is the message to the seller
+  (Negociar's and "Mensagem para o vendedor"), written by Gemini only on
+  a button press (N.225, N.226; scores, estimates and
   alerts are rules and statistics; the Gemini description check, N.55,
   was removed in N.223).
   The weekly score check, N.61, and spelling check, N.137, are rules; the

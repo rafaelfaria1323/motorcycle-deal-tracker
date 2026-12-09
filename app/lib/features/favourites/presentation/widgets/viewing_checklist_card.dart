@@ -58,11 +58,8 @@ class const ViewingChecklistCard({required final Listing listing, super.key})
 /// The viewing checklist of [listing], a favourite, in a sheet: from its
 /// page or from Favoritos (which works without a connection, N.66).
 Future<void> showViewingChecklist(BuildContext context, Listing listing) =>
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) => _ChecklistSheet(listing: listing),
     );
 
@@ -73,71 +70,62 @@ class const _ChecklistSheet({required final Listing listing})
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.9,
-      minChildSize: 0.5,
-      builder: (context, scrollController) =>
-          BlocBuilder<FavouritesCubit, FavouritesState>(
-            bloc: getIt<FavouritesCubit>(),
-            builder: (context, state) {
-              final favourite = state.favouriteOf(listingId);
-              // Taken out of the favourites meanwhile.
-              if (favourite == null) return const SizedBox.shrink();
-              return ListView(
-                controller: scrollController,
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                children: [
-                  Text(
-                    context.strings.forViewing,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    context.strings.checklistIntro(
-                      summary: checklistSummaryText(
-                        favourite.checklist,
-                        language: context.language,
-                        listing: listing,
-                      ),
-                    ),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (state.unsent.contains(listingId)) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.cloud_off, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            context.strings.checklistKeptOnDevice,
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  for (final section in viewingChecklist(
+    return AppSheet(
+      title: Text(context.strings.forViewing),
+      fill: true,
+      content: BlocBuilder<FavouritesCubit, FavouritesState>(
+        bloc: getIt<FavouritesCubit>(),
+        builder: (context, state) {
+          final favourite = state.favouriteOf(listingId);
+          // Taken out of the favourites meanwhile.
+          if (favourite == null) return const SizedBox.shrink();
+          return ListView(
+            children: [
+              Text(
+                context.strings.checklistIntro(
+                  summary: checklistSummaryText(
+                    favourite.checklist,
                     language: context.language,
                     listing: listing,
-                  )) ...[
-                    const SizedBox(height: 16),
-                    Text(section.title, style: theme.textTheme.titleMedium),
-                    for (final item in section.items)
-                      _ChecklistTile(
-                        listingId: listingId,
-                        item: item,
-                        entry: favourite.checklist[item.key],
+                  ),
+                ),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (state.unsent.contains(listingId)) ...[
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.cloud_off, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        context.strings.checklistKeptOnDevice,
+                        style: theme.textTheme.bodyMedium,
                       ),
+                    ),
                   ],
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+              for (final section in viewingChecklist(
+                language: context.language,
+                listing: listing,
+              )) ...[
+                const SizedBox(height: 16),
+                Text(section.title, style: theme.textTheme.titleMedium),
+                for (final item in section.items)
+                  _ChecklistTile(
+                    listingId: listingId,
+                    item: item,
+                    entry: favourite.checklist[item.key],
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
     );
   }
 }
