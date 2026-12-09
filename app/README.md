@@ -222,7 +222,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
     a viagem?" for a bike 40 km or more away (the trip there and back by
     car against the saving on the market, the ride home on the bike),
     "Mensagem para o vendedor" (a first message with the questions the ad
-    leaves open, optionally with the suggested offer; one tap copies it;
+    leaves open, optionally with the suggested offer; "Copiar" pinned at the bottom,
+    and "Escrever com IA" for Gemini's version, N.226;
     also on "Avaliar um anúncio"), "E se pagar a prestações?" (deposit,
     term and the quote's TAEG give the instalment, the total paid and the
     interest, and the same loan at the most to pay) and "Comprou esta

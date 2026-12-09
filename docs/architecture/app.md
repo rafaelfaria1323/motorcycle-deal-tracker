@@ -33,7 +33,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   (cubits, pages, widgets). Features (F.10): `listings` (Ofertas, the
   ad, the catalog and "Modelos acompanhados"; Negociar's messages written
   by Gemini through `SellerMessagesRepository`, the RPC
-  `write_seller_message`, N.225), `alerts` (Alertas and the
+  `write_seller_message`, N.225, and the first message of "Mensagem para o
+  vendedor", N.226), `alerts` (Alertas and the
   weekly summary), `saved_searches`, `favourites` (with the viewing
   checklist), `compare`, `market` (market behaviour, the model's market
   page, time to sale; "Comparar dois modelos" on that page, N.81:
