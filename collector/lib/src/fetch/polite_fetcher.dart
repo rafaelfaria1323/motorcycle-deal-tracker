@@ -44,8 +44,8 @@ class const FetchPolicy({
   final Duration jitter = const Duration(seconds: 4),
 
   /// Request caps; none by default (Rafael, 2026-10-22: the counts are
-  /// recorded and shown in the app instead). Set for tests and by hand
-  /// (`fetch.dart --max`).
+  /// recorded and shown in the app instead). Set by tests, and kept to
+  /// bring caps back.
   final int? maxRequestsPerRun,
   final int? maxRequestsPerDay,
 

@@ -140,8 +140,6 @@ void main() {
       'pending_visit_reminders',
       'pending_recall_notices',
       'record_owned_bike_values',
-      'text_audit_sample',
-      'unmatched_title_sample',
       'score_check_models',
       'score_check_bands',
       'score_check_speed',
@@ -245,8 +243,6 @@ void main() {
         live: true,
       ),
     );
-    await AuditStore(client).sample(DateTime.utc(2026, 11, 4), 60);
-    await AuditStore(client).unmatchedTitles(DateTime.utc(2026, 11, 4), 40);
     await ScoreCheckStore(client).models(28);
     await ScoreCheckStore(client).bands(60, 14);
   }
@@ -358,29 +354,7 @@ void main() {
     ]);
   });
 
-  test('the description check reads its samples', () async {
-    replies['text_audit_sample'] = [
-      {
-        'id': 'a',
-        'url': 'u',
-        'description': 'd',
-        'signals': ['needs_repair'],
-      },
-    ];
-    replies['unmatched_title_sample'] = [
-      {'id': 't', 'url': 'u', 'brand': 'Yamaha', 'model': 'MT'},
-    ];
-    final audit = AuditStore(client);
-    final ads = await audit.sample(DateTime.utc(2026, 11, 4), 60);
-    expect(ads.single.signals, ['needs_repair']);
-    expect(calls.last.body, {
-      'p_since': '2026-11-04T00:00:00.000Z',
-      'p_limit': 60,
-    });
-    final titles = await audit.unmatchedTitles(DateTime.utc(2026, 11, 4), 40);
-    expect(titles.single.title, 'Yamaha · MT');
-    expect(calls.last.name, 'rpc:unmatched_title_sample');
-
+  test('the score check reads its samples', () async {
     replies['score_check_models'] = [
       {'model': 'Yamaha MT-07', 'gone': 3, 'likely_sold': 2},
     ];

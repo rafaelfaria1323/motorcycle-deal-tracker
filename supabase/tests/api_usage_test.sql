@@ -21,14 +21,14 @@ begin
   insert into public.api_usage (service, day, requests) values
     ('api_ninjas', v_month - 1, 40),
     ('api_ninjas', v_month - interval '2 months', 7),
-    ('gemini', v_month - interval '20 months', 5);
+    ('youtube', v_month - interval '20 months', 5);
   perform public.record_api_usage('api_ninjas', 1);
-  assert not exists (select 1 from public.api_usage where service = 'gemini'),
+  assert not exists (select 1 from public.api_usage where service = 'youtube'),
     'rows older than 13 months go';
 
   begin
-    perform public.record_api_usage('openai', 1);
-    assert false, 'an unknown service was stored';
+    perform public.record_api_usage('gemini', 1);
+    assert false, 'an unknown (or removed, N.223) service was stored';
   exception when check_violation then null;
   end;
 end $$;
@@ -50,11 +50,11 @@ do $$
 declare
   r record;
 begin
-  assert (select count(*) from public.api_usage()) = 3, 'the three services';
+  assert (select count(*) from public.api_usage()) = 2, 'the two services (no Gemini since N.223)';
   select * into r from public.api_usage() where service = 'api_ninjas';
   assert r.month_requests = 16 and r.last_month_requests = 40
          and r.last_used_on = (now() at time zone 'Europe/Lisbon')::date, r::text;
-  select * into r from public.api_usage() where service = 'gemini';
+  select * into r from public.api_usage() where service = 'youtube';
   assert r.month_requests = 0 and r.last_month_requests = 0
          and r.last_used_on is null, r::text;
 end $$;

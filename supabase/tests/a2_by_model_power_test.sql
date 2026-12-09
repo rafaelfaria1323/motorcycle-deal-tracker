@@ -49,12 +49,6 @@ begin
   select text_signals into signals from public.listings where source_listing_id = 'honda-adv-350-test';
   assert 'a2_limited' = any(signals), 'another model: read again';
 
-  -- The description check still audits the text's own reading.
-  select a.signals into signals
-  from public.text_audit_sample(now() - interval '1 day', 100) a
-  join public.listings l on l.id = a.id
-  where l.source_listing_id = 'honda-forza-350-test';
-  assert 'a2_limited' = any(signals), 'the audit sees the text''s A2 reading';
 
   -- Unmatched (no model): the text decides, as before.
   update public.listings set motorcycle_id = null where source_listing_id = 'honda-pcx-test';

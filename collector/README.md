@@ -181,20 +181,7 @@ or more) and pushes each to its owner with the change since the month before
 (`notify/owned_bike_value_push.dart`), asking for the odometer's km when the
 owner's last reading is missing or over 31 days old (N.206).
 
-Beside it, `bin/text_audit.dart` (workflow `text-audit.yml`, N.55) checks
-the description rules: up to 60 ads of the week (`text_audit_sample`) go to
-Gemini's free tier (`audit/gemini.dart`; env `GEMINI_API_KEY`, optional
-`GEMINI_MODEL`: models to try in order, by default
-`gemini-flash-lite-latest` then `gemini-flash-latest`), which reads the same facts as `description_signals`,
-`listing_extras` and `mileage_in_text`; up to 40 titles no model matched
-(`unmatched_title_sample`) are placed among the followed models.
-`audit/text_audit.dart` compares them and writes the report (stdout and
-the run's summary). It writes nothing and never feeds a score; without the
-key it is skipped. Each request logs a line (how long, or why it failed);
-thinking is switched off (`thinkingBudget: 0`, dropped for a model that
-refuses it), and after 10 minutes (`--minutes`) no new request starts.
-
-Also beside it, `bin/score_check.dart` (workflow `score-check.yml`, N.61,
+Beside it, `bin/score_check.dart` (workflow `score-check.yml`, N.61,
 no AI) checks the estimates and the Deal Score against the ads that likely
 sold (`exit_kind`: gone without expiring, coming back or staying on the
 other site, or "vendida" in their text; not an ad only one run saw,
@@ -259,7 +246,7 @@ titles about a fault, a price or a restriction (N.165), and picks a how-to
 first, then by views and likes;
 `store_model_video` keeps it, or none (`videos/video_step.dart`, report in
 the run's summary). A refused key or the day's units used up stops the
-run. It, `bin/model_specs.dart` and `bin/text_audit.dart`
+run. It and `bin/model_specs.dart`
 store the requests they sent (`record_api_usage`, table `api_usage`, per
 Lisbon day; N.101), which admins see in "Estado da recolha".
 
@@ -285,16 +272,12 @@ diagnostics stay unchanged; the database's warnings to the admins
 | Command | What it does |
 |---|---|
 | `make refresh [ARGS=--full]` | The whole run for both sites (`ARGS="--full --light"`: a light run) |
-| `make refresh-olx` / `refresh-standvirtual` | The same for one site |
+| `make refresh ARGS=--site=olx` | The same for one site (`standvirtual` or `olx`) |
 | `make collector-exe` | Compile `refresh`, `report_run` and `photos` to `build/bin` (12 s); `make refresh BIN=build/bin` (or `photos`) then runs them without `dart run`'s 7 s start. `collect.yml` and `photos.yml` keep them cached until the code changes (N.117) |
-| `make searches SITE=olx\|standvirtual` | Write the planned searches |
-| `make fetch-dry` / `fetch SITE=...` | Check, or download, the search pages |
 | `make collect-dry` / `collect SOURCE=... FILE=...` | Import saved pages or a JSON file |
-| `make enrich-dry` / `enrich` | Standvirtual listing details |
 | `make photos-dry` / `photos [ARGS=--max=50]` | Photo fingerprints of new listings (photo CDN, 5 minutes), and their damage hints with `PHOTO_MODEL_DIR` set |
 | `make push-test` | Send a test notification (Web Push) to the admins' devices (`push-test.yml` from the app: to the asking account's; `PUSH_KIND=price_reduction` etc. sends an example of that notification, `pushTestKinds`) |
 | `make weekly-summary [ARGS=--dry-run]` | Make and send (or print) each account's summary of the week |
-| `make text-audit [ARGS=--ads=20]` | The description check against Gemini (needs `GEMINI_API_KEY`) |
 | `make score-check [ARGS=--days=14]` | The estimates and Deal Score against likely sales (N.61) |
 | `make spelling-check [ARGS=--days=14]` | Misspelt rule words in the recent ads (N.137, no AI) |
 | `make model-specs` | The catalog's missing figures from API Ninjas (needs `API_NINJAS_KEY`, N.76) |
@@ -307,7 +290,7 @@ Secrets go in `collector/.env` (gitignored): `SUPABASE_URL`,
 ## Code layout
 
 ```text
-bin/        entry points (refresh, fetch, collector, enrich, photos, searches, report_run, push_test, admin_notices, weekly_summary, text_audit, score_check, spelling_check, model_specs, videos;
+bin/        entry points (refresh, collector, photos, report_run, push_test, admin_notices, weekly_summary, score_check, spelling_check, model_specs, videos;
             `--help` lists each one's options, package args)
 lib/        fetcher, site adapters and mappers, model matching, store, run steps
 test/       unit tests

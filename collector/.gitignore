@@ -8,7 +8,7 @@ imports/
 /samples/standvirtual/
 /samples/olx/
 /.fetch_state*.json*
-# Written each run from the tracked models (make searches).
+# Written by the removed `make searches` (N.223); kept ignored for old checkouts.
 /.searches.*.txt
 .env
 

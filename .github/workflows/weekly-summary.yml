@@ -11,7 +11,7 @@ name: Weekly summary
 # account. "Enviar o resumo da semana" in the app starts it with that
 # account as `account` (start_workflow), for that account only; "Run
 # workflow" here without an account makes everyone's, and then runs the
-# description check (text-audit.yml, N.55), the score check
+# score check
 # (score-check.yml, N.61), the spelling check (spelling-check.yml, N.137),
 # the model specifications (model-specs.yml,
 # N.76), the guides' videos (videos.yml, N.164), the tax tables (tax-tables.yml, N.114) and the database backup
@@ -46,14 +46,8 @@ jobs:
       - name: Send the summary
         run: cd collector && dart run bin/weekly_summary.dart
 
-  text-audit:
-    # Weekly with everyone's summary, never when one account asks for its own.
-    if: inputs.account == ''
-    uses: ./.github/workflows/text-audit.yml
-    secrets: inherit
-
   score-check:
-    # Weekly with everyone's summary, as the description check.
+    # Weekly with everyone's summary, never when one account asks for its own.
     if: inputs.account == ''
     uses: ./.github/workflows/score-check.yml
     secrets: inherit

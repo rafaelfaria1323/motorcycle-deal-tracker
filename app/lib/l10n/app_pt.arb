@@ -353,7 +353,7 @@
   "@outsideServices": {
     "description": "Interface text in collection_status_page, the outside APIs section."
   },
-  "outsideServicesNote": "Pedidos contados pelos próprios passos semanais: o API Ninjas para as fichas técnicas dos modelos, o Gemini para a verificação das descrições. O limite de cada plano gratuito está no site do fornecedor.",
+  "outsideServicesNote": "Pedidos contados pelos próprios passos semanais: o API Ninjas para as fichas técnicas dos modelos, o YouTube para os vídeos dos guias. O limite de cada plano gratuito está no site do fornecedor.",
   "@outsideServicesNote": {
     "description": "Interface text in collection_status_page, the outside APIs section."
   },

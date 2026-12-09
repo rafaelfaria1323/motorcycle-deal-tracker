@@ -792,7 +792,7 @@ class _ApiUsage implements ApiUsageRepository {
       lastMonthRequests: 30,
       lastUsedOn: DateTime(2026, 11, 9),
     ),
-    const ApiUsage(service: 'gemini', monthRequests: 0, lastMonthRequests: 0),
+    const ApiUsage(service: 'youtube', monthRequests: 0, lastMonthRequests: 0),
   ];
 }
 

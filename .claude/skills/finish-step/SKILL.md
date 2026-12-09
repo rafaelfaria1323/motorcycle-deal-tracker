@@ -92,9 +92,7 @@ CLAUDE.md requires these in the same PR as the work:
   hold the details.
 - **`docs/sources.md`**: with any data-source decision. **`docs/hosting.md`**:
   with any secret or hosting change.
-- A ticked backlog item (`code-quality.md`, `test-hardening.md`,
-  `feature-review.md`, `bug-hunt.md`, `performance-hunt.md`,
-  `paid-plans.md`) when the work closes one.
+- `paid-plans.md` when the work closes one of its items.
 
 ## 4. The review
 

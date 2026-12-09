@@ -31,7 +31,7 @@ class const OlxSearchPage({
   final DateTime? oldestOrganic,
 });
 
-/// Reads OLX search results pages (saved by `make fetch` or by hand) out of
+/// Reads OLX search results pages (saved by a run's fetcher or by hand) out of
 /// a folder. Results carry the full description, so no listing pages are
 /// needed. A search spans several pages; it counts as complete only when
 /// all of them are in the folder.

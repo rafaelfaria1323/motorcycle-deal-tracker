@@ -12,9 +12,9 @@ new, renamed or day-old rows are written, N.134) → (if `--full`) markRemoved; 
 listing waiting for them (`enrichDetails`) with the same fetcher. Then once for all sites
 (`finishRun`): markDuplicates → recalculateScores → generateAlerts →
 notifications (Web Push) → bike values answered (`answer_bike_value_requests`,
-pushed to the asker's devices) → visit reminders (N.65, `remindVisits`) → recall notices (N.87, `noticeRecalls`). The single-step commands (`fetch.dart`,
-`collector.dart`, `enrich.dart`, `searches.dart`) reuse the same library
-functions for manual work. Every command reads its options with package
+pushed to the asker's devices) → visit reminders (N.65, `remindVisits`) → recall notices (N.87, `noticeRecalls`). `collector.dart` (`make collect`) imports a JSON file or a folder of
+saved pages with the same library functions; the other single-step
+commands were removed in N.223 (`refresh.dart --site` reads one site). Every command reads its options with package
 `args` (`readCommandLine`, `cli/command.dart`): `--help` lists them, an
 unknown or malformed one stops with exit code 64.
 

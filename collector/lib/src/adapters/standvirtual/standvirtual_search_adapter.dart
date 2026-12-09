@@ -42,7 +42,7 @@ class const StandvirtualSearchPage({
   int get totalPages => total <= 0 ? 1 : (total + pageSize - 1) ~/ pageSize;
 }
 
-/// Reads search results pages (saved by `make fetch` or by hand) out of a
+/// Reads search results pages (saved by a run's fetcher or by hand) out of a
 /// folder. The pages hold everything but the description, so listing pages
 /// are only read for details; a search over 32 listings spans pages
 /// (`?page=N`), all of which must be saved for it to count as read.

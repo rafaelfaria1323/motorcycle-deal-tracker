@@ -398,26 +398,26 @@ void main() {
       expect(
         apiUsageText(
           ApiUsage(
-            service: 'gemini',
+            service: 'youtube',
             monthRequests: 0,
             lastMonthRequests: 4,
             lastUsedOn: DateTime(2026, 10, 12),
           ),
         ),
-        'Gemini: 0 pedidos este mês, 4 no mês passado; o último a 12/10/2026',
+        'YouTube: 0 pedidos este mês, 4 no mês passado; o último a 12/10/2026',
       );
     });
 
     test('never used', () {
       const usage = ApiUsage(
-        service: 'gemini',
+        service: 'youtube',
         monthRequests: 0,
         lastMonthRequests: 0,
       );
-      expect(apiUsageText(usage), 'Gemini: ainda sem pedidos');
+      expect(apiUsageText(usage), 'YouTube: ainda sem pedidos');
       expect(
         apiUsageText(usage, language: .english),
-        'Gemini: no requests yet',
+        'YouTube: no requests yet',
       );
     });
 
@@ -438,7 +438,7 @@ void main() {
       );
       expect(
         ApiUsage.fromJson(const {
-          'service': 'gemini',
+          'service': 'youtube',
           'month_requests': 0,
           'last_month_requests': 0,
           'last_used_on': null,
