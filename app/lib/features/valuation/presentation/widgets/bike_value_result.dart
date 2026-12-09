@@ -17,7 +17,6 @@ import '../../domain/entities/bike_condition.dart';
 import '../../domain/entities/bike_value.dart';
 import '../../domain/entities/bike_value_request.dart';
 import '../bike_value_queries.dart';
-import '../bike_value_text.dart';
 import '../comparable_years.dart';
 import '../typed_ad.dart';
 import 'bike_value_card.dart';
