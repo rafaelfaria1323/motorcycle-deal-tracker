@@ -7,6 +7,7 @@ import '../../domain/repositories/catalog_repository.dart';
 import '../model_picker_text.dart';
 import '../tracked_models_text.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/searchable_picker.dart';
 
 /// What the "add a model" form returns.
@@ -30,11 +31,8 @@ Future<NewModel?> showAddModelSheet(
   CatalogRepository repository, {
   bool forValue = false,
 }) {
-  return showModalBottomSheet<NewModel>(
+  return showAppSheet<NewModel>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    useSafeArea: true,
     builder: (_) => _AddModelSheet(repository, forValue: forValue),
   );
 }
@@ -277,122 +275,112 @@ class _AddModelSheetState extends State<_AddModelSheet> {
     final picked = _usePicker ? _fromPicker : null;
     final problem = _makesProblem ?? (_usePicker ? _modelsProblem : null);
     final forValue = widget.forValue;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        0,
-        24,
-        24 + MediaQuery.of(context).viewInsets.bottom,
+    return AppSheet(
+      title: Text(
+        forValue
+            ? context.strings.bikeValueOtherModelTitle
+            : context.strings.addModel,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              forValue
-                  ? context.strings.bikeValueOtherModelTitle
-                  : context.strings.addModel,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              forValue
-                  ? context.strings.bikeValueOtherModelIntro
-                  : context.strings.chooseMakeAndModelWeSearchOLXAnd,
-            ),
-            const SizedBox(height: 16),
-            if (loading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else ...[
-              if (problem != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    problem,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ),
-              ...(_usePicker ? _pickerFields() : _typedFields()),
-              _field(
-                _cc,
-                context.strings.engineSizeOptional,
-                problemKey: 'cc',
-                keyboard: TextInputType.number,
-                helper: context.strings.leaveBlankForAllEngineSizesForExample,
-              ),
-              if (_usePicker && _picked != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: TextField(
-                    controller: _name,
-                    onChanged: (_) => setState(() => _nameEdited = true),
-                    decoration: InputDecoration(
-                      labelText: context.strings.pickedModelNameLabel,
-                      helperText: context.strings.pickedModelNameHelp,
-                      helperMaxLines: 4,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              if (picked != null && !forValue)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    context.strings.following(
-                      brand: picked.brand,
-                      model: picked.model,
-                    ),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              if (!forValue) ...[
-                _field(
-                  _year,
-                  context.strings.fromYear,
-                  problemKey: 'year',
-                  keyboard: TextInputType.number,
-                ),
-                ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(top: 8),
-                  shape: const Border(),
-                  collapsedShape: const Border(),
-                  title: Text(context.strings.otherModelNames),
-                  children: [
-                    _field(
-                      _aliases,
-                      context.strings.otherNamesOptional,
-                      helper: context.strings.aliasesHelp,
-                    ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _submit,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            forValue
+                ? context.strings.bikeValueOtherModelIntro
+                : context.strings.chooseMakeAndModelWeSearchOLXAnd,
+          ),
+          const SizedBox(height: 16),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else ...[
+            if (problem != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  forValue
-                      ? context.strings.bikeValueOtherModelUse
-                      : context.strings.add,
+                  problem,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
+              ),
+            ...(_usePicker ? _pickerFields() : _typedFields()),
+            _field(
+              _cc,
+              context.strings.engineSizeOptional,
+              problemKey: 'cc',
+              keyboard: TextInputType.number,
+              helper: context.strings.leaveBlankForAllEngineSizesForExample,
+            ),
+            if (_usePicker && _picked != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextField(
+                  controller: _name,
+                  onChanged: (_) => setState(() => _nameEdited = true),
+                  decoration: InputDecoration(
+                    labelText: context.strings.pickedModelNameLabel,
+                    helperText: context.strings.pickedModelNameHelp,
+                    helperMaxLines: 4,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+            if (picked != null && !forValue)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  context.strings.following(
+                    brand: picked.brand,
+                    model: picked.model,
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            if (!forValue) ...[
+              _field(
+                _year,
+                context.strings.fromYear,
+                problemKey: 'year',
+                keyboard: TextInputType.number,
+              ),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(top: 8),
+                shape: const Border(),
+                collapsedShape: const Border(),
+                title: Text(context.strings.otherModelNames),
+                children: [
+                  _field(
+                    _aliases,
+                    context.strings.otherNamesOptional,
+                    helper: context.strings.aliasesHelp,
+                  ),
+                ],
               ),
             ],
-            if (_usePicker || loading)
-              TextButton(
-                onPressed: _typeByHand,
-                child: Text(context.strings.enterManually),
-              ),
           ],
-        ),
+        ],
       ),
+      actions: [
+        if (_usePicker || loading)
+          TextButton(
+            onPressed: _typeByHand,
+            child: Text(context.strings.enterManually),
+          ),
+        if (!loading)
+          FilledButton(
+            onPressed: _submit,
+            child: Text(
+              forValue
+                  ? context.strings.bikeValueOtherModelUse
+                  : context.strings.add,
+            ),
+          ),
+      ],
     );
   }
 }

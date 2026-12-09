@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/di/injection.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/localization/localizations.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/entities/listing.dart';
 import '../cubit/listing_card_preferences_cubit.dart';
 import '../negotiation_text.dart';
@@ -61,11 +62,8 @@ Future<void> showCheaperSimilar(
   BuildContext context,
   Listing listing,
   List<Listing> cheaper,
-) => showModalBottomSheet<void>(
+) => showAppSheet<void>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  constraints: const BoxConstraints(maxWidth: 560),
   builder: (_) => _CheaperSimilarSheet(listing: listing, cheaper: cheaper),
 );
 
@@ -76,25 +74,14 @@ class const _CheaperSimilarSheet({
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.9,
-      minChildSize: 0.5,
-      builder: (context, scrollController) =>
+    return AppSheet(
+      title: Text(context.strings.cheaperSimilarTitle(model: listing.model)),
+      fill: true,
+      content:
           BlocBuilder<ListingCardPreferencesCubit, ListingCardPreferencesState>(
             bloc: getIt<ListingCardPreferencesCubit>(),
             builder: (context, cards) => ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    context.strings.cheaperSimilarTitle(model: listing.model),
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(height: 4),
                 Text(
                   context.strings.cheaperSimilarIntro,
                   style: theme.textTheme.bodyMedium?.copyWith(

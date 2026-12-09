@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/collapsible_section.dart';
 import '../../../settings/presentation/home_place_cubit.dart';
 import '../../../settings/presentation/home_place_tile.dart';
@@ -114,325 +115,262 @@ class _FiltersSheetState extends State<FiltersSheet> {
     final extras = extraLabels(language: language);
 
     // The buttons stay below the scrolling choices, so applying never
-    // needs a scroll to the end.
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
+    // needs a scroll to the end; closing keeps the current filters.
+    return AppSheet(
+      title: Text(context.strings.filters),
+      content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.strings.filters,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+          // Each range on one row: from, then to.
+          _RangeFields(
+            from: _year,
+            fromLabel: context.strings.earliestYear,
+            to: _maxYear,
+            toLabel: context.strings.latestYear,
+          ),
+          const SizedBox(height: 12),
+          _RangeFields(
+            from: _minPrice,
+            fromLabel: context.strings.minimumPriceEUR,
+            to: _price,
+            toLabel: context.strings.maximumPriceEUR,
+          ),
+          const SizedBox(height: 12),
+          _NumberField(
+            controller: _mileage,
+            label: context.strings.maximumMileageKm,
+          ),
+          const SizedBox(height: 12),
+          SegmentedButton<SellerType?>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: null, label: Text(context.strings.all)),
+              ButtonSegment(
+                value: SellerType.private,
+                label: Text(context.strings.private),
+              ),
+              ButtonSegment(
+                value: SellerType.dealer,
+                label: Text(context.strings.dealerListingLabels),
+              ),
+            ],
+            selected: {_sellerType},
+            onSelectionChanged: (selection) =>
+                setState(() => _sellerType = selection.first),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<A2Fit?>(
+            initialValue: _a2,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: context.strings.a2Licence,
+              helperText: context.strings.a2LicenceHelp,
+              helperMaxLines: 3,
+              border: const OutlineInputBorder(),
+            ),
+            items: [
+              DropdownMenuItem(value: null, child: Text(context.strings.any)),
+              for (final fit in A2Fit.values)
+                DropdownMenuItem(
+                  value: fit,
+                  child: Text(a2OptionLabel(fit, language: language)),
                 ),
-                // The sheet fills the screen on a phone, so there is no
-                // backdrop to tap: closing keeps the current filters.
-                IconButton(
-                  tooltip: context.strings.close,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
+            ],
+            onChanged: (value) => setState(() => _a2 = value),
+          ),
+          const SizedBox(height: 4),
+          CollapsibleSection(
+            title: context.strings.models,
+            summary: chosenSummary(
+              [
+                for (final m in widget.motorcycles)
+                  if (_motorcycleIds.contains(m.id)) m.model,
+              ],
+              none: context.strings.all,
+              language: language,
+            ),
+            active: _motorcycleIds.isNotEmpty,
+            children: [
+              Text(
+                context.strings.chooseOneOrMoreLeaveEmptyForAll,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              for (final MapEntry(key: brand, value: models) in modelsByBrand(
+                widget.motorcycles,
+              ).entries) ...[
+                const SizedBox(height: 8),
+                Text(brand, style: Theme.of(context).textTheme.labelLarge),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final m in models)
+                      FilterChip(
+                        label: Text(m.model),
+                        selected: _motorcycleIds.contains(m.id),
+                        onSelected: (selected) => setState(
+                          () => selected
+                              ? _motorcycleIds.add(m.id)
+                              : _motorcycleIds.remove(m.id),
+                        ),
+                      ),
+                  ],
                 ),
               ],
-            ),
+            ],
           ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+          CollapsibleSection(
+            title: context.strings.filterPlaceSection,
+            summary: chosenSummary(
+              placeChoices,
+              none: context.strings.any,
+              language: language,
+            ),
+            active: placeChoices.isNotEmpty,
+            children: [
+              // A list, not free text: the ads' towns are looked up
+              // in their district (`listings.district`).
+              DropdownButtonFormField<String?>(
+                initialValue: _district,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: context.strings.district,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: null,
+                    child: Text(context.strings.any),
+                  ),
+                  for (final district in portugueseDistricts)
+                    DropdownMenuItem(value: district, child: Text(district)),
+                ],
+                onChanged: (value) => setState(() => _district = value),
+              ),
+              const SizedBox(height: 12),
+              BlocBuilder<HomePlaceCubit, HomePlaceState>(
+                bloc: getIt<HomePlaceCubit>(),
+                builder: (context, home) => _DistanceField(
+                  value: _maxDistanceKm,
+                  noHome: home.noHome,
+                  onChanged: (value) => setState(() => _maxDistanceKm = value),
+                ),
+              ),
+            ],
+          ),
+          CollapsibleSection(
+            title: context.strings.filterScoreSection,
+            summary: chosenSummary(
+              scoreChoices,
+              none: context.strings.any,
+              language: language,
+            ),
+            active: scoreChoices.isNotEmpty,
+            children: [
+              DropdownButtonFormField<int?>(
+                initialValue: _minDealScore,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: context.strings.minimumDealScore,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: null,
+                    child: Text(context.strings.any),
+                  ),
+                  for (final min in minDealScoreOptions)
+                    DropdownMenuItem(
+                      value: min,
+                      child: Text(
+                        dealScoreOptionLabel(min, language: language),
+                      ),
+                    ),
+                ],
+                onChanged: (value) => setState(() => _minDealScore = value),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<int?>(
+                initialValue: _maxRiskScore,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: context.strings.maximumRisk,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: null,
+                    child: Text(context.strings.any),
+                  ),
+                  for (final max in maxRiskScoreOptions)
+                    DropdownMenuItem(
+                      value: max,
+                      child: Text(riskCriterionLabel(max, language: language)),
+                    ),
+                ],
+                onChanged: (value) => setState(() => _maxRiskScore = value),
+              ),
+            ],
+          ),
+          CollapsibleSection(
+            title: context.strings.equipment,
+            summary: chosenSummary(
+              [
+                for (final MapEntry(key: code, value: label) in extras.entries)
+                  if (_extras.contains(code)) label,
+              ],
+              none: context.strings.any,
+              language: language,
+            ),
+            active: _extras.isNotEmpty,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  const SizedBox(height: 8),
-                  // Each range on one row: from, then to.
-                  _RangeFields(
-                    from: _year,
-                    fromLabel: context.strings.earliestYear,
-                    to: _maxYear,
-                    toLabel: context.strings.latestYear,
-                  ),
-                  const SizedBox(height: 12),
-                  _RangeFields(
-                    from: _minPrice,
-                    fromLabel: context.strings.minimumPriceEUR,
-                    to: _price,
-                    toLabel: context.strings.maximumPriceEUR,
-                  ),
-                  const SizedBox(height: 12),
-                  _NumberField(
-                    controller: _mileage,
-                    label: context.strings.maximumMileageKm,
-                  ),
-                  const SizedBox(height: 12),
-                  SegmentedButton<SellerType?>(
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(
-                        value: null,
-                        label: Text(context.strings.all),
+                  for (final MapEntry(key: code, value: label)
+                      in extras.entries)
+                    FilterChip(
+                      label: Text(label),
+                      selected: _extras.contains(code),
+                      onSelected: (selected) => setState(
+                        () =>
+                            selected ? _extras.add(code) : _extras.remove(code),
                       ),
-                      ButtonSegment(
-                        value: SellerType.private,
-                        label: Text(context.strings.private),
-                      ),
-                      ButtonSegment(
-                        value: SellerType.dealer,
-                        label: Text(context.strings.dealerListingLabels),
-                      ),
-                    ],
-                    selected: {_sellerType},
-                    onSelectionChanged: (selection) =>
-                        setState(() => _sellerType = selection.first),
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<A2Fit?>(
-                    initialValue: _a2,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: context.strings.a2Licence,
-                      helperText: context.strings.a2LicenceHelp,
-                      helperMaxLines: 3,
-                      border: const OutlineInputBorder(),
                     ),
-                    items: [
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(context.strings.any),
-                      ),
-                      for (final fit in A2Fit.values)
-                        DropdownMenuItem(
-                          value: fit,
-                          child: Text(a2OptionLabel(fit, language: language)),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _a2 = value),
-                  ),
-                  const SizedBox(height: 4),
-                  CollapsibleSection(
-                    title: context.strings.models,
-                    summary: chosenSummary(
-                      [
-                        for (final m in widget.motorcycles)
-                          if (_motorcycleIds.contains(m.id)) m.model,
-                      ],
-                      none: context.strings.all,
-                      language: language,
-                    ),
-                    active: _motorcycleIds.isNotEmpty,
-                    children: [
-                      Text(
-                        context.strings.chooseOneOrMoreLeaveEmptyForAll,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      for (final MapEntry(key: brand, value: models)
-                          in modelsByBrand(widget.motorcycles).entries) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          brand,
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final m in models)
-                              FilterChip(
-                                label: Text(m.model),
-                                selected: _motorcycleIds.contains(m.id),
-                                onSelected: (selected) => setState(
-                                  () => selected
-                                      ? _motorcycleIds.add(m.id)
-                                      : _motorcycleIds.remove(m.id),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                  CollapsibleSection(
-                    title: context.strings.filterPlaceSection,
-                    summary: chosenSummary(
-                      placeChoices,
-                      none: context.strings.any,
-                      language: language,
-                    ),
-                    active: placeChoices.isNotEmpty,
-                    children: [
-                      // A list, not free text: the ads' towns are looked up
-                      // in their district (`listings.district`).
-                      DropdownButtonFormField<String?>(
-                        initialValue: _district,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: context.strings.district,
-                          border: const OutlineInputBorder(),
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: null,
-                            child: Text(context.strings.any),
-                          ),
-                          for (final district in portugueseDistricts)
-                            DropdownMenuItem(
-                              value: district,
-                              child: Text(district),
-                            ),
-                        ],
-                        onChanged: (value) => setState(() => _district = value),
-                      ),
-                      const SizedBox(height: 12),
-                      BlocBuilder<HomePlaceCubit, HomePlaceState>(
-                        bloc: getIt<HomePlaceCubit>(),
-                        builder: (context, home) => _DistanceField(
-                          value: _maxDistanceKm,
-                          noHome: home.noHome,
-                          onChanged: (value) =>
-                              setState(() => _maxDistanceKm = value),
-                        ),
-                      ),
-                    ],
-                  ),
-                  CollapsibleSection(
-                    title: context.strings.filterScoreSection,
-                    summary: chosenSummary(
-                      scoreChoices,
-                      none: context.strings.any,
-                      language: language,
-                    ),
-                    active: scoreChoices.isNotEmpty,
-                    children: [
-                      DropdownButtonFormField<int?>(
-                        initialValue: _minDealScore,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: context.strings.minimumDealScore,
-                          border: const OutlineInputBorder(),
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: null,
-                            child: Text(context.strings.any),
-                          ),
-                          for (final min in minDealScoreOptions)
-                            DropdownMenuItem(
-                              value: min,
-                              child: Text(
-                                dealScoreOptionLabel(min, language: language),
-                              ),
-                            ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _minDealScore = value),
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<int?>(
-                        initialValue: _maxRiskScore,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: context.strings.maximumRisk,
-                          border: const OutlineInputBorder(),
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: null,
-                            child: Text(context.strings.any),
-                          ),
-                          for (final max in maxRiskScoreOptions)
-                            DropdownMenuItem(
-                              value: max,
-                              child: Text(
-                                riskCriterionLabel(max, language: language),
-                              ),
-                            ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _maxRiskScore = value),
-                      ),
-                    ],
-                  ),
-                  CollapsibleSection(
-                    title: context.strings.equipment,
-                    summary: chosenSummary(
-                      [
-                        for (final MapEntry(key: code, value: label)
-                            in extras.entries)
-                          if (_extras.contains(code)) label,
-                      ],
-                      none: context.strings.any,
-                      language: language,
-                    ),
-                    active: _extras.isNotEmpty,
-                    children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final MapEntry(key: code, value: label)
-                              in extras.entries)
-                            FilterChip(
-                              label: Text(label),
-                              selected: _extras.contains(code),
-                              onSelected: (selected) => setState(
-                                () => selected
-                                    ? _extras.add(code)
-                                    : _extras.remove(code),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.strings.onlyYourColours),
-                    subtitle: Text(
-                      context.strings.eachModelSPreferredColoursSetInFollowed,
-                    ),
-                    value: _onlyMyColours,
-                    onChanged: (value) =>
-                        setState(() => _onlyMyColours = value),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.strings.activeListingsOnly),
-                    value: _activeOnly,
-                    onChanged: (value) => setState(() => _activeOnly = value),
-                  ),
                 ],
               ),
-            ),
+            ],
           ),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () =>
-                        Navigator.of(context).pop(ListingFilters.empty),
-                    child: Text(context.strings.clear),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(_build()),
-                    child: Text(context.strings.apply),
-                  ),
-                ),
-              ],
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.strings.onlyYourColours),
+            subtitle: Text(
+              context.strings.eachModelSPreferredColoursSetInFollowed,
             ),
+            value: _onlyMyColours,
+            onChanged: (value) => setState(() => _onlyMyColours = value),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.strings.activeListingsOnly),
+            value: _activeOnly,
+            onChanged: (value) => setState(() => _activeOnly = value),
           ),
         ],
       ),
+      actions: [
+        OutlinedButton(
+          onPressed: () => Navigator.of(context).pop(ListingFilters.empty),
+          child: Text(context.strings.clear),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_build()),
+          child: Text(context.strings.apply),
+        ),
+      ],
     );
   }
 }

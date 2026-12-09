@@ -3,16 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/di/injection.dart';
 import '../../app/theme/app_theme.dart';
+import '../widgets/app_sheet.dart';
 import '../widgets/confirm_delete.dart';
 import 'account_cubit.dart';
 import 'account_text.dart';
 import '../localization/localizations.dart';
 
 Future<void> showAccountSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
     builder: (_) => BlocProvider(
       create: (_) => getIt<AccountCubit>(),
       child: const _AccountSheet(),
@@ -51,21 +50,17 @@ class _AccountSheetState extends State<_AccountSheet> {
         }
       },
       builder: (context, state) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            24,
-            0,
-            24,
-            24 + MediaQuery.of(context).viewInsets.bottom,
+        return AppSheet(
+          title: Text(
+            cubit.hasAccount
+                ? context.strings.yourAccount
+                : context.strings.signIn,
           ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: cubit.hasAccount
-                  ? _signedIn(context, cubit, state)
-                  : _signIn(context, cubit, state),
-            ),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: cubit.hasAccount
+                ? _signedIn(context, cubit, state)
+                : _signIn(context, cubit, state),
           ),
         );
       },
@@ -78,11 +73,6 @@ class _AccountSheetState extends State<_AccountSheet> {
     AccountState s,
   ) {
     return [
-      Text(
-        context.strings.yourAccount,
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      const SizedBox(height: 8),
       Text(
         context.strings.signedInAs(currentEmail: cubit.currentEmail.toString()),
       ),
@@ -128,11 +118,6 @@ class _AccountSheetState extends State<_AccountSheet> {
     AccountState s,
   ) {
     return [
-      Text(
-        context.strings.signIn,
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      const SizedBox(height: 8),
       Text(context.strings.yourAccountKeepsYourSearchesAndAlertsIn),
       const SizedBox(height: 16),
       TextField(

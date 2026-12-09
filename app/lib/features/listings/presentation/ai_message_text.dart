@@ -4,6 +4,7 @@ import '../domain/entities/listing.dart';
 import '../domain/entities/seller_message.dart';
 import 'negotiation_text.dart';
 import 'offer_text.dart';
+import 'seller_message_text.dart';
 
 /// One message the sheet offers to write (N.225): its label, what Gemini is
 /// asked for, and the fixed message to show when Gemini can't write it.
@@ -68,6 +69,20 @@ List<SellerMessageChoice> sellerMessageChoices(
       ),
   ];
 }
+
+/// "Mensagem para o vendedor"'s message for Gemini (N.226): the first
+/// message with the questions, and with [offer] when it is switched on (the
+/// plan's own first offer then).
+SellerMessageChoice firstMessageChoice(
+  Listing listing, {
+  double? offer,
+  AppLanguage language = .portuguese,
+}) => SellerMessageChoice(
+  kind: offer == null ? SellerMessageKind.first : SellerMessageKind.offer,
+  label: language.messages.messageToSeller,
+  fixed: sellerMessage(listing, offer: offer, language: language),
+  amount: offer,
+);
 
 /// The language a message starts in: the app's own.
 MessageLanguage messageLanguageOf(AppLanguage language) => switch (language) {

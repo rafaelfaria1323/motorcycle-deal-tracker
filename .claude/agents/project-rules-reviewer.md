@@ -59,8 +59,9 @@ change plainly breaks it.
 
 **Rules and AI**
 - Scores, estimates and alerts are rules and statistics.
-- No new AI anywhere. The one exception is Negociar's message to the
-  seller written by Gemini on a button press (N.225, CLAUDE.md).
+- No new AI anywhere. The one exception is the message to the seller
+  (Negociar's and "Mensagem para o vendedor") written by Gemini on a
+  button press (N.225, N.226, CLAUDE.md).
 - Market behaviour, recalls, photo hints, colours and specifications are
   never a slice of a score.
 - `greatest`/`least` ignore nulls: check that is what was meant.

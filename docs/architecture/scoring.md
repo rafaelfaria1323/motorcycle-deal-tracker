@@ -341,7 +341,9 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   typed ad) has Gemini write any of these messages, or the dealer's, from
   the ad's facts and the visit's problems in Portuguese, English,
   Spanish, French, German or Italian, only when asked; the amounts are the
-  plan's, and on failure the fixed message stays (details in
+  plan's, and on failure the fixed message stays; "Escrever com IA" in
+  "Mensagem para o vendedor" writes the first message, or the opening
+  offer's (N.226; details in
   `database.md`). The whole analysis of
   one ad to share ("Relatório do anúncio", 16.8, after the
   checklist: `listing_report_text.dart`, `ListingReportCard`; N.127: an

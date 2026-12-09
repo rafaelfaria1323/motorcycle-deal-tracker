@@ -9,6 +9,7 @@ import '../../../../core/auth/session_cubit.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/platform/app_build.dart';
 import '../../../../core/platform/download.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/share_or_copy.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../domain/entities/favourite.dart';
@@ -25,34 +26,33 @@ class const FavouritesMenu({
   super.key,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<SessionCubit, SessionState>(
-        bloc: getIt<SessionCubit>(),
-        builder: (context, session) => PopupMenuButton<_MenuAction>(
-          onSelected: (action) => switch (action) {
-            .share => showFavouriteSharing(context),
-            .export => exportFavouritesCsv(context, favourites),
-          },
-          itemBuilder: (context) => [
-            if (session.signedIn)
-              PopupMenuItem(
-                value: _MenuAction.share,
-                child: ListTile(
-                  leading: const Icon(Icons.group_add_outlined),
-                  title: Text(context.strings.shareFavouritesList),
-                ),
-              ),
-            PopupMenuItem(
-              value: _MenuAction.export,
-              enabled: favourites.isNotEmpty,
-              child: ListTile(
-                leading: const Icon(Icons.table_view_outlined),
-                title: Text(context.strings.exportFavouritesCsv),
-              ),
+  Widget build(BuildContext context) => BlocBuilder<SessionCubit, SessionState>(
+    bloc: getIt<SessionCubit>(),
+    builder: (context, session) => PopupMenuButton<_MenuAction>(
+      onSelected: (action) => switch (action) {
+        .share => showFavouriteSharing(context),
+        .export => exportFavouritesCsv(context, favourites),
+      },
+      itemBuilder: (context) => [
+        if (session.signedIn)
+          PopupMenuItem(
+            value: _MenuAction.share,
+            child: ListTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: Text(context.strings.shareFavouritesList),
             ),
-          ],
+          ),
+        PopupMenuItem(
+          value: _MenuAction.export,
+          enabled: favourites.isNotEmpty,
+          child: ListTile(
+            leading: const Icon(Icons.table_view_outlined),
+            title: Text(context.strings.exportFavouritesCsv),
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 /// The favourites as a CSV file: downloaded in the browser; elsewhere
@@ -64,11 +64,7 @@ Future<void> exportFavouritesCsv(
   final messenger = ScaffoldMessenger.of(context);
   final language = context.language;
   final m = language.messages;
-  final text = favouritesCsv(
-    favourites,
-    origin: webOrigin,
-    language: language,
-  );
+  final text = favouritesCsv(favourites, origin: webOrigin, language: language);
   if (await downloadText(m.csvFileName, text, type: 'text/csv;charset=utf-8')) {
     showMessage(messenger, m.csvDownloaded(file: m.csvFileName));
     return;
@@ -81,13 +77,7 @@ Future<void> exportFavouritesCsv(
 /// sent by another: the share sheet opens only straight after a tap) and
 /// "Deixar de partilhar".
 Future<void> showFavouriteSharing(BuildContext context) =>
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => const _SharingSheet(),
-    );
+    showAppSheet<void>(context: context, builder: (_) => const _SharingSheet());
 
 class const _SharingSheet() extends StatefulWidget {
   @override
@@ -118,83 +108,70 @@ class _SharingSheetState extends State<_SharingSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: FutureBuilder<FavouriteShare>(
-          future: _share,
-          builder: (context, snapshot) {
-            final share = snapshot.data;
-            final failed = snapshot.hasError;
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+    return AppSheet(
+      title: Text(context.strings.shareFavouritesList),
+      content: FutureBuilder<FavouriteShare>(
+        future: _share,
+        builder: (context, snapshot) {
+          final share = snapshot.data;
+          final failed = snapshot.hasError;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.strings.shareFavouritesBody),
+              const SizedBox(height: 16),
+              if (share == null && !failed)
+                const Center(child: CircularProgressIndicator())
+              else ...[
                 Text(
-                  context.strings.shareFavouritesList,
-                  style: theme.textTheme.titleLarge,
+                  failed
+                      ? context.strings.couldNotShareFavourites
+                      : favouriteShareStateText(
+                          share!,
+                          language: context.language,
+                        ),
+                  style: theme.textTheme.bodyLarge,
                 ),
-                const SizedBox(height: 8),
-                Text(context.strings.shareFavouritesBody),
                 const SizedBox(height: 16),
-                if (share == null && !failed)
-                  const Center(child: CircularProgressIndicator())
-                else ...[
-                  Text(
-                    failed
-                        ? context.strings.couldNotShareFavourites
-                        : favouriteShareStateText(
-                            share!,
-                            language: context.language,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (share?.code case final code?)
+                      FilledButton.icon(
+                        icon: const Icon(Icons.ios_share),
+                        label: Text(context.strings.sendShareLink),
+                        onPressed: () => shareOrCopy(
+                          ScaffoldMessenger.of(context),
+                          title: appName,
+                          text: context.strings.favouritesShareText(
+                            app: appName,
                           ),
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (share?.code case final code?)
-                        FilledButton.icon(
-                          icon: const Icon(Icons.ios_share),
-                          label: Text(context.strings.sendShareLink),
-                          onPressed: () => shareOrCopy(
-                            ScaffoldMessenger.of(context),
-                            title: appName,
-                            text: context.strings.favouritesShareText(
-                              app: appName,
-                            ),
-                            url: favouriteShareLink(webOrigin, code),
-                            language: context.language,
-                          ),
+                          url: favouriteShareLink(webOrigin, code),
+                          language: context.language,
                         ),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.link),
-                        label: Text(
-                          share?.waiting ?? false
-                              ? context.strings.newShareLink
-                              : context.strings.createShareLink,
-                        ),
-                        onPressed: _busy
-                            ? null
-                            : () => _run(_repository.share),
                       ),
-                      if (share?.viewerEmail != null ||
-                          (share?.waiting ?? false))
-                        TextButton.icon(
-                          icon: const Icon(Icons.link_off),
-                          label: Text(context.strings.stopSharing),
-                          onPressed: _busy
-                              ? null
-                              : () => _run(_repository.stop),
-                        ),
-                    ],
-                  ),
-                ],
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.link),
+                      label: Text(
+                        share?.waiting ?? false
+                            ? context.strings.newShareLink
+                            : context.strings.createShareLink,
+                      ),
+                      onPressed: _busy ? null : () => _run(_repository.share),
+                    ),
+                    if (share?.viewerEmail != null || (share?.waiting ?? false))
+                      TextButton.icon(
+                        icon: const Icon(Icons.link_off),
+                        label: Text(context.strings.stopSharing),
+                        onPressed: _busy ? null : () => _run(_repository.stop),
+                      ),
+                  ],
+                ),
               ],
-            );
-          },
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -250,16 +227,15 @@ class _SharedListsButtonState extends State<SharedListsButton> {
       await _open(only.ownerId);
       return;
     }
-    final owner = await showModalBottomSheet<String>(
+    final owner = await showAppSheet<String>(
       context: context,
-      useRootNavigator: true,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+      builder: (sheetContext) => AppSheet(
+        title: Text(sheetContext.strings.sharedListsWithYou),
+        content: Column(
           children: [
             for (final list in _lists)
               ListTile(
+                contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.people_outline),
                 title: Text(list.ownerEmail),
                 onTap: () => Navigator.of(sheetContext).pop(list.ownerId),

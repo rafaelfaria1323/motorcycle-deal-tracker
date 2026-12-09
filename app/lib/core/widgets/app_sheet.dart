@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/localizations.dart';
@@ -51,7 +53,7 @@ class const _Capped({required final Widget child}) extends StatelessWidget {
 /// The app's bottom sheet in place of a dialog (N.199): the title on the
 /// left with a close button, the content scrolling under it, and the
 /// actions pinned at the bottom, full width and within the thumb's reach,
-/// above the keyboard while one types. With one or two actions they share
+/// above the keyboard while one types and above the home bar otherwise. With one or two actions they share
 /// a row, the last (the main one) on the right; more go one under another,
 /// the main one first.
 class const AppSheet({
@@ -69,9 +71,12 @@ class const AppSheet({
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    // The modal sheet keeps the bottom safe area for its content: the last
+    // line or the actions stay above the iPhone's home bar (N.226).
+    final homeBar = MediaQuery.paddingOf(context).bottom;
     final body = content;
     return Padding(
-      padding: EdgeInsets.only(bottom: keyboard),
+      padding: EdgeInsets.only(bottom: math.max(keyboard, homeBar)),
       child: Column(
         mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

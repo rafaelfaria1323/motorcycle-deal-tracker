@@ -21,6 +21,7 @@ void main() {
     int lines = 3,
     bool fill = false,
     double keyboard = 0,
+    double homeBar = 0,
     Size size = const Size(390, 844),
     double textScale = 1,
   }) async {
@@ -30,6 +31,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.view.viewInsets = FakeViewPadding(bottom: keyboard * textScale);
     addTearDown(tester.view.resetViewInsets);
+    tester.view.padding = FakeViewPadding(bottom: homeBar * textScale);
+    tester.view.viewPadding = FakeViewPadding(bottom: homeBar * textScale);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
     await tester.pumpWidget(
       MaterialApp(
         locale: AppLanguage.portuguese.locale,
@@ -157,6 +162,39 @@ void main() {
     });
   }
 
+  // The last line and the actions stay above the iPhone's home bar
+  // (N.226), long or short, with actions or without.
+  for (final (lines, actions) in [
+    (3, const ['Cancelar', 'Guardar']),
+    (60, const ['Cancelar', 'Guardar']),
+    (3, const <String>[]),
+    (60, const <String>[]),
+  ]) {
+    testWidgets('$lines lines, ${actions.length} actions: clear of the '
+        'home bar', (tester) async {
+      const homeBar = 34.0;
+      await open(
+        tester,
+        onResult: (_) {},
+        lines: lines,
+        actions: actions,
+        homeBar: homeBar,
+      );
+      if (lines > 3) {
+        await tester.scrollUntilVisible(
+          find.text('Linha ${lines - 1} com algum texto para ler'),
+          100,
+        );
+      }
+      final last = actions.isEmpty
+          ? find.text('Linha ${lines - 1} com algum texto para ler')
+          : find.widgetWithText(FilledButton, 'Guardar');
+      expect(tester.getRect(last).bottom, lessThanOrEqualTo(844 - homeBar));
+      // The sheet itself still reaches the bottom edge.
+      expect(tester.getRect(find.byType(BottomSheet)).bottom, 844);
+    });
+  }
+
   // One common height (N.200): a long sheet and a list to search both end
   // at the same line, 85 % of the screen; a short one stays short.
   testWidgets('sheets share one greatest height', (tester) async {
@@ -215,6 +253,23 @@ void main() {
       for (final file in Directory('lib').listSync(recursive: true))
         if (file is File && file.path.endsWith('.dart'))
           for (final match in dialogs.allMatches(file.readAsStringSync()))
+            '${file.path}: ${match[0]}',
+    ];
+    expect(found, isEmpty);
+  });
+
+  // Every sheet goes through showAppSheet (N.226): one height, one width,
+  // the actions pinned, the content scrolling and clear of the home bar.
+  test('only showAppSheet opens a bottom sheet', () {
+    final raw = RegExp(
+      r'\b(showModalBottomSheet|showBottomSheet|DraggableScrollableSheet)\b',
+    );
+    final found = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            !file.path.endsWith('core/widgets/app_sheet.dart'))
+          for (final match in raw.allMatches(file.readAsStringSync()))
             '${file.path}: ${match[0]}',
     ];
     expect(found, isEmpty);
