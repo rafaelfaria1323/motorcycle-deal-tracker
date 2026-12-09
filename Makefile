@@ -1,15 +1,11 @@
 .DEFAULT_GOAL := help
 .PHONY: help app-get app-run app-analyze app-check app-smoke app-build app-serve \
-        collector-get collector-lint collector-check collector-exe collect-dry collect \
+        collector-get collector-lint collector-check collector-exe \
         db-push db-new db-test sql-lint schema check tool-check lint-scripts format clean mutation \
         coverage app-coverage collector-coverage duplication dead-code \
         app-test-coverage app-coverage-floor collector-test-coverage collector-coverage-floor \
-        require-collector-env require-file
+        require-collector-env
 
-# Which source the collector reads: manual (a JSON file), standvirtual
-# (a folder of saved listing pages), standvirtual-search or olx-search
-# (folders of search pages). Extra collector flags go in ARGS.
-SOURCE ?= manual
 # The Python of make tool-check.
 PYTHON ?= python3
 # A folder of the collector's compiled programs (make collector-exe), from
@@ -24,15 +20,6 @@ collector_run = $(if $(BIN),$(BIN)/$(1),dart run bin/$(1).dart)
 # file and uses its repository secrets instead.
 -include collector/.env
 export SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY
-ifeq ($(SOURCE),standvirtual)
-DEFAULT_INPUT := samples/standvirtual
-else ifeq ($(SOURCE),standvirtual-search)
-DEFAULT_INPUT := samples/standvirtual/search
-else ifeq ($(SOURCE),olx-search)
-DEFAULT_INPUT := samples/olx/search
-else
-DEFAULT_INPUT := samples/manual_sample.json
-endif
 
 help: ## Show this list
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -79,12 +66,6 @@ collector-exe: ## Compile the collection's programs to collector/build/bin: make
 	  dart compile exe bin/$$p.dart -o build/bin/$$p --verbosity=error & pids="$$pids $$!"; \
 	done && \
 	for pid in $$pids; do wait $$pid || exit 1; done
-
-collect-dry: require-collector-env ## Preview, writes nothing: make collect-dry [SOURCE=standvirtual] [FILE=...]
-	cd collector && dart run bin/collector.dart $(SOURCE) $(or $(FILE),$(DEFAULT_INPUT)) --dry-run $(ARGS)
-
-collect: require-collector-env require-file ## Import: make collect [SOURCE=standvirtual] FILE=... [ARGS=--full]
-	cd collector && dart run bin/collector.dart $(SOURCE) $(FILE) $(ARGS)
 
 push-test: require-collector-env ## Send a test notification to the admins' devices (Web Push)
 	cd collector && dart run bin/push_test.dart
@@ -226,6 +207,3 @@ clean: ## Remove build artifacts
 require-collector-env:
 	@test -n "$$SUPABASE_URL" || (echo "SUPABASE_URL is not set"; exit 1)
 	@test -n "$$SUPABASE_SERVICE_ROLE_KEY" || (echo "SUPABASE_SERVICE_ROLE_KEY is not set"; exit 1)
-
-require-file:
-	@test -n "$(FILE)" || (echo "Usage: make collect [SOURCE=standvirtual] FILE=imports/my_listings.json"; exit 1)

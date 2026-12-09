@@ -274,7 +274,6 @@ diagnostics stay unchanged; the database's warnings to the admins
 | `make refresh [ARGS=--full]` | The whole run for both sites (`ARGS="--full --light"`: a light run) |
 | `make refresh ARGS=--site=olx` | The same for one site (`standvirtual` or `olx`) |
 | `make collector-exe` | Compile `refresh`, `report_run` and `photos` to `build/bin` (12 s); `make refresh BIN=build/bin` (or `photos`) then runs them without `dart run`'s 7 s start. `collect.yml` and `photos.yml` keep them cached until the code changes (N.117) |
-| `make collect-dry` / `collect SOURCE=... FILE=...` | Import saved pages or a JSON file |
 | `make photos-dry` / `photos [ARGS=--max=50]` | Photo fingerprints of new listings (photo CDN, 5 minutes), and their damage hints with `PHOTO_MODEL_DIR` set |
 | `make push-test` | Send a test notification (Web Push) to the admins' devices (`push-test.yml` from the app: to the asking account's; `PUSH_KIND=price_reduction` etc. sends an example of that notification, `pushTestKinds`) |
 | `make weekly-summary [ARGS=--dry-run]` | Make and send (or print) each account's summary of the week |
@@ -290,11 +289,11 @@ Secrets go in `collector/.env` (gitignored): `SUPABASE_URL`,
 ## Code layout
 
 ```text
-bin/        entry points (refresh, collector, photos, report_run, push_test, admin_notices, weekly_summary, score_check, spelling_check, model_specs, videos;
+bin/        entry points (refresh, photos, report_run, push_test, admin_notices, weekly_summary, score_check, spelling_check, model_specs, videos;
             `--help` lists each one's options, package args)
 lib/        fetcher, site adapters and mappers, model matching, store, run steps
 test/       unit tests
-samples/    small listing files for trying `make collect` by hand
+samples/    a run's saved pages (gitignored: they hold sellers' contact details)
 ```
 
 The collector remains pure Dart. `html` reads Standvirtual's

@@ -207,7 +207,6 @@ make schema                    db-test, then rewrite supabase/schema.sql (tool/s
 make sql-lint                  db-test, then plpgsql_check, splinter (supabase/lint_allow.txt),
                                squawk on new migrations (.squawk.toml) and safeupdate
                                (tool/safe_updates.py), and supabase/schema.sql up to date; also in CI
-make collect-dry|collect SOURCE=manual|standvirtual|standvirtual-search|olx-search FILE=... [ARGS=--full]
 make photos-dry|photos         photo fingerprints of new listings (bin/photos.dart, photo CDN,
                                5 min, 200 listings; ARGS=--max=N), and damage hints when
                                PHOTO_MODEL_DIR names the CLIP model (tool/photo_model.sh)

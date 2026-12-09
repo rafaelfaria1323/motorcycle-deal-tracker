@@ -324,6 +324,7 @@ void main() {
     );
   });
 
+  // Saved listing pages without a manifest: the whole input decides removal.
   group('saved listing pages', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('standvirtual'));
@@ -332,7 +333,18 @@ void main() {
     Future<RemovalPlan> planFor(Map<String, dynamic> other) async {
       File('${dir.path}/a.html').writeAsStringSync(page(advert()));
       File('${dir.path}/b.html').writeAsStringSync(page(other));
-      final batch = await loadBatch('standvirtual', dir.path, catalog);
+      final read = await StandvirtualPageAdapter(dir.path).read();
+      final mapper = StandvirtualMapper(catalog);
+      final batch = SourceBatch('standvirtual', read.issues, [
+        for (final raw in read.records)
+          MappedRecord(
+            raw.url,
+            mapper.map(raw),
+            liveId: raw.status == 'ACTIVE'
+                ? StandvirtualMapper.listingId(raw.id)
+                : null,
+          ),
+      ]);
       expect(batch.records[1].outcome, isA<Rejected>());
       return removalPlan(batch);
     }

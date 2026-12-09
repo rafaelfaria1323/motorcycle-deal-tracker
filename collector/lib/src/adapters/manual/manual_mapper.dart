@@ -1,10 +1,10 @@
 import '../../catalog/catalog.dart';
 import '../../normalized/normalized_listing.dart';
 import '../../normalized/normalizers.dart';
-import 'manual_adapter.dart';
 import 'manual_raw_listing.dart';
 
-/// Maps manual import records to the normalized listing.
+/// The checks both sites share, from a listing's fields to the normalized
+/// listing (OlxMapper and StandvirtualMapper start from it).
 class ManualMapper(final Catalog catalog, {int? currentYear}) {
   final int currentYear = currentYear ?? DateTime.now().year;
 
@@ -73,7 +73,7 @@ class ManualMapper(final Catalog catalog, {int? currentYear}) {
 
     return Mapped(
       NormalizedListing(
-        source: ManualAdapter.sourceId,
+        source: 'manual',
         sourceListingId: canonicalListingId(raw.url),
         url: raw.url,
         motorcycleSlug: entry?.slug,
