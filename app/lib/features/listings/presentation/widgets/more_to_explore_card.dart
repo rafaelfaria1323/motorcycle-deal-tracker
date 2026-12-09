@@ -27,7 +27,7 @@ class const MoreToExploreCard({required final Listing listing, super.key})
       if (listing.askingPrice case final asking?)
         ImportCostRow(
           key: ValueKey(listing.id),
-          estimate: asking,
+          asking: asking,
           year: listing.year,
           mileage: listing.mileage,
           engineCc: listing.engineCc,

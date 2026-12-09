@@ -17,21 +17,18 @@ import '../../domain/entities/bike_condition.dart';
 import '../../domain/entities/bike_value.dart';
 import '../../domain/entities/bike_value_request.dart';
 import '../bike_value_queries.dart';
-import '../bike_value_text.dart';
 import '../comparable_years.dart';
 import '../typed_ad.dart';
 import 'bike_value_card.dart';
-import 'import_cost_card.dart';
 
 /// What "Calcular" or "Avaliar" gave, under the valuation form: the value
-/// ([BikeValueCard], after the import calculator when [importing]), that
+/// ([BikeValueCard]), that
 /// the request waits, or, for an ad typed by hand (N.105), its scores, the
 /// offer and the message to the seller as on a stored ad. [condition] is
 /// what the owner or the ad says of the bike; [onRetry] asks again.
 class const BikeValueResult({
   required final Future<BikeValueOutcome?> outcome,
   required final BikeCondition condition,
-  required final bool importing,
   required final VoidCallback onRetry,
   super.key,
 }) extends StatefulWidget {
@@ -98,20 +95,7 @@ class _BikeValueResultState extends State<BikeValueResult> {
         if (outcome.typed case final typed? when value != null) {
           return _typedResult(outcome, typed, value);
         }
-        final card = _valueCard(context, outcome, value);
-        if (value == null || !widget.importing) return card;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ImportCostCard(
-              estimate: conditionEstimate(value, _condition),
-              year: outcome.year,
-              mileage: outcome.mileage,
-            ),
-            const SizedBox(height: 16),
-            card,
-          ],
-        );
+        return _valueCard(context, outcome, value);
       },
     );
   }

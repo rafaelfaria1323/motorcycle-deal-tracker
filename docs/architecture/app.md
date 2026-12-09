@@ -183,8 +183,8 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   (`showToolSheet`, `core/widgets/tool_row.dart`, N.216); the filters sheet keeps its
   title and Limpar/Aplicar fixed while the choices scroll.
   Switching tabs uses `context.go`; full pages outside the shell
-  (`/models`, `/market`, `/worth`, `/import`, `/check-ad` (`?link=`), `/compare?ids=a,b,c`,
-  `/summary`, `/my-bike`, `/my-bike/maintenance?owned=…`, `/sell?owned=…`, `/ad-shortcut`, `/dealer?name=…`, `/maintenance?bike=…`,
+  (`/models`, `/market`, `/worth`, `/check-ad` (`?link=`), `/compare?ids=a,b,c`,
+  `/summary`, `/my-bike`, `/my-bike/maintenance?owned=…`, `/sell?owned=…`, `/dealer?name=…`, `/maintenance?bike=…`,
   `/maintenance-guide?guide=…&bike=…`, `/shared-favourites?owner=…`)
   and an ad (`/deals/<id>`, from anywhere) are pushed, so back returns
   where the person was; pushed pages show their own address
@@ -471,7 +471,7 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   exactly that high), checked by `app_sheet_test.dart`.
   Pages have no eyebrows (N.182): `PageIntro` is
   a large heading only where the bar doesn't name the page (Avaliar um
-  anúncio, Quanto vale a minha mota, Atalho do iPhone, Mais), then a muted
+  anúncio, Quanto vale a minha mota, Mais), then a muted
   line on what the page does; Pesquisas, A minha mota and the guides keep
   only that line, the guides with the bike they are for above it. `theme_contrast_test.dart` checks the WCAG contrast of the
   colours (text 4.5:1, score badges 3:1): keep it green when changing them. Fonts are bundled (`assets/fonts`, Latin subset plus arrows,

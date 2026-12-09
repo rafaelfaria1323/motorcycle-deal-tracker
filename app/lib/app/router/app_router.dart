@@ -11,7 +11,6 @@ import '../../features/listings/presentation/cubit/listings_cubit.dart';
 import '../../features/saved_searches/presentation/cubit/saved_searches_cubit.dart';
 import '../../features/compare/presentation/compare_text.dart';
 import '../../features/alerts/presentation/pages/alerts_page.dart';
-import '../../features/valuation/presentation/pages/ad_shortcut_page.dart';
 import '../../features/valuation/presentation/pages/bike_value_page.dart';
 import '../../features/valuation/presentation/maintenance_guide_text.dart';
 import '../../features/valuation/presentation/pages/maintenance_guides_page.dart';
@@ -184,21 +183,11 @@ final appRouter = GoRouter(
           BikeValuePage(requestId: state.uri.queryParameters['request']),
     ),
     GoRoute(
-      path: AppRoutes.importBike,
-      builder: (context, state) =>
-          const BikeValuePage(mode: ValuationMode.importing),
-    ),
-    GoRoute(
       path: AppRoutes.checkAd,
       builder: (context, state) => BikeValuePage(
         mode: ValuationMode.checkingAd,
         initialLink: state.uri.queryParameters['link'],
       ),
-    ),
-    // The iPhone shortcut's key and setup (N.110).
-    GoRoute(
-      path: AppRoutes.adShortcut,
-      builder: (context, state) => const AdShortcutPage(),
     ),
     GoRoute(
       path: AppRoutes.accounts,

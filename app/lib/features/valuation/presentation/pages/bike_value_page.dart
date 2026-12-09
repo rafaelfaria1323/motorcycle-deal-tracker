@@ -10,7 +10,6 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/page_back_button.dart';
 import '../../../../core/widgets/page_intro.dart';
-import '../../../../core/widgets/show_message.dart';
 import '../../../listings/domain/entities/listing.dart';
 import '../../../listings/domain/repositories/catalog_repository.dart';
 import '../../../listings/presentation/widgets/add_model_sheet.dart';
@@ -19,31 +18,23 @@ import '../../../market/domain/entities/model_market.dart';
 import '../../../market/domain/repositories/market_behaviour_repository.dart';
 import '../../domain/entities/bike_condition.dart';
 import '../../domain/entities/bike_value_request.dart';
-import '../../domain/entities/shared_ad.dart';
-import '../../domain/repositories/shared_ads_repository.dart';
 import '../ad_link.dart';
 import '../ad_link_model.dart';
 import '../bike_value_queries.dart';
 import '../bike_value_text.dart';
 import '../comparable_years.dart';
-import '../shared_ad_text.dart';
 import '../typed_ad_history.dart';
 import '../widgets/bike_condition_fields.dart';
 import '../widgets/bike_value_requests.dart';
 import '../widgets/bike_value_result.dart';
 import '../widgets/check_ad_source_fields.dart';
 import '../widgets/comparable_years_fields.dart';
-import '../widgets/shared_ads_inbox.dart';
 import '../widgets/typed_ad_fields.dart';
 
-/// Which of the valuation page's three tools it is.
+/// Which of the valuation page's two tools it is.
 enum ValuationMode {
   /// "Quanto vale a minha mota" (`/worth`).
   worth,
-
-  /// "Comprar no estrangeiro" (`/import`): the value, then the import
-  /// calculator above it.
-  importing,
 
   /// "Avaliar um anúncio" (`/check-ad`, N.102).
   checkingAd,
@@ -54,9 +45,7 @@ enum ValuationMode {
 /// collected models; accounts value any make and model: one nobody
 /// collects yet is asked for, collected at the next collection, and
 /// answered with a notification ([requestId] opens that answer).
-/// [ValuationMode.importing] ("Comprar no estrangeiro", `/import`): the
-/// same value is what a bike seen abroad is weighed against
-/// (`ImportCostCard`, shown first). [ValuationMode.checkingAd] ("Avaliar
+/// [ValuationMode.checkingAd] ("Avaliar
 /// um anúncio", `/check-ad`, N.102): the form also takes an ad's link
 /// ([CheckAdSourceFields]): a stored ad opens at once, else the request
 /// collects the model and the run that finds the ad pushes its scores.
@@ -64,8 +53,7 @@ enum ValuationMode {
 /// on another site (Facebook Marketplace, CustoJusto…; N.105) is typed
 /// instead ([TypedAdFields]): its price and seller with the rest give its
 /// value, the cheaper ads we have, the offer plan and the message to the
-/// seller. Ads the iPhone shortcut sent (N.110) wait above the form, and
-/// "Usar" fills the typed ad with one. What was asked shows below
+/// seller. What was asked shows below
 /// ([BikeValueResult], from `bike_value_queries.dart`).
 class const BikeValuePage({
   /// The request to show (`/worth?request=<id>`, from the notification).
@@ -131,13 +119,6 @@ class _BikeValuePageState extends State<BikeValuePage> {
   /// themselves is never replaced.
   String? _guessedModel;
 
-  /// The ads the iPhone shortcut sent, waiting (N.110).
-  List<SharedAd> _sharedAds = const [];
-
-  /// The shared ad the typed form was filled with: its photos are shown
-  /// and its title chose the model.
-  SharedAd? _usedAd;
-
   /// What was asked and its value, once "Calcular" was pressed (null when
   /// it opened the ad).
   Future<BikeValueOutcome?>? _outcome;
@@ -160,7 +141,6 @@ class _BikeValuePageState extends State<BikeValuePage> {
     super.initState();
     _takeLink(widget.initialLink);
     unawaited(_loadRequests());
-    unawaited(_loadSharedAds());
     unawaited(_guessModel());
   }
 
@@ -222,70 +202,6 @@ class _BikeValuePageState extends State<BikeValuePage> {
     }
   }
 
-  /// The ads the shortcut sent; a failed read shows none (the form still
-  /// works by hand).
-  Future<void> _loadSharedAds() async {
-    if (!_checkingAd || !_signedIn) return;
-    try {
-      final ads = await getIt<SharedAdsRepository>().waiting();
-      if (mounted) setState(() => _sharedAds = ads);
-    } catch (_) {
-      // None shown.
-    }
-  }
-
-  /// "Usar": the typed ad's form filled with what [ad] says; the person
-  /// checks it and presses "Avaliar". The ad leaves the inbox.
-  void _useSharedAd(SharedAd ad) {
-    final facts = sharedAdFacts(ad, now: DateTime.now());
-    _price.text = facts.price == null ? '' : '${facts.price!.round()}';
-    _year.text = facts.year == null ? '' : '${facts.year}';
-    _mileage.text = facts.mileage == null ? '' : '${facts.mileage}';
-    _daysListed.text = facts.daysListed == null ? '' : '${facts.daysListed}';
-    _initialPrice.text = facts.initialPrice == null
-        ? ''
-        : '${facts.initialPrice!.round()}';
-    _adTitle.text = facts.title ?? '';
-    _adText.text = facts.description ?? '';
-    setState(() {
-      _condition = facts.condition;
-      _usedAd = ad;
-      _otherSite = true;
-      _sharedAds = [
-        for (final waiting in _sharedAds)
-          if (waiting.id != ad.id) waiting,
-      ];
-      // Another bike: its model is chosen again.
-      _motorcycleId = null;
-      _guessedModel = null;
-      _outcome = null;
-      _asked = null;
-    });
-    showMessage(ScaffoldMessenger.of(context), context.strings.sharedAdUsed);
-    unawaited(_dismissSharedAd(ad, shown: false));
-    unawaited(
-      _chooseModelFrom(facts.words, stillWanted: () => _usedAd?.id == ad.id),
-    );
-  }
-
-  /// Takes [ad] out of the inbox; when that fails it comes back with the
-  /// next read.
-  Future<void> _dismissSharedAd(SharedAd ad, {bool shown = true}) async {
-    if (shown) {
-      setState(
-        () => _sharedAds = [
-          for (final waiting in _sharedAds)
-            if (waiting.id != ad.id) waiting,
-        ],
-      );
-    }
-    try {
-      await getIt<SharedAdsRepository>().dismiss(ad.id);
-    } catch (_) {
-      if (shown) await _loadSharedAds();
-    }
-  }
-
   /// The account's requests; a failed read leaves the list as it was (it
   /// is only a shortcut to earlier answers).
   Future<void> _loadRequests() async {
@@ -326,7 +242,6 @@ class _BikeValuePageState extends State<BikeValuePage> {
   }
 
   bool get _checkingAd => widget.mode == ValuationMode.checkingAd;
-  bool get _importing => widget.mode == ValuationMode.importing;
 
   int get _lastYear => DateTime.now().year + 1;
 
@@ -675,25 +590,14 @@ class _BikeValuePageState extends State<BikeValuePage> {
               PageIntro(
                 title: _checkingAd
                     ? context.strings.checkAdTitle
-                    : _importing
-                    ? context.strings.importPageTitle
                     : context.strings.bikeValueTitle,
-                description: switch ((_importing, _signedIn)) {
-                  _ when _checkingAd => context.strings.checkAdIntro,
-                  (true, _) => context.strings.importPageIntro,
-                  (false, true) => context.strings.bikeValueIntroAnyModel,
-                  (false, false) => context.strings.bikeValueIntro,
-                },
+                description: _checkingAd
+                    ? context.strings.checkAdIntro
+                    : _signedIn
+                    ? context.strings.bikeValueIntroAnyModel
+                    : context.strings.bikeValueIntro,
               ),
               const SizedBox(height: 20),
-              if (_sharedAds.isNotEmpty) ...[
-                SharedAdsInbox(
-                  ads: _sharedAds,
-                  onUse: _useSharedAd,
-                  onDismiss: (ad) => unawaited(_dismissSharedAd(ad)),
-                ),
-                const SizedBox(height: 16),
-              ],
               if (_asked case final asked?)
                 _AskedBike(
                   line: askedBikeLine(
@@ -720,7 +624,6 @@ class _BikeValuePageState extends State<BikeValuePage> {
                   key: _resultKey,
                   outcome: outcome,
                   condition: _condition,
-                  importing: _importing,
                   onRetry: () => _calculate(choices),
                 ),
               if (_requests.isNotEmpty)
@@ -743,8 +646,6 @@ class _BikeValuePageState extends State<BikeValuePage> {
             CheckAdSourceFields(
               otherSite: _otherSite,
               onOtherSite: (value) => setState(() => _otherSite = value),
-              signedIn: _signedIn,
-              photos: _usedAd?.photos ?? const [],
               link: _link,
               onLinkChanged: () => unawaited(_guessModel()),
             ),
@@ -757,9 +658,7 @@ class _BikeValuePageState extends State<BikeValuePage> {
               labelText: strings.model,
               helperText:
                   _motorcycleId != null && _motorcycleId == _guessedModel
-                  ? (_otherSite && _usedAd != null
-                        ? strings.checkAdModelFromTitle
-                        : strings.checkAdModelFromLink)
+                  ? strings.checkAdModelFromLink
                   : null,
               helperMaxLines: 2,
               border: const OutlineInputBorder(),

@@ -9,29 +9,11 @@ import '../import_cost.dart';
 import '../import_cost_text.dart';
 import 'calculator_field.dart';
 
-/// "E se a comprar no estrangeiro?" on "Quanto vale a minha mota?" when
-/// importing: the [ImportCalculator] in a card.
-class const ImportCostCard({
-  required final double? estimate,
-  required final int? year,
-  required final int? mileage,
-  super.key,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => SectionCard(
-    title: context.strings.importCostTitle,
-    footnote: importCostNote(language: context.language),
-    children: [
-      ImportCalculator(estimate: estimate, year: year, mileage: mileage),
-    ],
-  );
-}
-
-/// The same question on an ad's Mercado tab, as one line that opens the
-/// [ImportCalculator] in a sheet (N.218): it is about buying elsewhere,
-/// not about the ad (F.4).
+/// "E se a comprar no estrangeiro?" on an ad's Mercado tab, as one line
+/// that opens the [ImportCalculator] in a sheet (N.218): it is about
+/// buying elsewhere, not about the ad (F.4).
 class const ImportCostRow({
-  required final double estimate,
+  required final double asking,
   required final int? year,
   required final int? mileage,
   required final int? engineCc,
@@ -50,11 +32,10 @@ class const ImportCostRow({
           title: strings.importCostTitle,
           footnote: importCostNote(language: context.language),
           builder: (_) => ImportCalculator(
-            estimate: estimate,
+            asking: asking,
             year: year,
             mileage: mileage,
             engineCc: engineCc,
-            against: .listing,
           ),
         ),
       ),
@@ -64,14 +45,12 @@ class const ImportCostRow({
 
 /// The calculator: the same bike seen in Spain, France or Germany, its
 /// price there and engine size, gives its cost on the road here against
-/// [estimate]: the value of the bike here (null with too few listings)
-/// or, [against] a listing, its asking price. Worked out as the person
-/// types; nothing is saved.
+/// the listing's [asking] price. Worked out as the person types; nothing
+/// is saved.
 class const ImportCalculator({
-  required final double? estimate,
+  required final double asking,
   required final int? year,
   required final int? mileage,
-  final ImportComparison against = ImportComparison.value,
 
   /// The model's engine size, filled in for the person (it can be changed).
   final int? engineCc,
@@ -132,10 +111,7 @@ class _ImportCalculatorState extends State<ImportCalculator> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(switch (widget.against) {
-          ImportComparison.value => strings.importCostIntro,
-          ImportComparison.listing => strings.importCostIntroAd,
-        }),
+        Text(strings.importCostIntroAd),
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -175,11 +151,10 @@ class _ImportCalculatorState extends State<ImportCalculator> {
         if (cost != null)
           for (final line in importCostLines(
             cost,
-            estimate: widget.estimate,
+            asking: widget.asking,
             year: widget.year,
             mileage: widget.mileage,
             now: DateTime.now(),
-            against: widget.against,
             language: context.language,
           ))
             BulletLine(line.text, icon: _icons[line.kind]),

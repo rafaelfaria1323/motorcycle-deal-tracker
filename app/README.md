@@ -298,12 +298,7 @@ Screen names below use the Portuguese labels; English provides the same screens.
   site: "O anúncio é de outro site", then its price, seller, condition
   and optionally its text give its Deal Score and Risk Score with why,
   the value, the offer plan with the cheaper stored ads and the
-  message to the seller; on the iPhone, the shortcut made in Mais ›
-  "Atalho do iPhone" sends the ad Safari shows, which waits in
-  "Enviados do iPhone" and fills the form with "Usar", page text, earlier price and condition included; gone within 7 days), "Comprar no
-  estrangeiro" (the same form for a bike seen in Spain, France or
-  Germany: its price there plus vehicle tax (ISV), legalisation and
-  transport, against its value here), "A minha mota" (the bikes you
+  message to the seller), "A minha mota" (the bikes you
   bought: "Comprou esta mota?" in an ad's Negociar (Preparar a compra), or added by hand, of any
   catalog model or any other ("Outra marca ou modelo…"), and moved to
   another model by editing it, which starts its monthly values again); what each
