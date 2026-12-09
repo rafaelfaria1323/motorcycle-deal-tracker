@@ -30,7 +30,6 @@ begin
     'public.my_colour(public.listings)',
     'public.market_position(public.listings)',
     'public.tracked_by_me(public.motorcycles)',
-    'public.receive_shared_ad(text, jsonb)',
     'public.invite_status(text)'
   ] loop
     assert has_function_privilege('anon', v_fn, 'execute'),

@@ -10,8 +10,9 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   `price_drop_outlook`, `listing_time_to_sale`, `dealer_listings`,
   `exit_price`, `gone_deals`...): the app always has a session first (an
   anonymous one is `authenticated`). `anon` keeps only what the page's
-  first request reads, the invite page and `receive_shared_ad`
-  (`session_only_functions_test.sql`).
+  first request reads and the invite page
+  (`session_only_functions_test.sql`; `receive_shared_ad`, the iPhone
+  shortcut's, went with it in N.224).
 - Rules written in both SQL and the app (collection hours, equipment and
   colour codes, ISV bands, the placeholder price, the normal yearly
   mileage, photo hint codes, districts, the makers' manual sites of
@@ -280,9 +281,6 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   checklist and visit go with it). The removal alert comes first, in the
   run that removes the ad; a relist then alerts only through alerts still
   shown (`back_on_market`).
-- Shared ads (N.110c): pg_cron job `prune-shared-ads` (`51 3 * * *`) runs
-  `prune_shared_ads()`: deletes the iPhone shortcut's ads dismissed a day
-  ago and every one 7+ days old (dismissing already wiped the content).
 - Estimate accuracy (N.197): pg_cron job `refresh-estimate-accuracy`
   (`23 4 * * *`) runs `refresh_estimate_accuracy()` (service role only):
   rewrites this month's and last month's rows of `estimate_accuracy`

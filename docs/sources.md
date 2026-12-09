@@ -137,8 +137,8 @@ was stored. What each says for a crawler like ours (`User-agent: *`):
 
 Decision: no new source now. Every European marketplace a buyer would
 import from refuses automated reading of its searches, so the import
-side stays the calculator with a price the person types (16.10,
-"Comprar no estrangeiro"). Left in 15.9: Portuguese dealers' own sites
+side stays the calculator with a price the person types (16.10, on an
+ad's Mercado tab since N.224). Left in 15.9: Portuguese dealers' own sites
 with their stock, each only after Rafael reads its terms, and only with
 the fetching rules (robots.txt, 6-10 s apart, never parallel). Rafael
 can name a dealer to look at; nothing is built without that.
@@ -158,7 +158,8 @@ The iPhone shortcut (N.110, 2026-11-15) changes none of this: it runs in
 the person's own Safari, on the one ad they are looking at and share,
 and sends what that page already shows (the link, title, description,
 the lines with price, year, km and age, photo addresses). Deal Tracker
-never requests a Facebook or CustoJusto page.
+never requests a Facebook or CustoJusto page. (Removed in N.224: nobody
+used it.)
 
 ### 2026-11-13: motorcycle recalls from the EU's Safety Gate (N.86)
 

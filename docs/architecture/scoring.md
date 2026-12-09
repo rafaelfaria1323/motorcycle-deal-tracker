@@ -99,38 +99,13 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   every seller is asked for the frame number (VIN, N.135): no site or
   free source gives it, and a brand's dealer finds the bike's service
   history and recalls by it.
-  The iPhone shortcut (N.110, Mais › "Atalho do iPhone", `/ad-shortcut`,
-  `AdShortcutPage`, signed-in accounts; it opens with the three steps of
-  use and a note on what the shortcut reads and never reads, N.186): a personal key
-  (`create_ad_import_key`, `ad_import_keys`: its sha256 only; shown once,
-  inside `sharedAdScript`, `shortcut_script.dart`, with the address and
-  publishable key from `core/config/supabase_config.dart`; or, N.110b,
-  pasted into the shared shortcut installed from `sharedAdShortcutLink`,
-  whose script has no key: the header `x-deal-tracker-key`); Safari's
-  share sheet runs the script on the page it shows and posts to
-  `receive_shared_ad(p_key, p_ad)` (anon; `shared_ads`, RLS, no API
-  access: https only, phone numbers stripped, 20 an hour / 100 a day /
-  10 waiting, 7 days, counted under an advisory lock on the account;
-  photos only from Facebook's, CustoJusto's and OLX's hosts,
-  `shared_photo_host_allowed`, the others counted in the reply, B.6;
-  the address stored and compared without tracking,
-  `shared_ad_url`, B.2; the reply's `message` is the notification, and
-  says when `shared_ad_script_version()`, = `sharedAdScriptVersion`, is
-  newer); "Avaliar um anúncio" lists `my_shared_ads` (`SharedAdsInbox`),
-  "Usar" fills the typed form (`sharedAdFacts`, `shared_ad_text.dart`:
-  also the description, `old_price` as the price before a drop and the
-  condition answers, `sharedAdCondition`, from script 3's `page_text`,
-  the page's text after "Ver mais" up to the seller, N.110c; script 4
-  sends the opened description whole, line breaks kept; the title
-  fills "Título do anúncio")
-  and `dismiss_shared_ad`s it (its content wiped at once; the job
-  `prune-shared-ads` deletes the rows). Android: a shared non-OLX/Standvirtual
-  link switches to the typed form.
-  No ad page is ever read. Mais › "Comprar no estrangeiro"
-  (`/import`, the same page, `ValuationMode.importing`): the same value, then the
-  import calculator above it; also on every listing with a price, in
-  Mercado, against its asking price, the engine size filled in
-  (`ImportComparison.listing`) (16.10, `import_cost.dart`, `import_cost_text.dart`, `ImportCalculator`: in `ImportCostCard` on the page, behind `ImportCostRow`'s sheet in Mercado's "Mais a explorar", N.218;
+  Android: a shared non-OLX/Standvirtual link switches to the typed form
+  (the iPhone shortcut that sent Safari's ad here, N.110, was removed in
+  N.224).
+  No ad page is ever read. The import calculator: on every listing with
+  a price, in Mercado, against its asking price, the engine size filled in
+  (16.10, `import_cost.dart`, `import_cost_text.dart`, `ImportCalculator`, behind `ImportCostRow`'s sheet in Mercado's "Mais a explorar", N.218;
+  Mais › "Comprar no estrangeiro", the same against the value here, was removed in N.224;
   app only, the foreign price typed by the person): price + ISV (Tabela
   C by engine size, `isvBands`, without the used-vehicle reduction; checked
   weekly with `iucBands` by tax-tables.yml) + legalisation (inspection 95 €,
