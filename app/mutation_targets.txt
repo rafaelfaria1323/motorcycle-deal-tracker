@@ -1,4 +1,4 @@
-# Files mutated by `make mutation` (biggest first). Each
+# Files mutated by `make mutation PKG=app` without FILES. Each
 # mutation runs only the file's own test (test/<name>_test.dart), since
 # starting Flutter's tests is slow.
 lib/features/listings/presentation/negotiation_text.dart

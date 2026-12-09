@@ -341,8 +341,8 @@ Screen names below use the Portuguese labels; English provides the same screens.
 ## Running it
 
 Use **Flutter 3.50.0 / Dart 3.14.0**. The root `.fvmrc` pins the SDK for
-FVM and all app workflows (checks, smoke, preview, web/Android builds and
-mutation testing). With FVM, run `fvm use 3.50.0` from the repository root
+FVM and all app workflows (checks, smoke, preview, web/Android builds), and
+`make mutation`. With FVM, run `fvm use 3.50.0` from the repository root
 and put `.fvm/flutter_sdk/bin` first on `PATH` for the `make` commands.
 
 ```sh

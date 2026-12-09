@@ -6,9 +6,10 @@ changes, one at a time (`<` to `<=`, `&&` to `||`, a constant changed...),
 and its tests run after each one. A change no test notices is a
 "surviving mutant": a gap in the tests. No AI involved.
 
-  run <package> <out_dir> <file>...
-      Mutates the files (in place: the tool restores each file after its
-      run, so don't stop it halfway) and writes one report per file.
+  run <package> <out_dir> [<file>...]
+      Mutates the files, or every target when none is given (in place: the
+      tool restores each file after its run, so don't stop it halfway) and
+      writes one report per file.
   summary <dir>...
       Prints a Markdown summary of the reports found in the folders.
 """
@@ -20,7 +21,6 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-PACKAGES = ('collector', 'app')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -96,6 +96,8 @@ def test_command(package, target):
 
 def run(args):
     package, out_dir, files = args[0], os.path.abspath(args[1]), args[2:]
+    # No files given: every target of the package's mutation_targets.txt.
+    files = files or targets(package)
     cwd = os.path.join(ROOT, package)
     for target in files:
         slug = re.sub(r'[^A-Za-z0-9]+', '-', f'{package}/{target}').strip('-')

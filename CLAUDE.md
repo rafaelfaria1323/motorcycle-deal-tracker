@@ -222,7 +222,7 @@ make score-check [ARGS=--days=14]      the estimates and Deal Score against like
 make spelling-check [ARGS=--days=14]   misspelt rule words in the recent ads (N.137, no AI)
 make model-specs                the catalog's missing figures from API Ninjas (N.76)
 make videos [ARGS=--max=10]    the guides' YouTube videos for the owned models (N.164)
-make mutation PKG=collector|app FILES="lib/..."   mutation testing of those files
+make mutation PKG=collector|app [FILES="lib/..."]   mutation testing of those files (all targets without FILES)
                                (needs `dart pub global activate mutation_test`)
 ```
 

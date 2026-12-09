@@ -194,7 +194,7 @@ dead-code: ## Unused code and files in the app (needs Flutter and `dart pub glob
 format: ## Format app and collector code
 	dart format app/lib app/test collector
 
-mutation: ## Mutation testing (needs `dart pub global activate mutation_test`): make mutation PKG=collector FILES="lib/src/catalog/model_resolver.dart"
+mutation: ## Mutation testing (needs `dart pub global activate mutation_test`): make mutation PKG=collector [FILES="lib/src/catalog/model_resolver.dart"] (no FILES: every target)
 	python3 -I tool/mutation.py run $(PKG) .mutation-report $(FILES)
 	python3 -I tool/mutation.py summary .mutation-report
 
