@@ -16,6 +16,7 @@ import '../../features/listings/data/repositories/supabase_catalog_repository.da
 import '../../features/listings/data/repositories/supabase_dealer_repository.dart';
 import '../../features/listings/data/repositories/supabase_photo_exams_repository.dart';
 import '../../features/listings/data/repositories/supabase_photo_marks_repository.dart';
+import '../../features/listings/data/repositories/supabase_seller_messages_repository.dart';
 import '../../features/favourites/data/repositories/supabase_favourite_shares_repository.dart';
 import '../../features/favourites/data/repositories/supabase_favourites_repository.dart';
 import '../../features/listings/data/repositories/preferences_first_minute_store.dart';
@@ -36,6 +37,7 @@ import '../../features/listings/domain/repositories/catalog_repository.dart';
 import '../../features/listings/domain/repositories/dealer_repository.dart';
 import '../../features/listings/domain/repositories/photo_exams_repository.dart';
 import '../../features/listings/domain/repositories/photo_marks_repository.dart';
+import '../../features/listings/domain/repositories/seller_messages_repository.dart';
 import '../../features/favourites/domain/repositories/favourite_shares_repository.dart';
 import '../../features/favourites/domain/repositories/favourites_repository.dart';
 import '../../features/listings/domain/repositories/first_minute_store.dart';
@@ -222,6 +224,9 @@ void configureDependencies(SharedPreferences preferences) {
     )
     ..registerLazySingleton<DealerRepository>(
       () => SupabaseDealerRepository(getIt<SupabaseClient>()),
+    )
+    ..registerLazySingleton<SellerMessagesRepository>(
+      () => SupabaseSellerMessagesRepository(getIt<SupabaseClient>()),
     )
     ..registerLazySingleton<PhotoMarksRepository>(
       () => SupabasePhotoMarksRepository(getIt<SupabaseClient>()),

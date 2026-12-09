@@ -294,4 +294,25 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
 - The app's next-run time (`collection_text.dart`, `collectionHours` and
   the EU summer-time rule) mirrors `collection_due`: change both together
   (`database_mirror_test.dart` compares the hours).
+- Messages to the seller (N.225, `20261209180114_ai_seller_message.sql`):
+  `write_seller_message(p_listing, p_kind, p_language, p_amount, p_counter,
+  p_cheaper_count, p_cheaper_from, p_again)` (accounts only) has Gemini
+  write one of Negociar's messages (offer, offer again, last offer,
+  accept, walk away, dealer) in pt, en, es, fr, de or it. The facts are
+  gathered in SQL from the ad (bike, year, km, price and first price,
+  price drops, days on sale, relist, estimated value, seller type, place,
+  service book, owners, origin, warranty, the description's signals and
+  extras, the description itself up to 1500 characters with phone numbers
+  stripped) and from the caller's own visit checklist (items marked as a
+  problem); the app sends only the kind, language, amounts and the
+  cheaper ads' count and lowest price, so the key can't be made to write
+  arbitrary text. Gemini (`gemini_model()`, `gemini-flash-lite-latest`) is
+  called synchronously through the `http` extension (`gemini_generate`,
+  service only; 7 s, under the authenticated role's 8 s statement timeout; the key from
+  the Vault secret `gemini_api_key`, 55000 without it). Each answer is a
+  row of `ai_seller_messages` (no API access; deleted with the ad or the
+  account): the same request returns the kept text unless `p_again`, and
+  an account gets 30 calls in any 24 hours (54000; failures count). A
+  failed call returns `{"message": null}` and the app shows the fixed
+  message. `ai_seller_message_test.sql` (the http extension stubbed).
 - Watch out: `greatest`/`least` ignore nulls.

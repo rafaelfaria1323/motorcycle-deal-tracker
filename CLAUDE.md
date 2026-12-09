@@ -24,9 +24,11 @@ to (below): this file holds the rules, those pages the details.
   Ask only when a decision is really his (cost, risk he takes on, loosening
   the fetching rules).
 - **Prefer tools without AI.** AI is fine only where it is free, and a
-  fixed, free tool wins whenever it can do the same job. The app and the
-  collector use no AI (scores, estimates and alerts are rules and
-  statistics; the Gemini description check, N.55, was removed in N.223).
+  fixed, free tool wins whenever it can do the same job. The collector
+  uses no AI, and the app's one use is Negociar's message to the seller,
+  written by Gemini only on a button press (N.225; scores, estimates and
+  alerts are rules and statistics; the Gemini description check, N.55,
+  was removed in N.223).
   The weekly score check, N.61, and spelling check, N.137, are rules; the
   model specifications, N.76, are API Ninjas' data; the guides' videos,
   N.164, come from YouTube's data API, picked by rules. Checks: analyzer rules (`*/analysis_options.yaml`, with Dart
@@ -249,7 +251,8 @@ figures (N.76), `YOUTUBE_API_KEY` for the guides' videos (N.164),
 `BACKUP_PASSPHRASE` for the weekly encrypted
 database backup (N.79). Supabase's Vault holds `github_dispatch_token`
 (starts the scheduled workflows and notices.yml), `vapid_private_key` (Web
-Push) and `service_url` / `service_role_key` (Auth's admin API, for
+Push), `gemini_api_key` (Negociar's messages, N.225; typed by Rafael,
+`docs/hosting.md`) and `service_url` / `service_role_key` (Auth's admin API, for
 invites; written by the collector on each run).
 
 ## Rules to keep in mind

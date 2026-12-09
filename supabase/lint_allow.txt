@@ -181,3 +181,9 @@ authenticated_security_definer_function_executable_public_delete_my_account_
 # "Estado da recolha" (admins): photo_hint_report calls require_admin()
 # first (N.222).
 authenticated_security_definer_function_executable_public_photo_hint_report_
+
+# Negociar's messages written by Gemini (N.225): no API access to the kept
+# messages, only write_seller_message(), which the app calls: it needs the
+# Vault key and checks the account and its daily limit itself.
+rls_enabled_no_policy_public_ai_seller_messages
+authenticated_security_definer_function_executable_public_write_seller_message_p_listing uuid, p_kind text, p_language text, p_amount numeric, p_counter numeric, p_cheaper_count integer, p_cheaper_from numeric, p_again boolean
