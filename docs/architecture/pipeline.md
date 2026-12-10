@@ -181,7 +181,9 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   numbers removed) is stored as `variant`, as Standvirtual's version, for
   the A2 and extras rules; an unmatched ad's title is its `model`, also
   without phone-shaped numbers (N.153; the database removes them from the
-  brand and model too).
+  brand and model too). The commonest of those titles reach the admins in
+  "Estado da recolha" (N.231, `unmatched_titles()`), where one tap adds
+  a misspelling as the closest model's alias.
 - **Model matching** (`ModelResolver`, shared by all sources) reads its rules
   from the catalog and prepares the normalized names, aliases, exclusions
   and families once per resolver, grouped by brand: model name and

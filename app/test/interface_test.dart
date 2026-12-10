@@ -1905,15 +1905,12 @@ void main() {
   testWidgets(
     'a failed collection is tinted in Mais and opens its status for admins',
     (tester) async {
-      await _open(
-        tester,
-        InterfaceFixture(
-          signedIn: true,
-          admin: true,
-          latestRun: runEnded(const Duration(hours: 2), 'failed'),
-        ),
-        location: AppRoutes.more,
+      final fixture = InterfaceFixture(
+        signedIn: true,
+        admin: true,
+        latestRun: runEnded(const Duration(hours: 2), 'failed'),
       );
+      await _open(tester, fixture, location: AppRoutes.more);
       await _reveal(tester, find.text('A última recolha falhou'));
       expect(find.textContaining('Há 2 h · Próxima recolha: '), findsOneWidget);
       final context = tester.element(find.text('A última recolha falhou'));
@@ -1932,6 +1929,28 @@ void main() {
       );
       await _reveal(tester, find.text('Qualidade dos dados'));
       expect(find.text('Ainda não há anúncios ativos.'), findsOneWidget);
+      // The titles no model recognised, and adding one as a name (N.231).
+      await _reveal(tester, find.text('Títulos não reconhecidos'));
+      expect(find.text('«nc 75 x»'), findsOneWidget);
+      expect(find.text('7 anúncios\nParece a Honda NC750X'), findsOneWidget);
+      expect(
+        find.text(
+          '3 anúncios\nJá se escreve como Honda CB125R: outra regra '
+          'deixou-o de fora',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('«pcx 125 abs»'), findsOneWidget);
+      await tester.tap(find.text('«nc 75 x»'));
+      await tester.pumpAndSettle();
+      expect(find.text('Juntar a um modelo'), findsOneWidget);
+      await tester.tap(find.text('Adicionar nome'));
+      await tester.pumpAndSettle();
+      expect(fixture.catalog.aliases['m-1'], ['nc 75']);
+      expect(
+        find.textContaining('Nome adicionado: a próxima recolha'),
+        findsOneWidget,
+      );
       // The photo hints against the admins' marks (N.222).
       await _reveal(tester, find.text('Pistas nas fotos'));
       expect(

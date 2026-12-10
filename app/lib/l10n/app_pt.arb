@@ -10886,5 +10886,83 @@
   "languageNameItalian": "Italiano",
   "@languageNameItalian": {
     "description": "A language named in itself: Negociar's message to the seller (N.225)."
+  },
+  "unmatchedTitlesTitle": "Títulos não reconhecidos",
+  "@unmatchedTitlesTitle": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "unmatchedTitlesNote": "As primeiras palavras dos anúncios das pesquisas que nenhum modelo reconheceu, das mais comuns. Toque numa com sugestão para a juntar aos outros nomes do modelo: a próxima recolha associa-lhe os anúncios.",
+  "@unmatchedTitlesNote": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "unmatchedTitlesReading": "A ler os títulos…",
+  "@unmatchedTitlesReading": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "unmatchedTitlesFailed": "Não foi possível ler os títulos.",
+  "@unmatchedTitlesFailed": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "unmatchedTitlesNone": "Todos os anúncios das pesquisas têm modelo.",
+  "@unmatchedTitlesNone": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "unmatchedLooksLike": "Parece a {model}",
+  "@unmatchedLooksLike": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231).",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "unmatchedAlreadySpelt": "Já se escreve como {model}: outra regra deixou-o de fora",
+  "@unmatchedAlreadySpelt": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231).",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "unmatchedAddTitle": "Juntar a um modelo",
+  "@unmatchedAddTitle": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "unmatchedAddQuestion": "Adicionar {words} aos outros nomes de {model}? A próxima recolha associa a este modelo os anúncios que começam assim, se a cilindrada e as outras regras do modelo o permitirem.",
+  "@unmatchedAddQuestion": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231).",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "addName": "Adicionar nome",
+  "@addName": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "unmatchedNameAdded": "{words} adicionado a {model}",
+  "@unmatchedNameAdded": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231).",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "unmatchedNameAddedLine": "Nome adicionado: a próxima recolha associa os anúncios",
+  "@unmatchedNameAddedLine": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "couldNotAddName": "Não foi possível adicionar o nome. Tente outra vez.",
+  "@couldNotAddName": {
+    "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
   }
 }

@@ -1904,5 +1904,18 @@
   "languageNameSpanish": "Español",
   "languageNameFrench": "Français",
   "languageNameGerman": "Deutsch",
-  "languageNameItalian": "Italiano"
+  "languageNameItalian": "Italiano",
+  "unmatchedTitlesTitle": "Unrecognised titles",
+  "unmatchedTitlesNote": "The first words of the ads in the searches that no model recognised, most common first. Tap one with a suggestion to add it to the model's other names: the next collection matches its ads.",
+  "unmatchedTitlesReading": "Reading the titles…",
+  "unmatchedTitlesFailed": "Could not read the titles.",
+  "unmatchedTitlesNone": "Every ad in the searches has a model.",
+  "unmatchedLooksLike": "Looks like the {model}",
+  "unmatchedAlreadySpelt": "Already spelt as the {model}: another rule kept it out",
+  "unmatchedAddTitle": "Add to a model",
+  "unmatchedAddQuestion": "Add {words} to the other names of the {model}? The next collection matches the ads that start this way to it, if the model's engine size and other rules allow.",
+  "addName": "Add name",
+  "unmatchedNameAdded": "{words} added to the {model}",
+  "unmatchedNameAddedLine": "Name added: the next collection matches the ads",
+  "couldNotAddName": "Could not add the name. Try again."
 }

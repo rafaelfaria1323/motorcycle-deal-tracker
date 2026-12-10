@@ -133,7 +133,11 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   and "Pistas nas fotos" (N.222, `photo_hint_report()`, admins: photos
   by `listing_photo_features.labels`, each hint at share >= 0.5 with the
   current admins' marks, the marked photos caught and flagged, the latest
-  classifier; `photoHintReportLines`). `listings_awaiting_full_exam`
+  classifier; `photoHintReportLines`), and "Títulos não reconhecidos"
+  (N.231, `unmatched_titles(p_limit)`, admins: live, non-duplicate ads
+  without a model, of brands the catalog has, grouped by their first three
+  words after the brand, commonest first, at most 50; the app suggests the
+  closest model and adds the words as an alias with `set_model_details`). `listings_awaiting_full_exam`
   (collector only, N.227): the ads whose first photos were examined and
   that wait for the rest; `finish_photo_exams` marks any ad done, asked
   for or not. `photo_features_to_rescore` and

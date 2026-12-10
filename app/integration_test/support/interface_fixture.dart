@@ -17,6 +17,8 @@ import 'package:motorcycle_deal_tracker/features/alerts/presentation/cubit/alert
 import 'package:motorcycle_deal_tracker/features/alerts/presentation/pages/alerts_page.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/api_usage_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/photo_hint_report_repository.dart';
+import 'package:motorcycle_deal_tracker/features/collector_status/data/unmatched_titles_repository.dart';
+import 'package:motorcycle_deal_tracker/features/collector_status/domain/unmatched_title.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/collector_runs_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/database_usage_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/github_token_repository.dart';
@@ -203,6 +205,7 @@ class InterfaceFixture {
     ..cache['interface-user'] = language;
   late final languages = LanguageCubit(languageRepository, session);
   final home = InterfaceHome();
+  final catalog = InterfaceCatalog();
   late final firstMinute = FirstMinuteCubit(
     firstMinuteStore,
     InterfaceCatalog(),
@@ -246,6 +249,8 @@ class InterfaceFixture {
     getIt.registerSingleton<DatabaseUsageRepository>(_Usage());
     getIt.registerSingleton<ApiUsageRepository>(_ApiUsage());
     getIt.registerSingleton<PhotoHintReportRepository>(_PhotoHints());
+    getIt.registerSingleton<UnmatchedTitlesRepository>(_Unmatched());
+    getIt.registerSingleton<CatalogRepository>(catalog);
     getIt.registerSingleton<EstimateAccuracyRepository>(_Accuracy());
     getIt.registerSingleton<HomeRepository>(home);
     getIt.registerSingleton<HomePlaceCubit>(
@@ -751,6 +756,18 @@ class _Accuracy implements EstimateAccuracyRepository {
   ];
 }
 
+class _Unmatched implements UnmatchedTitlesRepository {
+  @override
+  Future<List<UnmatchedTitle>> get() async => const [
+    // A misspelling of a catalog model: offered as its other name.
+    UnmatchedTitle(brand: 'Honda', title: 'nc 75 x', ads: 7),
+    // Already its name: another rule kept it out.
+    UnmatchedTitle(brand: 'Honda', title: 'cb 125 r', ads: 3),
+    // Nothing close.
+    UnmatchedTitle(brand: 'Honda', title: 'pcx 125 abs', ads: 2),
+  ];
+}
+
 class _PhotoHints implements PhotoHintReportRepository {
   @override
   Future<PhotoHintReport> get() async => PhotoHintReport(
@@ -855,7 +872,18 @@ class InterfaceFirstMinute implements FirstMinuteStore {
 /// The catalog the first minute reads (N.194): two collected models, none
 /// followed, one of them a 125.
 class InterfaceCatalog implements CatalogRepository {
-  // Only getModels is asked for here.
+  /// The other names each model was given (N.231).
+  final aliases = <String, List<String>>{};
+
+  // Only getModels and setDetails are asked for here.
+  @override
+  Future<void> setDetails(
+    String motorcycleId, {
+    required int? engineCcMin,
+    required int? engineCcMax,
+    required List<String> aliases,
+  }) async => this.aliases[motorcycleId] = aliases;
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());

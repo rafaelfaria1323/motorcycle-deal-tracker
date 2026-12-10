@@ -8863,6 +8863,50 @@ CREATE FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mi
 $$;
 
 --
+-- Name: unmatched_titles(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.unmatched_titles(p_limit integer DEFAULT 20) RETURNS TABLE(brand text, title text, ads integer, example text)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  perform public.require_admin();
+
+  return query
+  with live as (
+    select l.brand, l.model, l.last_seen_at,
+           public.name_key(l.brand) as brand_key,
+           regexp_split_to_array(
+             btrim(regexp_replace(lower(normalize(l.model, NFC)), '[^[:alnum:]]+', ' ', 'g')),
+             ' ') as words
+    from public.listings l
+    where l.motorcycle_id is null
+      and l.duplicate_of is null
+      and l.status in ('active', 'price_changed')
+  ), heads as (
+    -- Without the brand at the start, in one word or two ("MV Agusta").
+    select v.brand, v.model, v.last_seen_at, v.brand_key,
+           array_to_string((case
+             when v.words[1] = v.brand_key then v.words[2:]
+             when v.words[1] || coalesce(v.words[2], '') = v.brand_key then v.words[3:]
+             else v.words
+           end)[1:3], ' ') as head
+    from live v
+    where exists (select 1 from public.motorcycles m
+                  where public.name_key(m.brand) = v.brand_key)
+  )
+  select min(h.brand), h.head, count(*)::integer,
+         (array_agg(h.model order by h.last_seen_at desc))[1]
+  from heads h
+  where h.head <> ''
+  group by h.brand_key, h.head
+  order by count(*) desc, h.head
+  limit least(greatest(coalesce(p_limit, 20), 1), 50);
+end;
+$$;
+
+--
 -- Name: usage_report(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -14203,6 +14247,14 @@ GRANT ALL ON FUNCTION public.tracked_by_me(m public.motorcycles) TO service_role
 REVOKE ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) TO service_role;
 GRANT ALL ON FUNCTION public.typed_ad_score(p_motorcycle_id uuid, p_year integer, p_mileage integer, p_price numeric, p_private_seller boolean, p_registrations integer, p_service_book boolean, p_warranty boolean, p_damage text, p_description text, p_from_year integer, p_to_year integer, p_variant text, p_origin text) TO authenticated;
+
+--
+-- Name: FUNCTION unmatched_titles(p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.unmatched_titles(p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.unmatched_titles(p_limit integer) TO service_role;
+GRANT ALL ON FUNCTION public.unmatched_titles(p_limit integer) TO authenticated;
 
 --
 -- Name: FUNCTION usage_report(); Type: ACL; Schema: public; Owner: -
