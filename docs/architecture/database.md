@@ -283,7 +283,14 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   that missed an ad brings it back on the next full read; the note,
   checklist and visit go with it). The removal alert comes first, in the
   run that removes the ad; a relist then alerts only through alerts still
-  shown (`back_on_market`).
+  shown (`back_on_market`). Before deleting, it saves for each such
+  favourite of a catalog model the search for the next bike like it
+  (N.228; the app's `similarSearchFilters`, compared by
+  `database_mirror_test.dart`), named in the account's language, with
+  `saved_searches.expires_at` 60 days on, unless the owner already has
+  a search with those criteria (the N.84 button's); it also deletes the
+  searches whose `expires_at` has passed. An edit in the app clears
+  `expires_at` (the search is then the owner's).
 - Estimate accuracy (N.197): pg_cron job `refresh-estimate-accuracy`
   (`23 4 * * *`) runs `refresh_estimate_accuracy()` (service role only):
   rewrites this month's and last month's rows of `estimate_accuracy`

@@ -5312,12 +5312,56 @@ CREATE FUNCTION public.prune_gone_favourites(p_at timestamp with time zone DEFAU
 declare
   v_count integer;
 begin
+  -- The searches of the favourites about to go (N.228).
+  insert into public.saved_searches (
+    user_id, name, motorcycle_ids, min_year, max_year, max_price,
+    max_mileage, expires_at)
+  select distinct s.user_id, s.name, s.motorcycle_ids, s.min_year, s.max_year,
+         s.max_price, s.max_mileage, p_at + interval '60 days'
+  from (
+    select f.user_id,
+           case coalesce(al.language, 'pt')
+             when 'en' then 'Like ' else 'Parecida com '
+           end
+           || pg_catalog.concat_ws(' ', l.brand, l.model, l.year::text) as name,
+           array[l.motorcycle_id] as motorcycle_ids,
+           l.year - 1 as min_year,
+           l.year + 1 as max_year,
+           pg_catalog.ceil(
+             pg_catalog.round(public.asking_price(l) * (1 + 0.10)) / 250.0
+           ) * 250 as max_price,
+           (pg_catalog.ceil(
+             (l.mileage + greatest(pg_catalog.round(l.mileage * 0.30), 3000))
+             / 1000.0
+           ) * 1000)::integer as max_mileage
+    from public.listing_favourites f
+    join public.listings l on l.id = f.listing_id
+    left join public.account_languages al on al.user_id = f.user_id
+    where l.status in ('removed', 'sold')
+      and l.last_seen_at < p_at - interval '1 day'
+      and l.motorcycle_id is not null
+  ) s
+  where not exists (
+    select 1 from public.saved_searches o
+    where o.user_id = s.user_id
+      and o.motorcycle_ids = s.motorcycle_ids
+      and o.min_year is not distinct from s.min_year
+      and o.max_year is not distinct from s.max_year
+      and o.max_price is not distinct from s.max_price
+      and o.max_mileage is not distinct from s.max_mileage
+  );
+
   delete from public.listing_favourites f
   using public.listings l
   where l.id = f.listing_id
     and l.status in ('removed', 'sold')
     and l.last_seen_at < p_at - interval '1 day';
   get diagnostics v_count = row_count;
+
+  -- The app's own searches whose time is up (N.228).
+  delete from public.saved_searches
+  where expires_at < p_at;
+
   return v_count;
 end;
 $$;
@@ -9995,6 +10039,7 @@ CREATE TABLE public.saved_searches (
     max_year smallint,
     min_price numeric(10,2),
     a2 text,
+    expires_at timestamp with time zone,
     CONSTRAINT saved_searches_a2_check CHECK ((a2 = ANY (ARRAY['ready'::text, 'restrictable'::text]))),
     CONSTRAINT saved_searches_district_check CHECK ((district = ANY (public.district_names()))),
     CONSTRAINT saved_searches_extras_check CHECK ((extras <@ ARRAY['quickshifter'::text, 'exhaust'::text, 'luggage'::text, 'heated_grips'::text, 'protection'::text, 'new_tyres'::text, 'tail_tidy'::text, 'screen'::text, 'levers'::text, 'mirrors'::text, 'phone_mount'::text, 'alarm'::text, 'steering_damper'::text, 'centre_stand'::text, 'cruise_control'::text, 'suspension'::text, 'led_indicators'::text, 'passenger_grips'::text, 'original_parts'::text])),
@@ -10006,6 +10051,12 @@ CREATE TABLE public.saved_searches (
     CONSTRAINT saved_searches_min_deal_score_check CHECK (((min_deal_score >= 0) AND (min_deal_score <= 100))),
     CONSTRAINT saved_searches_min_price_check CHECK ((min_price >= (0)::numeric))
 );
+
+--
+-- Name: COLUMN saved_searches.expires_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.saved_searches.expires_at IS 'A search the app made by itself (N.228) ends then; null: kept.';
 
 --
 -- Name: saved_search_matches; Type: VIEW; Schema: public; Owner: -

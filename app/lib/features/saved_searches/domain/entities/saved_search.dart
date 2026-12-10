@@ -11,6 +11,10 @@ class const SavedSearch({
   final bool notifyPriceReduction = true,
   final bool notifyExcellentDeal = false,
   final bool notifyListingRemoved = false,
+
+  /// When a search the app made by itself ends (N.228: the one for the
+  /// next bike like a favourite that left the market); null: kept.
+  final DateTime? expiresAt,
 }) extends Equatable {
   /// A search not saved yet, for the "Nova pesquisa" sheet.
   factory SavedSearch.draft() => SavedSearch(
@@ -23,6 +27,8 @@ class const SavedSearch({
 
   bool get isDraft => id.isEmpty;
 
+  /// The search after an edit: one the app made by itself is the
+  /// owner's from then on, so [expiresAt] is not carried (N.228).
   SavedSearch copyWith({
     String? name,
     ListingFilters? filters,
@@ -53,6 +59,7 @@ class const SavedSearch({
     notifyPriceReduction,
     notifyExcellentDeal,
     notifyListingRemoved,
+    expiresAt,
   ];
 }
 

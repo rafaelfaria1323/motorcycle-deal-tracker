@@ -106,6 +106,31 @@ class const SavedSearchCard({
                           ],
                         ),
                       ],
+                      if (searchExpiryText(search, language: language)
+                          case final expiry?) ...[
+                        const SizedBox(height: 12),
+                        // A search the app made by itself (N.228): quiet,
+                        // as the date under it, and free to wrap.
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 6,
+                          children: [
+                            Icon(
+                              Icons.hourglass_bottom,
+                              size: 16,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            Expanded(
+                              child: Text(
+                                expiry,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       const Divider(height: 1),
                       const SizedBox(height: 10),

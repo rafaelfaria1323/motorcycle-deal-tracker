@@ -6649,6 +6649,15 @@
       }
     }
   },
+  "searchExpires": "Criada pela app quando a favorita saiu do mercado. Termina a {date}; edite-a para a manter.",
+  "@searchExpires": {
+    "description": "Interface text in saved_search_summary, searchExpiryText: a search the app saved by itself for the next bike like a gone favourite, which ends on that day unless edited (N.228).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "seeResults": "Ver resultados",
   "@seeResults": {
     "description": "Interface text in saved_searches_page: the button that opens Ofertas with the search's filters."

@@ -164,6 +164,40 @@ void main() {
     expect(row.containsKey('id'), isFalse);
   });
 
+  test('a search the app made ends, until the owner edits it (N.228)', () {
+    final search = SavedSearchModel.fromJson({
+      'id': 's1',
+      'name': 'Parecida com Honda CB650R 2021',
+      'created_at': '2026-12-10T12:00:00Z',
+      'expires_at': '2027-02-08T12:00:00Z',
+    });
+    expect(search.expiresAt, DateTime.utc(2027, 2, 8, 12));
+    expect(
+      searchExpiryText(search),
+      'Criada pela app quando a favorita saiu do mercado. '
+      'Termina a 08/02/2027; edite-a para a manter.',
+    );
+    expect(
+      searchExpiryText(search, language: AppLanguage.english),
+      'Made by the app when your favourite left the market. '
+      'Ends on 08/02/2027; edit it to keep it.',
+    );
+
+    final edited = search.copyWith(name: 'A minha');
+    expect(edited.expiresAt, isNull);
+    expect(searchExpiryText(edited), isNull);
+    final row = SavedSearchModel.toUpdate(search);
+    expect(row.containsKey('expires_at'), isTrue);
+    expect(row['expires_at'], isNull);
+    expect(
+      SavedSearchModel.fromJson({
+        'id': 's2',
+        'created_at': '2026-12-10T12:00:00Z',
+      }).expiresAt,
+      isNull,
+    );
+  });
+
   test('criteriaOnly drops the live-only switch', () {
     const filters = ListingFilters(minYear: 2026, activeOnly: false);
     expect(filters.criteriaOnly.activeOnly, isTrue);
