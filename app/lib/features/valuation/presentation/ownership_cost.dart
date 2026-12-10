@@ -281,6 +281,10 @@ class const OwnershipCost({
   required final int kmPerYear,
   required final RunningCostTable table,
 
+  /// [kmPerYear] is the owner's measured pace ([ownerPace], N.229), not
+  /// the typed figure.
+  final bool kmMeasured = false,
+
   /// Null without a fuel price.
   final double? fuel,
 
@@ -313,9 +317,13 @@ OwnershipCost? ownershipCost({
   BikeMaintenance? maintenance,
   Depreciation? depreciation,
   FuelPrice? fuelPrice,
+
+  /// The owner's measured km a year ([ownerPace], N.229): counts instead
+  /// of the typed one.
+  int? measuredKmPerYear,
 }) {
   if (price == null || price <= 0) return null;
-  final km = settings.kmPerYear;
+  final km = measuredKmPerYear ?? settings.kmPerYear;
   final years = settings.yearsToKeep;
   final table = runningCostsFor(
     engineCc,
@@ -349,6 +357,7 @@ OwnershipCost? ownershipCost({
     years: years,
     kmPerYear: km,
     table: table,
+    kmMeasured: measuredKmPerYear != null,
     fuel: litres == null ? null : km / 100 * litres * fuelPrice!.perLitre,
     fuelPer100Km: litres,
     fuelEstimated: litres != null && makers == null,
@@ -500,10 +509,19 @@ String _insuranceEstimateLine(OwnershipCost c, AppLanguage language) {
 String ownershipFootnote(
   OwnershipCost c, {
   AppLanguage language = .portuguese,
-}) => language.messages.atPerYearTypicalWorkshopPricesAndRoad(
-  mileage: Formatters.mileage(c.kmPerYear, language: language),
-  iucTableYear: (iucTableYear).toString(),
-);
+}) {
+  final mileage = Formatters.mileage(c.kmPerYear, language: language);
+  final table = iucTableYear.toString();
+  return c.kmMeasured
+      ? language.messages.ownershipFootnoteMeasured(
+          mileage: mileage,
+          iucTableYear: table,
+        )
+      : language.messages.atPerYearTypicalWorkshopPricesAndRoad(
+          mileage: mileage,
+          iucTableYear: table,
+        );
+}
 
 /// The settings typed in the dialog, within the database's limits; null
 /// when one is not a whole number in range. An empty insurance clears it.

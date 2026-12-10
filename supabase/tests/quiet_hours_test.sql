@@ -45,7 +45,7 @@ begin
 
   insert into public.quiet_hours (user_id, enabled) values (f1, false);
   insert into public.quiet_hours (user_id, start_hour, end_hour) values (f2, 13, 15);
-  assert (select array_agg(user_id)
+  assert (select array_agg(user_id order by user_id)
           from public.pending_notifications(200, '2026-01-15 00:00+00')) = array[f1, f2],
     'switched off, or other hours: midnight is not quiet';
   assert (select array_agg(user_id)

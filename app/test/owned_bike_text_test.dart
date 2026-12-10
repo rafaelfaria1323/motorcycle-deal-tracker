@@ -110,6 +110,50 @@ void main() {
       );
     });
 
+    test("the account's pace is the bike read last's (N.229)", () {
+      OwnedBike owned(
+        String id, {
+        OdometerReading? reading,
+        int? km = 12000,
+        DateTime? on,
+      }) => OwnedBike(
+        id: id,
+        purchase: _bike(km: km, on: on),
+        brand: 'Yamaha',
+        model: 'MT-07',
+        odometer: reading,
+      );
+      expect(ownerPace(const []), isNull);
+      expect(
+        ownerPace([owned('a'), owned('b', reading: reading, km: null)]),
+        isNull,
+        reason: 'no bike with a pace',
+      );
+      final older = owned('a', reading: reading);
+      // Read a day later: 6 000 km from 1/1 to 2/10/2026.
+      final later = owned('b', reading: (km: 18000, on: DateTime(2026, 10, 2)));
+      expect(ownerPace([older]), 4014);
+      expect(ownerPace([older, later]), ownerPace([later, older]));
+      expect(
+        ownerPace([older, later]),
+        ridingPace(later.purchase, later.odometer!),
+      );
+      // Read the same day: the bike bought last.
+      final newer = owned(
+        'c',
+        reading: (km: 13000, on: DateTime(2026, 10, 1)),
+        on: DateTime(2026, 3, 1),
+      );
+      expect(
+        ownerPace([older, newer]),
+        ridingPace(newer.purchase, newer.odometer!),
+      );
+      expect(
+        ownerPace([newer, older]),
+        ridingPace(newer.purchase, newer.odometer!),
+      );
+    });
+
     test('at most $paceMaxKm km a year', () {
       expect(
         ridingPace(_bike(km: 0), (km: 400000, on: DateTime(2026, 3, 2))),

@@ -39,7 +39,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   checklist), `compare`, `market` (market behaviour, the model's market
   page, time to sale; "Comparar dois modelos" on that page, N.81:
   `model_comparison_text.dart`, `ModelComparisonCard`, rows shown with the
-  listings comparison's `CompareRowView`), `valuation` (a bike's value, the import
+  listings comparison's `CompareRowView`; the cost row at the owner's
+  measured km a year, `loadOwnerPace` from `valuation`'s
+  `OwnedBikesCubit`, N.229), `valuation` (a bike's value, the import
   calculator, the cost of ownership, "A minha mota": `owned_bikes`,
   `OwnedBikesCubit`, "Comprou esta mota?" in the ad's Negociar, N.67, N.216; the
   valuation page (`BikeValuePage`, one form for its three

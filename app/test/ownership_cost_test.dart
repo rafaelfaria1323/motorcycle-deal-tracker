@@ -331,6 +331,44 @@ void main() {
       },
     );
 
+    test("the owner's measured km a year counts over the typed (N.229)", () {
+      const s = OwnershipSettings(kmPerYear: 5000);
+      final typed = ownershipCost(price: 8000, settings: s, engineCc: 689)!;
+      final measured = ownershipCost(
+        price: 8000,
+        settings: s,
+        engineCc: 689,
+        measuredKmPerYear: 9000,
+      )!;
+      expect(typed.kmPerYear, 5000);
+      expect(typed.kmMeasured, isFalse);
+      expect(measured.kmPerYear, 9000);
+      expect(measured.kmMeasured, isTrue);
+      expect(measured.chain, greaterThan(typed.chain));
+      expect(measured.depreciation, greaterThan(typed.depreciation));
+
+      for (final language in AppLanguage.values) {
+        expect(
+          ownershipFootnote(typed, language: language),
+          language.messages.atPerYearTypicalWorkshopPricesAndRoad(
+            mileage: Formatters.mileage(5000, language: language),
+            iucTableYear: iucTableYear.toString(),
+          ),
+        );
+        expect(
+          ownershipFootnote(measured, language: language),
+          language.messages.ownershipFootnoteMeasured(
+            mileage: Formatters.mileage(9000, language: language),
+            iucTableYear: iucTableYear.toString(),
+          ),
+        );
+      }
+      expect(
+        ownershipFootnote(measured),
+        startsWith('Com ${Formatters.mileage(9000)} por ano, o seu ritmo'),
+      );
+    });
+
     test('none without a price', () {
       const s = OwnershipSettings();
       expect(ownershipCost(price: null, settings: s), isNull);

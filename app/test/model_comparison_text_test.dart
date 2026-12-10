@@ -225,5 +225,13 @@ void main() {
     );
     expect(note, contains(Formatters.mileage(6000)));
     expect(note, contains('3 anos'));
+    expect(
+      modelComparisonNote(
+        const OwnershipSettings(kmPerYear: 6000, yearsToKeep: 3),
+        pace: 8200,
+      ),
+      contains(Formatters.mileage(8200)),
+      reason: "the owner's measured pace (N.229)",
+    );
   });
 }

@@ -199,7 +199,9 @@ Screen names below use the Portuguese labels; English provides the same screens.
     and valve checks (by its cylinders and the maker's intervals), chain,
     fuel (the maker's consumption at DGEG's national price of petrol 95); "Alterar"
     sets your insurance, km per year and years to keep, saved to your
-    account), and "Mais a explorar": the model's EU recalls of other
+    account; once "A minha mota"'s odometer readings give your own km a
+    year, that counts instead of the typed one, here and in "Comparar
+    dois modelos", N.229), and "Mais a explorar": the model's EU recalls of other
     years (one line that opens them, N.215) and "E se a comprar no
     estrangeiro?" (one line that opens the calculator in a sheet: the
     same bike's price in Spain, France or Germany, the engine size

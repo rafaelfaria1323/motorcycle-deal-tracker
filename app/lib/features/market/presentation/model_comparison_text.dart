@@ -40,6 +40,7 @@ OwnershipCost? typicalOwnershipCost(
   ModelMarket model, {
   required OwnershipSettings settings,
   FuelPrice? fuelPrice,
+  int? measuredKmPerYear,
 }) {
   final prices = model.prices;
   if (prices == null || prices.count < minMarketData) return null;
@@ -52,6 +53,7 @@ OwnershipCost? typicalOwnershipCost(
     maintenance: model.maintenance,
     depreciation: model.behaviour?.depreciation,
     fuelPrice: fuelPrice,
+    measuredKmPerYear: measuredKmPerYear,
   );
 }
 
@@ -196,10 +198,12 @@ List<CompareRow> modelComparisonRows(
 }
 
 /// The note under the comparison: where the figures come from.
+/// At the owner's measured [pace] when there is one (N.229).
 String modelComparisonNote(
   OwnershipSettings settings, {
+  int? pace,
   AppLanguage language = .portuguese,
 }) => language.messages.modelCompareNote(
-  km: Formatters.mileage(settings.kmPerYear, language: language),
+  km: Formatters.mileage(pace ?? settings.kmPerYear, language: language),
   years: settings.yearsToKeep,
 );

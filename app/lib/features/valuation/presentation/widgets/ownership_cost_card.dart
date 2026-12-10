@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/show_message.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../listings/domain/entities/listing.dart';
@@ -11,6 +12,7 @@ import '../../domain/entities/ownership_settings.dart';
 import '../../../market/domain/repositories/market_behaviour_repository.dart';
 import '../../domain/repositories/fuel_price_repository.dart';
 import '../../domain/repositories/ownership_settings_repository.dart';
+import '../owner_pace.dart';
 import '../ownership_cost.dart';
 import '../../../../core/localization/localizations.dart';
 import '../../../../core/widgets/app_sheet.dart';
@@ -29,6 +31,9 @@ typedef _Loaded = ({
   OwnershipSettings settings,
   Depreciation? depreciation,
   FuelPrice? fuel,
+
+  /// The owner's measured km a year (N.229); null: the typed one counts.
+  int? pace,
 });
 
 class _OwnershipCostCardState extends State<OwnershipCostCard> {
@@ -39,7 +44,7 @@ class _OwnershipCostCardState extends State<OwnershipCostCard> {
     final id = widget.listing.motorcycleId;
     // Each can fail on its own: the defaults, the general rates and no
     // fuel line still give an estimate.
-    final (settings, market, fuel) = await (
+    final (settings, market, fuel, pace) = await (
       getIt<OwnershipSettingsRepository>().get().catchError(
         (Object _) => const OwnershipSettings(),
       ),
@@ -49,16 +54,22 @@ class _OwnershipCostCardState extends State<OwnershipCostCard> {
                 .getForModel(id)
                 .catchError((Object _) => null),
       getIt<FuelPriceRepository>().latest().catchError((Object _) => null),
+      loadOwnerPace().catchError((Object _) => null),
     ).wait;
-    return (settings: settings, depreciation: market?.depreciation, fuel: fuel);
+    return (
+      settings: settings,
+      depreciation: market?.depreciation,
+      fuel: fuel,
+      pace: pace,
+    );
   }
 
-  Future<void> _edit(OwnershipSettings current) async {
+  Future<void> _edit(OwnershipSettings current, int? pace) async {
     final messageStrings = context.strings;
 
     final result = await showAppSheet<OwnershipSettings>(
       context: context,
-      builder: (_) => _SettingsDialog(initial: current),
+      builder: (_) => _SettingsDialog(initial: current, pace: pace),
     );
     if (result == null || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -93,6 +104,7 @@ class _OwnershipCostCardState extends State<OwnershipCostCard> {
           maintenance: listing.maintenance,
           depreciation: data.depreciation,
           fuelPrice: data.fuel,
+          measuredKmPerYear: data.pace,
         );
         if (cost == null) return const SizedBox.shrink();
 
@@ -100,7 +112,7 @@ class _OwnershipCostCardState extends State<OwnershipCostCard> {
         return SectionCard(
           title: context.strings.costOfOwningThisBike,
           action: TextButton(
-            onPressed: () => _edit(settings),
+            onPressed: () => _edit(settings, data.pace),
             child: Text(context.strings.change),
           ),
           footnote: ownershipFootnote(cost, language: context.language),
@@ -127,8 +139,12 @@ class _OwnershipCostCardState extends State<OwnershipCostCard> {
   }
 }
 
-class const _SettingsDialog({required final OwnershipSettings initial})
-    extends StatefulWidget {
+class const _SettingsDialog({
+  required final OwnershipSettings initial,
+
+  /// The owner's measured km a year, said under the typed one (N.229).
+  final int? pace,
+}) extends StatefulWidget {
   @override
   State<_SettingsDialog> createState() => _SettingsDialogState();
 }
@@ -180,6 +196,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
         labelText: label,
         suffixText: suffix,
         helperText: helper,
+        helperMaxLines: 4,
         border: const OutlineInputBorder(),
       ),
     ),
@@ -201,7 +218,17 @@ class _SettingsDialogState extends State<_SettingsDialog> {
                 suffix: '€',
                 helper: context.strings.yourEstimateLeaveBlankIfNotYetKnown,
               ),
-              _field(_km, context.strings.kilometresPerYear, suffix: 'km'),
+              _field(
+                _km,
+                context.strings.kilometresPerYear,
+                suffix: 'km',
+                helper: switch (widget.pace) {
+                  final pace? => context.strings.kmPerYearMeasuredHelper(
+                    pace: Formatters.mileage(pace, language: context.language),
+                  ),
+                  null => null,
+                },
+              ),
               _field(_years, context.strings.yearsYouPlanToKeepIt),
               if (_invalid)
                 Text(
