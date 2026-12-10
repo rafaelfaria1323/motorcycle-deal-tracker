@@ -72,6 +72,19 @@ begin
   assert public.add_admin_notice('collection_resumed') is not null;
 end $$;
 
+-- The weekly checks keep their findings as notices (N.232).
+do $$
+begin
+  delete from public.admin_notices where true;
+  assert public.add_admin_notice('score_check',
+    '{"estimates": [{"model": "Yamaha MT-07", "position": -9}], "bands": 0, "fast": 1, "seen_once": 0}') is not null,
+    'a score check notice';
+  assert public.add_admin_notice('spelling_check',
+    '{"count": 2, "words": [{"word": "e cluch", "correction": "e clutch", "ads": 4}]}') is not null,
+    'a spelling check notice';
+  assert (select count(*) from public.take_admin_notices()) = 2, 'both taken';
+end $$;
+
 -- The app can't read the notices or keep one.
 set local role authenticated;
 do $$

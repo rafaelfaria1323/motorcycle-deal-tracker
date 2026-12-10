@@ -62,7 +62,9 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   (`score_check_speed`, N.138);
                                   audit/score_check.dart flags what looks
                                   off; report in the run's summary;
-                                  writes nothing
+                                  writes nothing but an admin notice
+                                  (`score_check`, N.232) when something
+                                  looks off
 .github/workflows/spelling-check.yml  Misspelt rule words (N.137,
                                   bin/spelling_check.dart, no AI): the
                                   last 30 days' ads (`spelling_check_texts`),
@@ -73,6 +75,8 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   audit/spelling_check.dart, report in
                                   the run's summary (`notMisspellings`:
                                   words that are fine); writes nothing
+                                  but an admin notice (`spelling_check`,
+                                  N.232) when it finds words
 .github/workflows/model-specs.yml The catalog's empty figures from API
                                   Ninjas (N.76, bin/model_specs.dart,
                                   `API_NINJAS_KEY`; no key: skipped):

@@ -187,6 +187,93 @@ extension NotificationText on NotificationLanguage {
     ].join('\n'),
   );
 
+  /// The weekly score check's findings (N.232): what to look at, then
+  /// where the report is.
+  (String, String) scoreCheckFound({
+    required List<(String, int)> estimates,
+    required int bands,
+    required int fast,
+    required int seenOnce,
+  }) {
+    final total = estimates.length + bands + fast + seenOnce;
+    return (
+      _text(
+        '📊 A verificação das pontuações tem '
+            '${_count(total, 'ponto', 'pontos')} a ver',
+        '📊 The score check found '
+            '${_count(total, 'thing', 'things')} to look at',
+      ),
+      [
+        for (final (model, position) in estimates)
+          position < 0
+              ? _text(
+                  '$model: as vendas prováveis pediam ${-position} % acima '
+                      'da estimativa',
+                  '$model: likely sales asked ${-position} % above the '
+                      'estimate',
+                )
+              : _text(
+                  '$model: as vendas prováveis pediam $position % abaixo '
+                      'da estimativa',
+                  '$model: likely sales asked $position % below the '
+                      'estimate',
+                ),
+        if (bands > 0)
+          _text(
+            'Deal Score: ${_count(bands, 'faixa vende', 'faixas vendem')} '
+                'menos do que a de baixo',
+            'Deal Score: ${_count(bands, 'band sells', 'bands sell')} less '
+                'than the one below',
+          ),
+        if (fast > 0)
+          _text(
+            'Os bons negócios saem no próprio dia: a recolha encontra-os tarde',
+            'Good deals go within a day: the collection finds them late',
+          ),
+        if (seenOnce > 0)
+          _text(
+            'Bons negócios vistos por uma só recolha: saem antes da seguinte',
+            'Good deals seen by one run only: they go before the next',
+          ),
+        _text(
+          'O relatório está no resumo do Score check, no GitHub.',
+          "The report is in the Score check run's summary on GitHub.",
+        ),
+      ].join('\n'),
+    );
+  }
+
+  /// The weekly spelling check's findings (N.232): the words, the rule
+  /// word each is near and their ads, then what to do.
+  (String, String) spellingCheckFound(
+    int count,
+    List<(String, String, int)> words,
+  ) => (
+    _text(
+      '✏️ ${_count(count, 'palavra mal escrita', 'palavras mal escritas')} '
+          'nas regras',
+      '✏️ ${_count(count, 'misspelt rule word', 'misspelt rule words')}',
+    ),
+    [
+      for (final (word, correction, ads) in words)
+        _text(
+          '«$word» por «$correction»: ${_count(ads, 'anúncio', 'anúncios')}',
+          '“$word” for “$correction”: ${_count(ads, 'listing', 'listings')}',
+        ),
+      if (count > words.length)
+        _text(
+          'E mais ${count - words.length}.',
+          'And ${count - words.length} more.',
+        ),
+      _text(
+        'Junte a grafia à regra; o relatório está no resumo do Spelling '
+            'check, no GitHub.',
+        "Add the spelling to the rule; the report is in the Spelling check "
+            "run's summary on GitHub.",
+      ),
+    ].join('\n'),
+  );
+
   String _count(int count, String one, String many) =>
       '$count ${count == 1 ? one : many}';
   String newListings(int count) => _text(

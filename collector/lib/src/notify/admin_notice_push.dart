@@ -5,7 +5,7 @@ import 'web_push.dart';
 
 /// A warning the database keeps for the admins (`admin_notices`, N.114:
 /// the collection watchdog, the GitHub token, the database's growth and
-/// its pruning, the yearly tax tables), pushed to their devices in place of Telegram.
+/// its pruning, the yearly tax tables, the weekly score and spelling checks' findings), pushed to their devices in place of Telegram.
 class const AdminNotice({
   required final int id,
   required final String kind,
@@ -30,6 +30,8 @@ const adminNoticeKinds = [
   'listings_pruned',
   'tax_tables',
   'database_growing',
+  'score_check',
+  'spelling_check',
 ];
 
 /// How long a notice waits for a device to take it: after that it is
@@ -67,6 +69,28 @@ Map<String, Object?> adminNoticePush(
       '${d['mb_per_week'] ?? '?'}',
       '${d['limit_mb'] ?? '?'}',
       '${d['days'] ?? '?'}',
+    ),
+    'score_check' => language.scoreCheckFound(
+      estimates: [
+        for (final e in d['estimates'] as List<dynamic>? ?? const [])
+          if (e case {'model': final String m, 'position': final num p})
+            (m, p.round()),
+      ],
+      bands: (d['bands'] as num?)?.toInt() ?? 0,
+      fast: (d['fast'] as num?)?.toInt() ?? 0,
+      seenOnce: (d['seen_once'] as num?)?.toInt() ?? 0,
+    ),
+    'spelling_check' => language.spellingCheckFound(
+      (d['count'] as num?)?.toInt() ?? 0,
+      [
+        for (final w in d['words'] as List<dynamic>? ?? const [])
+          if (w case {
+            'word': final String word,
+            'correction': final String correction,
+            'ads': final num ads,
+          })
+            (word, correction, ads.toInt()),
+      ],
     ),
     final kind => (kind, ''),
   };

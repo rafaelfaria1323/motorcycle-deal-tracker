@@ -8526,7 +8526,7 @@ CREATE TABLE public.admin_notices (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     taken_at timestamp with time zone,
     sent_at timestamp with time zone,
-    CONSTRAINT admin_notices_kind_check CHECK ((kind = ANY (ARRAY['collection_stopped'::text, 'collection_resumed'::text, 'github_token_refused'::text, 'github_token_expiring'::text, 'listings_pruned'::text, 'tax_tables'::text, 'database_growing'::text])))
+    CONSTRAINT admin_notices_kind_check CHECK ((kind = ANY (ARRAY['collection_stopped'::text, 'collection_resumed'::text, 'github_token_refused'::text, 'github_token_expiring'::text, 'listings_pruned'::text, 'tax_tables'::text, 'database_growing'::text, 'score_check'::text, 'spelling_check'::text])))
 );
 
 --

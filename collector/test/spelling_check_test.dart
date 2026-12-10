@@ -266,4 +266,23 @@ void main() {
       );
     });
   });
+
+  test("the admins' notice: the first words, or nothing (N.232)", () {
+    Misspelling word(String w, int ads) => Misspelling(
+      word: w,
+      correction: 'clutch',
+      ads: ads,
+      correctionAds: 9,
+      missed: const ['e_clutch'],
+      wrong: const [],
+      exampleUrl: 'https://x/$w',
+    );
+    expect(spellingCheckNotice(const []), isNull);
+    expect(spellingCheckNotice([word('clotch', 4), word('cluch', 3)], top: 1), {
+      'count': 2,
+      'words': [
+        {'word': 'clotch', 'correction': 'clutch', 'ads': 4},
+      ],
+    });
+  });
 }

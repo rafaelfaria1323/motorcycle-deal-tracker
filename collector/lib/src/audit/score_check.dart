@@ -173,6 +173,18 @@ class const SpeedCheck({
 
   /// The band's lowest score ('80-100' -> 80).
   int get floor => int.tryParse(band.split('-').first) ?? 0;
+
+  /// A good deals' band (80+) whose likely sales often left within a day
+  /// of going up, from [minSalesToJudge].
+  bool get goesFast =>
+      floor >= 80 &&
+      sales >= minSalesToJudge &&
+      salesWithinDay >= fastSaleShare * sales;
+
+  /// A good deals' band (80+) whose ads one run often saw alone, from
+  /// [minSalesToJudge].
+  bool get oftenSeenOnce =>
+      floor >= 80 && ads >= minSalesToJudge && seenOnce >= seenOnceShare * ads;
 }
 
 /// Whether the good deals (Deal Score 80+) go faster than the collection
@@ -181,9 +193,7 @@ class const SpeedCheck({
 List<String> speedFlags(List<SpeedCheck> speed) {
   final flags = <String>[];
   for (final s in speed) {
-    if (s.floor < 80) continue;
-    if (s.sales >= minSalesToJudge &&
-        s.salesWithinDay >= fastSaleShare * s.sales) {
+    if (s.goesFast) {
       final night = s.nightFoundHours;
       flags.add(
         'Good deals go fast: ${s.salesWithinDay} of ${s.sales} likely sales '
@@ -194,7 +204,7 @@ List<String> speedFlags(List<SpeedCheck> speed) {
         "fetching rules, so it is Rafael's decision.",
       );
     }
-    if (s.ads >= minSalesToJudge && s.seenOnce >= seenOnceShare * s.ads) {
+    if (s.oftenSeenOnce) {
       flags.add(
         '${s.seenOnce} of ${s.ads} ads at Deal Score ${s.band} were seen by '
         'one run only: they went before the next.',
@@ -338,6 +348,35 @@ String scoreCheckReport({
     }
   }
   return out.toString();
+}
+
+/// The admins' notice of what the check found (`score_check`, N.232), or
+/// null when nothing looks off: each model whose estimate looks off with
+/// its sales' median position (percent below the estimate; negative is
+/// above), the bands out of order, and the good deals' bands that go
+/// faster than the collection or before the next run.
+Map<String, Object?>? scoreCheckNotice({
+  required List<ModelCheck> models,
+  required List<BandCheck> bands,
+  List<SpeedCheck> speed = const [],
+}) {
+  final estimates = [
+    for (final m in models)
+      if (m.estimateFlag != null)
+        {'model': m.model, 'position': m.soldPosition!.round()},
+  ];
+  final outOfOrder = bandFlags(bands).length;
+  final fast = speed.where((s) => s.goesFast).length;
+  final seenOnce = speed.where((s) => s.oftenSeenOnce).length;
+  if (estimates.isEmpty && outOfOrder == 0 && fast == 0 && seenOnce == 0) {
+    return null;
+  }
+  return {
+    'estimates': estimates,
+    'bands': outOfOrder,
+    'fast': fast,
+    'seen_once': seenOnce,
+  };
 }
 
 /// "2 of 8, -6.5 %": how many likely sales dropped, and by how much.
