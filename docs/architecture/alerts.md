@@ -144,7 +144,8 @@ a saved search for the same model, a year either side, up to 10 % dearer
 and 30 % (at least 3 000) more km, through Ofertas' save flow
 (`saveSearchWithName`, `save_search_dialog.dart`). When the favourite
 leaves the list, `prune_gone_favourites` saves that same search by itself
-(N.228; not when the owner already saved it with the button), named
+(N.228; not when the owner already saved it with the button, nor past
+the account's 50 saved searches), named
 "Parecida com <mota>" in the account's language; it ends 60 days on
 (`saved_searches.expires_at`; the card says so with
 `searchExpiryText`), unless the owner edits it, which keeps it. A favourite also holds the viewing checklist's marks

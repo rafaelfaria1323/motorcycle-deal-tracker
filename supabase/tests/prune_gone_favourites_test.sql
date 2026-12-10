@@ -134,3 +134,49 @@ begin
   assert (select array_agg(name) from public.saved_searches where user_id = v_user)
          = array['A minha'], 'only the search the owner saved';
 end $$;
+
+-- N.228: an account at its 50 saved searches (N.153) gets no more, and
+-- the pruning goes on, for it and everyone else; with room for one, the
+-- newest gone favourite gets it.
+insert into auth.users (id) values
+  ('00000000-0000-0000-0000-0000000000f7'),
+  ('00000000-0000-0000-0000-0000000000f8');
+
+do $$
+declare
+  v_full uuid := '00000000-0000-0000-0000-0000000000f7';
+  v_other uuid := '00000000-0000-0000-0000-0000000000f8';
+  v_model uuid;
+  v_old uuid;
+  v_new uuid;
+begin
+  select id into strict v_model from public.motorcycles
+  where brand = 'Honda' and model = 'CB650R';
+  insert into public.saved_searches (user_id, name)
+  select v_full, 'Pesquisa ' || i from generate_series(1, 50) i;
+  insert into public.listings (source, source_listing_id, url, brand, model, motorcycle_id, year, mileage, price, status, last_seen_at)
+  values ('olx', 'pgf-full-old', 'https://www.olx.pt/d/a/pgf-full-old', 'Honda', 'CB650R', v_model, 2019, 20000, 6000, 'removed', now() - interval '3 days')
+  returning id into v_old;
+  insert into public.listings (source, source_listing_id, url, brand, model, motorcycle_id, year, mileage, price, status, last_seen_at)
+  values ('olx', 'pgf-full-new', 'https://www.olx.pt/d/a/pgf-full-new', 'Honda', 'CB650R', v_model, 2022, 8000, 8000, 'removed', now() - interval '2 days')
+  returning id into v_new;
+  insert into public.listing_favourites (user_id, listing_id)
+  values (v_full, v_old), (v_full, v_new), (v_other, v_old);
+
+  assert public.prune_gone_favourites() = 3, 'every favourite goes all the same';
+  assert (select count(*) from public.saved_searches where user_id = v_full) = 50,
+    'no room, no search';
+  assert (select count(*) from public.saved_searches where user_id = v_other) = 1,
+    'the other account gets its own';
+
+  -- Room for one: the newer of two gone favourites.
+  delete from public.saved_searches where user_id = v_full and name = 'Pesquisa 1';
+  insert into public.listing_favourites (user_id, listing_id)
+  values (v_full, v_old), (v_full, v_new);
+  assert public.prune_gone_favourites() = 2, 'both go';
+  assert (select count(*) from public.saved_searches where user_id = v_full) = 50,
+    'up to the limit';
+  assert exists (select 1 from public.saved_searches
+                 where user_id = v_full and name = 'Parecida com Honda CB650R 2022'),
+    'the newest one';
+end $$;

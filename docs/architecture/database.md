@@ -288,8 +288,10 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   (N.228; the app's `similarSearchFilters`, compared by
   `database_mirror_test.dart`), named in the account's language, with
   `saved_searches.expires_at` 60 days on, unless the owner already has
-  a search with those criteria (the N.84 button's); it also deletes the
-  searches whose `expires_at` has passed. An edit in the app clears
+  a search with those criteria (the N.84 button's), and only as many as
+  the account has room for of its 50 (N.153; newest first: the limit's
+  trigger would otherwise stop the pruning of every account); it first
+  deletes the searches whose `expires_at` has passed. An edit in the app clears
   `expires_at` (the search is then the owner's).
 - Estimate accuracy (N.197): pg_cron job `refresh-estimate-accuracy`
   (`23 4 * * *`) runs `refresh_estimate_accuracy()` (service role only):
