@@ -2445,7 +2445,7 @@
       }
     }
   },
-  "kmPerYearMeasuredHelper": "Conta o seu ritmo medido, {pace} por ano; este número só conta sem ele.",
+  "kmPerYearMeasuredHelper": "Conta o seu ritmo medido: {pace} por ano. Este número só conta sem ele.",
   "@kmPerYearMeasuredHelper": {
     "description": "Under the km a year field when the owner's measured pace counts instead (N.229).",
     "placeholders": {

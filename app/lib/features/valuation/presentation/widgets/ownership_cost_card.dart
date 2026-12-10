@@ -196,7 +196,7 @@ class _SettingsDialogState extends State<_SettingsDialog> {
         labelText: label,
         suffixText: suffix,
         helperText: helper,
-        helperMaxLines: 3,
+        helperMaxLines: 4,
         border: const OutlineInputBorder(),
       ),
     ),
