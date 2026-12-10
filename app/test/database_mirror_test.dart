@@ -14,21 +14,24 @@ import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_hin
 import 'package:motorcycle_deal_tracker/features/listings/presentation/score_explanation.dart';
 import 'package:motorcycle_deal_tracker/features/settings/domain/notification_kind.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/care_sheet_text.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/handover_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/import_cost.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_guide_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/maintenance_text.dart';
 import 'package:motorcycle_deal_tracker/features/valuation/presentation/owned_bike_text.dart';
+import 'package:motorcycle_deal_tracker/features/valuation/presentation/ownership_cost.dart';
 
 final _schema = File('../supabase/schema.sql').readAsStringSync();
 
-/// The body of the database function [name], between its `$$`.
+/// The body of the database function [name], between its `$$` (or `$_$`).
 String _body(String name) {
   final match = RegExp(
     'CREATE FUNCTION public\\.${RegExp.escape(name)}\\('
-    r'[\s\S]*?AS \$\$([\s\S]*?)\$\$;',
+    // pg_dump quotes a body that holds a dollar sign with $_$.
+    r'[\s\S]*?AS \$(\w*)\$([\s\S]*?)\$\1\$;',
   ).firstMatch(_schema);
   expect(match, isNotNull, reason: 'public.$name is in schema.sql');
-  return match!.group(1)!;
+  return match!.group(2)!;
 }
 
 void main() {
@@ -205,6 +208,75 @@ void main() {
         "else '${AppLanguage.portuguese.messages.similarSearchName(bike: '')}'",
       ),
     );
+  });
+
+  test("the bikes' reminders are the cards' rules (N.230)", () {
+    // Sports bikes: per brand, the same pattern on the squeezed name.
+    final sport = _body('is_sport_bike');
+    expect(sport, contains("'[[:space:]_-]'"));
+    expect(
+      {
+        for (final m in RegExp(
+          r"when '([^']+)' then n\.name ~ '([^']+)'",
+        ).allMatches(sport))
+          m.group(1)!: m.group(2)!,
+      },
+      {for (final e in sportModels.entries) e.key: e.value.pattern},
+    );
+
+    // The intervals: each engine size's table, the months, the sports
+    // bikes' tyres.
+    final intervals = _body('maintenance_intervals');
+    final tables = [
+      for (final m in RegExp(
+        r'\((\d+|null), (\d+), (\d+), (\d+), (\d+)\)',
+      ).allMatches(intervals))
+        [for (var i = 1; i <= 5; i++) m.group(i)],
+    ];
+    List<String> row(String maxCc, RunningCostTable t) => [
+      maxCc,
+      '${t.serviceIntervalKm}',
+      '${t.tyreLifeKm}',
+      '${t.chainLifeKm}',
+      '${t.valveCheckKm}',
+    ];
+    expect(tables, [
+      row('400', smallBikeCosts),
+      row('800', middleBikeCosts),
+      row('null', largeBikeCosts),
+    ]);
+    expect(intervals, contains('coalesce(p_engine_cc, 800)'));
+    expect(intervals, contains('t.tyres_km * $sportTyreLifeFactor'));
+    expect(
+      intervals,
+      contains(
+        "('service', coalesce(p_service_km, t.service_km), ${maintenanceMonths(MaintenanceKind.service)})",
+      ),
+    );
+    expect(
+      intervals,
+      contains(
+        "('brake_fluid', null, ${maintenanceMonths(MaintenanceKind.brakeFluid)})",
+      ),
+    );
+    expect(
+      intervals,
+      contains(
+        'else t.tyres_km end, ${maintenanceMonths(MaintenanceKind.tyres)})',
+      ),
+    );
+    expect(maintenanceMonths(MaintenanceKind.valveCheck), isNull);
+    expect(maintenanceMonths(MaintenanceKind.chain), isNull);
+
+    // Near: the last tenth of either interval (maintenanceSoon).
+    final due = _body('owned_bike_jobs_due');
+    expect(due, contains('f.in_km * 10 <= f.every_km'));
+    expect(due, contains('f.in_days * 10 <= f.every_days'));
+
+    // The registration: its days, and the week before its deadline.
+    final pending = _body('pending_bike_reminders');
+    expect(pending, contains('b.bought_on + $registrationDays as deadline'));
+    expect(pending, contains('r.deadline - $handoverDeadlineNearDays'));
   });
 
   test("the owner's pace is owned_bike_pace's (N.206)", () {

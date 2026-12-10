@@ -4,7 +4,8 @@ import 'package:args/args.dart';
 import 'package:collector/collector.dart';
 
 /// Makes each account's summary of its own models' last 7 days (new
-/// listings, price drops, listings gone and the best deals now), keeps it
+/// listings, price drops, listings gone and the best deals now, and the
+/// account's own bikes' jobs due or near, N.230), keeps it
 /// for the app's "Resumo da semana" and sends it to the account's devices
 /// (Web Push). `SUMMARY_ACCOUNT` (the account that asked in the app) makes
 /// only that account's; empty, every account's, and then also keeps this
@@ -39,11 +40,20 @@ Future<void> main(List<String> args) async {
       until: DateTime.now().toUtc(),
       account: account == null || account.isEmpty ? null : account,
     );
+    final bikeJobs = await pushes.bikeJobsDue(DateTime.now().toUtc());
     if (dryRun) {
       for (final MapEntry(key: user, value: s) in summaries.entries) {
         stdout
           ..writeln('Account $user')
-          ..writeln(weeklySummaryPush(s))
+          ..writeln(
+            weeklySummaryPush(
+              s,
+              bikeJobs: [
+                for (final job in bikeJobs)
+                  if (job.userId == user) job,
+              ],
+            ),
+          )
           ..writeln(weeklySummaryJson(s));
       }
       return;
@@ -58,6 +68,7 @@ Future<void> main(List<String> args) async {
       push,
       summaries,
       asked: account != null && account.isNotEmpty,
+      bikeJobs: bikeJobs,
     );
     stdout.writeln(
       'Weekly summary made for ${result.accounts} account(s), sent to '

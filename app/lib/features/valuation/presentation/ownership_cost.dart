@@ -174,8 +174,9 @@ RunningCostTable runningCostsFor(
 /// Fully faired sports bikes, which insurers price higher and whose tyres
 /// wear sooner: per brand, the start (or end) of the model's name with
 /// spaces and dashes removed. Yamaha's R1/R7 and Honda's CBR, but not
-/// BMW's R 1250 GS (a tourer).
-final _sportModels = <String, RegExp>{
+/// BMW's R 1250 GS (a tourer). The database's is_sport_bike repeats them
+/// (N.230, database_mirror_test.dart).
+final sportModels = <String, RegExp>{
   'yamaha': RegExp(r'^(r\d|yzf)'),
   'honda': RegExp(r'^cbr'),
   'kawasaki': RegExp(r'^(ninja|zx\d)'),
@@ -189,7 +190,7 @@ final _sportModels = <String, RegExp>{
 };
 
 bool isSportBike({required String brand, required String model}) {
-  final rule = _sportModels[brand.trim().toLowerCase()];
+  final rule = sportModels[brand.trim().toLowerCase()];
   final name = model.toLowerCase().replaceAll(RegExp(r'[\s\-_]'), '');
   return rule != null && rule.hasMatch(name);
 }

@@ -3147,6 +3147,29 @@ CREATE FUNCTION public.is_admin() RETURNS boolean
 $$;
 
 --
+-- Name: is_sport_bike(text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.is_sport_bike(p_brand text, p_model text) RETURNS boolean
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $_$
+  select coalesce(case lower(btrim(p_brand))
+    when 'yamaha' then n.name ~ '^(r\d|yzf)'
+    when 'honda' then n.name ~ '^cbr'
+    when 'kawasaki' then n.name ~ '^(ninja|zx\d)'
+    when 'suzuki' then n.name ~ '^gsxr'
+    when 'ducati' then n.name ~ '^(panigale|supersport)'
+    when 'aprilia' then n.name ~ '^(rs\d|rsv)'
+    when 'ktm' then n.name ~ '^rc\d'
+    when 'bmw' then n.name ~ 'rr$'
+    when 'triumph' then n.name ~ '^daytona'
+    when 'mv agusta' then n.name ~ '^f[34]'
+  end, false)
+  from (select regexp_replace(lower(p_model), '[[:space:]_-]', '', 'g') as name) n
+$_$;
+
+--
 -- Name: keep_last_deal_score(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3751,6 +3774,35 @@ CREATE FUNCTION public.listings_missing_photo_hashes(p_limit integer DEFAULT 200
 $$;
 
 --
+-- Name: maintenance_intervals(integer, boolean, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.maintenance_intervals(p_engine_cc integer, p_sport boolean, p_service_km integer, p_valve_check_km integer) RETURNS TABLE(job text, every_km integer, every_months integer)
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  with costs (max_cc, service_km, tyres_km, chain_km, valve_km) as (
+    values (400, 6000, 12000, 20000, 24000),
+           (800, 10000, 10000, 20000, 30000),
+           (null, 10000, 8000, 20000, 30000)
+  ), t as (
+    select c.* from costs c
+    where c.max_cc is null or coalesce(p_engine_cc, 800) <= c.max_cc
+    order by c.max_cc nulls last
+    limit 1
+  )
+  select j.job, j.every_km, j.every_months
+  from t cross join lateral (values
+    ('service', coalesce(p_service_km, t.service_km), 12),
+    ('valve_check', coalesce(p_valve_check_km, t.valve_km), null),
+    ('brake_fluid', null, 24),
+    ('tyres', case when p_sport then round(t.tyres_km * 0.8)::integer
+                   else t.tyres_km end, 60),
+    ('chain', t.chain_km, null)
+  ) as j (job, every_km, every_months)
+$$;
+
+--
 -- Name: mark_admin_notice_sent(bigint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3780,6 +3832,23 @@ begin
   get diagnostics n = row_count;
   return n;
 end;
+$$;
+
+--
+-- Name: mark_bike_reminded(uuid, text[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mark_bike_reminded(p_bike uuid, p_reminders text[]) RETURNS integer
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  with marked as (
+    insert into public.owned_bike_reminders (bike_id, reminder)
+    select p_bike, r from pg_catalog.unnest(p_reminders) r
+    where exists (select 1 from public.owned_bikes b where b.id = p_bike)
+    on conflict do nothing
+    returning 1)
+  select count(*)::integer from marked
 $$;
 
 --
@@ -4663,6 +4732,74 @@ end;
 $$;
 
 --
+-- Name: owned_bike_jobs_due(timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.owned_bike_jobs_due(p_at timestamp with time zone) RETURNS TABLE(user_id uuid, bike_id uuid, brand text, model text, year integer, job text, at_km integer, in_km integer, by_day date, in_days integer)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  with bikes as (
+    select b.id, b.user_id, b.year::integer as year, b.bought_on,
+           m.brand, m.model, d.day,
+           public.owned_bike_odometer(b.mileage_at_purchase, b.bought_on,
+                                      b.odometer_km, b.odometer_read_on,
+                                      coalesce(s.km_per_year, 5000), d.day) as km,
+           public.is_sport_bike(m.brand, m.model) as sport,
+           case when m.engine_cc_min is null or m.engine_cc_max is null
+                  then coalesce(m.engine_cc_min, m.engine_cc_max)::integer
+                else round((m.engine_cc_min + m.engine_cc_max) / 2.0)::integer
+           end as cc,
+           m.service_interval_km, m.valve_check_km
+    from public.owned_bikes b
+    cross join (select (p_at at time zone 'Europe/Lisbon')::date as day) d
+    join public.motorcycles m on m.id = b.motorcycle_id
+    left join public.ownership_settings s on s.user_id = b.user_id
+    where b.bought_on <= d.day
+  ), jobs as (
+    select k.id, k.user_id, k.year, k.brand, k.model, k.day, k.km,
+           i.job, i.every_km,
+           case when k.km is not null and i.every_km > 0 then
+             case when l.km is not null then l.km + i.every_km
+                  when k.km % i.every_km = 0 then k.km
+                  else (k.km / i.every_km + 1) * i.every_km
+             end
+           end as at_km,
+           coalesce(l.done_on, k.bought_on) as since,
+           -- As Dart's DateTime(y, m + months, d): a day past the month's
+           -- end carries into the next (29 Feb + 12 months = 1 Mar).
+           (pg_catalog.date_trunc('month', coalesce(l.done_on, k.bought_on))
+              + pg_catalog.make_interval(months => i.every_months))::date
+             + (extract(day from coalesce(l.done_on, k.bought_on))::integer - 1)
+             as by_day
+    from bikes k
+    cross join lateral public.maintenance_intervals(
+      k.cc, k.sport, k.service_interval_km, k.valve_check_km) i
+    left join lateral (
+      select v.done_on, v.km
+      from public.owned_bike_services v
+      where v.bike_id = k.id and v.job = i.job
+      order by v.done_on desc, v.km desc nulls last
+      limit 1) l on true
+  ), lefts as (
+    select j.*,
+           -- greatest() ignores nulls: a job without km has no km left.
+           case when j.at_km is not null then greatest(0, j.at_km - j.km) end as in_km,
+           case when j.by_day is not null then greatest(0, j.by_day - j.day) end as in_days,
+           j.by_day - j.since as every_days
+    from jobs j
+    where j.at_km is not null or j.by_day is not null
+  )
+  select f.user_id, f.id, f.brand, f.model, f.year, f.job, f.at_km,
+         f.in_km, f.by_day, f.in_days
+  from lefts f
+  where f.in_km = 0 or f.in_days = 0
+     or f.in_km * 10 <= f.every_km
+     or f.in_days * 10 <= f.every_days
+  order by f.user_id, f.id, f.job
+$$;
+
+--
 -- Name: owned_bike_mileage(integer, date, integer, date); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4769,6 +4906,42 @@ CREATE FUNCTION public.owner_tracks(p_user uuid, p_motorcycle_id uuid, p_year in
     then public.collected(p_motorcycle_id, p_year)
     else public.user_tracks(p_user, p_motorcycle_id, p_year)
   end
+$$;
+
+--
+-- Name: pending_bike_reminders(timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.pending_bike_reminders(p_at timestamp with time zone) RETURNS TABLE(user_id uuid, bike_id uuid, brand text, model text, year integer, reminder text, job text, in_km integer, in_days integer, deadline date)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  with jobs as (
+    select j.user_id, j.bike_id, j.brand, j.model, j.year,
+           concat_ws(':', j.job, coalesce(j.at_km::text, ''),
+                     coalesce(j.by_day::text, '')) as reminder,
+           j.job, j.in_km, j.in_days, null::date as deadline
+    from public.owned_bike_jobs_due(p_at) j
+  ), registrations as (
+    select b.user_id, b.id as bike_id, m.brand, m.model, b.year::integer,
+           case when d.day < r.deadline then 'registration:week'
+                else 'registration:day' end as reminder,
+           'registration' as job, null::integer as in_km,
+           greatest(0, r.deadline - d.day) as in_days, r.deadline
+    from public.owned_bikes b
+    join public.motorcycles m on m.id = b.motorcycle_id
+    cross join (select (p_at at time zone 'Europe/Lisbon')::date as day) d
+    cross join lateral (select b.bought_on + 60 as deadline) r
+    where not ('registered' = any (b.handover_done))
+      and d.day between r.deadline - 7 and r.deadline + 3
+  )
+  select a.*
+  from (select * from jobs union all select * from registrations) a
+  join auth.users u on u.id = a.user_id and not coalesce(u.is_anonymous, false)
+  where not exists (select 1 from public.owned_bike_reminders n
+                    where n.bike_id = a.bike_id and n.reminder = a.reminder)
+    and not public.account_quiet_at(a.user_id, p_at)
+  order by a.user_id, a.bike_id, a.job
 $$;
 
 --
@@ -9788,7 +9961,7 @@ CREATE TABLE public.notification_preferences (
     user_id uuid DEFAULT auth.uid() NOT NULL,
     muted text[] DEFAULT '{}'::text[] NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT notification_preferences_kinds CHECK ((muted <@ ARRAY['new_listing'::text, 'back_on_market'::text, 'price_reduction'::text, 'price_increase'::text, 'target_price_reached'::text, 'excellent_opportunity'::text, 'listing_removed'::text, 'weekly_summary'::text, 'bike_value_month'::text, 'recall'::text, 'visit_reminder'::text, 'run_health'::text, 'admin_notice'::text]))
+    CONSTRAINT notification_preferences_kinds CHECK ((muted <@ ARRAY['new_listing'::text, 'back_on_market'::text, 'price_reduction'::text, 'price_increase'::text, 'target_price_reached'::text, 'excellent_opportunity'::text, 'listing_removed'::text, 'weekly_summary'::text, 'bike_value_month'::text, 'recall'::text, 'visit_reminder'::text, 'bike_reminder'::text, 'run_health'::text, 'admin_notice'::text]))
 );
 
 --
@@ -9796,6 +9969,16 @@ CREATE TABLE public.notification_preferences (
 --
 
 COMMENT ON TABLE public.notification_preferences IS 'The kinds of notification each account turned off (N.207); none = all on.';
+
+--
+-- Name: owned_bike_reminders; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.owned_bike_reminders (
+    bike_id uuid NOT NULL,
+    reminder text NOT NULL,
+    reminded_at timestamp with time zone DEFAULT now() NOT NULL
+);
 
 --
 -- Name: owned_bike_services; Type: TABLE; Schema: public; Owner: -
@@ -10436,6 +10619,13 @@ ALTER TABLE ONLY public.motorcycles
 
 ALTER TABLE ONLY public.notification_preferences
     ADD CONSTRAINT notification_preferences_pkey PRIMARY KEY (user_id);
+
+--
+-- Name: owned_bike_reminders owned_bike_reminders_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owned_bike_reminders
+    ADD CONSTRAINT owned_bike_reminders_pkey PRIMARY KEY (bike_id, reminder);
 
 --
 -- Name: owned_bike_services owned_bike_services_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -11261,6 +11451,13 @@ ALTER TABLE ONLY public.notification_preferences
     ADD CONSTRAINT notification_preferences_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
+-- Name: owned_bike_reminders owned_bike_reminders_bike_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.owned_bike_reminders
+    ADD CONSTRAINT owned_bike_reminders_bike_id_fkey FOREIGN KEY (bike_id) REFERENCES public.owned_bikes(id) ON DELETE CASCADE;
+
+--
 -- Name: owned_bike_services owned_bike_services_bike_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11772,6 +11969,12 @@ ALTER TABLE public.motorcycles ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.notification_preferences ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: owned_bike_reminders; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.owned_bike_reminders ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: owned_bike_services; Type: ROW SECURITY; Schema: public; Owner: -
@@ -12692,6 +12895,13 @@ GRANT ALL ON FUNCTION public.is_admin() TO authenticated;
 GRANT ALL ON FUNCTION public.is_admin() TO service_role;
 
 --
+-- Name: FUNCTION is_sport_bike(p_brand text, p_model text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.is_sport_bike(p_brand text, p_model text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.is_sport_bike(p_brand text, p_model text) TO service_role;
+
+--
 -- Name: FUNCTION keep_last_deal_score(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12850,6 +13060,13 @@ REVOKE ALL ON FUNCTION public.listings_missing_photo_hashes(p_limit integer, p_p
 GRANT ALL ON FUNCTION public.listings_missing_photo_hashes(p_limit integer, p_photos integer) TO service_role;
 
 --
+-- Name: FUNCTION maintenance_intervals(p_engine_cc integer, p_sport boolean, p_service_km integer, p_valve_check_km integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.maintenance_intervals(p_engine_cc integer, p_sport boolean, p_service_km integer, p_valve_check_km integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.maintenance_intervals(p_engine_cc integer, p_sport boolean, p_service_km integer, p_valve_check_km integer) TO service_role;
+
+--
 -- Name: FUNCTION mark_admin_notice_sent(p_id bigint); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12862,6 +13079,13 @@ GRANT ALL ON FUNCTION public.mark_admin_notice_sent(p_id bigint) TO service_role
 
 REVOKE ALL ON FUNCTION public.mark_alerts_notified(p_ids uuid[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.mark_alerts_notified(p_ids uuid[]) TO service_role;
+
+--
+-- Name: FUNCTION mark_bike_reminded(p_bike uuid, p_reminders text[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.mark_bike_reminded(p_bike uuid, p_reminders text[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.mark_bike_reminded(p_bike uuid, p_reminders text[]) TO service_role;
 
 --
 -- Name: FUNCTION mark_details_failed(p_source text, p_ids text[]); Type: ACL; Schema: public; Owner: -
@@ -13109,6 +13333,13 @@ REVOKE ALL ON FUNCTION public.owned_bike_e_clutch_fits() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.owned_bike_e_clutch_fits() TO service_role;
 
 --
+-- Name: FUNCTION owned_bike_jobs_due(p_at timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.owned_bike_jobs_due(p_at timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.owned_bike_jobs_due(p_at timestamp with time zone) TO service_role;
+
+--
 -- Name: FUNCTION owned_bike_mileage(p_mileage_at_purchase integer, p_bought_on date, p_km_per_year integer, p_day date); Type: ACL; Schema: public; Owner: -
 --
 
@@ -13157,6 +13388,13 @@ GRANT ALL ON FUNCTION public.owned_bike_value_min_comparables() TO service_role;
 REVOKE ALL ON FUNCTION public.owner_tracks(p_user uuid, p_motorcycle_id uuid, p_year integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.owner_tracks(p_user uuid, p_motorcycle_id uuid, p_year integer) TO authenticated;
 GRANT ALL ON FUNCTION public.owner_tracks(p_user uuid, p_motorcycle_id uuid, p_year integer) TO service_role;
+
+--
+-- Name: FUNCTION pending_bike_reminders(p_at timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.pending_bike_reminders(p_at timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.pending_bike_reminders(p_at timestamp with time zone) TO service_role;
 
 --
 -- Name: FUNCTION pending_notifications(p_limit integer, p_at timestamp with time zone); Type: ACL; Schema: public; Owner: -
@@ -14276,6 +14514,12 @@ GRANT ALL ON TABLE public.model_videos TO service_role;
 
 GRANT ALL ON TABLE public.notification_preferences TO service_role;
 GRANT SELECT,INSERT,UPDATE ON TABLE public.notification_preferences TO authenticated;
+
+--
+-- Name: TABLE owned_bike_reminders; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.owned_bike_reminders TO service_role;
 
 --
 -- Name: TABLE owned_bike_services; Type: ACL; Schema: public; Owner: -

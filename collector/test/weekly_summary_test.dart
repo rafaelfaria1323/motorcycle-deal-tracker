@@ -240,6 +240,30 @@ void main() {
     });
   });
 
+  test("the account's own bikes' jobs due or near (N.230)", () {
+    const jobs = [
+      BikeJobDue(
+        userId: 'u',
+        bikeId: 'b1',
+        bike: 'Yamaha MT-07',
+        job: 'service',
+      ),
+      BikeJobDue(userId: 'u', bikeId: 'b1', bike: 'Yamaha MT-07', job: 'tyres'),
+      BikeJobDue(userId: 'u', bikeId: 'b2', bike: 'Honda CB650R', job: 'chain'),
+    ];
+    expect(
+      weeklySummaryPush(summary(const []), bikeJobs: jobs)['body'],
+      '0 anúncios novos · 0 baixas de preço · 0 saíram do mercado\n'
+      '🔧 A marcar: Yamaha MT-07 (revisão, pneus); '
+      'Honda CB650R (kit de transmissão)',
+    );
+    expect(
+      bikeJobsLine(jobs.take(1).toList(), language: .english),
+      '🔧 To book: Yamaha MT-07 (service)',
+    );
+    expect(bikeJobsLine(const []), isNull);
+  });
+
   test('a quiet week still says so', () {
     expect(
       weeklySummaryPush(summary(const []))['body'],

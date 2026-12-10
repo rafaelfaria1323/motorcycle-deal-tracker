@@ -364,6 +364,7 @@ void main() {
         'notifications',
         'visits',
         'recalls',
+        'bike_reminders',
       ]);
       expect(
         report.steps['all']!.values,

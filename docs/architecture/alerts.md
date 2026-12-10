@@ -64,8 +64,9 @@ the first run after; only alerts wait, never the other pushes.
 Notification types (N.207; `notification_preferences`, one owner-only
 row per account, none = everything on; Mais › "Notificações neste
 aparelho" › "Tipos de notificação"): the kinds of push the account turned
-off (`muted`, checked against the 13 codes: the seven alert types,
-`weekly_summary`, `bike_value_month`, `recall`, `visit_reminder` and, for
+off (`muted`, checked against the 14 codes: the seven alert types,
+`weekly_summary`, `bike_value_month`, `recall`, `visit_reminder`,
+`bike_reminder` (N.230) and, for
 admins, `run_health` and `admin_notice`), for all its devices. The
 collector reads them (`PushStore.mutedNotifications`): an alert of a muted
 type is marked notified without a push (`notify_pending`, so turning it
@@ -197,12 +198,33 @@ downloads through `core/platform/download.dart` (also the visit's .ics),
 or copies in the Android app.
 A favourite's planned visit (N.65, `listing_favourites.visit_at`, set
 under "Para a visita", `VisitTile`, shown in Favoritos by `visitText`):
-`finishRun`'s last step (`remindVisits`, `notify/visit_reminder_push.dart`)
+a step of `finishRun` (`remindVisits`, `notify/visit_reminder_push.dart`)
 pushes the owner's devices once, from the first run within 24 h before
 it and outside quiet hours (`pending_visit_reminders(p_at)`, Lisbon day
 and time; `mark_visit_reminded` only for the same `visit_at`; the trigger
 `listing_favourites_visit_stamp` forgets the reminder when it moves); no
 device took it: the next run tries again. Push-test kind `visit_reminder`.
+Reminders for the owner's bikes (N.230, `remindBikes`,
+`notify/bike_reminder_push.dart`, a step of `finishRun` after the visit
+reminders; kind `bike_reminder`, "Lembretes da sua mota"): once per job
+and due point, outside quiet hours, a push lists the maintenance to book
+on one of the account's bikes ("🔧 A sua Yamaha MT-07: manutenção a
+marcar", each job with the km and days left, a tap opens its maintenance
+log). `owned_bike_jobs_due(p_at)` is "A minha mota"'s maintenance card in
+SQL (`maintenance_intervals`, `is_sport_bike`: the same tables, the
+maker's service and valve intervals, the sport bikes' 0.8 tyre factor;
+`database_mirror_test.dart` compares them): a job is due when the km or
+days left are within a tenth of its interval, counted from its last log
+entry (else the next multiple of the interval at the bike's km today,
+`owned_bike_odometer`, and the purchase day for the months). And the
+registration in the owner's name (the handover list's "registered" not
+ticked): a week before the 60 days from purchase, and again from the
+day itself to 3 days after. `pending_bike_reminders(p_at)` returns what
+is due and not yet sent (`owned_bike_reminders`, one row per bike and
+`job:at_km:by_day` or `registration:week|day`; no API access, gone with
+the bike), `mark_bike_reminded` records it once a device took it or the
+account has none. Monday's summary adds the jobs due that week as one
+line ("🔧 A marcar: Yamaha MT-07 (revisão, pneus)", `bikeJobsLine`).
 "Adicionar ao calendário" beside a planned visit (N.73, `visitEvent`,
 `visit_calendar_text.dart`; `addToCalendar`, `core/platform/calendar.dart`):
 the Android app opens the calendar app's new event through the in-repo

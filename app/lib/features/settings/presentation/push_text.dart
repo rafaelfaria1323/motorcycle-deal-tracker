@@ -58,6 +58,7 @@ String notificationKindName(
     .bikeValueMonth => messages.notificationKindBikeValue,
     .recall => messages.notificationKindRecall,
     .visitReminder => messages.notificationKindVisit,
+    .bikeReminder => messages.notificationKindBikeReminder,
     .runHealth => messages.notificationKindRunHealth,
     .adminNotice => messages.notificationKindAdminNotice,
   };
@@ -76,6 +77,7 @@ String? notificationKindHint(
     .bikeValueMonth => messages.notificationKindBikeValueHint,
     .recall => messages.notificationKindRecallHint,
     .visitReminder => messages.notificationKindVisitHint,
+    .bikeReminder => messages.notificationKindBikeReminderHint,
     .runHealth => messages.notificationKindRunHealthHint,
     .adminNotice => messages.notificationKindAdminNoticeHint,
     .priceReduction ||

@@ -1,3 +1,4 @@
+import 'bike_reminder_push.dart';
 import 'pending_alert.dart';
 import 'notification_text.dart';
 
@@ -216,12 +217,15 @@ Map<String, Object?> weeklySummaryJson(WeeklySummary s, {int dropCount = 5}) {
   };
 }
 
-/// The Monday notification: the week in one line, and the best deal; a tap
-/// opens the summary in the app.
+/// The Monday notification: the week in one line, the best deal, and the
+/// account's own bikes' jobs due or near ([bikeJobs], N.230); a tap opens
+/// the summary in the app.
 Map<String, Object?> weeklySummaryPush(
   WeeklySummary s, {
   NotificationLanguage language = .portuguese,
+  List<BikeJobDue> bikeJobs = const [],
 }) {
+  final jobs = bikeJobsLine(bikeJobs, language: language);
   final lastDay = s.until.subtract(const Duration(days: 1));
   final best = s.bestDeals.firstOrNull;
   final counts = [
@@ -239,6 +243,7 @@ Map<String, Object?> weeklySummaryPush(
           '${best.price == null ? '' : '${euros(best.price!, language: language)} · '}'
           '${language.score(best.dealScore)}',
         ),
+      ?jobs,
     ].join('\n'),
     'url': '/#/summary',
     'tag': 'weekly-summary',

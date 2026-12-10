@@ -75,7 +75,11 @@ public XML, the list every 20 hours, one request at a time 3 s apart, at
 most 2 minutes; the database parses and stores them; a failure is only
 logged), and tells each new EU recall
 that can cover a bike it owns or a live favourite, once
-(`pending_recall_notices`, `notify/recall_push.dart`, N.87).
+(`pending_recall_notices`, `notify/recall_push.dart`, N.87); last, it
+reminds owners of the maintenance due on their bikes and of the deadline
+to register one in their name (`pending_bike_reminders`,
+`notify/bike_reminder_push.dart`, N.230), which Monday's summary also
+lists.
 
 After the run is recorded, `bin/photos.dart` (`make photos`, the
 workflow's "Fingerprint photos") hashes the first 3 photos of each new

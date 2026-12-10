@@ -228,6 +228,39 @@ class PushStore(final SupabaseClient _client) {
     );
   }
 
+  /// The reminders of the accounts' own bikes to push at [at]
+  /// (`pending_bike_reminders`, N.230: maintenance due or near, the
+  /// registration's deadline; outside quiet hours, not pushed yet).
+  Future<List<BikeReminder>> pendingBikeReminders(DateTime at) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'pending_bike_reminders',
+      params: {'p_at': at.toUtc().toIso8601String()},
+    );
+    return [
+      for (final row in rows) BikeReminder.fromRow(row as Map<String, dynamic>),
+    ];
+  }
+
+  /// Marks [reminders] of [bikeId] pushed (`mark_bike_reminded`).
+  Future<void> markBikeReminded(String bikeId, List<String> reminders) async {
+    await _client.rpc<Object?>(
+      'mark_bike_reminded',
+      params: {'p_bike': bikeId, 'p_reminders': reminders},
+    );
+  }
+
+  /// Every account's jobs due or near at [at], for the Monday summary
+  /// (`owned_bike_jobs_due`, N.230).
+  Future<List<BikeJobDue>> bikeJobsDue(DateTime at) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'owned_bike_jobs_due',
+      params: {'p_at': at.toUtc().toIso8601String()},
+    );
+    return [
+      for (final row in rows) BikeJobDue.fromRow(row as Map<String, dynamic>),
+    ];
+  }
+
   /// Keeps this month's value of the accounts' own bikes at [at] and
   /// returns the ones kept (`record_owned_bike_values`, N.80).
   Future<List<OwnedBikeValue>> recordOwnedBikeValues(DateTime at) async {

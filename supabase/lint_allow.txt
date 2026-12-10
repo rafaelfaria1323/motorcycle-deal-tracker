@@ -187,3 +187,6 @@ authenticated_security_definer_function_executable_public_photo_hint_report_
 # Vault key and checks the account and its daily limit itself.
 rls_enabled_no_policy_public_ai_seller_messages
 authenticated_security_definer_function_executable_public_write_seller_message_p_listing uuid, p_kind text, p_language text, p_amount numeric, p_counter numeric, p_cheaper_count integer, p_cheaper_from numeric, p_again boolean
+# owned_bike_reminders (N.230): RLS without policies on purpose; no API
+# access, only the collector's pending_bike_reminders / mark_bike_reminded.
+rls_enabled_no_policy_public_owned_bike_reminders

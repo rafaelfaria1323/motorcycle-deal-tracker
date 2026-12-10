@@ -1806,6 +1806,8 @@
   "notificationKindRecallHint": "That may cover your bike or a favourite",
   "notificationKindVisit": "Viewing reminders",
   "notificationKindVisitHint": "The day before a planned viewing",
+  "notificationKindBikeReminder": "Your bike's reminders",
+  "notificationKindBikeReminderHint": "Maintenance to book and the deadline to register it in your name",
   "notificationKindRunHealth": "Collection problems",
   "notificationKindRunHealthHint": "A run that failed, was blocked or recovered",
   "notificationKindAdminNotice": "Database warnings",
