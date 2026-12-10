@@ -139,6 +139,7 @@ void main() {
       'push_keys',
       'answer_bike_value_requests',
       'pending_visit_reminders',
+      'pending_bought_questions',
       'pending_recall_notices',
       'record_owned_bike_values',
       'score_check_models',
@@ -223,6 +224,15 @@ void main() {
     await pushes.answerBikeValues(DateTime.utc(2026, 10, 28));
     await pushes.markNotified(['alert']);
     await pushes.pendingVisitReminders(DateTime.utc(2026, 11, 12, 10));
+    await pushes.pendingBoughtQuestions(DateTime.utc(2026, 11, 14, 12));
+    await pushes.markBoughtAsked(
+      const BoughtQuestion(
+        userId: 'u1',
+        listingId: 'l1',
+        brand: 'Yamaha',
+        model: 'MT-07',
+      ),
+    );
     await pushes.recordOwnedBikeValues(DateTime.utc(2026, 11, 2, 8, 52));
     await pushes.pendingRecallNotices(DateTime.utc(2026, 11, 13, 12));
     await pushes.markRecallNoticed(
@@ -294,6 +304,10 @@ void main() {
       'p_listing': 'l1',
       'p_visit_at': '2026-11-13T10:00:00.000Z',
     });
+    expect(bodyOf('pending_bought_questions'), {
+      'p_at': '2026-11-14T12:00:00.000Z',
+    });
+    expect(bodyOf('mark_bought_asked'), {'p_user': 'u1', 'p_listing': 'l1'});
     expect(bodyOf('pending_recall_notices'), {
       'p_at': '2026-11-13T12:00:00.000Z',
     });

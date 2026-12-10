@@ -43,7 +43,9 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   measured km a year, `loadOwnerPace` from `valuation`'s
   `OwnedBikesCubit`, N.229), `valuation` (a bike's value, the import
   calculator, the cost of ownership, "A minha mota": `owned_bikes`,
-  `OwnedBikesCubit`, "Comprou esta mota?" in the ad's Negociar, N.67, N.216; the
+  `OwnedBikesCubit`, "Comprou esta mota?" in the ad's Negociar, N.67, N.216;
+  `/deals/<id>?bought=1`, the push after a visit, opens the ad on Negociar
+  with that form open, `askBoughtThis`, N.233; the
   valuation page (`BikeValuePage`, one form for its three
   `ValuationMode`s, N.145) keeps only the form and its state: its queries
   in `bike_value_queries.dart`, the result under it in `BikeValueResult` (once asked, the form folds

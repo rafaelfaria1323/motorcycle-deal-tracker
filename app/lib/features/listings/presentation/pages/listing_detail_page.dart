@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +20,7 @@ import '../../../favourites/presentation/favourites_text.dart';
 import '../../../favourites/presentation/widgets/favourite_widgets.dart';
 import '../../../favourites/presentation/widgets/viewing_checklist_card.dart';
 import '../../../market/presentation/widgets/market_behaviour_section.dart';
+import '../../../valuation/presentation/widgets/bought_this_row.dart';
 import '../../../valuation/presentation/widgets/ownership_cost_card.dart';
 import '../../domain/entities/listing.dart';
 import '../bike_specs_text.dart';
@@ -56,6 +58,10 @@ class const ListingDetailPage({
   /// Opened by "Avaliar um anúncio" ([AppRoutes.fromCheckAd], N.195): the
   /// ad's report comes first on Avaliação, ready to send.
   final bool fromCheckAd = false,
+
+  /// Opened by the push that asks whether the visited bike was bought
+  /// (N.233): it starts on Negociar with "Comprou esta mota?"'s form open.
+  final bool askBought = false,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -121,6 +127,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               listing: state.listing!,
               keepSection: widget.keepSection,
               fromCheckAd: widget.fromCheckAd,
+              askBought: widget.askBought,
               fullBleed: fullBleed,
               nameHidden: _nameHidden,
               overPhoto: _overPhoto,
@@ -195,6 +202,7 @@ class const _Content({
   required final Listing listing,
   required final bool keepSection,
   required final bool fromCheckAd,
+  required final bool askBought,
   required final bool fullBleed,
   required final ValueNotifier<bool> nameHidden,
   required final ValueNotifier<bool> overPhoto,
@@ -208,7 +216,11 @@ class _ContentState extends State<_Content> {
   // next opens the part that was being compared.
   static var _lastSection = _Section.verdict;
 
-  late var _section = widget.keepSection ? _lastSection : _Section.verdict;
+  late var _section = widget.askBought
+      ? _Section.negotiate
+      : widget.keepSection
+      ? _lastSection
+      : _Section.verdict;
 
   /// A visitor without an account who came by a link (not a list, not
   /// "Avaliar um anúncio") is offered to check another ad (N.195).
@@ -246,6 +258,11 @@ class _ContentState extends State<_Content> {
       (_) => favourites.markSeen(listing),
     );
     _lastSection = _section;
+    if (widget.askBought) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(askBoughtThis(context, listing));
+      });
+    }
     _scroll.addListener(_scheduleCheck);
     // Another ad opened in place starts with its photo under the bar.
     _scheduleCheck();

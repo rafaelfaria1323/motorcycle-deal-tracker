@@ -69,7 +69,10 @@ devices (`notify/bike_value_push.dart`; for "Avaliar um anúncio", N.102,
 the ad's Deal Score and Risk Score once this run found it, or a day on
 that it wasn't found), then reminds each account of
 a favourite's visit due within a day (`pending_visit_reminders`,
-`notify/visit_reminder_push.dart`, N.65), reads Safety Gate's new weekly
+`notify/visit_reminder_push.dart`, N.65), asks the owner of a favourite
+visited in the last 14 days whose ad came down whether they bought it,
+once (`pending_bought_questions`, `notify/bought_question_push.dart`,
+N.233; muted with the visit reminders), reads Safety Gate's new weekly
 recall reports (`recalls/safety_gate.dart`, N.143: the Commission's
 public XML, the list every 20 hours, one request at a time 3 s apart, at
 most 2 minutes; the database parses and stores them; a failure is only

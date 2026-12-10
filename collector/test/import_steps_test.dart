@@ -363,6 +363,7 @@ void main() {
         'alerts',
         'notifications',
         'visits',
+        'bought',
         'recalls',
         'bike_reminders',
       ]);

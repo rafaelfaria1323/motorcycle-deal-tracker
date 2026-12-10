@@ -12,7 +12,7 @@ new, renamed or day-old rows are written, N.134) → (if `--full`) markRemoved; 
 listing waiting for them (`enrichDetails`) with the same fetcher. Then once for all sites
 (`finishRun`): markDuplicates → recalculateScores → generateAlerts →
 notifications (Web Push) → bike values answered (`answer_bike_value_requests`,
-pushed to the asker's devices) → visit reminders (N.65, `remindVisits`) → recall notices (N.87, `noticeRecalls`) → the owners' bike reminders (N.230, `remindBikes`). The single-step commands (`collector.dart` / `make collect` among them)
+pushed to the asker's devices) → visit reminders (N.65, `remindVisits`) → "Comprou esta mota?" after a visit (N.233, `askBought`) → recall notices (N.87, `noticeRecalls`) → the owners' bike reminders (N.230, `remindBikes`). The single-step commands (`collector.dart` / `make collect` among them)
 were removed in N.223: `refresh.dart --site` reads one site. Every command reads its options with package
 `args` (`readCommandLine`, `cli/command.dart`): `--help` lists them, an
 unknown or malformed one stops with exit code 64.

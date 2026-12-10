@@ -4,6 +4,7 @@ import '../adapters/olx/olx_search_adapter.dart';
 import '../catalog/catalog.dart';
 import '../normalized/normalized_listing.dart';
 import '../notify/bike_reminder_push.dart';
+import '../notify/bought_question_push.dart';
 import '../notify/bike_value_push.dart';
 import '../notify/notify_pending.dart';
 import '../notify/fcm.dart';
@@ -311,6 +312,16 @@ Future<void> finishRun(
     log.writeln(
       'Visits reminded: ${visits.reminded} (${visits.sent} to devices)',
     );
+  }
+
+  // 9b. Visited favourites whose ads came down (N.233): "Comprou esta
+  //     mota?", once.
+  final bought = await step(
+    'bought',
+    () => askBought(pushes, push, DateTime.now()),
+  );
+  if (bought.asked > 0) {
+    log.writeln('Asked if bought: ${bought.asked} (${bought.sent} to devices)');
   }
 
   // 10. EU recalls: Safety Gate's new weekly reports first (N.143), so a
