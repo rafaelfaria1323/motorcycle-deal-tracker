@@ -5,7 +5,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/presentation/collection_text.dart';
+import 'package:motorcycle_deal_tracker/features/favourites/presentation/similar_search.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/listing.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/colour_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/presentation/photo_hints_text.dart';
@@ -176,6 +178,33 @@ void main() {
     ).firstMatch(_schema);
     expect(rule, isNotNull);
     expect(normalKmPerYear, int.parse(rule!.group(1)!));
+  });
+
+  test("a gone favourite's search is prune_gone_favourites' (N.84, N.228)", () {
+    final prune = _body('prune_gone_favourites');
+    final price = RegExp(
+      r'asking_price\(l\) \* \(1 \+ ([\d.]+)\)\) / (\d+)\.0\s*\) \* (\d+)',
+    ).firstMatch(prune);
+    final km = RegExp(
+      r'l\.mileage \* ([\d.]+)\), (\d+)\)\)\s*/ (\d+)\.0\s*\) \* (\d+)\)',
+    ).firstMatch(prune);
+    expect(price, isNotNull);
+    expect(km, isNotNull);
+    expect(similarPriceMargin, double.parse(price!.group(1)!));
+    expect([price.group(2), price.group(3)], ['250', '250']);
+    expect(similarMileageShare, double.parse(km!.group(1)!));
+    expect(similarMileageMinimum, int.parse(km.group(2)!));
+    expect([km.group(3), km.group(4)], ['1000', '1000']);
+    expect(prune, contains('l.year - 1 as min_year'));
+    expect(prune, contains('l.year + 1 as max_year'));
+    // The name, in both languages, as the button's suggestion.
+    expect(
+      prune,
+      contains(
+        "when 'en' then '${AppLanguage.english.messages.similarSearchName(bike: '')}' "
+        "else '${AppLanguage.portuguese.messages.similarSearchName(bike: '')}'",
+      ),
+    );
   });
 
   test("the owner's pace is owned_bike_pace's (N.206)", () {

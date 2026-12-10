@@ -395,3 +395,14 @@ String searchCreatedText(
 }) => language.messages.searchCreated(
   when: Formatters.daysAgo(search.createdAt, now: now, language: language),
 );
+
+/// For a search the app made when a favourite left the market (N.228):
+/// "Criada pela app quando a favorita saiu do mercado. Termina a
+/// 08/02/2027; edite-a para a manter." Null for the owner's own searches.
+String? searchExpiryText(
+  SavedSearch search, {
+  AppLanguage language = .portuguese,
+}) => switch (search.expiresAt) {
+  final at? => language.messages.searchExpires(date: Formatters.date(at)),
+  null => null,
+};

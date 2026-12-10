@@ -1164,6 +1164,7 @@
   "distanceLabel": "Distance",
   "yourColours": "Your colours",
   "searchCreated": "Created {when}",
+  "searchExpires": "Made by the app when your favourite left the market. Ends on {date}; edit it to keep it.",
   "seeResults": "See results",
   "searchNumber": "Search {number}",
   "alertKindNew": "New listing",

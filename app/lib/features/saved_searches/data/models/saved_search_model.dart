@@ -33,6 +33,10 @@ class SavedSearchModel {
       notifyPriceReduction: json['notify_price_reduction'] as bool? ?? true,
       notifyExcellentDeal: json['notify_excellent_deal'] as bool? ?? false,
       notifyListingRemoved: json['notify_listing_removed'] as bool? ?? false,
+      expiresAt: switch (json['expires_at']) {
+        final String at => DateTime.parse(at),
+        _ => null,
+      },
     );
   }
 
@@ -60,7 +64,9 @@ class SavedSearchModel {
   }
 
   /// The columns an edit may change. Cleared criteria are sent as explicit
-  /// nulls, which is how "any" is stored. `user_id` is never touched.
+  /// nulls, which is how "any" is stored. `user_id` is never touched. An
+  /// edit makes a search the app made by itself the owner's: it no longer
+  /// ends (`expires_at`, N.228).
   static Map<String, Object?> toUpdate(SavedSearch search) {
     return {
       'name': search.name,
@@ -69,6 +75,7 @@ class SavedSearchModel {
       'notify_price_reduction': search.notifyPriceReduction,
       'notify_excellent_deal': search.notifyExcellentDeal,
       'notify_listing_removed': search.notifyListingRemoved,
+      'expires_at': null,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     };
   }
