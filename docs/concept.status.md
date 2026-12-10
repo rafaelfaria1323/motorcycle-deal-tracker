@@ -163,6 +163,8 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 
 ➕ ✅ Messages to the seller written by Gemini (N.225): on Negociar, "Escrever mensagem com IA" writes any of the plan's messages (each offer, the reply to the seller's counter-offer, walking away, the dealer's) from the ad's details and the visit's problems, in Portuguese, English, Spanish, French, German or Italian, only when pressed; kept per ad, 30 a day per account; the fixed message stays when Gemini can't answer. The app's only AI; it never feeds a score.
 
+➕ ✅ Your own km a year in the costs (N.229): once your odometer readings give your own pace, the cost of owning a bike and the model comparison use it instead of the km a year you typed, which stays for when there is none.
+
 ➕ ✅ A search for the next one (N.228): when a favourite's ad is gone for good, the app saves the search for a bike like it by itself (same model, a year either side, a little dearer and more km), for 60 days unless you edit it, so the trail isn't lost when the favourite leaves the list.
 
 ➕ ✅ Every photo of each ad (N.227): after the first 3 photos of each new ad, the photo step spends its time left showing every photo (up to 30) of the ads already seen to the image model, newest first, so damage further down an ad's photos is found without asking.

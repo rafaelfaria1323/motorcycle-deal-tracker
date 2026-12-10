@@ -429,7 +429,9 @@ The Deal Score, the Risk Score, the market figures and the valuation, in detail 
   `listings_dealer_key`; readable by everyone).
 - Cost of ownership (`ownership_cost.dart`, app only): per year =
   average depreciation over the years kept (model's curve at the owner's
-  km/year) + IUC (category E table by the model's engine size, nothing
+  km/year: their measured pace once one of their bikes has it, N.229,
+  `ownerPace` of the bike read last, else the typed km a year; the
+  footnote says which, and so does the model comparison's note) + IUC (category E table by the model's engine size, nothing
   under 10 €; `iucBands` checked weekly by tax-tables.yml) + the owner's insurance
   (until entered, `insuranceEstimate`: third-party by engine size,
   `insuranceBands`, +30 % for a sports bike, `isSportBike` by brand and

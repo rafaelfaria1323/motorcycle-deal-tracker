@@ -357,6 +357,8 @@
   "ownershipFuel": "Fuel: {price} ({litres} l/100 km, the maker's figure; petrol 95 at {perLitre} €/l, national average on {day})",
   "ownershipFuelEstimated": "Fuel: {price} (about {litres} l/100 km by engine size; petrol 95 at {perLitre} €/l, national average on {day})",
   "atPerYearTypicalWorkshopPricesAndRoad": "At {mileage} per year. Typical workshop prices (by this model's tyre sizes and maker's intervals, when known) and {iucTableYear} road tax (IUC); depreciation comes from this model's asking prices.",
+  "ownershipFootnoteMeasured": "At {mileage} a year, your pace measured by your bike's odometer. Typical workshop prices (by this model's tyre sizes and maker's intervals, when known) and {iucTableYear} road tax (IUC); depreciation comes from this model's asking prices.",
+  "kmPerYearMeasuredHelper": "Your measured pace, {pace} a year, counts instead; this figure counts only without it.",
   "couldNotLoadThisAlertSSearch": "Could not load this alert's search",
   "thisAlertSSearchNoLongerExists": "This alert's search no longer exists",
   "deleteAlert": "Delete alert?",

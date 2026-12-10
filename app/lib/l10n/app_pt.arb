@@ -2433,6 +2433,27 @@
       }
     }
   },
+  "ownershipFootnoteMeasured": "Com {mileage} por ano, o seu ritmo medido pelo conta-quilómetros da sua mota. Preços de oficina típicos (pelas medidas dos pneus e intervalos do fabricante deste modelo, quando conhecidos) e IUC de {iucTableYear}; a desvalorização vem dos preços pedidos deste modelo.",
+  "@ownershipFootnoteMeasured": {
+    "description": "Under the cost of ownership when it uses the owner's measured km a year (N.229).",
+    "placeholders": {
+      "mileage": {
+        "type": "String"
+      },
+      "iucTableYear": {
+        "type": "String"
+      }
+    }
+  },
+  "kmPerYearMeasuredHelper": "Conta o seu ritmo medido, {pace} por ano; este número só conta sem ele.",
+  "@kmPerYearMeasuredHelper": {
+    "description": "Under the km a year field when the owner's measured pace counts instead (N.229).",
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
   "couldNotLoadThisAlertSSearch": "Não foi possível carregar a pesquisa deste alerta",
   "@couldNotLoadThisAlertSSearch": {
     "description": "Interface text in alerts_page, _edit."

@@ -9,6 +9,7 @@ import '../../../valuation/domain/entities/fuel_price.dart';
 import '../../../valuation/domain/entities/ownership_settings.dart';
 import '../../../valuation/domain/repositories/fuel_price_repository.dart';
 import '../../../valuation/domain/repositories/ownership_settings_repository.dart';
+import '../../../valuation/presentation/owner_pace.dart';
 import '../../domain/entities/model_market.dart';
 import '../../domain/repositories/market_behaviour_repository.dart';
 import '../model_comparison_text.dart';
@@ -24,8 +25,12 @@ class const ModelComparisonCard({
   State<ModelComparisonCard> createState() => _ModelComparisonCardState();
 }
 
-typedef _Owner = ({OwnershipSettings settings, FuelPrice? fuel});
-typedef _Compared = ({OwnershipSettings settings, List<ComparedModel> models});
+typedef _Owner = ({OwnershipSettings settings, FuelPrice? fuel, int? pace});
+typedef _Compared = ({
+  OwnershipSettings settings,
+  int? pace,
+  List<ComparedModel> models,
+});
 
 class _ModelComparisonCardState extends State<ModelComparisonCard> {
   late String _first = widget.models[0].motorcycleId;
@@ -34,13 +39,14 @@ class _ModelComparisonCardState extends State<ModelComparisonCard> {
 
   // The owner's figures, read once; each can fail on its own.
   late final Future<_Owner> _owner = () async {
-    final (settings, fuel) = await (
+    final (settings, fuel, pace) = await (
       getIt<OwnershipSettingsRepository>().get().catchError(
         (Object _) => const OwnershipSettings(),
       ),
       getIt<FuelPriceRepository>().latest().catchError((Object _) => null),
+      loadOwnerPace().catchError((Object _) => null),
     ).wait;
-    return (settings: settings, fuel: fuel);
+    return (settings: settings, fuel: fuel, pace: pace);
   }();
 
   // Each model's values by year, read once per model.
@@ -88,6 +94,7 @@ class _ModelComparisonCardState extends State<ModelComparisonCard> {
     ).wait;
     return (
       settings: owner.settings,
+      pace: owner.pace,
       models: [
         for (final (id, values) in [(_first, first), (_second, second)])
           (
@@ -97,6 +104,7 @@ class _ModelComparisonCardState extends State<ModelComparisonCard> {
               _model(id),
               settings: owner.settings,
               fuelPrice: owner.fuel,
+              measuredKmPerYear: owner.pace,
             ),
           ),
       ],
@@ -179,6 +187,7 @@ class _ModelComparisonCardState extends State<ModelComparisonCard> {
                   Text(
                     modelComparisonNote(
                       compared.settings,
+                      pace: compared.pace,
                       language: context.language,
                     ),
                     style: theme.textTheme.bodySmall?.copyWith(

@@ -34,6 +34,32 @@ int? ridingPace(OwnedBikeDraft purchase, OdometerReading reading) {
   return math.min(((reading.km - start) * 365.25 / days).round(), paceMaxKm);
 }
 
+/// The owner's own km a year for the cost of ownership (N.229): the
+/// [ridingPace] of the bike read last (the one bought last on a tie);
+/// null when none has one, and the typed km a year counts.
+int? ownerPace(Iterable<OwnedBike> bikes) {
+  OwnedBike? latest;
+  int? pace;
+  for (final bike in bikes) {
+    final reading = bike.odometer;
+    if (reading == null) continue;
+    final own = ridingPace(bike.purchase, reading);
+    if (own == null) continue;
+    final last = latest;
+    if (last != null) {
+      final order = reading.on.compareTo(last.odometer!.on);
+      if (order < 0 ||
+          (order == 0 &&
+              !bike.purchase.boughtOn.isAfter(last.purchase.boughtOn))) {
+        continue;
+      }
+    }
+    latest = bike;
+    pace = own;
+  }
+  return pace;
+}
+
 /// The bike's mileage [today] (N.67, N.206; = `owned_bike_odometer`):
 /// the latest [reading] on its day, then plus the owner's [ridingPace]
 /// (else [kmPerYear]) for the days since, to [mileageStep]; without a
