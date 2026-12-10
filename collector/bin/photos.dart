@@ -82,7 +82,9 @@ Future<void> main(List<String> args) async {
         stdout.writeln('${exams.length} listing(s) asked to examine in full.');
       }
       stdout.writeln('${pending.length} listing(s) need photo checks.');
-      if (pending.isEmpty) return;
+      // With the model on, a run with no new ad still has every photo of
+      // the ads already seen to examine (N.227).
+      if (pending.isEmpty && examiner == null) return;
       if (dryRun) {
         for (final p in pending) {
           stdout.writeln('  would read ${p.images.length} photo(s) of ${p.id}');
@@ -94,13 +96,15 @@ Future<void> main(List<String> args) async {
       final fetcher = PoliteFetcher(site: .photos, policy: photoPolicy);
       try {
         await fetcher.prepare();
-        await fingerprintPhotos(
-          store,
-          fetcher,
-          pending,
-          examiner: examiner,
-          exams: asked,
-        );
+        if (pending.isNotEmpty) {
+          await fingerprintPhotos(
+            store,
+            fetcher,
+            pending,
+            examiner: examiner,
+            exams: asked,
+          );
+        }
         // Then every photo of the ads already seen, in the time left
         // (N.227): the first photos of new ads never wait for them.
         if (examiner != null) {

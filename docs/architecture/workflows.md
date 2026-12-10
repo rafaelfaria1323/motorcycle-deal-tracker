@@ -27,7 +27,9 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   tool/photo_model.sh; a failure warns):
                                   after each collection, and at once when
                                   an account asks for every photo of an
-                                  ad (P.7); one run at a time (concurrency
+                                  ad (P.7); its time left goes to every
+                                  photo of the ads already seen (N.227);
+                                  one run at a time (concurrency
                                   `photos`); its own photo state cache
 .github/actions/collector         Shared steps: Dart and the collector's
                                   dependencies (collect, photos,
