@@ -180,7 +180,8 @@ notice, again once a day while it lasts, and "As recolhas de anúncios
 voltaram a começar" after the next run. The GitHub token's check (above), the space
 pruning and the weekly tax-table check (`tax-tables.yml`: the Tax
 Authority's yearly PDF against the app's ISV and IUC tables) keep theirs
-the same way. The database can't sign a push, so each notice goes into
+the same way, and so do Monday's score and spelling checks when they find
+something to look at (N.232). The database can't sign a push, so each notice goes into
 `admin_notices` and starts `notices.yml` (`dispatch_workflow`), whose
 collector step sends it; one GitHub couldn't start goes with the next
 collection's report. Tap it for "Estado da recolha".

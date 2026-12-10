@@ -4,7 +4,9 @@ name: Spelling check
 # description rules depend on ("e cluch" for "e clutch"), where the rules
 # read a stretch of text around it differently once corrected. The report
 # goes to this run's summary, for adding the spelling to a rule (with a
-# test). It changes nothing in the database and uses no AI.
+# test); with findings it also keeps an admin notice (spelling_check,
+# N.232), pushed to the admins' devices. It changes nothing else and uses
+# no AI.
 #
 # Called by weekly-summary.yml after the Monday summary for everyone (not
 # when one account asks for its own); "Run workflow" here runs it now.
