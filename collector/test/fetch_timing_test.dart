@@ -118,8 +118,10 @@ void main() {
             saved = page;
           }),
         );
+        expect(fetcher.outOfTime, isFalse);
         async.elapse(const Duration(milliseconds: 300));
         expect(saved, '__PRERENDERED_STATE__');
+        expect(fetcher.outOfTime, isTrue);
         unawaited(
           expectLater(fetcher.get(_url), throwsA(isA<FetchLimitReached>())),
         );

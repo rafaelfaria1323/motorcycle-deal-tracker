@@ -169,3 +169,42 @@ begin
     (select id from public.listings where source_listing_id = 'e1')) is null,
     'already examined';
 end $$;
+
+-- Every photo of every ad (N.227): the ads whose first photos were
+-- examined, live, with more than those and not asked for, newest first,
+-- not duplicates first; each finished once, asked for or not.
+do $$
+declare
+  v_ids uuid[];
+  v_new uuid;
+  v_old uuid;
+begin
+  assert not has_function_privilege('authenticated',
+    'public.listings_awaiting_full_exam(integer, integer, integer)', 'execute'),
+    'full-exam queue callable';
+  update public.listings
+  set photo_exam_requested_at = null, photos_examined_all_at = null,
+      photos_examined_at = null
+  where source_listing_id in ('e1', 'e2', 'few', 'gone', 'e3', 'e4', 'e5', 'e6');
+  update public.listings set photos_examined_at = now()
+  where source_listing_id in ('e1', 'e2', 'few', 'gone', 'e3');
+  update public.listings set photo_exam_requested_at = now()
+  where source_listing_id = 'e3';
+
+  v_ids := array(select id from public.listings_awaiting_full_exam(10, 6, 3));
+  v_new := (select id from public.listings where source_listing_id = 'e1');
+  v_old := (select id from public.listings where source_listing_id = 'e2');
+  assert v_ids = array[v_new, v_old],
+    'examined first photos, more than 3, live, not asked for, newest first';
+  assert (select cardinality(images) from public.listings_awaiting_full_exam(10, 6, 3)
+          where id = v_new) = 6, 'up to p_photos photos';
+
+  update public.listings set duplicate_of = v_old where source_listing_id = 'e1';
+  assert (select id from public.listings_awaiting_full_exam(1, 30, 3)) = v_old,
+    'not duplicates first';
+
+  assert public.finish_photo_exams(array[v_new, v_old]) = 2, 'finished, not asked for';
+  assert public.finish_photo_exams(array[v_new]) = 0, 'finished once';
+  assert not exists (select 1 from public.listings_awaiting_full_exam(10, 30, 3)),
+    'left the queue';
+end $$;

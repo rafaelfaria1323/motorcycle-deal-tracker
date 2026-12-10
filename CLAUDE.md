@@ -354,7 +354,10 @@ Database (details: `docs/architecture/database.md`):
   last character; any port but 443 is refused), and
   a photo it refuses stops the step without marking any listing checked
   (`FetchDisallowed`). 3 photos per listing, once, and again when the
-  seller replaces them (N.56). Counted apart ("Photo requests:", never "Requests
+  seller replaces them (N.56); then, in the time left of the 5 minutes,
+  every photo (up to 30) of the listings already seen, once per set of
+  photos (N.227; Rafael, 2026-12-10: "All photos, let's see what
+  happens"). Counted apart ("Photo requests:", never "Requests
   used:"). Only hashes and the image model's scores and embeddings
   are kept, never the photos.
 - Honest user agent. Saved pages, manifests, generated search lists and

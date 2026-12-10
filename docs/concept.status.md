@@ -163,6 +163,8 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 
 ➕ ✅ Messages to the seller written by Gemini (N.225): on Negociar, "Escrever mensagem com IA" writes any of the plan's messages (each offer, the reply to the seller's counter-offer, walking away, the dealer's) from the ad's details and the visit's problems, in Portuguese, English, Spanish, French, German or Italian, only when pressed; kept per ad, 30 a day per account; the fixed message stays when Gemini can't answer. The app's only AI; it never feeds a score.
 
+➕ ✅ Every photo of each ad (N.227): after the first 3 photos of each new ad, the photo step spends its time left showing every photo (up to 30) of the ads already seen to the image model, newest first, so damage further down an ad's photos is found without asking.
+
 ➕ ✅ Every sheet the standard one (N.226): all bottom sheets have scrolling content with their buttons pinned and clear of the iPhone's home bar, so nothing is cut off; "Mensagem para o vendedor" can also be written by Gemini ("Escrever com IA": a first message, or the opening offer's).
 
 ➕ ✅ Negociar with fewer cards (N.216): the tools around the offer (wait or buy now, the trip, the message to the seller, instalments, "Comprou esta mota?") are one card, "Preparar a compra", a line each that opens it in a sheet; the tab is four cards instead of eight.

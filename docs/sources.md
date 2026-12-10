@@ -5,6 +5,18 @@ here. Robots.txt is not permission; the source's terms of use decide.
 
 ## Decision log
 
+### 2026-12-10: every photo of each ad, in the photo step's time left (N.227)
+Rafael: "All photos, let's see what happens", after being told that only
+the first 3 photos of an ad were examined unless someone asked for all of
+them. The photo step still reads the first 3 photos of every waiting ad
+first, and the ads someone asked for; then, in what is left of its 5
+minutes, every photo (up to 30) of the ads whose first ones were already
+examined, newest first, the first 3 read again since an ad's examination
+is stored whole. More requests to the photo CDN, none to the sites; the
+CDN's pace (2-3 s apart, never parallel), the 5 minutes, the stops, the
+24 h pause and robots.txt are unchanged. "Photo requests:" shows the
+amount.
+
 ### 2026-12-09: the manual and saved-page imports removed (N.223)
 
 **Decision.** The two inputs read by hand, a JSON file of listings (the

@@ -265,6 +265,16 @@ class PoliteFetcher({
   /// Requests sent in this run, robots.txt included.
   int get requestsThisRun => _runRequests;
 
+  /// Whether this run's time ([FetchPolicy.maxRunTime]) is used up, so the
+  /// next request would stop with [FetchLimitReached].
+  bool get outOfTime {
+    final runTime = policy.maxRunTime;
+    final started = _startedAt;
+    return runTime != null &&
+        started != null &&
+        clock.now().difference(started) >= runTime;
+  }
+
   /// When the previous request of this run finished.
   DateTime? _lastRequestAt;
 
@@ -430,12 +440,10 @@ class PoliteFetcher({
     if (perDay != null && _state.requests >= perDay) {
       throw FetchLimitReached('daily limit of $perDay requests reached');
     }
-    final runTime = policy.maxRunTime;
-    final started = _startedAt;
-    if (runTime != null &&
-        started != null &&
-        clock.now().difference(started) >= runTime) {
-      throw FetchLimitReached('run time of ${runTime.inMinutes} min reached');
+    if (outOfTime) {
+      throw FetchLimitReached(
+        'run time of ${policy.maxRunTime!.inMinutes} min reached',
+      );
     }
     // The pause runs from the end of the previous request, so time spent in
     // between (parsing, storing) counts towards it.

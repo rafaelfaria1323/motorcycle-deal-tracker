@@ -32,8 +32,9 @@ Future<void> main(List<String> args) async {
         '  PHOTO_PYTHON (python3 by default) running tool/photo_examine.py;\n'
         '  then a classifier is trained on the admins\' photo marks (P.3)\n'
         '  when they changed, and the ads someone asked to examine in full\n'
-        '  (P.4) have up to $photosPerExam photos examined, first; photos\n'
-        '  scored with older descriptions are scored again from their\n'
+        '  (P.4) have up to $photosPerExam photos examined, first; in the\n'
+        '  time left, every photo (up to $photosPerExam) of the ads already\n'
+        '  examined (N.227); photos scored with older descriptions are scored again from their\n'
         '  stored embeddings (N.222), with no photo read again.',
   );
   if (options == null) return;
@@ -100,6 +101,11 @@ Future<void> main(List<String> args) async {
           examiner: examiner,
           exams: asked,
         );
+        // Then every photo of the ads already seen, in the time left
+        // (N.227): the first photos of new ads never wait for them.
+        if (examiner != null) {
+          await examineEveryPhoto(store, fetcher, examiner);
+        }
       } finally {
         // Not "Requests used:": these are the CDN's, not the sites' pages.
         stdout.writeln('Photo requests: ${fetcher.requestsThisRun}');

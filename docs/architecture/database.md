@@ -133,7 +133,10 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   and "Pistas nas fotos" (N.222, `photo_hint_report()`, admins: photos
   by `listing_photo_features.labels`, each hint at share >= 0.5 with the
   current admins' marks, the marked photos caught and flagged, the latest
-  classifier; `photoHintReportLines`). `photo_features_to_rescore` and
+  classifier; `photoHintReportLines`). `listings_awaiting_full_exam`
+  (collector only, N.227): the ads whose first photos were examined and
+  that wait for the rest; `finish_photo_exams` marks any ad done, asked
+  for or not. `photo_features_to_rescore` and
   `store_photo_rescores` (collector only) score stored embeddings again
   when the phrases change.
 - What is used (16.6, N.193): `feature_usage` (account, Lisbon day,

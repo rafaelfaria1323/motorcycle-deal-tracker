@@ -2275,7 +2275,8 @@ begin
   set photos_examined_all_at = now(),
       photo_exam_requested_at = null
   where id = any (p_listings)
-    and photo_exam_requested_at is not null;
+    and (photo_exam_requested_at is not null
+         or photos_examined_all_at is null);
   get diagnostics n = row_count;
   return n;
 end;
@@ -3634,6 +3635,26 @@ begin
   end if;
   return next;
 end;
+$$;
+
+--
+-- Name: listings_awaiting_full_exam(integer, integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.listings_awaiting_full_exam(p_limit integer, p_photos integer, p_examined integer) RETURNS TABLE(id uuid, images text[])
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  select l.id, l.images[1:p_photos]
+  from public.listings l
+  join public.motorcycles m on m.id = l.motorcycle_id and m.is_active
+  where l.photos_examined_at is not null
+    and l.photos_examined_all_at is null
+    and l.photo_exam_requested_at is null
+    and l.status in ('active', 'price_changed')
+    and cardinality(l.images) > p_examined
+  order by l.duplicate_of is null desc, l.first_seen_at desc, l.id
+  limit p_limit
 $$;
 
 --
@@ -12722,6 +12743,13 @@ GRANT ALL ON FUNCTION public.listing_risk(p_listing public.listings, p_fair_pric
 REVOKE ALL ON FUNCTION public.listing_time_to_sale(p_listing_id uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.listing_time_to_sale(p_listing_id uuid) TO authenticated;
 GRANT ALL ON FUNCTION public.listing_time_to_sale(p_listing_id uuid) TO service_role;
+
+--
+-- Name: FUNCTION listings_awaiting_full_exam(p_limit integer, p_photos integer, p_examined integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.listings_awaiting_full_exam(p_limit integer, p_photos integer, p_examined integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.listings_awaiting_full_exam(p_limit integer, p_photos integer, p_examined integer) TO service_role;
 
 --
 -- Name: FUNCTION listings_awaiting_photo_exam(p_limit integer, p_photos integer); Type: ACL; Schema: public; Owner: -
