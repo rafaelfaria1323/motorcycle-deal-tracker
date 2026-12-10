@@ -3,6 +3,7 @@ import 'dart:io';
 import '../adapters/olx/olx_search_adapter.dart';
 import '../catalog/catalog.dart';
 import '../normalized/normalized_listing.dart';
+import '../notify/bike_reminder_push.dart';
 import '../notify/bike_value_push.dart';
 import '../notify/notify_pending.dart';
 import '../notify/fcm.dart';
@@ -338,5 +339,15 @@ Future<void> finishRun(
     log.writeln(
       'Recalls noticed: ${recalls.noticed} (${recalls.sent} to devices)',
     );
+  }
+
+  // 11. The accounts' own bikes (N.230): maintenance due or near, and the
+  //     registration's deadline.
+  final bikes = await step(
+    'bike_reminders',
+    () => remindBikes(pushes, push, DateTime.now()),
+  );
+  if (bikes.reminded > 0) {
+    log.writeln('Bike reminders: ${bikes.reminded} (${bikes.sent} to devices)');
   }
 }

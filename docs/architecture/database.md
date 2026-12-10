@@ -204,6 +204,10 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   `note` ≤ 500 characters, phone numbers removed on the way in by
   `owned_bike_services_strip_phone_numbers`); owner-only RLS that also
   requires the bike to be the account's own; gone with the bike.
+  N.230: `owned_bike_jobs_due(p_at)` (the maintenance card's rule:
+  `maintenance_intervals`, `is_sport_bike`), `pending_bike_reminders(p_at)`
+  and `mark_bike_reminded` (table `owned_bike_reminders`, RLS on with no
+  policy, no API access) for the collector's reminders (`alerts.md`).
   N.206: `owned_bikes.odometer_km` / `odometer_read_on` hold the latest
   odometer reading the owner typed (both or neither, 0 to 500 000; the
   app writes them, RLS owner-only). `owned_bike_odometer(...)` (= the

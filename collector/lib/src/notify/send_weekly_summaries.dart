@@ -1,5 +1,6 @@
 import '../store/push_store.dart';
 import '../store/summary_store.dart';
+import 'bike_reminder_push.dart';
 import 'push_test.dart';
 import 'web_push.dart';
 import 'weekly_summary.dart';
@@ -60,13 +61,20 @@ Future<Map<String, WeeklySummary>> loadWeeklySummaries(
 /// Keeps each summary for the app and sends it to the account's devices,
 /// leaving out the accounts that turned the summary off (N.207) unless
 /// [asked]: the account asked for its own ("Enviar o resumo da semana").
+/// Each push also lists the account's own bikes' jobs due or near
+/// ([bikeJobs], N.230).
 Future<({int accounts, int devices, int sent})> sendWeeklySummaries(
   SummaryStore store,
   PushStore pushes,
   WebPushSender push,
   Map<String, WeeklySummary> summaries, {
   bool asked = false,
+  List<BikeJobDue> bikeJobs = const [],
 }) async {
+  final jobsOf = <String, List<BikeJobDue>>{};
+  for (final job in bikeJobs) {
+    jobsOf.putIfAbsent(job.userId, () => []).add(job);
+  }
   for (final MapEntry(key: user, value: summary) in summaries.entries) {
     await store.saveWeeklySummary(user, summary, weeklySummaryJson(summary));
   }
@@ -74,7 +82,11 @@ Future<({int accounts, int devices, int sent})> sendWeeklySummaries(
     pushes,
     push,
     summaries.keys.toList(),
-    (user, language) => weeklySummaryPush(summaries[user]!, language: language),
+    (user, language) => weeklySummaryPush(
+      summaries[user]!,
+      language: language,
+      bikeJobs: jobsOf[user] ?? const [],
+    ),
     kind: asked ? null : 'weekly_summary',
   );
   return (

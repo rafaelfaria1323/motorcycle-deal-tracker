@@ -249,6 +249,7 @@ const notificationKinds = {
   'bike_value_month',
   'recall',
   'visit_reminder',
+  'bike_reminder',
   'run_health',
   'admin_notice',
 };

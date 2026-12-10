@@ -15,6 +15,7 @@ enum NotificationKind {
   bikeValueMonth('bike_value_month'),
   recall('recall'),
   visitReminder('visit_reminder'),
+  bikeReminder('bike_reminder'),
   runHealth('run_health'),
   adminNotice('admin_notice');
 
@@ -35,7 +36,13 @@ enum NotificationKind {
   ];
 
   /// The other pushes of every account.
-  static const others = [weeklySummary, bikeValueMonth, recall, visitReminder];
+  static const others = [
+    weeklySummary,
+    bikeValueMonth,
+    recall,
+    visitReminder,
+    bikeReminder,
+  ];
 
   /// Only admins get these.
   static const admin = [runHealth, adminNotice];

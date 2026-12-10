@@ -318,6 +318,55 @@ extension NotificationText on NotificationLanguage {
     'Ask the seller whether the recall work was done.',
   );
 
+  /// The app's names of the maintenance jobs ("Revisão", N.177).
+  String jobName(String job) => switch (job) {
+    'service' => _text('Revisão', 'Service'),
+    'valve_check' => _text('Afinação de válvulas', 'Valve check'),
+    'brake_fluid' => _text('Líquido dos travões', 'Brake fluid'),
+    'tyres' => _text('Pneus', 'Tyres'),
+    'chain' => _text('Kit de transmissão', 'Chain and sprockets'),
+    _ => job,
+  };
+  String maintenanceTitle(String bike) => _text(
+    '🔧 A sua $bike: manutenção a marcar',
+    '🔧 Your $bike: maintenance to book',
+  );
+  String get maintenanceDueNow => _text('já', 'due now');
+
+  /// "faltam 400 km ou 17 dias" / "400 km or 17 days to go".
+  String maintenanceLeft({String? km, int? days}) {
+    final dayText = days == null
+        ? null
+        : _text(
+            days == 1 ? '1 dia' : '$days dias',
+            days == 1 ? '1 day' : '$days days',
+          );
+    final parts = [?km, ?dayText].join(_text(' ou ', ' or '));
+    final many = km != null || (days ?? 0) != 1;
+    return _text(many ? 'faltam $parts' : 'falta $parts', '$parts to go');
+  }
+
+  String maintenanceToBook(String bikes) =>
+      _text('🔧 A marcar: $bikes', '🔧 To book: $bikes');
+  String registrationTitle(String bike) => _text(
+    '📋 Registo da sua $bike em seu nome',
+    '📋 Registering your $bike in your name',
+  );
+  String registrationSoon(int days, String deadline) => _text(
+    '${days == 1 ? 'Falta 1 dia' : 'Faltam $days dias'} para o prazo '
+        '($deadline): peça o registo online ou num balcão do Registo '
+        'Automóvel e marque-o em "Depois da compra".',
+    '${days == 1 ? '1 day' : '$days days'} to the deadline ($deadline): '
+        'ask for it online or at a Registo Automóvel desk and tick it in '
+        '"After buying".',
+  );
+  String registrationDue(String deadline) => _text(
+    'O prazo é $deadline: se ainda não o pediu, peça-o já (depois há '
+        'coima) e marque-o em "Depois da compra".',
+    'The deadline is $deadline: if you haven\'t asked for it yet, do it now '
+        '(after it there\'s a fine) and tick it in "After buying".',
+  );
+
   String ownedBikeValueTitle(String bike, String price) => _text(
     '💶 A sua $bike vale cerca de $price',
     '💶 Your $bike is worth about $price',

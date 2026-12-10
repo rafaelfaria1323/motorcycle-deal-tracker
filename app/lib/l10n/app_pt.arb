@@ -10296,6 +10296,14 @@
   "@notificationKindVisitHint": {
     "description": "Mais › Notificações › Tipos de notificação (N.207)."
   },
+  "notificationKindBikeReminder": "Lembretes da sua mota",
+  "@notificationKindBikeReminder": {
+    "description": "Mais › Notificações › Tipos de notificação (N.230)."
+  },
+  "notificationKindBikeReminderHint": "Manutenções a marcar e o prazo do registo em seu nome",
+  "@notificationKindBikeReminderHint": {
+    "description": "Mais › Notificações › Tipos de notificação (N.230)."
+  },
   "notificationKindRunHealth": "Problemas na recolha de anúncios",
   "@notificationKindRunHealth": {
     "description": "Mais › Notificações › Tipos de notificação (N.207)."
