@@ -24,6 +24,7 @@ import '../domain/source_quality.dart';
 import 'collection_status_text.dart';
 import 'collection_text.dart';
 import 'data_quality_details.dart';
+import 'unmatched_titles_section.dart';
 import '../../../core/localization/localizations.dart';
 
 /// "Estado da recolha" (admins, from Mais): whether the GitHub token still
@@ -31,7 +32,8 @@ import '../../../core/localization/localizations.dart';
 /// the outside APIs this month and last (N.101), each site's requests
 /// today and pause, the searches read, the requests of each of the last 7
 /// days, this month's runs and GitHub minutes, the last 30 days' failures
-/// by site and cause, each site's data quality, and the last runs with
+/// by site and cause, each site's data quality, the titles no model
+/// recognised (N.231), and the last runs with
 /// what went wrong, how long the scores took and a link to each one on
 /// GitHub, where a run's time goes: each step's median (N.118), and the
 /// photo hints against the admins' marks (N.222).
@@ -214,6 +216,8 @@ class _CollectionStatusPageState extends State<CollectionStatusPage> {
                   title: context.strings.dataQuality,
                   children: [DataQualityDetails(quality: _quality)],
                 ),
+                const SizedBox(height: 12),
+                const UnmatchedTitlesSection(),
                 const SizedBox(height: 12),
                 SectionCard(
                   title: context.strings.photoHintReportTitle,

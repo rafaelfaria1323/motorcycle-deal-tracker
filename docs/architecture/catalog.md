@@ -39,6 +39,11 @@ keeps existing addresses and fills missing ones with `catalog_search_url()`
 (known site ids first; model words otherwise, plus the brand if its filter
 is unknown). Existing single-source models are backfilled too. The form
 never asks for search URLs; aliases sit under "Outros nomes do modelo".
+Admins also see the commonest titles no model recognised in "Estado da
+recolha" ("Títulos não reconhecidos", N.231, `unmatched_titles()`): the
+app offers the closest model of the brand (edit distance on the first
+words, `closestModel`), and a tap adds those words to its aliases
+through `set_model_details`; the next run matches the ads.
 A model can be corrected or removed (N.154) while no other account
 follows it (`followed_by_others(motorcycles)`, a computed field; an admin
 may correct any): the model's sheet, "Dados do modelo", sets its engine

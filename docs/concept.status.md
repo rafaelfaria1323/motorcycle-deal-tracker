@@ -163,6 +163,8 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 
 ➕ ✅ Messages to the seller written by Gemini (N.225): on Negociar, "Escrever mensagem com IA" writes any of the plan's messages (each offer, the reply to the seller's counter-offer, walking away, the dealer's) from the ad's details and the visit's problems, in Portuguese, English, Spanish, French, German or Italian, only when pressed; kept per ad, 30 a day per account; the fixed message stays when Gemini can't answer. The app's only AI; it never feeds a score.
 
+➕ ✅ Unrecognised titles (N.231): admins see the commonest ad titles no model recognised, with the model each looks like, and add one as that model's other name in a tap.
+
 ➕ ✅ Reminders for your bike (N.230): a notification when a service, the tyres, the chain, the brake fluid or the valves come due on a bike you own, and before the deadline to register it in your name; Monday's summary lists the maintenance to book.
 
 ➕ ✅ Your own km a year in the costs (N.229): once your odometer readings give your own pace, the cost of owning a bike and the model comparison use it instead of the km a year you typed, which stays for when there is none.
