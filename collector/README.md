@@ -203,7 +203,10 @@ many of them dropped their price 1 % or more, by how much on the median
 scores began to be kept, sold within 14 days. `audit/score_check.dart`
 writes the report (stdout and the run's summary) and lists what looks off:
 a model whose likely sales sat more than 7 % from the estimate, or a
-higher band selling less often than a lower one (each from 5).
+higher band selling less often than a lower one (each from 5). When
+something looks off it also keeps an admin notice (`score_check`, N.232;
+`scoreCheckNotice`, not with `--no-notice`), pushed to the admins' devices
+with the models and what is off.
 `score_check_speed` (N.138) gives, per band, how fast its ads of the same
 60 days went: how long after going up on the site the collection found
 them (median and slowest tenth, and for those put up from 00:00 to 08:00
@@ -211,7 +214,7 @@ Lisbon time), how long the likely sales stayed up and how many left
 within a day, how many one run saw, and when the first alert came; a
 quarter of the 80-100 band's likely sales gone within a day, or a tenth
 of its ads seen once, is flagged (collecting more often is Rafael's
-decision). It writes nothing.
+decision). It writes nothing else.
 
 Also beside it, `bin/spelling_check.dart` (workflow `spelling-check.yml`,
 N.137, no AI) looks for misspelt rule words in every matched ad of the
@@ -224,8 +227,10 @@ extras and a mileage read from the text) what the text around each rare
 word reads as written and corrected. A difference is a finding: the
 report (stdout and the run's summary, at most `--top` 30) names the
 word, the rule word, the ads that write it, what the rules miss or wrongly
-read, and one ad's link. Words that are fine go in `notMisspellings`. It
-writes nothing.
+read, and one ad's link. Words that are fine go in `notMisspellings`. With
+findings it keeps an admin notice (`spelling_check`, N.232;
+`spellingCheckNotice`: the count and the first three words, not with
+`--no-notice`), pushed to the admins' devices; it writes nothing else.
 
 And `bin/model_specs.dart` (workflow `model-specs.yml`, N.76, no AI) fills
 the catalog's empty figures from API Ninjas' motorcycles API (env

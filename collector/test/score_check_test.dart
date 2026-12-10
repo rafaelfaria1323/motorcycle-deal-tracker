@@ -334,4 +334,41 @@ void main() {
       expect(report, contains('good deals do not go faster'));
     });
   });
+
+  test("the admins' notice: what looks off, or nothing (N.232)", () {
+    SpeedCheck speed({int withinDay = 0, int seenOnce = 0}) => SpeedCheck(
+      band: '80-100',
+      ads: 20,
+      nightAds: 0,
+      sales: 8,
+      salesWithinDay: withinDay,
+      seenOnce: seenOnce,
+      alerted: 0,
+    );
+    expect(
+      scoreCheckNotice(models: [_model()], bands: const [], speed: [speed()]),
+      isNull,
+    );
+    expect(
+      scoreCheckNotice(
+        models: [
+          _model(model: 'Honda CB650R', position: -9.4),
+          _model(position: 8.0, withPosition: 4),
+        ],
+        bands: const [
+          BandCheck(band: '80-100', ads: 10, soldWithin: 2, share: 20),
+          BandCheck(band: '60-79', ads: 20, soldWithin: 6, share: 30),
+        ],
+        speed: [speed(withinDay: 3, seenOnce: 2)],
+      ),
+      {
+        'estimates': [
+          {'model': 'Honda CB650R', 'position': -9},
+        ],
+        'bands': 1,
+        'fast': 1,
+        'seen_once': 1,
+      },
+    );
+  });
 }

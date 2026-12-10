@@ -306,5 +306,21 @@ String spellingCheckReport({
   return out.toString();
 }
 
+/// The admins' notice of what the check found (`spelling_check`, N.232),
+/// or null when nothing: how many words, and the first [top] with the
+/// rule word and their ads, most ads first.
+Map<String, Object?>? spellingCheckNotice(
+  List<Misspelling> found, {
+  int top = 3,
+}) => found.isEmpty
+    ? null
+    : {
+        'count': found.length,
+        'words': [
+          for (final m in found.take(top))
+            {'word': m.word, 'correction': m.correction, 'ads': m.ads},
+        ],
+      };
+
 String _codes(List<String> codes) =>
     codes.isEmpty ? '-' : codes.map((c) => '`$c`').join(', ');

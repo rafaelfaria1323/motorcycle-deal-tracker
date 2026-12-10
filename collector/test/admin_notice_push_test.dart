@@ -208,6 +208,60 @@ void main() {
       expect(kinds, adminNoticeKinds);
     });
 
+    test('the weekly checks say what they found (N.232)', () {
+      final score = adminNoticePush(
+        _notice(
+          'score_check',
+          details: {
+            'estimates': [
+              {'model': 'Honda CB650R', 'position': -9},
+              {'model': 'Yamaha MT-07', 'position': 8},
+            ],
+            'bands': 1,
+            'fast': 1,
+            'seen_once': 0,
+          },
+        ),
+      );
+      expect(
+        score['title'],
+        '📊 A verificação das pontuações tem 4 pontos a ver',
+      );
+      expect(
+        score['body'],
+        [
+          'Honda CB650R: as vendas prováveis pediam 9 % acima da estimativa',
+          'Yamaha MT-07: as vendas prováveis pediam 8 % abaixo da estimativa',
+          'Deal Score: 1 faixa vende menos do que a de baixo',
+          'Os bons negócios saem no próprio dia: a recolha encontra-os tarde',
+          'O relatório está no resumo do Score check, no GitHub.',
+        ].join('\n'),
+      );
+      final spelling = adminNoticePush(
+        _notice(
+          'spelling_check',
+          details: {
+            'count': 3,
+            'words': [
+              {'word': 'e cluch', 'correction': 'e clutch', 'ads': 4},
+            ],
+          },
+        ),
+        language: .english,
+      );
+      expect(spelling['title'], '✏️ 3 misspelt rule words');
+      expect(
+        spelling['body'],
+        [
+          '“e cluch” for “e clutch”: 4 listings',
+          'And 2 more.',
+          "Add the spelling to the rule; the report is in the Spelling check "
+              "run's summary on GitHub.",
+        ].join('\n'),
+      );
+      expect(spelling['url'], '/#/collection-status');
+    });
+
     test('missing details read as "?"; an unknown kind is its name', () {
       expect(
         adminNoticePush(_notice('collection_stopped'))['title'],

@@ -4,8 +4,9 @@ name: Score check
 # (gone without expiring, coming back or staying on the other site, or
 # "vendida" in their text). Per model, where the likely sales sat against
 # the estimate; per Deal Score band, how many sold within 14 days. The
-# report goes to this run's summary, for deciding by hand. It changes
-# nothing in the database and uses no AI.
+# report goes to this run's summary, for deciding by hand; when something
+# looks off it also keeps an admin notice (score_check, N.232), pushed to
+# the admins' devices. It changes nothing else and uses no AI.
 #
 # Called by weekly-summary.yml after the Monday summary for everyone (not
 # when one account asks for its own); "Run workflow" here runs it now.

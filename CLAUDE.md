@@ -5,7 +5,8 @@ and semi-new motorcycle market, tracks price and status history, and ranks
 listings with an explainable **Deal Score** plus a separate **Risk Score**.
 Alerts go to the app and to each account's devices as notifications (Web
 Push; Firebase Cloud Messaging in the Android app), and so does each account's weekly summary; the
-database's own warnings (watchdog, GitHub token, space and its growth, tax tables) reach
+database's own warnings (watchdog, GitHub token, space and its growth, tax tables, the
+weekly score and spelling checks' findings) reach
 the admins' devices the same way (`admin_notices`, N.114). Others join through
 invite links made in the app.
 

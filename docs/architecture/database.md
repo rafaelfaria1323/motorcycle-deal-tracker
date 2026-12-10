@@ -259,7 +259,8 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
 - Admin notices (N.114, in place of Telegram): `add_admin_notice(kind,
   details, quiet_for)` (service role; kinds `collection_stopped`,
   `collection_resumed`, `github_token_refused`, `github_token_expiring`,
-  `listings_pruned`, `database_growing`, `tax_tables`; nothing when the same was kept within
+  `listings_pruned`, `database_growing`, `tax_tables`, and the weekly
+  checks' findings `score_check` and `spelling_check`, N.232; nothing when the same was kept within
   `quiet_for`) stores it in `admin_notices` (RLS, no API access) and
   starts `notices.yml` (`dispatch_workflow`); `bin/admin_notices.dart`
   and `report_run.dart` take the waiting ones (`take_admin_notices`, a

@@ -1,7 +1,8 @@
 name: Admin notices
 
 # The database's warnings to the admins (N.114: the collection watchdog,
-# the GitHub token, the space pruning, the yearly tax tables), pushed to
+# the GitHub token, the space pruning, the yearly tax tables, the weekly
+# score and spelling checks' findings, N.232), pushed to
 # their devices (Web Push, FCM) by bin/admin_notices.dart. Started by the
 # database when it keeps one (add_admin_notice -> dispatch_workflow); a
 # notice it couldn't start this for goes with the next collection's report.
