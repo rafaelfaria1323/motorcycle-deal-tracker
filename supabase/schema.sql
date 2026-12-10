@@ -4766,8 +4766,12 @@ CREATE FUNCTION public.owned_bike_jobs_due(p_at timestamp with time zone) RETURN
              end
            end as at_km,
            coalesce(l.done_on, k.bought_on) as since,
-           (coalesce(l.done_on, k.bought_on)
-              + pg_catalog.make_interval(months => i.every_months))::date as by_day
+           -- As Dart's DateTime(y, m + months, d): a day past the month's
+           -- end carries into the next (29 Feb + 12 months = 1 Mar).
+           (pg_catalog.date_trunc('month', coalesce(l.done_on, k.bought_on))
+              + pg_catalog.make_interval(months => i.every_months))::date
+             + (extract(day from coalesce(l.done_on, k.bought_on))::integer - 1)
+             as by_day
     from bikes k
     cross join lateral public.maintenance_intervals(
       k.cc, k.sport, k.service_interval_km, k.valve_check_km) i

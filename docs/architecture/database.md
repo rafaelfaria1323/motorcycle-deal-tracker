@@ -228,7 +228,7 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   the table's grant and RLS.
   N.87: computed fields `recalls(owned_bikes)` (those that apply, "A minha
   mota") and `recalls(motorcycles)` (all, "Mercado por modelo"'s cards,
-  `RecallsRow`, one line that opens them in a sheet, N.215); `finishRun`'s last step (`noticeRecalls`,
+  `RecallsRow`, one line that opens them in a sheet, N.215); a step of `finishRun` (`noticeRecalls`,
   `notify/recall_push.dart`) pushes each account once per recall of an
   owned bike or a live favourite (`pending_recall_notices(p_at)`: stored
   after the bike was bought or made a favourite, `vehicle_recalls.stored_at`,

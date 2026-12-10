@@ -198,7 +198,7 @@ downloads through `core/platform/download.dart` (also the visit's .ics),
 or copies in the Android app.
 A favourite's planned visit (N.65, `listing_favourites.visit_at`, set
 under "Para a visita", `VisitTile`, shown in Favoritos by `visitText`):
-`finishRun`'s last step (`remindVisits`, `notify/visit_reminder_push.dart`)
+a step of `finishRun` (`remindVisits`, `notify/visit_reminder_push.dart`)
 pushes the owner's devices once, from the first run within 24 h before
 it and outside quiet hours (`pending_visit_reminders(p_at)`, Lisbon day
 and time; `mark_visit_reminded` only for the same `visit_at`; the trigger

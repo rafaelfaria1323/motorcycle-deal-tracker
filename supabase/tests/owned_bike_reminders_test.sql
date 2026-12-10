@@ -102,3 +102,21 @@ begin
   -- The new kind can be turned off.
   insert into public.notification_preferences (user_id, muted) values (d1, array['bike_reminder']);
 end $$;
+
+-- A due day past the month's end carries on, as Dart's DateTime does in
+-- the app's card: bought on 29 February 2024, the brake fluid (24 months)
+-- is due on 1 March 2026, not 28 February.
+insert into public.owned_bikes (id, user_id, motorcycle_id, year, mileage_at_purchase, bought_on)
+select '00000000-0000-0000-0000-00000000b1d4', '00000000-0000-0000-0000-0000000000d1',
+       m.id, 2020, 1000, '2024-02-29'
+from public.motorcycles m where m.slug = 'yamaha-mt-07';
+
+do $$
+declare
+  r record;
+begin
+  select * into r from public.owned_bike_jobs_due('2026-02-25 12:00+00')
+  where bike_id = '00000000-0000-0000-0000-00000000b1d4' and job = 'brake_fluid';
+  assert r.by_day = '2026-03-01' and r.in_days = 4,
+    format('29 February + 24 months is 1 March, got %s', r);
+end $$;
