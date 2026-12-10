@@ -110,7 +110,9 @@ up to 30 photos each (`photosPerExam`) shown to the model, only the first
 3 fingerprinted; `finish_photo_exams` marks them done, and each account
 that asked is told on its devices (P.7, `photo_exam_answers`,
 `tellPhotoExams`). A request starts `photos.yml` at once, so it is not
-left for the next collection.
+left for the next collection. In the time left, every photo of the ads
+already seen is examined too, newest first (N.227,
+`listings_awaiting_full_exam`, `examineEveryPhoto`).
 
 Alerts dismissed in the app keep their event history. The owner-checked
 `dismiss_alert` RPC sets `dismissed_at` and marks them read and handled

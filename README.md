@@ -127,7 +127,9 @@ per site and run (no request cap since 2026-10-22; the requests are shown
 per run, day and month in the app), and a 24-hour pause after any refusal.
 Private sellers' names and phone numbers are never stored, and saved pages
 are never committed.
-After each run, up to 3 photos of each new listing are hashed (no AI) from
+After each run, up to 3 photos of each new listing are hashed (no AI), and
+in the time left every photo of the listings already seen is shown to the
+image model (N.227), from
 the photo CDN the sites use, never their pages: one at a time 2-3 s apart,
 at most 5 minutes, counted apart from the sites' requests. Only the hashes
 are kept; they find ads with the same photos (duplicates, relists, photos

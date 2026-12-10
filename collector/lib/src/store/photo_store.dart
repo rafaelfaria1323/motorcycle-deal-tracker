@@ -52,8 +52,32 @@ class PhotoStore(final SupabaseClient _client) {
     ];
   }
 
-  /// Marks the examination of every photo of [ids] done (P.4); returns how
-  /// many were waiting for it.
+  /// Live listings whose first photos were examined and that have more,
+  /// not yet all examined nor asked for (N.227,
+  /// `listings_awaiting_full_exam`): not duplicates first, then newest
+  /// first, each with up to [photosPerExam] addresses.
+  Future<List<({String id, List<String> images})>> listingsAwaitingFullExam(
+    int limit,
+  ) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'listings_awaiting_full_exam',
+      params: {
+        'p_limit': limit,
+        'p_photos': photosPerExam,
+        'p_examined': photosPerListing,
+      },
+    );
+    return [
+      for (final r in rows.cast<Map<String, dynamic>>())
+        (
+          id: r['id'] as String,
+          images: (r['images'] as List<dynamic>).cast<String>(),
+        ),
+    ];
+  }
+
+  /// Marks the examination of every photo of [ids] done (P.4, N.227: asked
+  /// for or not); returns how many were waiting for it.
   Future<int> finishPhotoExams(List<String> ids) async {
     if (ids.isEmpty) return 0;
     final result = await _client.rpc<Object?>(

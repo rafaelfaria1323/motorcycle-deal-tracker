@@ -13,6 +13,10 @@ const photosPerListing = 3;
 /// are read: Standvirtual's listing pages keep up to 30 (`maxImages`).
 const photosPerExam = 30;
 
+/// At most this many ads are read for the rest of their photos in one run
+/// (N.227): more than the time left of the step's 5 minutes allows.
+const maxFullExamsPerRun = 20;
+
 /// The examiner's answer on one photo of a listing ([photo]: its place in
 /// the listing's images, from 0).
 typedef PhotoFeatures = ({int photo, PhotoExamination examination});
@@ -30,7 +34,8 @@ typedef PhotoFeatures = ({int photo, PhotoExamination examination});
 /// when the examiner lasted through all its photos; if it fails, the rest
 /// are only fingerprinted and wait for their hints.
 ///
-/// The listings in [exams] (P.4, someone asked for every photo) have all of
+/// The listings in [exams] (P.4, someone asked for every photo; N.227, the
+/// rest of an ad's photos) have all of
 /// their images read and examined, the first [photosPerListing] also
 /// fingerprinted; once stored, their examination is marked done. Without
 /// an examiner only their first photos are read.
@@ -109,11 +114,40 @@ Future<int> fingerprintPhotos(
     ];
     if (asked.isNotEmpty) {
       final done = await store.finishPhotoExams(asked);
-      log.writeln('Every photo examined for $done listing(s) asked for.');
+      log.writeln('Every photo examined for $done listing(s).');
     }
   }
   if (stop != null) throw stop;
   return stored;
+}
+
+/// Every photo of the ads whose first ones were already examined (N.227),
+/// in the time [fetcher] has left after the first photos of every waiting
+/// ad: reads up to [photosPerExam] of each, newest first, through
+/// [fingerprintPhotos] (the first ones again, since the examination is
+/// stored whole), and marks them done. Returns how many ads were read; an
+/// ad cut short by the time limit waits whole for the next run.
+Future<int> examineEveryPhoto(
+  PhotoStore store,
+  PoliteFetcher fetcher,
+  PhotoExaminer examiner, {
+  StringSink? out,
+}) async {
+  final log = out ?? stdout;
+  if (fetcher.outOfTime) return 0;
+  final waiting = await store.listingsAwaitingFullExam(maxFullExamsPerRun);
+  log.writeln(
+    '${waiting.length} listing(s) wait for the rest of their photos.',
+  );
+  if (waiting.isEmpty) return 0;
+  return await fingerprintPhotos(
+    store,
+    fetcher,
+    waiting,
+    examiner: examiner,
+    exams: {for (final w in waiting) w.id},
+    out: log,
+  );
 }
 
 /// One photo's bytes; null when it is gone or refused.

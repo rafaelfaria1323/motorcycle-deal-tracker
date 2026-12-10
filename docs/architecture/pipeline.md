@@ -82,6 +82,14 @@ reads `listings_awaiting_photo_exam` first (`maxExamsPerRun` 3, up to
 `photosPerExam` 30 photos, within the step's 5 minutes, CDN only):
 every photo examined, only the first 3 fingerprinted; then
 `finish_photo_exams` stamps `photos_examined_all_at`.
+N.227: in the time left of the 5 minutes (`PoliteFetcher.outOfTime`),
+`examineEveryPhoto` does the same for every ad without asking:
+`listings_awaiting_full_exam` (live, followed models, first photos
+examined, more than 3, not every one yet, not asked for; non-duplicates
+and newest first; `maxFullExamsPerRun` 20), up to 30 photos each read
+from the first (an ad's examination is stored whole), then
+`finish_photo_exams` (asked for or not). An ad cut short waits whole for
+the next run; the first photos of new ads never wait for it.
 P.7: a new request starts photos.yml at once (`dispatch_workflow`, which
 allows `photos.yml`; a repeat starts nothing, the daily cap caps the
 starts; another account asking for a waiting ad joins it, "Avisar-me

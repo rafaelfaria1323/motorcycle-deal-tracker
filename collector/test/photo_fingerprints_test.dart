@@ -12,6 +12,10 @@ class _Fetcher implements PoliteFetcher {
 
   final Map<String, Object> answers;
   final requested = <String>[];
+  var timeUp = false;
+
+  @override
+  bool get outOfTime => timeUp;
 
   @override
   Future<List<int>> getImage(Uri url) async {
@@ -33,6 +37,16 @@ class _Store implements PhotoStore {
   String? labels;
   List<({String id, List<PhotoFeatures> photos})>? features;
   List<String>? finished;
+  List<({String id, List<String> images})> waitingInFull = const [];
+  int? fullLimit;
+
+  @override
+  Future<List<({String id, List<String> images})>> listingsAwaitingFullExam(
+    int limit,
+  ) async {
+    fullLimit = limit;
+    return waitingInFull;
+  }
 
   @override
   Future<int> finishPhotoExams(List<String> ids) async {
@@ -327,4 +341,58 @@ void main() {
       expect(store.finished, isNull);
     },
   );
+
+  test('every photo of the ads already seen, in the time left (N.227), '
+      'is examined and marked done', () async {
+    final store = _Store()..waitingInFull = [_pending('a', 5)];
+    final out = StringBuffer();
+    final fetcher = _Fetcher({
+      for (var i = 1; i <= 5; i++) '$_cdn/a-$i/image': _photo,
+    });
+
+    expect(
+      await examineEveryPhoto(
+        store,
+        fetcher,
+        _Examiner([0.1, 0.1, 0.1, 0.9, 0.1]),
+        out: out,
+      ),
+      1,
+    );
+    expect(store.fullLimit, maxFullExamsPerRun);
+    expect(fetcher.requested, hasLength(5));
+    expect(
+      [for (final p in store.features!.first.photos) p.photo],
+      [0, 1, 2, 3, 4],
+    );
+    expect(store.finished, ['a']);
+    expect('$out', contains('1 listing(s) wait for the rest'));
+  });
+
+  test('no time left or no ad waiting: nothing is read', () async {
+    final store = _Store()..waitingInFull = [_pending('a', 5)];
+    final fetcher = _Fetcher(const {})..timeUp = true;
+    expect(
+      await examineEveryPhoto(
+        store,
+        fetcher,
+        _Examiner(const []),
+        out: StringBuffer(),
+      ),
+      0,
+    );
+    expect(store.fullLimit, isNull);
+
+    final idle = _Store();
+    expect(
+      await examineEveryPhoto(
+        idle,
+        _Fetcher(const {}),
+        _Examiner(const []),
+        out: StringBuffer(),
+      ),
+      0,
+    );
+    expect(idle.stored, isNull);
+  });
 }

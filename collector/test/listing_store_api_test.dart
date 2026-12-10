@@ -133,6 +133,7 @@ void main() {
       'listings_missing_details',
       'listings_missing_photo_checks',
       'listings_awaiting_photo_exam',
+      'listings_awaiting_full_exam',
       'photo_training_set',
       'pending_notifications',
       'push_keys',
@@ -153,6 +154,7 @@ void main() {
     await store.markDetailsFailed('standvirtual', ['a']);
     await photos.listingsMissingPhotoChecks(5, examine: true);
     await photos.listingsAwaitingPhotoExam(3);
+    await photos.listingsAwaitingFullExam(20);
     await photos.finishPhotoExams(['id']);
     await photos.storePhotoHashes([
       (id: 'id', hashes: [1]),
