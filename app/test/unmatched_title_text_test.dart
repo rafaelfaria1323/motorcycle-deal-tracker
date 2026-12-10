@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motorcycle_deal_tracker/core/localization/localizations.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/unmatched_title.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/presentation/unmatched_title_text.dart';
 import 'package:motorcycle_deal_tracker/features/listings/domain/entities/catalog_model.dart';
