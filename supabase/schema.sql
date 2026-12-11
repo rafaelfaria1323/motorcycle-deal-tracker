@@ -3852,6 +3852,24 @@ CREATE FUNCTION public.mark_bike_reminded(p_bike uuid, p_reminders text[]) RETUR
 $$;
 
 --
+-- Name: mark_bought_asked(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mark_bought_asked(p_user uuid, p_listing uuid) RETURNS boolean
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  with marked as (
+    update public.listing_favourites f
+    set bought_asked_at = now()
+    where f.user_id = p_user
+      and f.listing_id = p_listing
+      and f.bought_asked_at is null
+    returning 1)
+  select exists (select 1 from marked)
+$$;
+
+--
 -- Name: mark_details_failed(text, text[]); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4945,6 +4963,31 @@ CREATE FUNCTION public.pending_bike_reminders(p_at timestamp with time zone) RET
 $$;
 
 --
+-- Name: pending_bought_questions(timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.pending_bought_questions(p_at timestamp with time zone) RETURNS TABLE(user_id uuid, listing_id uuid, brand text, model text, year integer, price numeric)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  select f.user_id, f.listing_id, l.brand::text, l.model::text,
+         l.year::integer, public.asking_price(l)
+  from public.listing_favourites f
+  join public.listings l on l.id = f.listing_id
+  join auth.users u on u.id = f.user_id and not coalesce(u.is_anonymous, false)
+  where f.bought_asked_at is null
+    and f.visit_at <= p_at
+    and f.visit_at > p_at - interval '14 days'
+    and l.status in ('removed', 'sold')
+    and l.motorcycle_id is not null
+    and not exists (
+      select 1 from public.owned_bikes b
+      where b.user_id = f.user_id and b.listing_id = f.listing_id)
+    and not public.account_quiet_at(f.user_id, p_at)
+  order by f.visit_at, f.user_id, f.listing_id
+$$;
+
+--
 -- Name: pending_notifications(integer, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5532,6 +5575,10 @@ begin
         where l.status in ('removed', 'sold')
           and l.last_seen_at < p_at - interval '1 day'
           and l.motorcycle_id is not null
+          -- Not for a bike the account bought from that ad (N.233).
+          and not exists (
+            select 1 from public.owned_bikes b
+            where b.user_id = f.user_id and b.listing_id = l.id)
       ) s
       where not exists (
         select 1 from public.saved_searches o
@@ -7671,6 +7718,7 @@ CREATE TABLE public.listing_favourites (
     seen_price numeric(10,2),
     seen_mileage integer,
     seen_status public.listing_status,
+    bought_asked_at timestamp with time zone,
     CONSTRAINT listing_favourites_checklist_object CHECK (((jsonb_typeof(checklist) = 'object'::text) AND (octet_length((checklist)::text) <= 32000))),
     CONSTRAINT listing_favourites_note_check CHECK ((char_length(note) <= 2000)),
     CONSTRAINT listing_favourites_target_price_check CHECK ((target_price > (0)::numeric))
@@ -7687,6 +7735,12 @@ COMMENT ON COLUMN public.listing_favourites.checklist IS 'Viewing checklist mark
 --
 
 COMMENT ON COLUMN public.listing_favourites.seen_at IS 'When the owner last opened the ad (N.97); seen_price, seen_mileage and seen_status are the ad then.';
+
+--
+-- Name: COLUMN listing_favourites.bought_asked_at; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.listing_favourites.bought_asked_at IS 'When the collector asked whether the visited bike was bought (N.233).';
 
 --
 -- Name: shared_favourites(uuid); Type: FUNCTION; Schema: public; Owner: -
@@ -13132,6 +13186,13 @@ REVOKE ALL ON FUNCTION public.mark_bike_reminded(p_bike uuid, p_reminders text[]
 GRANT ALL ON FUNCTION public.mark_bike_reminded(p_bike uuid, p_reminders text[]) TO service_role;
 
 --
+-- Name: FUNCTION mark_bought_asked(p_user uuid, p_listing uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.mark_bought_asked(p_user uuid, p_listing uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.mark_bought_asked(p_user uuid, p_listing uuid) TO service_role;
+
+--
 -- Name: FUNCTION mark_details_failed(p_source text, p_ids text[]); Type: ACL; Schema: public; Owner: -
 --
 
@@ -13439,6 +13500,13 @@ GRANT ALL ON FUNCTION public.owner_tracks(p_user uuid, p_motorcycle_id uuid, p_y
 
 REVOKE ALL ON FUNCTION public.pending_bike_reminders(p_at timestamp with time zone) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.pending_bike_reminders(p_at timestamp with time zone) TO service_role;
+
+--
+-- Name: FUNCTION pending_bought_questions(p_at timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.pending_bought_questions(p_at timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.pending_bought_questions(p_at timestamp with time zone) TO service_role;
 
 --
 -- Name: FUNCTION pending_notifications(p_limit integer, p_at timestamp with time zone); Type: ACL; Schema: public; Owner: -

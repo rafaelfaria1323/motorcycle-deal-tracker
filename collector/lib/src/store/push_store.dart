@@ -207,6 +207,21 @@ class PushStore(final SupabaseClient _client) {
     ];
   }
 
+  /// The visited favourites whose ads came down, to ask about at [at]
+  /// (`pending_bought_questions`, N.233: visited in the last 14 days, of a
+  /// catalog model, no bike kept from the ad, outside quiet hours, not
+  /// asked yet).
+  Future<List<BoughtQuestion>> pendingBoughtQuestions(DateTime at) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'pending_bought_questions',
+      params: {'p_at': at.toUtc().toIso8601String()},
+    );
+    return [
+      for (final row in rows)
+        BoughtQuestion.fromRow(row as Map<String, dynamic>),
+    ];
+  }
+
   /// The EU recalls to tell accounts of at [at] (`pending_recall_notices`,
   /// N.87: of their own bikes or live favourites, outside quiet hours, not
   /// told yet).
@@ -284,6 +299,14 @@ class PushStore(final SupabaseClient _client) {
         'p_listing': visit.listingId,
         'p_visit_at': visit.visitAt.toUtc().toIso8601String(),
       },
+    );
+  }
+
+  /// Keeps [question] from being asked again (`mark_bought_asked`).
+  Future<void> markBoughtAsked(BoughtQuestion question) async {
+    await _client.rpc<Object?>(
+      'mark_bought_asked',
+      params: {'p_user': question.userId, 'p_listing': question.listingId},
     );
   }
 

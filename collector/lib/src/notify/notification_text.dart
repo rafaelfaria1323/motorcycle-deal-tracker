@@ -392,6 +392,15 @@ extension NotificationText on NotificationLanguage {
     'The listing is gone: check with the seller before you go.',
   );
 
+  String boughtTitle(String bike) =>
+      _text('🔑 Comprou a $bike?', '🔑 Did you buy the $bike?');
+  String get boughtBody => _text(
+    'O anúncio saiu depois da sua visita. Se a comprou, guarde-a em '
+        '«A minha mota»: fica com o valor e a manutenção.',
+    'The listing came down after your viewing. If you bought it, keep it '
+        'in My bike for its value and servicing.',
+  );
+
   String recallTitle(String bike) =>
       _text('⚠️ Recolha na UE: $bike', '⚠️ EU recall: $bike');
   String recallCode(String code) =>

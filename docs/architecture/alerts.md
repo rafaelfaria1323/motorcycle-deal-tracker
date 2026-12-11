@@ -146,7 +146,8 @@ and 30 % (at least 3 000) more km, through Ofertas' save flow
 (`saveSearchWithName`, `save_search_dialog.dart`). When the favourite
 leaves the list, `prune_gone_favourites` saves that same search by itself
 (N.228; not when the owner already saved it with the button, nor past
-the account's 50 saved searches), named
+the account's 50 saved searches, nor for a bike the account kept from
+that ad, N.233), named
 "Parecida com <mota>" in the account's language; it ends 60 days on
 (`saved_searches.expires_at`; the card says so with
 `searchExpiryText`), unless the owner edits it, which keeps it. A favourite also holds the viewing checklist's marks
@@ -204,6 +205,18 @@ it and outside quiet hours (`pending_visit_reminders(p_at)`, Lisbon day
 and time; `mark_visit_reminded` only for the same `visit_at`; the trigger
 `listing_favourites_visit_stamp` forgets the reminder when it moves); no
 device took it: the next run tries again. Push-test kind `visit_reminder`.
+After the visit (N.233, `askBought`, `notify/bought_question_push.dart`,
+the step after the reminders): a favourite visited in the last 14 days
+whose ad then came down (removed or sold), of a catalog model, of an
+account with no bike kept from that ad, is asked about once, outside
+quiet hours (`pending_bought_questions(p_at)`, `mark_bought_asked`,
+`listing_favourites.bought_asked_at`): "🔑 Comprou a Yamaha MT-07?",
+the bike and why to keep it; a tap opens `/deals/<id>?bought=1`, the
+ad on Negociar with "Comprou esta mota?"'s form filled in from it. It
+follows the visit, so muting `visit_reminder` mutes it; no device took
+it: the next run asks again. The favourite leaves a day after its ad
+(`prune_gone_favourites`), and a bike kept from that ad leaves no
+"Parecida com" search behind.
 Reminders for the owner's bikes (N.230, `remindBikes`,
 `notify/bike_reminder_push.dart`, a step of `finishRun` after the visit
 reminders; kind `bike_reminder`, "Lembretes da sua mota"): once per job

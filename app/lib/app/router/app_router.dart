@@ -93,6 +93,8 @@ final appRouter = GoRouter(
                         listingId: id,
                         keepSection: state.extra == AppRoutes.fromList,
                         fromCheckAd: state.extra == AppRoutes.fromCheckAd,
+                        // "Comprou a …?" after a visit (N.233).
+                        askBought: state.uri.queryParameters['bought'] == '1',
                       ),
                     );
                   },

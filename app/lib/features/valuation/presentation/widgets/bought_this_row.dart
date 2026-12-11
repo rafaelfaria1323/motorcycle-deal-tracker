@@ -21,39 +21,6 @@ import 'owned_bike_form.dart';
 /// last row of "Preparar a compra" (N.216).
 class const BoughtThisRow({required final Listing listing, super.key})
     extends StatelessWidget {
-  Future<void> _buy(BuildContext context) async {
-    final strings = context.strings;
-    final messenger = ScaffoldMessenger.of(context);
-    final id = listing.motorcycleId!;
-    final asking = listing.askingPrice;
-    final now = DateTime.now();
-    final eClutchFrom = await eClutchModels();
-    if (!context.mounted) return;
-    final bike = await showOwnedBikeForm(
-      context,
-      model: (id: id, name: '${listing.brand} ${listing.model}'),
-      listingId: listing.id,
-      eClutchFrom: eClutchFrom,
-      initial: OwnedBikeDraft(
-        motorcycleId: id,
-        listingId: listing.id,
-        year: listing.year ?? now.year,
-        pricePaid: asking?.round(),
-        mileageAtPurchase: listing.mileage,
-        boughtOn: DateTime(now.year, now.month, now.day),
-        // An ad that names the E-Clutch (N.168): on, when its model and
-        // year can have it.
-        eClutch: listing.eClutch,
-      ),
-    );
-    if (bike == null) return;
-    final saved = await getIt<OwnedBikesCubit>().add(bike);
-    showMessage(
-      messenger,
-      saved ? strings.myBikeSaved : strings.couldNotSaveTryAgain,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final session = getIt<SessionCubit>().state;
@@ -72,7 +39,7 @@ class const BoughtThisRow({required final Listing listing, super.key})
                 icon: Icons.key_outlined,
                 title: strings.boughtThis,
                 subtitle: Text(strings.boughtThisHint),
-                onTap: () => unawaited(_buy(context)),
+                onTap: () => unawaited(_buy(context, listing)),
               )
             : ToolRow(
                 icon: Icons.key,
@@ -83,4 +50,52 @@ class const BoughtThisRow({required final Listing listing, super.key})
       },
     );
   }
+}
+
+Future<void> _buy(BuildContext context, Listing listing) async {
+  final strings = context.strings;
+  final messenger = ScaffoldMessenger.of(context);
+  final id = listing.motorcycleId!;
+  final asking = listing.askingPrice;
+  final now = DateTime.now();
+  final eClutchFrom = await eClutchModels();
+  if (!context.mounted) return;
+  final bike = await showOwnedBikeForm(
+    context,
+    model: (id: id, name: '${listing.brand} ${listing.model}'),
+    listingId: listing.id,
+    eClutchFrom: eClutchFrom,
+    initial: OwnedBikeDraft(
+      motorcycleId: id,
+      listingId: listing.id,
+      year: listing.year ?? now.year,
+      pricePaid: asking?.round(),
+      mileageAtPurchase: listing.mileage,
+      boughtOn: DateTime(now.year, now.month, now.day),
+      // An ad that names the E-Clutch (N.168): on, when its model and
+      // year can have it.
+      eClutch: listing.eClutch,
+    ),
+  );
+  if (bike == null) return;
+  final saved = await getIt<OwnedBikesCubit>().add(bike);
+  showMessage(
+    messenger,
+    saved ? strings.myBikeSaved : strings.couldNotSaveTryAgain,
+  );
+}
+
+/// Asks "Comprou esta mota?" by itself, from the push sent when a visited
+/// favourite's ad came down (N.233): the form, filled in from the ad,
+/// unless the account kept a bike from this ad already, or has no account
+/// or the ad no catalog model (as [BoughtThisRow]).
+Future<void> askBoughtThis(BuildContext context, Listing listing) async {
+  if (!getIt<SessionCubit>().state.signedIn || listing.motorcycleId == null) {
+    return;
+  }
+  final cubit = getIt<OwnedBikesCubit>();
+  if (cubit.state.status != .success) await cubit.load();
+  if (!context.mounted || cubit.state.status != .success) return;
+  if (cubit.state.boughtFrom(listing.id) != null) return;
+  await _buy(context, listing);
 }
