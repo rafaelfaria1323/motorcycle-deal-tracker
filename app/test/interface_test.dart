@@ -1970,8 +1970,21 @@ void main() {
         ),
         findsOneWidget,
       );
+      String? copied;
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
       await tester.tap(find.text('Copiar'));
       await tester.pumpAndSettle();
+      expect(copied, startsWith('Null check operator used on a null value\n'));
+      expect(copied, contains('listing_detail_page.dart:120:7'));
       expect(find.text('Erro copiado.'), findsOneWidget);
       // The photo hints against the admins' marks (N.222).
       await _reveal(tester, find.text('Pistas nas fotos'));
