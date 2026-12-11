@@ -54,8 +54,8 @@ Tracked models (chosen in the app)
   → phones (Web Push; FCM in the Android app): each account's new alerts after each run (a tap opens the listing), its
     summary of the week every Monday (a tap opens "Resumo da semana"), and the admins' when the
     collection breaks or recovers, no collection starts, the GitHub token is ending, the year's
-    tax tables changed or the weekly score and spelling checks found something (the database
-    keeps these and starts `notices.yml`, N.114, N.232)
+    tax tables changed, the weekly score and spelling checks found something or the app had
+    new errors (the database keeps these and starts `notices.yml`, N.114, N.232, N.234)
 ```
 
 | Folder | What it is |

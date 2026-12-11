@@ -26,8 +26,7 @@ begin
   select * into v_notice from public.admin_notices where kind = 'app_errors';
   assert v_notice.details ->> 'errors' = '2', 'the notice counts the new kinds';
   assert v_notice.details ->> 'times' = '6', 'and how often they happened';
-  assert v_notice.details ->> 'message' = 'Null check operator used on a null value',
-    'and names the most frequent';
+  assert not v_notice.details ? 'message', 'but never what they say';
 
   -- Nothing new since that notice: no other one.
   v_result := public.check_app_errors();

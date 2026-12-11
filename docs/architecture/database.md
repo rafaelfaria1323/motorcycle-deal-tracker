@@ -297,8 +297,8 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   `times` and `last_seen_at`; at most 50 new kinds a Lisbon day. pg_cron
   `check-app-errors` (`23 18 * * *`) runs `check_app_errors()`: deletes
   the kinds not seen for 30 days, then keeps the notice `app_errors`
-  (how many new kinds since the last one, at most a week back, how often,
-  the commonest message).
+  (how many new kinds since the last one, at most a week back, and how
+  often; never a message, since any visitor's session can write one).
 - Anonymous users: pg_cron job `prune-anonymous-users` (`43 3 * * *`)
   runs `prune_anonymous_users()`: deletes anonymous users made 30+ days
   ago with no session used in 30 days (`auth.sessions`; they own nothing,

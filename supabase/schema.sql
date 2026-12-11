@@ -1163,7 +1163,6 @@ declare
   v_since timestamptz;
   v_new integer;
   v_times integer;
-  v_message text;
   v_deleted integer;
   v_notice bigint;
 begin
@@ -1175,15 +1174,14 @@ begin
   where n.kind = 'app_errors';
   v_since := coalesce(v_since, now() - interval '7 days');
 
-  select count(*)::integer, coalesce(sum(e.times), 0)::integer,
-         (array_agg(left(e.message, 120) order by e.times desc, e.id))[1]
-  into v_new, v_times, v_message
+  select count(*)::integer, coalesce(sum(e.times), 0)::integer
+  into v_new, v_times
   from public.app_errors e
   where e.first_seen_at > v_since;
 
   if v_new > 0 then
     v_notice := public.add_admin_notice('app_errors', jsonb_build_object(
-      'errors', v_new, 'times', v_times, 'message', v_message));
+      'errors', v_new, 'times', v_times));
   end if;
 
   return jsonb_build_object('new', v_new, 'deleted', v_deleted,

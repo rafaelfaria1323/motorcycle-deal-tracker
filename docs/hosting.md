@@ -181,7 +181,8 @@ voltaram a começar" after the next run. The GitHub token's check (above), the s
 pruning and the weekly tax-table check (`tax-tables.yml`: the Tax
 Authority's yearly PDF against the app's ISV and IUC tables) keep theirs
 the same way, and so do Monday's score and spelling checks when they find
-something to look at (N.232). The database can't sign a push, so each notice goes into
+something to look at (N.232), and the daily `check-app-errors` when the
+app had new kinds of error (N.234, counts only). The database can't sign a push, so each notice goes into
 `admin_notices` and starts `notices.yml` (`dispatch_workflow`), whose
 collector step sends it; one GitHub couldn't start goes with the next
 collection's report. Tap it for "Estado da recolha".

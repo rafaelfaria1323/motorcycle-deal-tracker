@@ -97,7 +97,6 @@ Map<String, Object?> adminNoticePush(
     'app_errors' => language.appErrorsFound(
       (d['errors'] as num?)?.toInt() ?? 0,
       (d['times'] as num?)?.toInt() ?? 0,
-      d['message'] as String?,
     ),
     final kind => (kind, ''),
   };
