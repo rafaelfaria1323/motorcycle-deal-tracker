@@ -1981,6 +1981,10 @@ void main() {
       addTearDown(
         () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
+      // The earlier "Nome adicionado" message would keep this one queued.
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
+          .clearSnackBars();
       await tester.tap(find.text('Copiar'));
       await tester.pumpAndSettle();
       expect(copied, startsWith('Null check operator used on a null value\n'));
