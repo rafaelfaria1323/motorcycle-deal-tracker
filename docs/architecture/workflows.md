@@ -164,7 +164,9 @@ docs/       sources.md (data-source decisions, keep updated), hosting.md
                                   first; skipped if none) while the app's
                                   tests run on the merged code and the web
                                   app and the Android APK are built (jobs
-                                  web, android); only when the migrations
+                                  web, android; both builds take the
+                                  run's number as APP_BUILD, sent with
+                                  the app's errors, N.234); only when the migrations
                                   and tests passed, publish them (deploy:
                                   Cloudflare Pages; android-release)
                                   (job android, tool/android_build.sh:

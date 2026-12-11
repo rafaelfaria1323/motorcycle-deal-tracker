@@ -137,7 +137,9 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   (N.231, `unmatched_titles(p_limit)`, admins: live, non-duplicate ads
   without a model, of brands the catalog has, grouped by their first three
   words after the brand, commonest first, at most 50; the app suggests the
-  closest model and adds the words as an alias with `set_model_details`). `listings_awaiting_full_exam`
+  closest model and adds the words as an alias with `set_model_details`),
+  and "Erros da app" (N.234, `app_errors_report(p_limit)`, admins: the
+  kinds in `app_errors`, latest first). `listings_awaiting_full_exam`
   (collector only, N.227): the ads whose first photos were examined and
   that wait for the rest; `finish_photo_exams` marks any ad done, asked
   for or not. `photo_features_to_rescore` and
@@ -260,7 +262,8 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   details, quiet_for)` (service role; kinds `collection_stopped`,
   `collection_resumed`, `github_token_refused`, `github_token_expiring`,
   `listings_pruned`, `database_growing`, `tax_tables`, and the weekly
-  checks' findings `score_check` and `spelling_check`, N.232; nothing when the same was kept within
+  checks' findings `score_check` and `spelling_check`, N.232, and the
+  app's new errors `app_errors`, N.234; nothing when the same was kept within
   `quiet_for`) stores it in `admin_notices` (RLS, no API access) and
   starts `notices.yml` (`dispatch_workflow`); `bin/admin_notices.dart`
   and `report_run.dart` take the waiting ones (`take_admin_notices`, a
@@ -281,6 +284,21 @@ The database's rules and jobs, in detail (moved from CLAUDE.md, N.146).
   (`database_sizes`, 90 days, no API access) and `check_database_growth()`
   keeps the notice `database_growing` (weekly at most) when the growth of
   the last four weeks reaches 400 MB, or 500 MB above it, within 60 days.
+- The app's errors (N.234): the app sends each uncaught error to
+  `record_app_error(message, stack, route, platform, build)`
+  (authenticated: every session, anonymous visitors too; nothing without
+  `auth.uid()`). It keeps no account: `app_error_text()` removes phone
+  numbers, e-mail addresses, a token after `token=`/`key=`/`Bearer` and
+  runs of 40+ letters and digits, and cuts the texts (500 characters, 30
+  stack lines); the route loses its query and ids (`:id`). One row per
+  kind in `app_errors` (RLS, no API access): `fingerprint` is the md5 of
+  the platform, the message and the stack's first 3 lines with numbers
+  left out, so a repeat (or the same error in another build) only adds to
+  `times` and `last_seen_at`; at most 50 new kinds a Lisbon day. pg_cron
+  `check-app-errors` (`23 18 * * *`) runs `check_app_errors()`: deletes
+  the kinds not seen for 30 days, then keeps the notice `app_errors`
+  (how many new kinds since the last one, at most a week back, how often,
+  the commonest message).
 - Anonymous users: pg_cron job `prune-anonymous-users` (`43 3 * * *`)
   runs `prune_anonymous_users()`: deletes anonymous users made 30+ days
   ago with no session used in 30 days (`auth.sessions`; they own nothing,

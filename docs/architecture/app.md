@@ -28,6 +28,19 @@ The app's features and how they are built, in detail (moved from CLAUDE.md, N.14
   `Theme` + `Material`, never a `MaterialApp` (on the web its navigator
   would overwrite a notification's `/#/deals/<id>` and its `Title` the
   `theme-color`).
+- Errors (N.234): `main.dart` installs `ErrorReporter`
+  (`core/errors/`) before anything else: Flutter's errors that aren't
+  silent (`FlutterError.onError`, after its own printing) and those
+  nothing caught (`PlatformDispatcher.onError`) go to `record_app_error`
+  through `AppErrorsRepository`, attached by `Startup` once the
+  dependencies are ready (up to 5 wait until then). Each kind is sent once
+  a session, at most 10 in all, with the page's path, the platform
+  ("web Safari", "android": `platformName`, the browser from its user
+  agent, `core/platform/user_agent*.dart`) and the build (`AppBuild.number`,
+  the deploy's run on the web and Android); a failed send is only
+  printed. Admins read them in "Estado da recolha", "Erros da app"
+  (`AppErrorsSection`, `app_error_text.dart`: the message, how often and
+  when last, where; a tap opens the whole error in a sheet to copy).
 - Clean architecture per feature: `domain/` (entities, repository interfaces),
   `data/` (models with `fromJson`, Supabase repositories), `presentation/`
   (cubits, pages, widgets). Features (F.10): `listings` (Ofertas, the

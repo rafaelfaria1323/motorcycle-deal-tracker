@@ -262,6 +262,38 @@ void main() {
       expect(spelling['url'], '/#/collection-status');
     });
 
+    test("the app's new errors: how many, how often, the first (N.234)", () {
+      final errors = adminNoticePush(
+        _notice(
+          'app_errors',
+          details: {
+            'errors': 2,
+            'times': 7,
+            'message': 'Null check operator used on a null value',
+          },
+        ),
+      );
+      expect(errors['title'], '🐞 2 erros novos na app');
+      expect(
+        errors['body'],
+        [
+          'Aconteceram 7 vezes.',
+          'Null check operator used on a null value',
+          'Veja-os em Estado da recolha, em Erros da app.',
+        ].join('\n'),
+      );
+      expect(errors['url'], '/#/collection-status');
+      final one = adminNoticePush(
+        _notice('app_errors', details: {'errors': 1, 'times': 1}),
+        language: .english,
+      );
+      expect(one['title'], '🐞 1 new error in the app');
+      expect(
+        one['body'],
+        'They happened 1 time.\nSee them in Collection status, under App errors.',
+      );
+    });
+
     test('missing details read as "?"; an unknown kind is its name', () {
       expect(
         adminNoticePush(_notice('collection_stopped'))['title'],

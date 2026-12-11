@@ -24,6 +24,7 @@ import '../domain/source_quality.dart';
 import 'collection_status_text.dart';
 import 'collection_text.dart';
 import 'data_quality_details.dart';
+import 'app_errors_section.dart';
 import 'unmatched_titles_section.dart';
 import '../../../core/localization/localizations.dart';
 
@@ -33,7 +34,7 @@ import '../../../core/localization/localizations.dart';
 /// today and pause, the searches read, the requests of each of the last 7
 /// days, this month's runs and GitHub minutes, the last 30 days' failures
 /// by site and cause, each site's data quality, the titles no model
-/// recognised (N.231), and the last runs with
+/// recognised (N.231), the app's own errors (N.234), and the last runs with
 /// what went wrong, how long the scores took and a link to each one on
 /// GitHub, where a run's time goes: each step's median (N.118), and the
 /// photo hints against the admins' marks (N.222).
@@ -218,6 +219,8 @@ class _CollectionStatusPageState extends State<CollectionStatusPage> {
                 ),
                 const SizedBox(height: 12),
                 const UnmatchedTitlesSection(),
+                const SizedBox(height: 12),
+                const AppErrorsSection(),
                 const SizedBox(height: 12),
                 SectionCard(
                   title: context.strings.photoHintReportTitle,

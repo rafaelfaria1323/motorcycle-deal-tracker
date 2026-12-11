@@ -1951,6 +1951,28 @@ void main() {
         find.textContaining('Nome adicionado: a próxima recolha'),
         findsOneWidget,
       );
+      // The app's own errors, and the whole of one to copy (N.234).
+      await _reveal(tester, find.text('Erros da app'));
+      expect(
+        find.text('Null check operator used on a null value'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('5 vezes · há 1 h\nweb Safari, versão 812 · /deals/:id'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Null check operator used on a null value'));
+      await tester.pumpAndSettle();
+      expect(find.text('Erro da app'), findsOneWidget);
+      expect(
+        find.text(
+          '#0 ListingDetailPage.build (listing_detail_page.dart:120:7)',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Copiar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Erro copiado.'), findsOneWidget);
       // The photo hints against the admins' marks (N.222).
       await _reveal(tester, find.text('Pistas nas fotos'));
       expect(

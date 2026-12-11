@@ -18,6 +18,9 @@ import 'package:motorcycle_deal_tracker/features/alerts/presentation/pages/alert
 import 'package:motorcycle_deal_tracker/features/collector_status/data/api_usage_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/photo_hint_report_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/unmatched_titles_repository.dart';
+import 'package:motorcycle_deal_tracker/features/collector_status/data/app_errors_repository.dart';
+import 'package:motorcycle_deal_tracker/features/collector_status/domain/app_error.dart';
+import 'package:motorcycle_deal_tracker/core/errors/app_error_report.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/domain/unmatched_title.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/collector_runs_repository.dart';
 import 'package:motorcycle_deal_tracker/features/collector_status/data/database_usage_repository.dart';
@@ -206,6 +209,7 @@ class InterfaceFixture {
   late final languages = LanguageCubit(languageRepository, session);
   final home = InterfaceHome();
   final catalog = InterfaceCatalog();
+  final appErrors = InterfaceAppErrors();
   late final firstMinute = FirstMinuteCubit(
     firstMinuteStore,
     InterfaceCatalog(),
@@ -250,6 +254,7 @@ class InterfaceFixture {
     getIt.registerSingleton<ApiUsageRepository>(_ApiUsage());
     getIt.registerSingleton<PhotoHintReportRepository>(_PhotoHints());
     getIt.registerSingleton<UnmatchedTitlesRepository>(_Unmatched());
+    getIt.registerSingleton<AppErrorsRepository>(appErrors);
     getIt.registerSingleton<CatalogRepository>(catalog);
     getIt.registerSingleton<EstimateAccuracyRepository>(_Accuracy());
     getIt.registerSingleton<HomeRepository>(home);
@@ -765,6 +770,29 @@ class _Unmatched implements UnmatchedTitlesRepository {
     UnmatchedTitle(brand: 'Honda', title: 'cb 125 r', ads: 3),
     // Nothing close.
     UnmatchedTitle(brand: 'Honda', title: 'pcx 125 abs', ads: 2),
+  ];
+}
+
+/// The app's error log (N.234): one kind seen an hour ago, kept; what the
+/// app reports is collected in [reports].
+class InterfaceAppErrors implements AppErrorsRepository {
+  final reports = <AppErrorReport>[];
+
+  @override
+  Future<void> record(AppErrorReport report) async => reports.add(report);
+
+  @override
+  Future<List<AppError>> get() async => [
+    AppError(
+      message: 'Null check operator used on a null value',
+      stack: '#0 ListingDetailPage.build (listing_detail_page.dart:120:7)',
+      route: '/deals/:id',
+      build: '812',
+      platform: 'web Safari',
+      times: 5,
+      firstSeenAt: DateTime.now().subtract(const Duration(days: 3)),
+      lastSeenAt: DateTime.now().subtract(const Duration(hours: 1)),
+    ),
   ];
 }
 

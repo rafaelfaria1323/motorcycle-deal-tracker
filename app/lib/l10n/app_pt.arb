@@ -10964,5 +10964,64 @@
   "couldNotAddName": "Não foi possível adicionar o nome. Tente outra vez.",
   "@couldNotAddName": {
     "description": "Interface text in unmatched_titles_section: the admins' unrecognised titles (N.231)."
+  },
+  "appErrorsTitle": "Erros da app",
+  "@appErrorsTitle": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234)."
+  },
+  "appErrorsNote": "Os erros que a app não tratou nos últimos 30 dias, um por tipo, do mais recente: a mensagem, quantas vezes, o aparelho, a versão e a página. Nunca a conta de quem o viu. Toque num para ver os pormenores e copiá-los.",
+  "@appErrorsNote": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234)."
+  },
+  "appErrorsReading": "A ler os erros…",
+  "@appErrorsReading": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234)."
+  },
+  "appErrorsFailed": "Não foi possível ler os erros.",
+  "@appErrorsFailed": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234)."
+  },
+  "appErrorsNone": "Nenhum erro nos últimos 30 dias.",
+  "@appErrorsNone": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234)."
+  },
+  "appErrorTimes": "{count, plural, =1{1 vez} other{{count} vezes}}",
+  "@appErrorTimes": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appErrorBuild": "versão {build}",
+  "@appErrorBuild": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234).",
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "appErrorFirstSeen": "Primeira vez: {date}",
+  "@appErrorFirstSeen": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "appErrorSheetTitle": "Erro da app",
+  "@appErrorSheetTitle": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234)."
+  },
+  "appErrorCopy": "Copiar",
+  "@appErrorCopy": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234)."
+  },
+  "appErrorCopied": "Erro copiado.",
+  "@appErrorCopied": {
+    "description": "Interface text in app_errors_section: the app's uncaught errors for admins (N.234)."
   }
 }

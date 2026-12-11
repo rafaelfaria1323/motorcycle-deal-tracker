@@ -542,6 +542,45 @@ end;
 $$;
 
 --
+-- Name: app_error_text(text, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.app_error_text(p_text text, p_max integer) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  select nullif(btrim(left(
+    regexp_replace(
+      regexp_replace(
+        regexp_replace(
+          regexp_replace(public.without_phone_numbers(p_text), ' +([,.;:])', '\1', 'g'),
+          '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}', '[email]', 'g'),
+        '((?:token|key|secret|password|code)=|bearer\s+)[^&\s"'']+', '\1[…]', 'gi'),
+      '[A-Za-z0-9_-]{40,}', '[…]', 'g'),
+    p_max)), '')
+$$;
+
+--
+-- Name: app_errors_report(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.app_errors_report(p_limit integer DEFAULT 30) RETURNS TABLE(message text, stack text, route text, app_build text, platform text, times integer, first_seen_at timestamp with time zone, last_seen_at timestamp with time zone)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  perform public.require_admin();
+
+  return query
+  select e.message, e.stack, e.route, e.app_build, e.platform, e.times,
+         e.first_seen_at, e.last_seen_at
+  from public.app_errors e
+  order by e.last_seen_at desc, e.id desc
+  limit least(greatest(coalesce(p_limit, 30), 1), 100);
+end;
+$$;
+
+--
 -- Name: apply_listing_dates(text, jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1111,6 +1150,46 @@ begin
     || case when p_source = 'olx' then '/' else '' end;
 end;
 $_$;
+
+--
+-- Name: check_app_errors(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.check_app_errors() RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_since timestamptz;
+  v_new integer;
+  v_times integer;
+  v_message text;
+  v_deleted integer;
+  v_notice bigint;
+begin
+  delete from public.app_errors e where e.last_seen_at < now() - interval '30 days';
+  get diagnostics v_deleted = row_count;
+
+  select greatest(max(n.created_at), now() - interval '7 days') into v_since
+  from public.admin_notices n
+  where n.kind = 'app_errors';
+  v_since := coalesce(v_since, now() - interval '7 days');
+
+  select count(*)::integer, coalesce(sum(e.times), 0)::integer,
+         (array_agg(left(e.message, 120) order by e.times desc, e.id))[1]
+  into v_new, v_times, v_message
+  from public.app_errors e
+  where e.first_seen_at > v_since;
+
+  if v_new > 0 then
+    v_notice := public.add_admin_notice('app_errors', jsonb_build_object(
+      'errors', v_new, 'times', v_times, 'message', v_message));
+  end if;
+
+  return jsonb_build_object('new', v_new, 'deleted', v_deleted,
+                            'noticed', v_notice is not null);
+end;
+$$;
 
 --
 -- Name: check_collection_runs(timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
@@ -6081,6 +6160,70 @@ end;
 $$;
 
 --
+-- Name: record_app_error(text, text, text, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.record_app_error(p_message text, p_stack text DEFAULT NULL::text, p_route text DEFAULT NULL::text, p_platform text DEFAULT NULL::text, p_build text DEFAULT NULL::text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $_$
+declare
+  v_message text := public.app_error_text(p_message, 500);
+  v_stack text := public.app_error_text(
+    array_to_string((string_to_array(p_stack, E'\n'))[1:30], E'\n'), 3000);
+  v_route text;
+  v_platform text := case
+    when p_platform ~ '^[a-z]{2,12}( [A-Za-z]{2,20})?$' then p_platform
+    else 'unknown' end;
+  v_build text := case when p_build ~ '^[0-9]{1,8}$' then p_build end;
+  v_fingerprint text;
+  v_today timestamptz := ((now() at time zone 'Europe/Lisbon')::date)::timestamp
+    at time zone 'Europe/Lisbon';
+begin
+  if auth.uid() is null or v_message is null then
+    return;
+  end if;
+
+  if p_route ~ '^/' then
+    v_route := left(regexp_replace(
+      split_part(split_part(p_route, '?', 1), '#', 1),
+      '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9]{3,}',
+      ':id', 'gi'), 200);
+  end if;
+
+  v_fingerprint := md5(
+    split_part(v_platform, ' ', 1) || E'\n'
+    || regexp_replace(v_message, '[0-9]+', '0', 'g') || E'\n'
+    || regexp_replace(
+         coalesce(array_to_string((string_to_array(v_stack, E'\n'))[1:3], E'\n'), ''),
+         '[0-9]+', '0', 'g'));
+
+  update public.app_errors e
+  set times = least(e.times + 1, 1000000),
+      last_seen_at = now(),
+      message = v_message,
+      stack = coalesce(v_stack, e.stack),
+      route = coalesce(v_route, e.route),
+      app_build = coalesce(v_build, e.app_build),
+      platform = v_platform
+  where e.fingerprint = v_fingerprint;
+  if found then
+    return;
+  end if;
+
+  if (select count(*) from public.app_errors e where e.first_seen_at >= v_today) >= 50 then
+    return;
+  end if;
+
+  insert into public.app_errors (fingerprint, message, stack, route, app_build, platform)
+  values (v_fingerprint, v_message, v_stack, v_route, v_build, v_platform)
+  on conflict (fingerprint) do update
+    set times = least(public.app_errors.times + 1, 1000000),
+        last_seen_at = now();
+end;
+$_$;
+
+--
 -- Name: record_feature_usage(jsonb); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -8580,7 +8723,7 @@ CREATE TABLE public.admin_notices (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     taken_at timestamp with time zone,
     sent_at timestamp with time zone,
-    CONSTRAINT admin_notices_kind_check CHECK ((kind = ANY (ARRAY['collection_stopped'::text, 'collection_resumed'::text, 'github_token_refused'::text, 'github_token_expiring'::text, 'listings_pruned'::text, 'tax_tables'::text, 'database_growing'::text, 'score_check'::text, 'spelling_check'::text])))
+    CONSTRAINT admin_notices_kind_check CHECK ((kind = ANY (ARRAY['collection_stopped'::text, 'collection_resumed'::text, 'github_token_refused'::text, 'github_token_expiring'::text, 'listings_pruned'::text, 'tax_tables'::text, 'database_growing'::text, 'score_check'::text, 'spelling_check'::text, 'app_errors'::text])))
 );
 
 --
@@ -9378,6 +9521,42 @@ COMMENT ON TABLE public.api_usage IS 'Requests made to outside APIs per Lisbon d
 CREATE TABLE public.app_admins (
     user_id uuid NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: app_errors; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.app_errors (
+    id bigint NOT NULL,
+    fingerprint text NOT NULL,
+    message text NOT NULL,
+    stack text,
+    route text,
+    app_build text,
+    platform text NOT NULL,
+    times integer DEFAULT 1 NOT NULL,
+    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_seen_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: TABLE app_errors; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.app_errors IS 'Uncaught errors of the app, one row per kind (N.234). No API access: record_app_error (the app), app_errors_report (admins), check_app_errors (the daily admin notice and pruning).';
+
+--
+-- Name: app_errors_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.app_errors ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.app_errors_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
 );
 
 --
@@ -10549,6 +10728,20 @@ ALTER TABLE ONLY public.api_usage
 
 ALTER TABLE ONLY public.app_admins
     ADD CONSTRAINT app_admins_pkey PRIMARY KEY (user_id);
+
+--
+-- Name: app_errors app_errors_fingerprint_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_errors
+    ADD CONSTRAINT app_errors_fingerprint_key UNIQUE (fingerprint);
+
+--
+-- Name: app_errors app_errors_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.app_errors
+    ADD CONSTRAINT app_errors_pkey PRIMARY KEY (id);
 
 --
 -- Name: bike_value_requests bike_value_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -11949,6 +12142,12 @@ ALTER TABLE public.api_usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.app_admins ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: app_errors; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.app_errors ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: bike_value_requests; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -12359,6 +12558,21 @@ GRANT ALL ON FUNCTION public.api_usage() TO authenticated;
 GRANT ALL ON FUNCTION public.api_usage() TO service_role;
 
 --
+-- Name: FUNCTION app_error_text(p_text text, p_max integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.app_error_text(p_text text, p_max integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.app_error_text(p_text text, p_max integer) TO service_role;
+
+--
+-- Name: FUNCTION app_errors_report(p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.app_errors_report(p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.app_errors_report(p_limit integer) TO service_role;
+GRANT ALL ON FUNCTION public.app_errors_report(p_limit integer) TO authenticated;
+
+--
 -- Name: FUNCTION apply_listing_dates(p_source text, p_dates jsonb); Type: ACL; Schema: public; Owner: -
 --
 
@@ -12478,6 +12692,13 @@ GRANT ALL ON FUNCTION public.caller_tracks(p_motorcycle_id uuid, p_year integer)
 
 REVOKE ALL ON FUNCTION public.catalog_search_url(p_source text, p_brand text, p_model text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.catalog_search_url(p_source text, p_brand text, p_model text) TO service_role;
+
+--
+-- Name: FUNCTION check_app_errors(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.check_app_errors() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.check_app_errors() TO service_role;
 
 --
 -- Name: FUNCTION check_collection_runs(p_now timestamp with time zone); Type: ACL; Schema: public; Owner: -
@@ -13752,6 +13973,14 @@ REVOKE ALL ON FUNCTION public.record_api_usage(p_service text, p_requests intege
 GRANT ALL ON FUNCTION public.record_api_usage(p_service text, p_requests integer) TO service_role;
 
 --
+-- Name: FUNCTION record_app_error(p_message text, p_stack text, p_route text, p_platform text, p_build text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.record_app_error(p_message text, p_stack text, p_route text, p_platform text, p_build text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.record_app_error(p_message text, p_stack text, p_route text, p_platform text, p_build text) TO service_role;
+GRANT ALL ON FUNCTION public.record_app_error(p_message text, p_stack text, p_route text, p_platform text, p_build text) TO authenticated;
+
+--
 -- Name: FUNCTION record_feature_usage(p_uses jsonb); Type: ACL; Schema: public; Owner: -
 --
 
@@ -14434,6 +14663,20 @@ GRANT ALL ON TABLE public.api_usage TO service_role;
 GRANT SELECT ON TABLE public.app_admins TO anon;
 GRANT SELECT ON TABLE public.app_admins TO authenticated;
 GRANT ALL ON TABLE public.app_admins TO service_role;
+
+--
+-- Name: TABLE app_errors; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.app_errors TO service_role;
+
+--
+-- Name: SEQUENCE app_errors_id_seq; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON SEQUENCE public.app_errors_id_seq TO anon;
+GRANT ALL ON SEQUENCE public.app_errors_id_seq TO authenticated;
+GRANT ALL ON SEQUENCE public.app_errors_id_seq TO service_role;
 
 --
 -- Name: TABLE collection_watchdog; Type: ACL; Schema: public; Owner: -

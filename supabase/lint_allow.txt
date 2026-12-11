@@ -193,3 +193,11 @@ authenticated_security_definer_function_executable_public_write_seller_message_p
 # owned_bike_reminders (N.230): RLS without policies on purpose; no API
 # access, only the collector's pending_bike_reminders / mark_bike_reminded.
 rls_enabled_no_policy_public_owned_bike_reminders
+
+# The app's error log (N.234): no API access to the table; every session
+# reports through record_app_error (auth.uid() required, cleaned and
+# bounded texts, at most 50 new kinds a day), and admins read it through
+# app_errors_report, which calls require_admin() first.
+rls_enabled_no_policy_public_app_errors
+authenticated_security_definer_function_executable_public_record_app_error_p_message text, p_stack text, p_route text, p_platform text, p_build text
+authenticated_security_definer_function_executable_public_app_errors_report_p_limit integer
