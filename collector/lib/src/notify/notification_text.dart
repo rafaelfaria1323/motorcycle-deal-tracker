@@ -274,6 +274,25 @@ extension NotificationText on NotificationLanguage {
     ].join('\n'),
   );
 
+  /// The app's new kinds of error of the day (N.234): how many, how often
+  /// and where to see them; never a message, which a visitor could write.
+  (String, String) appErrorsFound(int errors, int times) => (
+    _text(
+      '🐞 ${_count(errors, 'erro novo', 'erros novos')} na app',
+      '🐞 ${_count(errors, 'new error', 'new errors')} in the app',
+    ),
+    [
+      _text(
+        'Aconteceram ${_count(times, 'vez', 'vezes')}.',
+        'They happened ${_count(times, 'time', 'times')}.',
+      ),
+      _text(
+        'Veja-os em Estado da recolha, em Erros da app.',
+        'See them in Collection status, under App errors.',
+      ),
+    ].join('\n'),
+  );
+
   String _count(int count, String one, String many) =>
       '$count ${count == 1 ? one : many}';
   String newListings(int count) => _text(

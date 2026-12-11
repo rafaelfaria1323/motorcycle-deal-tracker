@@ -8,6 +8,7 @@ import '../../features/collector_status/data/collector_runs_repository.dart';
 import '../../features/collector_status/data/api_usage_repository.dart';
 import '../../features/collector_status/data/photo_hint_report_repository.dart';
 import '../../features/collector_status/data/unmatched_titles_repository.dart';
+import '../../features/collector_status/data/app_errors_repository.dart';
 import '../../features/collector_status/data/database_usage_repository.dart';
 import '../../features/collector_status/data/github_token_repository.dart';
 import '../../features/collector_status/data/source_quality_repository.dart';
@@ -179,6 +180,9 @@ void configureDependencies(SharedPreferences preferences) {
     )
     ..registerLazySingleton<UnmatchedTitlesRepository>(
       () => SupabaseUnmatchedTitlesRepository(getIt<SupabaseClient>()),
+    )
+    ..registerLazySingleton<AppErrorsRepository>(
+      () => SupabaseAppErrorsRepository(getIt<SupabaseClient>()),
     )
     ..registerLazySingleton<DatabaseUsageRepository>(
       () => SupabaseDatabaseUsageRepository(getIt<SupabaseClient>()),

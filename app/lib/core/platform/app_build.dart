@@ -10,7 +10,8 @@ abstract final class AppBuild {
   /// is offered.
   static const apkUrl = String.fromEnvironment('APK_URL');
 
-  /// This build's number (the deploy's run), shown by the Android app.
+  /// This build's number (the deploy's run), shown by the Android app and
+  /// sent with the app's errors (N.234).
   static const number = String.fromEnvironment('APP_BUILD');
 
   /// The web app's address, for the links the Android app shares.

@@ -1917,5 +1917,16 @@
   "addName": "Add name",
   "unmatchedNameAdded": "{words} added to the {model}",
   "unmatchedNameAddedLine": "Name added: the next collection matches the ads",
-  "couldNotAddName": "Could not add the name. Try again."
+  "couldNotAddName": "Could not add the name. Try again.",
+  "appErrorsTitle": "App errors",
+  "appErrorsNote": "The errors the app didn't handle in the last 30 days, one per kind, latest first: the message, how often, the device, the build and the page. Never the account that saw it. Tap one to see the details and copy them.",
+  "appErrorsReading": "Reading the errors…",
+  "appErrorsFailed": "Could not read the errors.",
+  "appErrorsNone": "No errors in the last 30 days.",
+  "appErrorTimes": "{count, plural, =1{1 time} other{{count} times}}",
+  "appErrorBuild": "build {build}",
+  "appErrorFirstSeen": "First seen: {date}",
+  "appErrorSheetTitle": "App error",
+  "appErrorCopy": "Copy",
+  "appErrorCopied": "Error copied."
 }

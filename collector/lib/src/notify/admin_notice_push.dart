@@ -5,7 +5,8 @@ import 'web_push.dart';
 
 /// A warning the database keeps for the admins (`admin_notices`, N.114:
 /// the collection watchdog, the GitHub token, the database's growth and
-/// its pruning, the yearly tax tables, the weekly score and spelling checks' findings), pushed to their devices in place of Telegram.
+/// its pruning, the yearly tax tables, the weekly score and spelling checks'
+/// findings, the app's new errors), pushed to their devices in place of Telegram.
 class const AdminNotice({
   required final int id,
   required final String kind,
@@ -32,6 +33,7 @@ const adminNoticeKinds = [
   'database_growing',
   'score_check',
   'spelling_check',
+  'app_errors',
 ];
 
 /// How long a notice waits for a device to take it: after that it is
@@ -91,6 +93,10 @@ Map<String, Object?> adminNoticePush(
           })
             (word, correction, ads.toInt()),
       ],
+    ),
+    'app_errors' => language.appErrorsFound(
+      (d['errors'] as num?)?.toInt() ?? 0,
+      (d['times'] as num?)?.toInt() ?? 0,
     ),
     final kind => (kind, ''),
   };

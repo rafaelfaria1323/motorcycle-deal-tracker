@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/auth/session_bootstrap.dart';
 import '../core/config/supabase_config.dart';
+import '../core/errors/error_reporter.dart';
 import '../core/localization/localizations.dart';
 import '../core/platform/document_language.dart';
 import '../core/platform/first_page.dart';
@@ -13,6 +14,7 @@ import '../core/platform/push.dart';
 import '../core/platform/session_storage.dart';
 import '../core/platform/shared_text.dart';
 import '../core/widgets/state_message.dart';
+import '../features/collector_status/data/app_errors_repository.dart';
 import '../features/listings/data/models/first_page_model.dart';
 import '../features/listings/data/repositories/preferences_saved_first_page.dart';
 import '../features/listings/presentation/cubit/listings_cubit.dart';
@@ -20,6 +22,7 @@ import '../features/settings/data/supabase_language_repository.dart';
 import '../features/settings/presentation/language_cubit.dart';
 import 'app.dart';
 import 'di/injection.dart';
+import 'router/app_router.dart';
 import 'router/notification_taps.dart';
 import 'router/shared_text_open.dart';
 import 'theme/app_theme.dart';
@@ -63,6 +66,11 @@ class _StartupState extends State<Startup> {
     if (!_dependenciesReady) {
       configureDependencies(preferences);
       _dependenciesReady = true;
+      // The errors so far, and from now on, to the error log (N.234).
+      ErrorReporter.instance.attach(
+        getIt<AppErrorsRepository>().record,
+        route: () => appRouter.routerDelegate.currentConfiguration.uri.path,
+      );
     }
     // A cached choice is immediate; account preferences load independently
     // and never hold up browsing or the notification's deep link.

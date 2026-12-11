@@ -16,6 +16,9 @@
 # no migration; not seen on 16.15). A pg_dump of 17 or later lists the
 # privileges of a 16 server's GRANT ALL one by one (ALL there includes
 # MAINTAIN, which 16 lacks): written back as ALL, whichever client runs.
+# Repeated empty lines are squeezed by awk, not `cat -s`: the Rust
+# coreutils of the ubuntu-26.04 runners dropped a single empty line inside
+# a function body (N.234).
 # Uses the usual libpq variables, like db_test.sh.
 set -euo pipefail
 
@@ -44,7 +47,8 @@ HEADER
         -e "/^SELECT pg_catalog.set_config\('search_path'/d" \
         -e 's/(GRANT|REVOKE) SELECT,INSERT,REFERENCES,DELETE,TRIGGER,TRUNCATE,UPDATE ON /\1 ALL ON /' \
         -e "s/FOR ROLE $me IN SCHEMA/FOR ROLE postgres IN SCHEMA/" \
-    | sed -n '/^-- Name:/,$p' | sed '1i --' | cat -s \
+    | sed -n '/^-- Name:/,$p' | sed '1i --' \
+    | awk '{ e = $0 == "" } !(e && pe) { print } { pe = e }' \
     | awk '{ line[NR] = $0 }  # without the empty "--" lines pg_dump ends with
            END { n = NR; while (n > 0 && line[n] ~ /^(--)?$/) n--
                  # One empty line before each object header ("--" then
