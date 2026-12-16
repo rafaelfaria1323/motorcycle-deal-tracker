@@ -77,3 +77,65 @@ begin
   assert (select mileage = 5000 from public.listings where source_listing_id = 'field'),
     'the field''s mileage stays';
 end $$;
+
+-- A field written in thousands takes the description's mileage (N.235).
+insert into public.listings (source, source_listing_id, url, motorcycle_id, brand, model,
+                             price, mileage, description)
+select 'olx', v.sid, 'https://x/' || v.sid, m.id, m.brand, m.model, 7000, v.km, v.description
+from public.motorcycles m,
+     (values ('thousands', 22, 'Honda com 22.000 km, 70kw de livrete.'),
+             ('near', 22, 'Tem 22 500 km.'),
+             ('other', 22, 'Tem 15.000 km.'),
+             ('real', 800, 'Mota com 800 km, como nova.')) v(sid, km, description)
+where m.slug = 'yamaha-mt-07';
+
+do $$
+declare
+  n integer;
+begin
+  assert public.mileage_in_thousands(22, 22000);
+  assert public.mileage_in_thousands(22, 22999);
+  assert not public.mileage_in_thousands(22, 23000);
+  assert not public.mileage_in_thousands(1000, 1000000);
+  assert not public.mileage_in_thousands(0, 0);
+  assert not public.mileage_in_thousands(22, null);
+
+  assert (select mileage = 22000 and mileage_from_text
+          from public.listings where source_listing_id = 'thousands'),
+    'a field in thousands takes the text''s mileage';
+  assert (select mileage = 22500 and mileage_from_text
+          from public.listings where source_listing_id = 'near'),
+    'any mileage in those thousands';
+  assert (select mileage = 22 and not mileage_from_text
+          from public.listings where source_listing_id = 'other'),
+    'another number leaves the field';
+  assert (select mileage = 800 and not mileage_from_text
+          from public.listings where source_listing_id = 'real'),
+    'an agreeing field stays the field';
+  assert (select mileage_max_seen is null
+          from public.listings where source_listing_id = 'thousands'),
+    'the corrected value is not the field''s highest';
+
+  -- The site sends the same 22 again: nothing to change.
+  n := public.apply_listing_facts('olx',
+    '[{"source_listing_id": "thousands", "mileage": 22}]');
+  assert n = 0, format('the same field is not an edit, got %s', n);
+  assert (select mileage = 22000 and mileage_from_text
+          from public.listings where source_listing_id = 'thousands'),
+    'still the text''s mileage';
+
+  -- The seller fixes the field.
+  n := public.apply_listing_facts('olx',
+    '[{"source_listing_id": "thousands", "mileage": 22100}]');
+  assert n = 1;
+  assert (select mileage = 22100 and not mileage_from_text
+          from public.listings where source_listing_id = 'thousands'),
+    'a corrected field wins again';
+
+  -- Stored before the rule: the migration's update corrects it.
+  update public.listings set mileage = 22, mileage_from_text = false
+  where source_listing_id = 'thousands';
+  assert (select mileage = 22000 and mileage_from_text
+          from public.listings where source_listing_id = 'thousands'),
+    'rewriting the field corrects it';
+end $$;

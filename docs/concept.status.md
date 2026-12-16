@@ -163,6 +163,8 @@ Labels (Excelente / Muito bom / Interessante / Normal / Fraco) ✅. Weights are 
 
 ➕ ✅ Messages to the seller written by Gemini (N.225): on Negociar, "Escrever mensagem com IA" writes any of the plan's messages (each offer, the reply to the seller's counter-offer, walking away, the dealer's) from the ad's details and the visit's problems, in Portuguese, English, Spanish, French, German or Italian, only when pressed; kept per ad, 30 a day per account; the fixed message stays when Gemini can't answer. The app's only AI; it never feeds a score.
 
+➕ ✅ A mileage typed in thousands (N.235): an ad saying "22 km" whose description says "22.000 km" takes the description's mileage (marked as read there), so it is no longer compared with near-new bikes.
+
 ➕ ✅ The app's own error log (N.234): errors the app didn't handle reach the admins, in "Estado da recolha" ("Erros da app", one row per kind with how often, the device and the page, the whole error to copy) and in a daily notification when new ones appear; no outside service, no account kept.
 
 ➕ ✅ "Did you buy it?" after a visit (N.233): when a favourite you visited comes off the market, a notification asks whether you bought it and opens the form to keep it in "A minha mota", filled in.

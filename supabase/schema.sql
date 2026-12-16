@@ -720,7 +720,9 @@ begin
     and l.source_listing_id = f.source_listing_id
     and (   (f.year is not null and f.year is distinct from l.year)
          or (f.mileage is not null
-             and (f.mileage is distinct from l.mileage or l.mileage_from_text))
+             and (f.mileage is distinct from l.mileage or l.mileage_from_text)
+             and not (l.mileage_from_text
+                      and public.mileage_in_thousands(f.mileage, l.mileage)))
          or (f.variant is not null and f.variant is distinct from l.variant)
          or (f.description is not null
              and f.description is distinct from l.description)
@@ -2265,10 +2267,18 @@ CREATE FUNCTION public.fill_mileage_from_text() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO ''
     AS $$
+declare
+  v_text integer;
 begin
   if new.mileage is null or new.mileage_from_text then
     new.mileage := public.mileage_in_text(new.description);
     new.mileage_from_text := new.mileage is not null;
+  elsif new.mileage between 1 and 999 then
+    v_text := public.mileage_in_text(new.description);
+    if public.mileage_in_thousands(new.mileage, v_text) then
+      new.mileage := v_text;
+      new.mileage_from_text := true;
+    end if;
   end if;
   return new;
 end;
@@ -4425,6 +4435,17 @@ begin
   return null;
 end;
 $_$;
+
+--
+-- Name: mileage_in_thousands(integer, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.mileage_in_thousands(p_field integer, p_text integer) RETURNS boolean
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  select coalesce(p_field between 1 and 999 and p_text / 1000 = p_field, false)
+$$;
 
 --
 -- Name: mileage_number(text, boolean); Type: FUNCTION; Schema: public; Owner: -
@@ -13497,6 +13518,13 @@ GRANT ALL ON FUNCTION public.mentions_accident(p_description text) TO service_ro
 
 REVOKE ALL ON FUNCTION public.mileage_in_text(p_description text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.mileage_in_text(p_description text) TO service_role;
+
+--
+-- Name: FUNCTION mileage_in_thousands(p_field integer, p_text integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.mileage_in_thousands(p_field integer, p_text integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.mileage_in_thousands(p_field integer, p_text integer) TO service_role;
 
 --
 -- Name: FUNCTION mileage_number(p_number text, p_thousands boolean); Type: ACL; Schema: public; Owner: -

@@ -217,7 +217,11 @@ the bike and how many kinds of hint were found (a tap opens the ad).
   `listings_mileage_from_text`, `mileage_in_text`: "com 12.000 km",
   "Quilometragem: 12000", "Km 7.500", "25,673 km"; tyres, services, work done ("troquei a corrente com"), purchase and km/h numbers don't count,
   two different values leave it empty) and marked `mileage_from_text`
-  (the app's "(lido na descrição)"); the ad's own field always wins.
+  (the app's "(lido na descrição)"); the ad's own field wins, except
+  when it holds the text's mileage in thousands (N.235: a field of 1-999
+  km and a description of that many thousand, "22" and "22.000 km",
+  `mileage_in_thousands`); an import sending the same field again is then
+  no edit.
 - Dealer boilerplate sentences are stripped from descriptions (they caused
   false duplicates). Duplicates are detected across sources too; a removed
   listing keeps its mark (only live listings are worked out again). The
